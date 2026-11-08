@@ -51,6 +51,17 @@ function clearClues() {
   rulesSignature=undefined;
   delete id('board').dataset.clueReveal;
   id('puzzle-rules').hidden=true;
+  id('rule-explain').hidden=true;
+}
+
+function explain(level) {
+  const kinds=new Set([...(level.clues || []).map(clue=>clue.kind),...(level.quota===2?['expert']:[])]);
+  const dialog=document.createElement('dialog');
+  const heading=document.createElement('h2');heading.textContent='Speciale spelregels';
+  const list=document.createElement('ul');
+  for(const kind of kinds){const item=document.createElement('li');item.textContent=mechanics[kind].label+' · '+mechanics[kind].description;list.append(item);}
+  const close=document.createElement('button');close.className='big violet';close.textContent='Sluiten';close.onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>dialog.remove());dialog.append(heading,list,close);document.body.append(dialog);dialog.showModal();
 }
 
 export function introduce(level,read,write) {
@@ -83,10 +94,13 @@ export function introduce(level,read,write) {
 
 export function showClues(level,cells,marks,attempts) {
   if (!cells?.length || !marks) return;
+  const explainButton=id('rule-explain');
+  explainButton.hidden=!(level.clues?.length||level.quota===2);
+  explainButton.onclick=()=>explain(level);
   const marked=new Set([...attempts,...marks.flatMap((mark,i)=>mark===2?[i]:[])]);
   const reveal=marked.size>=3 || document.getElementById('board').dataset.clueReveal==='true';
   if (reveal) document.getElementById('board').dataset.clueReveal='true';
-  const clues=(level.clues || []).map((clue,i)=>({...clue,label:mechanics[clue.kind].icon+(i+1)}))
+  const clues=(level.clues || []).map((clue,i)=>({...clue,label:clue.kind==='zone'?(clue.count===4?'<3':clue.count===2?'<>':'◇'+(i+1)):mechanics[clue.kind].icon+(i+1)}))
     .filter(clue=>clue.kind!=='hidden' || reveal);
   const signature=level.id+':'+reveal;
   if (rulesSignature===signature) return;
@@ -111,7 +125,7 @@ export function showClues(level,cells,marks,attempts) {
     }
     const line=document.createElement('span');
     const count=['forbidden','link'].includes(clue.kind)?'':' = '+clue.count;
-    line.textContent=clue.label+count+' '+mechanics[clue.kind].label;
+    line.textContent=clue.kind==='zone'?clue.label+' = '+clue.count+' katjes':clue.label+count+' '+mechanics[clue.kind].label;
     panel.append(line);
   }
   if (!reveal && level.clues?.some(clue=>clue.kind==='hidden')) panel.append('Verborgen zone verschijnt na drie gemarkeerde vakjes.');

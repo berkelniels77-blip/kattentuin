@@ -45,6 +45,7 @@
         <button id="play" class="big orange" disabled>Laden…</button>
         <p id="home-world" class="world-caption"></p>
         <button id="capy-open" class="big violet" type="button">🛖 Capibarahuis</button>
+        <a class="big nightmare-entry" href="./nightmare-test/?live=1">🌙 Daily Nightmare</a>
         <div class="home-links">
           <button id="pass-open" class="news-link" type="button" aria-haspopup="dialog">🎁 Game Pass</button>
           <button id="wheel-open" class="news-link" type="button">🎡 Prijzenrad</button>
@@ -76,6 +77,7 @@
         <div id="board" class="board" role="group" aria-label="Puzzelbord"></div>
       </div>
       <section id="puzzle-rules" hidden></section>
+      <button id="rule-explain" class="rule-explain" type="button" hidden>ⓘ Lees de speciale regels</button>
       <div id="puzzle-speed" hidden>
         <span id="puzzle-speed-label"></span>
         <progress id="puzzle-speed-progress" aria-label="Resterende tijd voor speedbonus"></progress>
@@ -90,11 +92,16 @@
     </section>
   </main>
   <dialog id="news-dialog" class="news-dialog" aria-labelledby="news-title">
-    <div class="news-hero"><span>VERSIE 0.04.3</span><h2 id="news-title">Katten Tuin – Update 0.04.3</h2><p>Een zuiniger klassement en betrouwbare kleuren op Android.</p></div>
+    <div class="news-hero"><span>VERSIE 0.04.4</span><h2 id="news-title">Katten Tuin – Update 0.04.4</h2><p>Daily Nightmare is toegevoegd.</p></div>
     <ul class="patch-list">
+      <li><strong>Daily Nightmare</strong> Draai elke dag voor een speciale puzzelmodus. Bij de eerste winst ontvang je twee Game Pass-niveaus.</li>
+      <li><strong>Speciale regels</strong> Lees de regels opnieuw via de knop onder het bord. Speciale zones gebruiken figuurtjes zoals &lt;3 en &lt;&gt;.</li>
+    </ul>
+    <details class="news-history"><summary>Patchnotes van 0.04.3</summary><ul class="patch-list">
       <li><strong>Veel zuiniger klassement</strong> Alleen nieuwe of verbeterde scores en echt gewijzigde voortgang worden nog gesynchroniseerd. Je bestaande scores, levels en muntjes blijven bewaard.</li>
       <li><strong>Juiste kleuren op Android</strong> Android kan de game niet meer onbedoeld donkerder maken en krijgt betrouwbare sRGB-kleuren voor werelden en puzzelvakjes. De kleuren op iPhone en iPad zijn niet aangepast.</li>
     </ul>
+    </details>
     <details class="news-history"><summary>Patchnotes van 0.04.2</summary>
     <ul class="patch-list">
       <li><strong>Een eigen wereld om de 50 levels</strong> Elke wereld heeft een getekende achtergrond en een eigen kleurenpalet op het bord.</li>

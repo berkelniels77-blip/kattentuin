@@ -1,4 +1,5 @@
 /backups/*.sql
 /cloudflare/.wrangler/
 /.wrangler/
+/nightmare-test/*.sqlite*
 
