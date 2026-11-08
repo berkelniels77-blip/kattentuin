@@ -7,6 +7,11 @@
   <meta name="description" content="Een kattenpuzzel met 600 levels.">
   <title>Kattentuin</title>
 
+  <script>
+    // Android browsers can recolor installed sites. Keep this marker off Apple devices.
+    if (/\bAndroid\b/i.test(navigator.userAgent)) document.documentElement.dataset.platform = 'android';
+  </script>
+
   <link rel="icon" href="./assets/cat.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
   <link rel="stylesheet" href="./style.css">
@@ -85,12 +90,18 @@
     </section>
   </main>
   <dialog id="news-dialog" class="news-dialog" aria-labelledby="news-title">
-    <div class="news-hero"><span>VERSIE 0.04.2</span><h2 id="news-title">Katten Tuin – Update 0.04.2</h2><p>Twaalf werelden met elk een eigen gezicht.</p></div>
+    <div class="news-hero"><span>VERSIE 0.04.3</span><h2 id="news-title">Katten Tuin – Update 0.04.3</h2><p>Een zuiniger klassement en betrouwbare kleuren op Android.</p></div>
+    <ul class="patch-list">
+      <li><strong>Veel zuiniger klassement</strong> Alleen nieuwe of verbeterde scores en echt gewijzigde voortgang worden nog gesynchroniseerd. Je bestaande scores, levels en muntjes blijven bewaard.</li>
+      <li><strong>Juiste kleuren op Android</strong> Android kan de game niet meer onbedoeld donkerder maken en krijgt betrouwbare sRGB-kleuren voor werelden en puzzelvakjes. De kleuren op iPhone en iPad zijn niet aangepast.</li>
+    </ul>
+    <details class="news-history"><summary>Patchnotes van 0.04.2</summary>
     <ul class="patch-list">
       <li><strong>Een eigen wereld om de 50 levels</strong> Elke wereld heeft een getekende achtergrond en een eigen kleurenpalet op het bord.</li>
       <li><strong>Claim je Game Pass-beloningen</strong> Tik op een vrijgespeelde prijs om die op te halen. De XP van afgeronde weekopdrachten claim je bij de opdracht zelf. Eerder ontvangen prijzen blijven van jou.</li>
       <li><strong>Terug naar level 238</strong> Was je al voorbij level 240? Dan speel je vanaf 238 opnieuw tot je oude plek. Je houdt je scores, muntjes en aankopen. Eerder verdiende levelbeloningen krijg je niet dubbel.</li>
     </ul>
+    </details>
     <details class="news-history"><summary>Patchnotes van 0.04.1</summary>
     <ul class="patch-list">
       <li><strong>Werelden in je normale levels</strong> Elke 50 levels verandert de omgeving. De aparte Wereldreis is verdwenen; je voortgang en verdiende muntjes blijven behouden.</li>

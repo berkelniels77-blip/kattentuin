@@ -1,0 +1,13 @@
+{
+  "name": "kattentuin-klassement",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-05",
+  "workers_dev": true,
+  "vars": {"GAME_ORIGIN": "https://berkelniels77-blip.github.io"},
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "kattentuin-klassement",
+    "database_id": "b18ba062-1c9a-441a-a37d-0e3c47c3210c"
+  }]
+}
+

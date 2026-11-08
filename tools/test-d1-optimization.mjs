@@ -1,0 +1,146 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {DatabaseSync} from 'node:sqlite';
+import {runScore} from '../game.js';
+import {createScoreStore} from '../cloudflare/score-store.js';
+import {applyRankingAcknowledgement, buildRankingChanges} from '../ranking-sync.mjs';
+
+const root = new URL('../', import.meta.url);
+const schema = await readFile(new URL('cloudflare/schema.sql', root), 'utf8');
+const classic = JSON.parse(await readFile(new URL('levels.json', root), 'utf8'));
+const campaign = JSON.parse(await readFile(new URL('campaign.json', root), 'utf8')).puzzles;
+const classicLevels = new Map(classic.map(level => [level.id, level]));
+const campaignLevels = new Map(campaign.map(level => [level.id, level]));
+const store = createScoreStore({classicLevels, campaignLevels, runScore});
+
+class D1Statement {
+  constructor(db, sql, values = []) { this.db = db; this.sql = sql; this.values = values; }
+  bind(...values) { return new D1Statement(this.db, this.sql, values); }
+  run() { return this.db.prepare(this.sql).run(...this.values); }
+  all() { return {results:this.db.prepare(this.sql).all(...this.values)}; }
+}
+
+class LocalD1 {
+  constructor() {
+    this.sqlite = new DatabaseSync(':memory:');
+    this.sqlite.exec('PRAGMA foreign_keys = ON;\n' + schema);
+  }
+  prepare(sql) { return new D1Statement(this.sqlite, sql); }
+  async batch(statements) {
+    this.sqlite.exec('BEGIN IMMEDIATE');
+    try {
+      const results = statements.map(statement => ({meta:{changes:Number(statement.run().changes)}}));
+      this.sqlite.exec('COMMIT');
+      return results;
+    } catch (error) {
+      this.sqlite.exec('ROLLBACK');
+      throw error;
+    }
+  }
+  close() { this.sqlite.close(); }
+}
+
+const tokenA = '0123456789abcdef0123456789abcdef';
+const tokenB = 'fedcba9876543210fedcba9876543210';
+const perfectRun = level => ({id:level.id, catalog:'005', attempts:[...level.solution]});
+const imperfectRun = level => {
+  const wrong = Array.from({length:level.n ** 2}, (_, index) => index).find(index => !level.solution.includes(index));
+  return {id:level.id, catalog:'005', attempts:[wrong, ...level.solution]};
+};
+const base = (overrides = {}) => ({
+  name:'Testspeler', token:tokenA, runs:[], currentLevel:2, coins:12, includeRanking:false, ...overrides
+});
+
+async function playerId(token) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+  return Buffer.from(hash).toString('hex');
+}
+
+async function legacySave(db, input) {
+  const player = await playerId(input.token);
+  const writes = [db.prepare(`
+    INSERT INTO players (id, name) VALUES (?, ?)
+    ON CONFLICT(id) DO UPDATE SET name = excluded.name
+  `).bind(player, input.name), db.prepare(`
+    INSERT INTO player_progress (player, current_level, coins) VALUES (?, ?, ?)
+    ON CONFLICT(player) DO UPDATE SET current_level = excluded.current_level, coins = excluded.coins
+  `).bind(player, input.currentLevel, input.coins)];
+  const scored = input.runs.map(run => [run.id, runScore(campaignLevels.get(run.id), run.attempts)]);
+  for (let offset = 0; offset < scored.length; offset += 30) {
+    const chunk = scored.slice(offset, offset + 30);
+    writes.push(db.prepare(`
+      INSERT INTO scores (player, level, points) VALUES ${chunk.map(() => '(?, ?, ?)').join(', ')}
+      ON CONFLICT(player, level) DO UPDATE SET points = MAX(scores.points, excluded.points)
+    `).bind(...chunk.flatMap(([level, points]) => [player, level, points])));
+  }
+  return (await db.batch(writes)).reduce((sum, result) => sum + result.meta.changes, 0);
+}
+
+const db = new LocalD1();
+const first = campaignLevels.get(1);
+assert.equal(await store.saveScores(db, base({runs:[imperfectRun(first)]})), 3, 'nieuwe speler + voortgang + score');
+assert.equal(await store.saveScores(db, base({runs:[imperfectRun(first)]})), 0, 'identiek verzoek schrijft niets');
+assert.equal(await store.saveScores(db, base({runs:[perfectRun(first)]})), 1, 'verbeterde score schrijft één rij');
+assert.equal(await store.saveScores(db, base({runs:[imperfectRun(first)]})), 0, 'lagere score schrijft niets');
+assert.equal(await store.saveScores(db, base({runs:[], coins:20})), 1, 'alleen gewijzigde voortgang schrijft één rij');
+assert.equal(await store.saveScores(db, base({name:'Nieuwe naam', runs:[], coins:20})), 1, 'alleen gewijzigde naam schrijft één rij');
+assert.equal(await store.saveScores(db, base({name:'Nieuwe naam', runs:[], coins:20})), 0, 'identieke naam en voortgang schrijven niets');
+
+const second = campaignLevels.get(2);
+assert.equal(await store.saveScores(db, base({name:'Andere speler', token:tokenB, runs:[imperfectRun(second)], currentLevel:3, coins:7})), 3);
+const ranking = (await db.prepare(store.rankingSql).all()).results;
+assert.deepEqual(ranking.map(({name}) => name), ['Nieuwe naam', 'Andere speler']);
+assert.equal(ranking[0].score, 160);
+assert.equal(ranking[0].coins, 20);
+db.close();
+
+assert.equal(await store.saveScores(new LocalD1(), base({runs:[{id:1, catalog:'005', attempts:[]}]})), null, 'ongeldige bewijsreeks geweigerd');
+assert.equal(await store.saveScores(new LocalD1(), base({token:'vals', runs:[]})), null, 'ongeldig token geweigerd');
+
+const best = new Map([[1, {score:120, attempts:imperfectRun(first).attempts, catalog:'005'}]]);
+const player = {name:'Testspeler', token:tokenA};
+const initialDelta = buildRankingChanges({player, best, synced:{}, currentLevel:2, coins:12, includeRanking:false});
+assert.equal(initialDelta.body.runs.length, 1);
+const acknowledged = applyRankingAcknowledgement({}, initialDelta.acknowledged);
+assert.equal(buildRankingChanges({player, best, synced:acknowledged, currentLevel:2, coins:12, includeRanking:false}), null, 'na heropenen geen identieke sync');
+best.get(1).score = 160;
+best.get(1).attempts = perfectRun(first).attempts;
+const improvedDelta = buildRankingChanges({player, best, synced:acknowledged, currentLevel:2, coins:12, includeRanking:false});
+assert.equal(improvedDelta.body.runs.length, 1, 'alleen verbeterd level verstuurd');
+const oldAckAfterConcurrentImprovement = applyRankingAcknowledgement({}, initialDelta.acknowledged);
+assert.equal(buildRankingChanges({player, best, synced:oldAckAfterConcurrentImprovement, currentLevel:2, coins:12, includeRanking:false}).body.runs.length, 1, 'verbetering tijdens lopende sync blijft klaarstaan');
+assert.equal(buildRankingChanges({player:{name:'Ander', token:tokenB}, best, synced:acknowledged, currentLevel:2, coins:12, includeRanking:false}).body.runs.length, 1, 'accountwissel gebruikt geen oude bevestiging');
+
+const allRuns = campaign.map(perfectRun);
+const initialFullRuns = [imperfectRun(campaign[0]), ...allRuns.slice(1)];
+const legacyDb = new LocalD1();
+const legacyFirst = await legacySave(legacyDb, base({runs:initialFullRuns, currentLevel:600}));
+const legacyImproved = await legacySave(legacyDb, base({runs:allRuns, currentLevel:600}));
+const legacyRepeat = await legacySave(legacyDb, base({runs:allRuns, currentLevel:600}));
+legacyDb.close();
+const optimizedDb = new LocalD1();
+const optimizedFirst = await store.saveScores(optimizedDb, base({runs:initialFullRuns, currentLevel:600}));
+const optimizedImproved = await store.saveScores(optimizedDb, base({runs:allRuns, currentLevel:600}));
+const optimizedRepeat = await store.saveScores(optimizedDb, base({runs:allRuns, currentLevel:600}));
+optimizedDb.close();
+assert.equal(legacyFirst, 602);
+assert.equal(legacyImproved, 602);
+assert.equal(legacyRepeat, 602);
+assert.equal(optimizedFirst, 602);
+assert.equal(optimizedImproved, 1);
+assert.equal(optimizedRepeat, 0);
+
+const futureLevels = new Map(Array.from({length:750}, (_, index) => [index + 1, {id:index + 1}]));
+const futureStore = createScoreStore({classicLevels:futureLevels, campaignLevels:futureLevels, runScore:() => 160});
+const futureDb = new LocalD1();
+assert.equal(futureStore.maxRuns, 750);
+assert.equal(await futureStore.saveScores(futureDb, base({runs:[{id:750, catalog:'005', attempts:[]}], currentLevel:750})), 3, 'meer dan 600 levels ondersteund');
+futureDb.close();
+
+console.log(JSON.stringify({
+  tests:'geslaagd', levelsMeasured:campaign.length,
+  legacy:{firstSync:legacyFirst, oneImprovedScore:legacyImproved, identicalSync:legacyRepeat},
+  optimized:{firstSync:optimizedFirst, oneImprovedScore:optimizedImproved, identicalSync:optimizedRepeat},
+  savedRowsPerIdenticalFullSync:legacyRepeat - optimizedRepeat,
+  reductionPercent:100
+}, null, 2));

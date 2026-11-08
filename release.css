@@ -270,3 +270,22 @@ body::before { content:""; position:fixed; inset:0; z-index:-2; pointer-events:n
   .game .board { width:min(100%,max(180px,calc(100dvh - 350px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))); }
   .game:has(#next:not([hidden]),#retry:not([hidden]),#done:not([hidden])) .board { width:min(100%,max(170px,calc(100dvh - 410px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))); }
 }
+
+/* Android only: prevent browser "auto darkening" and use explicit sRGB mixes.
+   Apple keeps the existing color path byte-for-byte. */
+:root[data-platform=android] { color-scheme:only light; }
+:root[data-platform=android][data-theme=dark] {
+  color-scheme:dark;
+  background:var(--android-world-dark,#231d27);
+}
+:root[data-platform=android][data-world] #play {
+  background:var(--android-world-play,var(--orange));
+}
+:root[data-platform=android][data-world][data-theme=dark] #play {
+  background:var(--world-accent);
+  border-color:var(--world-accent);
+}
+:root[data-platform=android][data-theme=dark] .cell,
+:root[data-platform=android][data-theme=dark] .region-strip span {
+  background:var(--android-dark-tile,var(--tile));
+}

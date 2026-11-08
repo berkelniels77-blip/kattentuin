@@ -5,6 +5,7 @@ import { maxLives, replay, runScore } from './game.js';
 import { initWeekly } from './weekly.mjs';
 import { speedPoints, speedWindow } from './economy.mjs';
 import * as worldUi from './world-ui.mjs';
+import {applyRankingAcknowledgement, buildRankingChanges} from './ranking-sync.mjs';
 
 const byId = id => document.getElementById(id);
 const board = byId('board');
@@ -26,6 +27,8 @@ let clockStarted = null;
 let speedBonus = 0;
 let lastWallet;
 let walletSync;
+let rankingSyncInFlight;
+const rankingSyncKey = 'ranking-sync.001';
 let replayingReset = false;
 const resetKey = 'level-reset.0042';
 
@@ -170,7 +173,9 @@ function openLevel(next, reset = false) {
     cell.type = 'button';
     cell.style.setProperty('--delay', ((Math.floor(index / next.n) + index % next.n) * 22) + 'ms');
     cell.tabIndex = index ? -1 : 0;
-    cell.style.setProperty('--tile', worldUi.tileColor(level,parseInt(region,36)) || colors[parseInt(region, 36)]);
+    const tile=worldUi.tileColor(level,parseInt(region,36)) || colors[parseInt(region, 36)];
+    cell.style.setProperty('--tile',tile);
+    cell.style.setProperty('--android-dark-tile',worldUi.androidDarkTile(tile));
     cell.dataset.index = index;
     cell.onclick = event => { if (event.detail === 0) cross(index); };
     cell.onkeydown = event => keyCell(event, index);
@@ -178,7 +183,9 @@ function openLevel(next, reset = false) {
   });
   regionIcons = Array.from({length:level.n}, (_, index) => {
     const span = document.createElement('span');
-    span.style.setProperty('--tile', worldUi.tileColor(level,index) || colors[index]);
+    const tile=worldUi.tileColor(level,index) || colors[index];
+    span.style.setProperty('--tile',tile);
+    span.style.setProperty('--android-dark-tile',worldUi.androidDarkTile(tile));
     return span;
   });
   byId('region-strip').replaceChildren(...regionIcons);
@@ -352,7 +359,7 @@ function placeCat(index) {
     if (points > (best.get(level.id)?.score ?? 0)) {
       best.set(level.id, {score:points, attempts:attempts.slice(), catalog:level.campaign?'005':undefined});
       write((level.campaign?'best.005.':'best.') + level.id, attempts);
-      if (profile) syncRanking().catch(() => {});
+      if (profile) syncRanking(profile, false).catch(() => {});
     }
   }
   render(hit ? '' : 'Daar kan geen kat zitten. Eén visje kwijt.');
@@ -365,7 +372,7 @@ function placeCat(index) {
   }
   if (state.won) {
     if (replayingReset) {
-      if (profile) syncRanking().catch(() => {});
+      if (profile) syncRanking(profile, false).catch(() => {});
     } else weekly.win(level);
     refreshWallet();
     celebrate();
@@ -481,7 +488,7 @@ function refreshWallet() {
   const amount = coins();
   if (profile && lastWallet !== undefined && lastWallet !== amount) {
     clearTimeout(walletSync);
-    walletSync = setTimeout(() => syncRanking().catch(() => {}), 600);
+    walletSync = setTimeout(() => syncRanking(profile, false).catch(() => {}), 600);
   }
   lastWallet = amount;
   byId('home-coins').textContent = amount;
@@ -568,7 +575,7 @@ const updateSleep = initCapybara({read, write, coins, refreshWallet, transact, f
 const visitWheel = initWheel({read, write, transact, refreshWallet, chooseSkin, selectedSkin, feedback, onSpin:weekly.spin});
 const news = byId('news-dialog');
 byId('news-open').onclick = () => news.showModal();
-news.addEventListener('close', () => write('seen-news-0042', true));
+news.addEventListener('close', () => write('seen-news-0043', true));
 
 const rankingUrl = location.origin === 'https://berkelniels77-blip.github.io'
   ? 'https://kattentuin-klassement.kattentuin-berkelniels77.workers.dev/api/leaderboard'
@@ -578,12 +585,36 @@ async function rankingRequest(options) {
   if (!response.ok) throw Error('Klassement onbereikbaar');
   return response.json();
 }
-function syncRanking(player = profile) {
-  return rankingRequest({
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({...player, currentLevel:nextLevel()?.id ?? levels.length, coins:Math.max(0, coins()), runs: [...best].map(([id, run]) => ({id, attempts:run.attempts, catalog:run.catalog}))})
+function rankingChanges(player, includeRanking) {
+  const synced = read(rankingSyncKey, {scores:{}});
+  const currentLevel = nextLevel()?.id ?? levels.length;
+  const balance = Math.max(0, coins());
+  return buildRankingChanges({player, best, synced, currentLevel, coins:balance, includeRanking});
+}
+function rememberRankingSync(acknowledged) {
+  write(rankingSyncKey, applyRankingAcknowledgement(read(rankingSyncKey, {scores:{}}), acknowledged));
+}
+async function syncRanking(player = profile, includeRanking = true) {
+  if (!player) return includeRanking ? rankingRequest() : null;
+  if (rankingSyncInFlight) {
+    try { await rankingSyncInFlight; }
+    catch { /* De volgende poging probeert de nog niet bevestigde verschillen opnieuw. */ }
+    return syncRanking(player, includeRanking);
+  }
+  const changes = rankingChanges(player, includeRanking);
+  if (!changes) return includeRanking ? rankingRequest() : null;
+  rankingSyncInFlight = rankingRequest({
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(changes.body)
   });
+  try {
+    const response = await rankingSyncInFlight;
+    rememberRankingSync(changes.acknowledged);
+    return response;
+  } finally {
+    rankingSyncInFlight = null;
+  }
 }
 function renderRanking({players}, message) {
   byId('ranking-list').replaceChildren(...players.map(player => {
@@ -633,7 +664,7 @@ byId('ranking-form').onsubmit = async event => {
     button.disabled = false;
   }
 };
-window.addEventListener('online', () => { if (profile) syncRanking().catch(() => {}); });
+window.addEventListener('online', () => { if (profile) syncRanking(profile, false).catch(() => {}); });
 let installer;
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
@@ -716,10 +747,13 @@ try {
     write(resetKey,oldLevel>240 ? {next:238,until:oldLevel} : {next:0,until:0});
   }
   profile = read('ranking', null);
-  if (profile && resetReplay()) syncRanking().catch(() => {});
+  if (profile) {
+    resetReplay();
+    syncRanking(profile, false).catch(() => {});
+  }
   byId('play').disabled = false;
   showHome(false);
-  if (!read('seen-news-0042', false)) news.showModal();
+  if (!read('seen-news-0043', false)) news.showModal();
   updateSleep();
   visitWheel();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));

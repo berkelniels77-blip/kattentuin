@@ -4,6 +4,12 @@ import {levelPalette,worldNumber} from './palettes.mjs';
 const id=name=>document.getElementById(name);
 let rulesSignature;
 export const tileColor=(level,index)=>levelPalette(level).colors[index];
+export function mixSrgb(first,second,firstShare) {
+  const channels=color=>[1,3,5].map(index=>parseInt(color.slice(index,index+2),16));
+  const a=channels(first),b=channels(second);
+  return '#'+a.map((value,index)=>Math.round(value*firstShare+b[index]*(1-firstShare)).toString(16).padStart(2,'0')).join('');
+}
+export const androidDarkTile=color=>mixSrgb(color,'#241f32',.8);
 const scenery = [
   ['#dbeccc','#426d49'], ['#f8cfb6','#8b4e38'], ['#cee9e9','#2b6779'],
   ['#e6d9f3','#695090'], ['#f9e4b2','#80551c'], ['#d9e5bc','#526a39'],
@@ -18,6 +24,8 @@ function atmosphere(level) {
   root.dataset.world=world;
   root.style.setProperty('--world-sky',sky);
   root.style.setProperty('--world-accent',accent);
+  root.style.setProperty('--android-world-dark',mixSrgb(sky,'#171522',.16));
+  root.style.setProperty('--android-world-play',mixSrgb(sky,accent,.77));
   root.style.setProperty('--world-art',`url("./assets/world-${String(world).padStart(2,'0')}.svg")`);
   return world;
 }

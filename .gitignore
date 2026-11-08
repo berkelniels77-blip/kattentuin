@@ -1,0 +1,4 @@
+/backups/*.sql
+/cloudflare/.wrangler/
+/.wrangler/
+
