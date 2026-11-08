@@ -6,7 +6,9 @@ const live=new URLSearchParams(location.search).has('live');
 const storageKey=live?'kattentuin.nightmare.live.v1':'kattentuin.nightmare.test.v1';
 let local=JSON.parse(localStorage.getItem(storageKey)||'{}'),remote,catalog,game,ticker,tapTimer;
 const persist=()=>localStorage.setItem(storageKey,JSON.stringify(local));
+if(live&&!local.resetDay20261108){const day='2026-11-08';if(local.completions?.[day])(local.rewarded||={})[day]=true;delete local.completions?.[day];delete local.runs?.['daily:'+day+':v2'];local.resetDay20261108=true;persist();}
 const mode=id=>modes.find(item=>item.id===id);
+function chosenCat(){if(!live)return null;const root=new URL('../',import.meta.url),prefix='kattentuin.v1.'+root.pathname+'.';const selected=JSON.parse(localStorage.getItem(prefix+'wardrobe')||'{}').selected||'miso';if(selected.startsWith('pass-')){const weekly=JSON.parse(localStorage.getItem(prefix+'weekly.004')||'{}');return weekly.passSkins?.[selected.slice(5)]?.art?new URL('../'+weekly.passSkins[selected.slice(5)].art,import.meta.url).href:null;}return new URL('../'+(['aurora','saffier'].includes(selected)?'skin-':'assets/skin-')+selected+'.svg',import.meta.url).href;}
 async function api(path,body){
   if(live){
     const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -19,12 +21,12 @@ async function api(path,body){
       const exact=(given,solution)=>Array.isArray(given)&&given.length===solution.length&&solution.every(cell=>given.includes(cell));
       if(body.day!==day||body.kind!==local.spins?.[day]||body.levelId!==selected.level.id||!exact(body.cats?.[0],body.kind==='maze'?[...selected.level.solution].sort((a,b)=>a-b):selected.level.solution)||body.kind==='double'&&!exact(body.cats?.[1],selected.partner.solution))throw Error('Ongeldige uitkomst');
       const newCompletion=!local.completions?.[day];(local.completions||={})[day]=body.kind;persist();
-      if(newCompletion){
+      if(newCompletion&&!local.rewarded?.[day]){
         const {currentPassLevel,requiredXp}=await import('../pass-track.mjs');
         const key='kattentuin.v1.'+new URL('../',import.meta.url).pathname+'.weekly.004';
         const state=JSON.parse(localStorage.getItem(key)||'null');
         const pass=state?.weeks?.[snapshot().week];
-        if(pass){pass.xp=Math.max(pass.xp,requiredXp(Math.min(40,currentPassLevel(pass)+2)));localStorage.setItem(key,JSON.stringify(state));}
+        if(pass){pass.xp=Math.max(pass.xp,requiredXp(Math.min(40,currentPassLevel(pass)+2)));localStorage.setItem(key,JSON.stringify(state));(local.rewarded||={})[day]=true;persist();}
       }
       return {...snapshot(),newCompletion};
     }
@@ -157,15 +159,15 @@ function render(){
         cell.title='Geblokkeerd door de kat op het andere bord';
         cell.disabled=true;
       } else if(state.cats.includes(actual)) {
-        cell.textContent='🐱';
+        const art=chosenCat();if(art){const img=document.createElement('img');img.src=art;img.alt='Kat';img.className='placed-cat';cell.append(img);}else cell.textContent='🐱';
         cell.classList.add('marked');
       } else if(state.wrong.includes(actual)||state.crosses.includes(actual)) {
         cell.textContent='✕';
         cell.classList.add('marked',state.wrong.includes(actual)?'wrong':'cross');
       }
       cell.setAttribute('aria-label',cell.title||'Vak '+(visible+1));
-      cell.onclick=e=>{if(e.detail===0||window.matchMedia('(pointer:fine)').matches)handleTap(visible,boardIndex);};
-      cell.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')handleTap(visible,boardIndex);});
+      cell.onclick=e=>{if(live&&e.detail!==0)return;if(e.detail===0||window.matchMedia('(pointer:fine)').matches)handleTap(visible,boardIndex);};
+      cell.addEventListener('pointerup',e=>{if(!live&&e.pointerType!=='mouse')handleTap(visible,boardIndex);});
       cell.oncontextmenu=e=>e.preventDefault();
       board.append(cell);
     }
@@ -202,6 +204,13 @@ function handleTap(index,board){
   }
   if(game.kind==='maze'){mazeTap(index);return;}const key=board+':'+index,now=Date.now();if(game.lastTap===key&&now-game.lastTapAt<320){clearTimeout(tapTimer);game.lastTap=null;place(index,board);}else{game.lastTap=key;game.lastTapAt=now;clearTimeout(tapTimer);tapTimer=setTimeout(()=>mark(index,board),320);}}
 function mark(index,boardIndex){if(!game||game.finished||game.kind==='maze')return;const level=levelFor(boardIndex),state=game.boards[boardIndex],actual=inversePosition(index,level.n,...Object.values(boardTransform(state)));if(state.cats.includes(actual)||state.wrong.includes(actual))return;const at=state.crosses.indexOf(actual);if(at<0)state.crosses.push(actual);else state.crosses.splice(at,1);save();render();}
+let stroke=null,lastStrokeTap=null;
+const boardsElement=$('boards');
+boardsElement.onpointerdown=e=>{if(!live||!e.isPrimary||e.button!==0||game?.finished)return;const cell=e.target.closest('.cell'),board=cell?.closest('.board');if(!cell||!board)return;e.preventDefault();const index=Number(cell.dataset.index),side=Number(board.dataset.board),now=performance.now();if(game.kind==='maze'||scanArmed){handleTap(index,side);return;}if(lastStrokeTap?.index===index&&lastStrokeTap.side===side&&now-lastStrokeTap.time<310){lastStrokeTap=null;place(index,side);return;}const state=game.boards[side],actual=inversePosition(index,levelFor(side).n,...Object.values(boardTransform(state)));stroke={id:e.pointerId,side,index,visited:new Set(),paint:!state.crosses.includes(actual),dragged:false,x:e.clientX,y:e.clientY};boardsElement.setPointerCapture(e.pointerId);paintStroke(index,side);};
+function paintStroke(index,side){if(!stroke||stroke.visited.has(side+':'+index))return;stroke.visited.add(side+':'+index);const state=game.boards[side],actual=inversePosition(index,levelFor(side).n,...Object.values(boardTransform(state)));if(state.crosses.includes(actual)!==stroke.paint)mark(index,side);}
+boardsElement.onpointermove=e=>{if(!stroke||e.pointerId!==stroke.id)return;const steps=Math.ceil(Math.hypot(e.clientX-stroke.x,e.clientY-stroke.y)/8);for(let i=1;i<=steps;i++){const x=stroke.x+(e.clientX-stroke.x)*i/steps,y=stroke.y+(e.clientY-stroke.y)*i/steps,cell=document.elementFromPoint(x,y)?.closest('.cell'),board=cell?.closest('.board');if(!cell||!board||!boardsElement.contains(board))continue;const index=Number(cell.dataset.index),side=Number(board.dataset.board);if(index!==stroke.index||side!==stroke.side)stroke.dragged=true;paintStroke(index,side);}stroke.x=e.clientX;stroke.y=e.clientY;};
+const endStroke=e=>{if(!stroke||e.pointerId!==stroke.id)return;if(e.type==='pointerup'&&!stroke.dragged)lastStrokeTap={index:stroke.index,side:stroke.side,time:performance.now()};else lastStrokeTap=null;stroke=null;};
+boardsElement.onpointerup=endStroke;boardsElement.onpointercancel=endStroke;
 function linkedBlocked(boardIndex,actual){if(game.kind!=='double')return false;const other=game.boards[1-boardIndex],level=levelFor(boardIndex);return other.cats.some(cat=>Math.floor(cat/levelFor(1-boardIndex).n)===Math.floor(actual/level.n)&&cat%levelFor(1-boardIndex).n===actual%level.n);}
 function place(index,boardIndex){if(!game||game.finished)return;if(game.kind==='maze'){mazeTap(index);return;}const level=levelFor(boardIndex),state=game.boards[boardIndex],actual=inversePosition(index,level.n,...Object.values(boardTransform(state)));if(game.kind==='countdown'&&timeLeft()<=0){timeout();return;}if(state.cats.includes(actual)||state.wrong.includes(actual))return;const correct=level.solution.includes(actual)&&!linkedBlocked(boardIndex,actual);(correct?state.cats:state.wrong).push(actual);state.crosses=state.crosses.filter(value=>value!==actual);if(game.kind==='rotate'||game.kind==='chaos'&&game.chaosVariant==='rotate-fog')state.turns=(state.turns+1)%4;if(game.kind==='mirror'||game.kind==='chaos'&&game.chaosVariant==='mirror-fog')state.mirror=!state.mirror;if(game.kind==='countdown')game.remaining+=correct?4:-10;sound(correct?'cat':'wrong');setStatus(correct?(game.kind==='double'?'Goed! Hetzelfde vak op het andere bord is nu geblokkeerd.':'Goed! Een katje gevonden.'):'Dat vak is niet goed. Probeer verder.');if(game.boards.slice(0,game.kind==='double'?2:1).every((board,i)=>board.cats.length===levelFor(i).solution.length))win();else if(game.kind==='countdown'&&timeLeft()<=0)timeout();save();render();}
 function mazeTap(visible){const level=levelFor(0),actual=inversePosition(visible,level.n,0,false);if(game.mazeCats.includes(actual)){game.selected=actual;setStatus('Kies een vrij buurvak.');}else if(game.selected!==null){if(mazeNeighbors(game.selected,level.n,new Set(),game.mazeCats,new Set(game.maze.barriers)).includes(actual)){game.mazeCats[game.mazeCats.indexOf(game.selected)]=actual;game.selected=null;setStatus('Kat verschoven.');if(game.mazeCats.every((cell,i)=>cell===game.maze.target[i]))win();save();}else setStatus('Alleen één stap naar een vrij buurvak.');}render();}

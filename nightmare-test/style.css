@@ -16,6 +16,7 @@ body{overflow-x:hidden}
   grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr));
 }
 .cell { min-width: 0; min-height: 0; overflow: hidden; line-height: 1; }
+.placed-cat{width:86%;height:86%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #4a304a66)}
 .cell.fog.marked::after { content: none; }
 .cell.fog.marked { color: white; }
 .cell.fog.wrong { color: #ffb0b9; }
