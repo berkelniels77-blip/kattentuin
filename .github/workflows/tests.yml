@@ -1,4 +1,4 @@
-# Safety net: runs on every push and pull request. It only reads the repository;
+﻿# Safety net: runs on every push and pull request. It only reads the repository;
 # it never deploys, pushes or touches the leaderboard.
 name: Tests
 
@@ -14,8 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - name: Every level is provably UNIQUE and well formed
