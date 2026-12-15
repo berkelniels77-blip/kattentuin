@@ -2,6 +2,7 @@ import {activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,i
   recordWeekPuzzle,validateThemes,visit,weekStart} from './economy.mjs';
 import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
 import {speedProfile} from './world-ui.mjs';
+import {doomClock} from './pass-doom.mjs';
 
 const key='weekly.004';
 const $=id=>document.getElementById(id);
@@ -103,6 +104,8 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     $('theme-name').textContent=theme.name;
     $('theme-description').textContent=theme.description;
     $('theme-note').textContent=skin?'Level 40 · '+skin.name:'40 mijlpalen met XP uit Meowdoku';
+    pass.dataset.mood=theme.mood || '';
+    doomClock($('pass-doom-clock'),theme.mood==='doom' && pickedWeek===latest);
     const hero=$('pass-hero');
     for (const [name,color] of Object.entries(theme.colors)) hero.style.setProperty('--theme-'+name,color);
     const picture=$('theme-image');
@@ -130,15 +133,16 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
       const stage=index+1, prize=stageReward(week,stage);
       const status=stageClaimStatus(current,week,stage);
       const card=text('li','','pass-tile '+(status==='ready'?'available claim-ready':stage<=level?'cleared':'locked')+
-        (stage===stageCount?' finale':''));
+        (stage===stageCount?' finale':prize?.skin?' hero':''));
       const tile=text('button');
       tile.type='button';
       tile.dataset.stage=stage;
       tile.setAttribute('aria-label','Level '+stage+' · '+(status==='ready'?'Te claimen':status==='claimed'?'Geclaimd':stage<=level?'Vrijgespeeld':'Op slot'));
       const graphic=text('span',prize?.icon || '✦','tile-prize');
-      if (stage===stageCount && skin) {
+      const tileSkin=stage===stageCount ? skin : prize?.skin;
+      if (tileSkin) {
         const image=text('img');
-        image.src='./assets/'+skin.art;
+        image.src='./assets/'+tileSkin.art;
         image.alt='';
         graphic.replaceChildren(image);
       }
@@ -155,8 +159,9 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
       const prize=stageReward(week,stage), xp=requiredXp(stage);
       $('stage-title').textContent='Level '+stage+' · '+(stage===stageCount&&skin?skin.name:prize?.label || amount(xp)+' XP');
       const status=stageClaimStatus(current,week,stage);
-      $('stage-info').textContent=status==='claimed'?'Al in bezit':status==='ready'?'Vrijgespeeld · klaar om te claimen':
-        stage<=level?'Mijlpaal bereikt':pickedWeek!==latest?'Deze week is voorbij':amount(xp-week.xp)+' XP nodig ('+amount(xp)+' XP totaal)';
+      $('stage-info').textContent=(prize?.skin || (stage===stageCount && skin)?'Kattenskin · ':'')+
+        (status==='claimed'?'Al in bezit':status==='ready'?'Vrijgespeeld · klaar om te claimen':
+        stage<=level?'Mijlpaal bereikt':pickedWeek!==latest?'Deze week is voorbij':amount(xp-week.xp)+' XP nodig ('+amount(xp)+' XP totaal)');
       const claim=$('stage-claim'), weekId=pickedWeek;
       claim.hidden=status!=='ready';
       claim.onclick=async()=>{
@@ -203,7 +208,14 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     const prize=receipt.item?.label || receipt.skin?.name;
     const destination=receipt.skin?'Te kiezen in de Katjeswinkel':
       receipt.item?.type==='Accessoire'?'Te kiezen bij Uiterlijk':'Te vinden in het capibarahuis';
-    banner.replaceChildren(text('span',receipt.item?.icon || (receipt.skin?'👑':'✦'),'unlock-icon'),
+    const icon=text('span',receipt.item?.icon || (receipt.skin?'👑':'✦'),'unlock-icon');
+    if (receipt.skin?.art) {
+      const portrait=text('img');
+      portrait.src='./assets/'+receipt.skin.art;
+      portrait.alt='';
+      icon.replaceChildren(portrait);
+    }
+    banner.replaceChildren(icon,
       text('strong',prize?'Geclaimd · '+prize:'Level '+receipt.stage+' vrijgespeeld'));
     if (prize) {
       banner.append(text('small',destination));

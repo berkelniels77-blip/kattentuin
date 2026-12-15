@@ -37,6 +37,39 @@
         {"id":"puzzle3","event":"puzzle","target":3,"xp":45,"label":"Los 3 puzzels op"},
         {"id":"care2","event":"care","target":2,"xp":20,"label":"Verzorg je capibara 2 keer"}
       ]
+    },
+    {
+      "start": "2026-12-14",
+      "name": "Doemsdag",
+      "description": "Keizer Doemsnor wil met zijn ijzeren masker de tuin veroveren. Verzamel vier heldenkatten en versla hem op level 40.",
+      "note": "Ijzeren eindbaas op level 40.",
+      "mood": "doom",
+      "colors": {"accent":"#3f8f5f","background":"#dfe8dc","end":"#9fc2a8"},
+      "skin": {"id":"doemsnor","name":"Keizer Doemsnor","art":"skin-doemsnor.svg"},
+      "passItems": [
+        {"id":"doemsdagklok","stage":4,"label":"Doemsdagklok","icon":"🕰️","type":"Meubel","room":"living"},
+        {"id":"vonkpoot","stage":8,"label":"Vonkpoot","icon":"⚡","type":"Skin"},
+        {"id":"smaragdcape","stage":12,"label":"Smaragdcape","icon":"🧥","type":"Accessoire"},
+        {"id":"schildwacht","stage":16,"label":"Schildwacht","icon":"🛡️","type":"Skin"},
+        {"id":"noodvoorraad","stage":20,"label":"Noodvoorraadkist","icon":"🥫","type":"Meubel","room":"kitchen"},
+        {"id":"donderstaart","stage":24,"label":"Donderstaart","icon":"🌩️","type":"Skin"},
+        {"id":"meteorietbal","stage":28,"label":"Meteorietbal","icon":"☄️","type":"Speelgoed","room":"living"},
+        {"id":"spreukpoot","stage":32,"label":"Spreukpoot","icon":"🔮","type":"Skin"},
+        {"id":"portaalspiegel","stage":35,"label":"Portaalspiegel","icon":"🌀","type":"Meubel","room":"bedroom"},
+        {"id":"ijzeren-kroon","stage":38,"label":"IJzeren kroon","icon":"⚙️","type":"Accessoire"}
+      ],
+      "tiers":[
+        {"id":"spark","xp":20,"label":"Vonkenmuntjes","reward":{"coins":20}},
+        {"id":"shield","xp":60,"label":"Kroontje","reward":{"item":"crown"}},
+        {"id":"storm","xp":110,"label":"Stormmuntjes","reward":{"coins":55}},
+        {"id":"iron","xp":170,"label":"Bessenmix","reward":{"item":"berry"}}
+      ],
+      "quests":[
+        {"id":"resist5","event":"puzzle","target":5,"xp":45,"label":"Los 5 puzzels op voordat de klok slaat"},
+        {"id":"bunker3","event":"care","target":3,"xp":25,"label":"Breng je capibara 3 keer in veiligheid"},
+        {"id":"rollcall3","event":"daily","target":3,"xp":30,"label":"Meld je op 3 dagen bij het verzet"},
+        {"id":"fate2","event":"spin","target":2,"xp":30,"label":"Draai 2 dagen aan het rad van het lot"}
+      ]
     }
   ]
 }

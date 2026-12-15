@@ -49,15 +49,28 @@ export function themeFor(config, monday) {
   const exact = themes.find(theme=>theme.start===isoDay(monday));
   if (exact) return exact;
   const first = Date.parse(themes[0].start+'T00:00:00Z')/dayMs;
-  const index = ((Math.floor((monday-first)/7)%themes.length)+themes.length)%themes.length;
-  const {skin,passItems,...fallback}=themes[index];
+  // Weeks without a planned theme rotate through the plain themes only: a story pass with its own
+  // skins would make no sense without them.
+  const plain = themes.filter(theme=>!theme.skin && !theme.passItems);
+  const pool = plain.length ? plain : themes;
+  const index = ((Math.floor((monday-first)/7)%pool.length)+pool.length)%pool.length;
+  const {skin,passItems,...fallback}=pool[index];
   return {...fallback,start:isoDay(monday)};
+}
+// A theme planned after players already opened that week replaces the stored stand-in theme.
+// XP, quest progress and claims stay; a stand-in has no milestone prizes, so nothing can be lost.
+function upgradeTheme(week, config, id) {
+  const planned = config.themes.find(theme=>theme.start===id);
+  if (!planned || (!planned.skin && !planned.passItems) || week.theme.skin || week.theme.passItems) return;
+  if (Object.keys(week.track?.claimed || {}).length) return;
+  week.theme = planned;
 }
 export function activeWeek(state, config, day) {
   const monday = Math.max(state.latestWeek ?? -Infinity, weekStart(day));
   state.latestWeek = monday;
   const id = isoDay(monday);
   state.weeks[id] ||= {theme:themeFor(config,monday),xp:0,claims:{},questClaims:{},events:{}};
+  upgradeTheme(state.weeks[id], config, id);
   return state.weeks[id];
 }
 export function visit(state,day) {
@@ -174,10 +187,11 @@ export function validateThemes(config) {
       !theme.passItems.every(item=>safeId(item?.id) && safeInt(item.stage,39) &&
         typeof item.label==='string' && item.label.trim() && item.label.length<=45 &&
         typeof item.icon==='string' && item.icon.trim() && item.icon.length<=12 &&
-        (item.type==='Accessoire' || (['Speelgoed','Meubel'].includes(item.type) && ['living','kitchen','bath','bedroom'].includes(item.room)))) ||
+        (item.type==='Accessoire' || item.type==='Skin' || (['Speelgoed','Meubel'].includes(item.type) && ['living','kitchen','bath','bedroom'].includes(item.room)))) ||
       !unique(theme.passItems.map(item=>item.id)) || !unique(theme.passItems.map(item=>item.stage)))) {
       throw Error('Gebruik unieke item-ID’s en levels van 1 t/m 39. Kies een type en, voor meubels en speelgoed, een kamer.');
     }
+    if (theme.mood!==undefined && theme.mood!=='doom') throw Error('Onbekende passstijl.');
     if (theme.image && (typeof theme.image!=='string' || !/^(?:custom\/)?[a-z0-9-]+\.(webp|svg|png|jpg|jpeg)$/.test(theme.image))) throw Error('Gebruik een lokale afbeelding, bijvoorbeeld mascot.webp of custom/mijn-thema.webp.');
     if (!Array.isArray(theme.tiers) || !theme.tiers.length || theme.tiers.length>12 ||
       !theme.tiers.every((tier,i)=>safeId(tier?.id) && safeInt(tier.xp,10000) &&
@@ -191,7 +205,9 @@ export function validateThemes(config) {
       !unique(theme.quests.map(quest=>quest.id))) throw Error('Controleer de opdrachten, XP en unieke ID’s.');
   }
   if (!unique(themes.map(theme=>theme.start))) throw Error('Gebruik per thema een verschillende startdatum.');
-  if (!unique(themes.flatMap(theme=>theme.skin?[theme.skin.id]:[]))) throw Error('Gebruik voor elke weekskin een andere ID.');
+  const skinIds = themes.flatMap(theme=>[...(theme.skin?[theme.skin.id]:[]),
+    ...(theme.passItems || []).filter(item=>item.type==='Skin').map(item=>item.id)]);
+  if (!unique([...skinIds,'pompoenpoot'])) throw Error('Gebruik voor elke weekskin een andere ID.');
   return {themes:[...themes].sort((a,b)=>a.start.localeCompare(b.start))};
 }
 

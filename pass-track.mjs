@@ -22,7 +22,9 @@ export function trackSkin(week) {
 export const stageReward=(week,stage)=>week.track?.prizes?.[stage] || itemForStage(week,stage);
 
 export function stagePrize(week,stage) {
-  return stage===stageCount ? {skin:trackSkin(week)} : {item:stageReward(week,stage)};
+  if (stage===stageCount) return {skin:trackSkin(week)};
+  const item=stageReward(week,stage);
+  return item?.skin ? {skin:item.skin} : {item};
 }
 
 export function stageClaimStatus(state,week,stage) {
@@ -44,7 +46,7 @@ export function claimMilestone(state,week,stage) {
   }
   if (skin) {
     (state.passSkins ||= {})[skin.id]=skin;
-    track.skin=skin;
+    if (stage===stageCount) track.skin=skin;
   }
   return {stage,item,skin};
 }

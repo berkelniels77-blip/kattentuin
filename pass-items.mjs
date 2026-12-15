@@ -32,5 +32,10 @@ export function itemForStage(week,stage) {
     ? passItems.find(item=>item.stage===stage)
     : rows?.[index] && Object.fromEntries(['id','label','icon','type','room'].map((key,i)=>[key,rows[index][i]]));
   if (!definition) return null;
+  // A cat skin along the track: it goes to the Katjeswinkel, not into the capybara house.
+  if (definition.type==='Skin') {
+    return {...definition,id:'pass-'+start+'-'+definition.id,week:start,
+      skin:{id:definition.id,name:definition.label,art:'skin-'+definition.id+'.svg'}};
+  }
   return {...definition,id:'pass-'+start+'-'+definition.id,week:start};
 }
