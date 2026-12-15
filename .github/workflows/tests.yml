@@ -1,4 +1,4 @@
-﻿# Safety net: runs on every push and pull request. It only reads the repository;
+# Safety net: runs on every push and pull request. It only reads the repository;
 # it never deploys, pushes or touches the leaderboard.
 name: Tests
 
