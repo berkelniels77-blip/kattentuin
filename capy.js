@@ -116,15 +116,6 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
     clearTimeout(reactionTimer);
     reactionTimer = setTimeout(() => { reaction = ''; render(); }, 2300);
   }
-  function button(label, fn, disabled = false) {
-    const el = document.createElement('button');
-    el.type = 'button';
-    el.className = 'capy-button';
-    el.textContent = label;
-    el.disabled = disabled;
-    el.onclick = fn;
-    return el;
-  }
   function portrait(pet) {
     const portrait = $('capy-pet');
     portrait.dataset.coat = pet.color;
@@ -142,7 +133,10 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
     $('capy-options').hidden = !pet;
     $('capy-shop').disabled = view === 'shop';
     $('capy-title').textContent = pet?.name || 'Het capibarahuis';
-    if (!pet) return;
+    if (!pet) {
+      $('capy-mood').textContent = 'Nieuw huisgenootje';
+      return;
+    }
     if (view === 'shop') {
       house.shop(items.filter(item=>!item.wheel),pet.stock,coins(),buy);
       return;
@@ -156,38 +150,38 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
     $('capy-message').textContent = reaction || (Date.now() < pet.sleepUntil ? 'Even lekker slapen…' :
       pet.needs.food < 35 ? 'Tijd voor een hapje.' : pet.needs.water < 35 ? 'Een slokje zou fijn zijn.' :
       pet.needs.clean < 35 ? 'Zullen we in bad?' : pet.needs.joy < 35 ? 'Zullen we samen spelen?' : 'Gezellig dat je er bent!');
-    house.stats(pet,needs);
-    $('capy-rooms').replaceChildren(...Object.entries(rooms).map(([id, info]) => {
-      const el = button(info.icon + ' ' + info.label, () => mutate(pet => { pet.room = id; }));
-      el.setAttribute('aria-pressed', pet.room === id);
-      return el;
-    }));
+    const [lowKey, lowValue] = house.stats(pet,needs);
+    $('capy-mood').textContent = Date.now() < pet.sleepUntil ? 'Slaapt' : lowValue >= 70 ? 'Stralend blij' :
+      lowValue >= 35 ? 'Tevreden' : ({food:'Heeft honger', water:'Heeft dorst', clean:'Wil in bad', joy:'Verveelt zich'})[lowKey];
+    $('capy-rooms').replaceChildren(...Object.entries(rooms).map(([id, info]) =>
+      house.roomTab(id, info.label, pet.room === id, () => mutate(pet => { pet.room = id; }))));
     const stocked = items.filter(item => item.room === pet.room && item.effect && pet.stock[item.id]);
     const controls = room.actions.map(id => {
       const readyAt = (pet.lastCare?.[id] || 0) + (carePause[id] || 0);
       const waiting = readyAt > Date.now();
       const minutes = Math.ceil((readyAt - Date.now()) / 60000);
-      return button(actions[id][0] + ' ' + actions[id][1] + (waiting ? ' · ' + minutes + ' min' : ''), () => care(id), waiting);
+      return house.tile({icon:id, fallback:actions[id][0], label:actions[id][1], kind:'action',
+        detail:waiting ? 'over ' + minutes + ' min' : id === 'sleep' ? '8 uur rust' : '+' + actions[id][3] + ' blijheid',
+        disabled:waiting, onClick:() => care(id)});
     });
-    if (pet.room === 'kitchen' && !stocked.some(item => item.type === 'Eten')) {
-      controls.unshift(button('🛒 Eten kopen', () => openShop('food')));
-    }
+    const shortcut = (label, category) => house.tile({icon:'basket', label, detail:'naar de winkel', kind:'buy', onClick:() => openShop(category)});
+    if (pet.room === 'kitchen' && !stocked.some(item => item.type === 'Eten')) controls.unshift(shortcut('Eten kopen', 'food'));
     const quantity = type => stocked.filter(item => item.type === type).reduce((sum, item) => sum + pet.stock[item.id], 0);
     $('capy-pantry').hidden = !['kitchen','bath'].includes(pet.room);
     if (pet.room === 'kitchen') {
       const meals = quantity('Eten');
       const drinks = quantity('Drinken');
-      if (!drinks) controls.push(button('💧 Drinken kopen', () => openShop('drinks')));
+      if (!drinks) controls.push(shortcut('Drinken kopen', 'drinks'));
       $('capy-pantry').textContent = 'Voorraad · ' + meals + ' eten · ' + drinks + ' drinken';
     } else if (pet.room === 'bath') {
       const soap = quantity('Verzorging');
-      if (!soap) controls.push(button('🧼 Zeep kopen', () => openShop('care')));
+      if (!soap) controls.push(shortcut('Zeep kopen', 'care'));
       $('capy-pantry').textContent = 'Voorraad · ' + soap + ' wasbeurten';
     }
     $('capy-actions').replaceChildren(...controls, ...stocked.map(item =>
-      button(item.icon + ' ' + (item.type === 'Eten' ? 'Voer ' + item.label.toLowerCase() : item.label) + ' · ' + pet.stock[item.id],
-        () => use(item))));
-
+      house.tile({icon:item.id, fallback:item.icon, label:item.label, count:pet.stock[item.id],
+        detail:({food:'honger', water:'dorst', clean:'hygiëne'})[item.effect] + ' +' + item.gain,
+        onClick:control => use(item, control)})));
   }
   function mutate(change, message, kind) {
     return transact(() => {
@@ -217,9 +211,10 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
       pet.needs[need] = Math.min(100, pet.needs[need] + gain + (id === 'play' && allItems().some(item => item.type === 'Speelgoed' && item.room === 'living' && pet.stock[item.id]) ? 8 : 0));
     }, actions[id][4], id);
   }
-  function use(item) {
+  function use(item, control) {
     return mutate(pet => {
       if (!pet.stock[item.id]) return false;
+      house.toss(control, item);
       pet.stock[item.id]--;
       pet.sleepUntil = 0;
       pet.needs[item.effect] = Math.min(100, pet.needs[item.effect] + item.gain);
@@ -298,6 +293,7 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
     if (dialog.open) render();
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) updateSleep(); });
+  // Needs drift and the light changes with the time of day, so refresh an open room every minute.
+  setInterval(() => { if (dialog.open && view === 'room' && !document.hidden) render(); }, 60000);
   return updateSleep;
-  setInterval(() => { if (dialog.open && view === 'room') render(); }, 60000);
 }
