@@ -82,9 +82,6 @@
   .game .lives { margin: 8px auto 6px; }
   .game .rule-strip { margin-bottom: 7px; }
   .game .rule-strip li { padding-block: 6px; }
-  .game .board {
-    width: min(100%, max(200px, calc(100dvh - 280px - env(safe-area-inset-top) - env(safe-area-inset-bottom))));
-  }
   .game .feedback { min-height: 0; padding-block: 8px; }
   .game-actions .big { min-height: 46px; }
   .game .speed-award { margin-top: 7px; padding-block: 5px; }
@@ -242,11 +239,6 @@
   #capy-dialog[open],.capy-house .capy-pet.reacting { animation:none; }
 }
 
-@media (max-width: 600px) {
-  .game:has(#next:not([hidden]), #retry:not([hidden]), #done:not([hidden])) .board {
-    width: min(100%, max(170px, calc(100dvh - 344px - env(safe-area-inset-top) - env(safe-area-inset-bottom))));
-  }
-}
 
 #capy-dialog { background:#f7efe5; color:#523746; }
 .capy-house { gap:5px; }

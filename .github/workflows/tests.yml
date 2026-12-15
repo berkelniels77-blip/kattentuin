@@ -1,0 +1,28 @@
+# Safety net: runs on every push and pull request. It only reads the repository;
+# it never deploys, pushes or touches the leaderboard.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Every level is provably UNIQUE and well formed
+        run: node tools/audit-levels.mjs
+      - name: Android colors stay off iPhone and iPad
+        run: node tools/test-android-colors.mjs
+      - name: Leaderboard sync and score store (local SQLite, no network)
+        run: node tools/test-d1-optimization.mjs
+      - name: JSON catalogs parse
+        run: node -e "for (const f of ['campaign.json','levels.json','world-catalog.json','themes.json','manifest.webmanifest']) JSON.parse(require('fs').readFileSync(f,'utf8'))"

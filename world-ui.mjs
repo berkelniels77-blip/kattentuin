@@ -122,6 +122,7 @@ export function showClues(level,cells,marks,attempts) {
       const tag=clue.kind==='number'?String(clue.count):clue.label;
       cell.dataset.clue=[cell.dataset.clue,tag].filter(Boolean).join(' ');
       if (clue.kind==='forbidden') cell.classList.add('puzzle-forbidden');
+      if (clue.kind==='number') cell.classList.add('puzzle-number');
     }
     const line=document.createElement('span');
     const count=['forbidden','link'].includes(clue.kind)?'':' = '+clue.count;

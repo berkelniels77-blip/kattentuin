@@ -1,5 +1,5 @@
 export const mechanics = {
-  forbidden: {icon:'×', label:'Verboden vakjes', description:'In een vakje met een rood kruis mag geen kat staan.'},
+  forbidden: {icon:'×', label:'Verboden vakjes', description:'In een gearceerd vakje met een rood kruisje mag geen kat staan.'},
   diagonal: {icon:'╱', label:'Diagonale regel', description:'De vakjes met dezelfde diagonaalmarkering bevatten samen precies het aangegeven aantal katten.'},
   number: {icon:'#', label:'Getalaanwijzing', description:'Het getal telt katten in de maximaal acht omliggende vakjes. Het middelste vakje telt niet mee.'},
   link: {icon:'↔', label:'Gekoppelde vakjes', description:'Van de twee vakjes met hetzelfde linkteken bevat precies één vakje een kat.'},

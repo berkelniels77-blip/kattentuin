@@ -54,8 +54,10 @@ function nextLevel() {
 const levelKey = item => (item.campaign ? 'campaign.005.' : item.world && !item.legacy ? 'world.004.' : 'level.') + item.id;
 function nextPuzzle() { return nextLevel(); }
 function speedMeter() {
+  if (document.hidden) return;
   const meter=byId('puzzle-speed');
-  meter.hidden=!level || byId('game').hidden || !!replay(level,attempts)?.won || !replay(level,attempts)?.lives;
+  const state=level && !byId('game').hidden ? replay(level,attempts) : null;
+  meter.hidden=!state || state.won || !state.lives;
   if (meter.hidden) return;
   const profile=worldUi.speedProfile(level);
   const elapsed=playedTime(), end=speedWindow(profile).end*1000;
@@ -63,8 +65,10 @@ function speedMeter() {
   const progress=byId('puzzle-speed-progress');
   progress.max=end;
   progress.value=left;
-  progress.dataset.points=bonus;
-  byId('puzzle-speed-label').textContent=bonus?'⚡ '+Math.ceil(left/1000)+' s · +'+bonus+' punten':'Speedbonus verlopen';
+  if (progress.dataset.points!==String(bonus)) progress.dataset.points=bonus;
+  const label=bonus?'⚡ '+Math.ceil(left/1000)+' s · +'+bonus:'Speedbonus voorbij';
+  const text=byId('puzzle-speed-label');
+  if (text.textContent!==label) text.textContent=label;
 }
 function transact(change) {
   return navigator.locks ? navigator.locks.request(prefix + 'shop', change) : change();
@@ -108,6 +112,18 @@ function write(key, value) {
   try { localStorage.setItem(prefix + key, JSON.stringify(value)); return true; }
   catch { byId('storage').hidden = false; return false; }
 }
+// Names (without prefix) of everything this game has stored. Scanning the stored keys once is much
+// cheaper than parsing a save for each of the 1,800 catalog levels, most of which were never played.
+function savedKeys() {
+  const keys = new Set();
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(prefix)) keys.add(key.slice(prefix.length));
+    }
+  } catch {}
+  return keys;
+}
 function image(file, directory = './assets/') {
   const img = document.createElement('img');
   img.src = directory + file;
@@ -134,8 +150,12 @@ function showHome(moveFocus = true) {
   play.disabled = !next;
   play.onclick = () => { if (next) openLevel(next); };
   worldUi.homeWorld(next || levels.at(-1));
+  // Share of the current world (50 levels) that is already behind the player.
+  byId('home-world-meter').style.setProperty('--done', next ? ((next.id - 1) % 50) / 50 : 1);
   byId('home-score').textContent = scoreText(score());
-  const bonus = [...levels.filter(item=>item.campaign),...classicLevels,...worldLevels].reduce((total, item) => total + (read(levelKey(item), {}).speedBonus || 0), 0);
+  const saved = savedKeys();
+  const bonus = [...levels.filter(item=>item.campaign),...classicLevels,...worldLevels].reduce((total, item) =>
+    saved.has(levelKey(item)) ? total + (read(levelKey(item), {}).speedBonus || 0) : total, 0);
   byId('home-speed').hidden = !bonus;
   byId('home-speed').textContent = '⚡ ' + scoreText(bonus) + ' snelheidspunten';
   refreshWallet();
@@ -179,6 +199,13 @@ function openLevel(next, reset = false) {
     cell.dataset.index = index;
     cell.onclick = event => { if (event.detail === 0) cross(index); };
     cell.onkeydown = event => keyCell(event, index);
+    // Outline every colored area: mark sides that face another area (r*) or the board edge (e*).
+    const n = level.n, row = Math.floor(index / n), col = index % n;
+    for (const [side, other, edge] of [['t', index - n, row === 0], ['r', index + 1, col === n - 1],
+      ['b', index + n, row === n - 1], ['l', index - 1, col === 0]]) {
+      if (edge) cell.classList.add('e' + side);
+      else if (level.regions[other] !== region) cell.classList.add('r' + side);
+    }
     return cell;
   });
   regionIcons = Array.from({length:level.n}, (_, index) => {
@@ -477,7 +504,10 @@ function inventory() {
 }
 function selectedSkin() { return inventory().selected; }
 function coins(wardrobe = inventory()) {
+  const stored = savedKeys();
   const earned = [...levels.filter(item=>item.campaign),...classicLevels,...worldLevels].reduce((total, item) => {
+    // Without a level save or a classic best score this level cannot have earned coins.
+    if (!stored.has(levelKey(item)) && (item.world || !stored.has('best.' + item.id))) return total;
     const saved = read(levelKey(item), {});
     if (!saved.completed && (item.world || !runScore(item,read('best.'+item.id,null)))) return total;
     return total + (saved.coinReward ?? 10);
@@ -541,7 +571,7 @@ async function chooseSkin(skin) {
 }
 function applyTheme(dark) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#231d27' : '#f7f1e9';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#1d1822' : '#f6efe4';
   byId('theme-toggle').setAttribute('aria-pressed', dark);
   byId('theme-toggle').textContent = dark ? '☀' : '☾';
 }
@@ -552,7 +582,7 @@ byId('theme-toggle').onclick = () => {
   write('dark-mode', dark);
 };
 
-byId('shop-open').onclick = () => {
+byId('shop-open').onclick = byId('wallet-open').onclick = () => {
   byId('shop-status').textContent = '';
   renderShop();
   byId('shop-dialog').showModal();
@@ -575,7 +605,7 @@ const updateSleep = initCapybara({read, write, coins, refreshWallet, transact, f
 const visitWheel = initWheel({read, write, transact, refreshWallet, chooseSkin, selectedSkin, feedback, onSpin:weekly.spin});
 const news = byId('news-dialog');
 byId('news-open').onclick = () => news.showModal();
-news.addEventListener('close', () => write('seen-news-0044', true));
+news.addEventListener('close', () => write('seen-news-0050', true));
 
 const rankingUrl = location.origin === 'https://berkelniels77-blip.github.io'
   ? 'https://kattentuin-klassement.kattentuin-berkelniels77.workers.dev/api/leaderboard'
@@ -716,11 +746,17 @@ async function setupUpdates() {
 
 
 try {
-  const [classic,worlds,campaign]=await Promise.all(['./levels.json','./world-catalog.json','./campaign.json'].map(async path=>{
+  const catalog=async path=>{
     const response=await fetch(path);
     if (!response.ok) throw Error('Puzzels ontbreken');
     return response.json();
-  }));
+  };
+  // The retired world tour only matters for coins earned there (saves named world.004.*).
+  // Players who never played it skip downloading and parsing that catalog.
+  const playedWorldTour=[...savedKeys()].some(key=>key.startsWith('world.004.'));
+  const [classic,worlds,campaign]=await Promise.all([
+    catalog('./levels.json'), playedWorldTour ? catalog('./world-catalog.json') : {puzzles:[]}, catalog('./campaign.json')
+  ]);
   classicLevels = classic;
   levels = campaign.puzzles.map(item=>({...item,campaign:true}));
   worldLevels=worlds.puzzles;
@@ -753,7 +789,7 @@ try {
   }
   byId('play').disabled = false;
   showHome(false);
-  if (!read('seen-news-0044', false)) news.showModal();
+  if (!read('seen-news-0050', false)) news.showModal();
   updateSleep();
   visitWheel();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));

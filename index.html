@@ -3,23 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f7f1e9">
+  <meta name="theme-color" content="#f6efe4">
   <meta name="description" content="Een kattenpuzzel met 600 levels.">
   <title>Kattentuin</title>
 
   <script>
     // Android browsers can recolor installed sites. Keep this marker off Apple devices.
     if (/\bAndroid\b/i.test(navigator.userAgent)) document.documentElement.dataset.platform = 'android';
+    // Apply the saved theme before the first paint, so dark mode never flashes light.
+    try { if (JSON.parse(localStorage.getItem('kattentuin.v1.' + location.pathname.replace(/[^/]*$/, '') + '.dark-mode'))) document.documentElement.dataset.theme = 'dark'; } catch {}
   </script>
 
   <link rel="icon" href="./assets/cat.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="modulepreload" href="./app.js">
+  <link rel="preload" href="./campaign.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./expansion.css">
-  <script type="module" src="./app.js"></script>
-<link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./release.css">
-<link rel="stylesheet" href="./capy-house.css">
+  <link rel="stylesheet" href="./capy-house.css">
+  <link rel="stylesheet" href="./design.css">
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
   <div id="celebration" aria-hidden="true"></div>
@@ -33,25 +38,48 @@
     <section id="home" class="home" aria-labelledby="brand">
       <header class="home-bar">
         <button id="ranking-open" class="round trophy" aria-label="Klassement"><img src="./assets/trophy-fill.svg" alt=""></button>
-        <div class="score-pill"><img src="./assets/star-fill.svg" alt=""><strong id="home-score" aria-label="Score">0</strong></div>
+        <div class="home-stats">
+          <div class="score-pill"><img src="./assets/star-fill.svg" alt=""><strong id="home-score" aria-label="Score">0</strong></div>
+          <button id="wallet-open" class="score-pill wallet" type="button" aria-label="Muntjes, open de Katjeswinkel"><img src="./assets/coin.svg" alt=""><strong id="home-coins">0</strong></button>
+        </div>
         <button id="theme-toggle" class="round theme-icon" type="button" aria-label="Donkere modus" aria-pressed="false">☾</button>
         <button id="home-help" class="round" aria-label="Instellingen en spelregels"><img src="./assets/gear-fill.svg" alt=""></button>
       </header>
       <div class="cover">
         <h1 id="brand">Katten<span>tuin</span></h1>
-        <img class="mascot" src="./assets/mascot-home.webp" alt="">
+        <img class="mascot" src="./assets/mascot-home.webp" alt="" width="320" height="320" fetchpriority="high">
       </div>
       <div class="home-actions">
-        <button id="play" class="big orange" disabled>Laden…</button>
-        <p id="home-world" class="world-caption"></p>
-        <button id="capy-open" class="big violet" type="button">🛖 Capibarahuis</button>
-        <a class="big nightmare-entry" href="./nightmare-test/?live=1">🌙 Daily Nightmare</a>
-        <div class="home-links">
-          <button id="pass-open" class="news-link" type="button" aria-haspopup="dialog">🎁 Game Pass</button>
-          <button id="wheel-open" class="news-link" type="button">🎡 Prijzenrad</button>
-          <button id="news-open" class="news-link" type="button">Wat is er nieuw?</button>
+        <div class="play-card">
+          <button id="play" class="big orange" disabled>Laden…</button>
+          <div class="world-line">
+            <p id="home-world" class="world-caption"></p>
+            <span class="world-meter" aria-hidden="true"><i id="home-world-meter"></i></span>
+          </div>
         </div>
-        <button id="shop-open" class="shop-open"><img src="./assets/coin.svg" alt=""><span id="home-coins">0</span> <span>Katjeswinkel</span></button>
+        <a class="nightmare-entry" href="./nightmare-test/?live=1">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.6A7.6 7.6 0 0 1 9.4 5a7.6 7.6 0 1 0 9.6 9.6Z"/><path d="M17 3.5v3M15.5 5h3"/></svg>
+          <span><strong>Daily Nightmare</strong><small>Draai het nachtrad voor een uitdaging</small></span>
+        </a>
+        <nav class="home-tiles" aria-label="Meer in Kattentuin">
+          <button id="capy-open" class="tile tile-capy" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.3v-5.5H9.3V20H5a1 1 0 0 1-1-1Z"/></svg>
+            <strong>Capibarahuis</strong><small>Verzorg je huisgenoot</small>
+          </button>
+          <button id="shop-open" class="tile tile-shop" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1.1 11.5H6.6Z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg>
+            <strong>Katjeswinkel</strong><small>Skins voor je katten</small>
+          </button>
+          <button id="pass-open" class="tile tile-pass" type="button" aria-haspopup="dialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9.5" width="16" height="10.5" rx="1.6"/><path d="M4 13.5h16M12 9.5V20M12 9.5C10.4 5.6 6.6 6.4 7.6 9.5M12 9.5c1.6-3.9 5.4-3.1 4.4 0"/></svg>
+            <strong>Game Pass</strong><small>Beloningen van de week</small>
+          </button>
+          <button id="wheel-open" class="tile tile-wheel" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"/><circle cx="12" cy="12" r="1.8"/></svg>
+            <strong>Prijzenrad</strong><small>Elke dag één gratis draai</small>
+          </button>
+        </nav>
+        <button id="news-open" class="news-link" type="button">Wat is er nieuw?</button>
       </div>
       <p id="home-speed" class="speed-award" hidden></p>
       <p id="load-error" role="alert" hidden>De puzzels konden niet worden geladen. Vernieuw de pagina om het opnieuw te proberen.</p>
@@ -59,13 +87,21 @@
     <section id="game" class="game" aria-labelledby="game-title" hidden>
       <header class="game-bar">
         <button id="back" class="round" aria-label="Terug naar menu"><img src="./assets/arrow-left.svg" alt=""></button>
-        <div class="stat" id="game-title">Level <strong id="level-number"></strong></div>
-        <div class="stat">Score <strong id="game-score">0</strong></div>
+        <div class="game-title">
+          <h2 id="game-title">Level <strong id="level-number"></strong></h2>
+          <p id="world-badge" hidden></p>
+        </div>
         <button id="game-help" class="round" aria-label="Instellingen en spelregels"><img src="./assets/gear-fill.svg" alt=""></button>
       </header>
-      <p id="world-badge" hidden></p>
-      <div id="lives" class="lives" role="img" aria-label="3 van 3 levens">
-        <img src="./assets/fish.png" alt=""><img src="./assets/fish.png" alt=""><img src="./assets/fish.png" alt="">
+      <div class="status-row">
+        <div id="lives" class="lives" role="img" aria-label="3 van 3 levens">
+          <img src="./assets/fish.png" alt=""><img src="./assets/fish.png" alt=""><img src="./assets/fish.png" alt="">
+        </div>
+        <div id="puzzle-speed" hidden>
+          <span id="puzzle-speed-label"></span>
+          <progress id="puzzle-speed-progress" aria-label="Resterende tijd voor speedbonus"></progress>
+        </div>
+        <div class="stat game-score"><img src="./assets/star-fill.svg" alt=""><span class="sr-only">Score</span><strong id="game-score">0</strong></div>
       </div>
       <ul class="rule-strip" aria-label="Spelregels">
         <li><img src="./assets/palette-fill.svg" alt="">1 kat per kleur</li>
@@ -73,17 +109,15 @@
         <li><img src="./assets/arrows-angle-expand.svg" alt="">Katten raken elkaar niet</li>
       </ul>
       <div class="puzzle">
-        <div id="region-strip" class="region-strip" aria-hidden="true"></div>
-        <div id="board" class="board" role="group" aria-label="Puzzelbord"></div>
+        <div class="puzzle-fit">
+          <div id="region-strip" class="region-strip" aria-hidden="true"></div>
+          <div id="board" class="board" role="group" aria-label="Puzzelbord"></div>
+          <p id="feedback" class="feedback" role="status"></p>
+        </div>
       </div>
       <section id="puzzle-rules" hidden></section>
       <button id="rule-explain" class="rule-explain" type="button" hidden>ⓘ Lees de speciale regels</button>
-      <div id="puzzle-speed" hidden>
-        <span id="puzzle-speed-label"></span>
-        <progress id="puzzle-speed-progress" aria-label="Resterende tijd voor speedbonus"></progress>
-      </div>
       <p id="speed-award" class="speed-award" role="status" hidden></p>
-      <p id="feedback" class="feedback" role="status"></p>
       <div class="game-actions">
         <button id="next" class="big orange" hidden>Volgend level</button>
         <button id="retry" class="big violet" hidden>Opnieuw proberen</button>
@@ -92,11 +126,18 @@
     </section>
   </main>
   <dialog id="news-dialog" class="news-dialog" aria-labelledby="news-title">
-    <div class="news-hero"><span>VERSIE 0.04.4</span><h2 id="news-title">Katten Tuin – Update 0.04.4</h2><p>Daily Nightmare is toegevoegd.</p></div>
+    <div class="news-hero"><span>VERSIE 0.05</span><h2 id="news-title">Katten Tuin – Update 0.05</h2><p>Een frisse tuin: nieuw uiterlijk en sneller.</p></div>
     <ul class="patch-list">
+      <li><strong>Duidelijkere borden</strong> Elk kleurgebied heeft nu een eigen omlijning, zodat je in één oogopslag ziet waar een gebied begint en eindigt. Verboden vakjes zijn gearceerd.</li>
+      <li><strong>Nieuw startscherm</strong> Alles staat overzichtelijk bij elkaar, met je muntjes bovenin en een balk die laat zien hoe ver je in je wereld bent.</li>
+      <li><strong>Rustiger speelscherm</strong> Levens, score en speedbonus staan in één rij. Het bord past zich aan je scherm aan, ook op kleine iPhones.</li>
+      <li><strong>Sneller laden</strong> De levels zijn ruim de helft kleiner geworden. Je voortgang, scores, muntjes en aankopen blijven precies zoals ze waren.</li>
+    </ul>
+    <details class="news-history"><summary>Patchnotes van 0.04.4</summary><ul class="patch-list">
       <li><strong>Daily Nightmare</strong> Draai elke dag voor een speciale puzzelmodus. Bij de eerste winst ontvang je twee Game Pass-niveaus.</li>
       <li><strong>Speciale regels</strong> Lees de regels opnieuw via de knop onder het bord. Speciale zones gebruiken figuurtjes zoals &lt;3 en &lt;&gt;.</li>
     </ul>
+    </details>
     <details class="news-history"><summary>Patchnotes van 0.04.3</summary><ul class="patch-list">
       <li><strong>Veel zuiniger klassement</strong> Alleen nieuwe of verbeterde scores en echt gewijzigde voortgang worden nog gesynchroniseerd. Je bestaande scores, levels en muntjes blijven bewaard.</li>
       <li><strong>Juiste kleuren op Android</strong> Android kan de game niet meer onbedoeld donkerder maken en krijgt betrouwbare sRGB-kleuren voor werelden en puzzelvakjes. De kleuren op iPhone en iPad zijn niet aangepast.</li>
@@ -155,7 +196,7 @@
       <div class="capy-welcome">Een huisje voor jouw capibara</div>
       <p>Kies een naam en geef je huisgenootje een eigen look.</p>
       <div class="capy-preview-stage" aria-hidden="true"><span id="capy-preview" class="capy-avatar">
-        <img class="capy-portrait" src="./capy-portrait.webp" alt="">
+        <img class="capy-portrait" src="./capy-portrait.webp" alt="" loading="lazy" decoding="async">
         <span class="capy-markings"></span>
         <span id="capy-preview-accessory" class="capy-worn"></span>
       </span></div>
@@ -174,7 +215,7 @@
         <div id="capy-decor" aria-hidden="true"></div>
         <button id="capy-pet" class="capy-pet" type="button" aria-label="Aai je capibara">
           <span id="capy-avatar" class="capy-avatar">
-            <img class="capy-portrait" src="./capy-portrait.webp" alt="">
+            <img class="capy-portrait" src="./capy-portrait.webp" alt="" loading="lazy" decoding="async">
             <span class="capy-markings" aria-hidden="true"></span>
             <svg class="capy-blink" viewBox="0 0 600 600" aria-hidden="true">
               <path d="M276 153q9-31 31-29 17 3 17 27-23 21-48 2Zm138-61q7-8 17 4l11 13q-17 4-28-17Z"/>
