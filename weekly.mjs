@@ -1,5 +1,5 @@
 import {activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,isoDay,itemLabels,nextMidnight,
-  recordWeekPuzzle,validateThemes,visit,weekStart} from './economy.mjs';
+  recordWeekPuzzle,takeBonusXp,validateThemes,visit,weekStart} from './economy.mjs';
 import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
 import {speedProfile} from './world-ui.mjs';
 import {doomClock} from './pass-doom.mjs';
@@ -34,6 +34,9 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     }
     visit(current,day);
     const active=activeWeek(current,config,day);
+    // Pass XP from the Kattenhoeve (test mode). Only reads the farm save; never writes it.
+    const farm=read('farm.001',null);
+    takeBonusXp(current,active,'farm',farm?.id,farm?.pass?.total,day);
     const spinDay=read('wheel',{}).spinDay;
     const spinWeek=Number.isInteger(spinDay) && spinDay<=day ? current.weeks[isoDay(weekStart(spinDay))] : null;
     if (spinWeek) {

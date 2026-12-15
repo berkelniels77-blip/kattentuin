@@ -26,5 +26,7 @@ jobs:
         run: node tools/test-d1-optimization.mjs
       - name: Game Pass themes, week upgrade and skins along the track
         run: node tools/test-pass.mjs
+      - name: Kattenhoeve farm rules and the Game Pass bridge
+        run: node tools/test-farm.mjs
       - name: JSON catalogs parse
         run: node -e "for (const f of ['campaign.json','levels.json','world-catalog.json','themes.json','manifest.webmanifest']) JSON.parse(require('fs').readFileSync(f,'utf8'))"

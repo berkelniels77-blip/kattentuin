@@ -156,6 +156,23 @@ export function claimQuest(week,id) {
   week.xp += quest.xp;
   return quest;
 }
+// Pass XP earned in a side game (the Kattenhoeve). The side game only counts its own total; this reads
+// that total and moves the new part into the active week, at most `cap` XP per Dutch day. XP above the
+// cap is dropped, not saved up. A new side-game save (another id) starts its own count.
+export function takeBonusXp(state,week,source,saveId,total,day,cap=20) {
+  if (typeof saveId!=='string' || !saveId || !Number.isInteger(total) || total<=0 || !week) return 0;
+  const previous=state.bonusXp?.[source];
+  const taken=previous?.id===saveId ? previous.taken : 0;
+  if (total<=taken) return 0;
+  // The daily cap belongs to the day, not to the save: starting a new farm does not reset it.
+  const ledger={id:saveId,taken,day,today:previous?.day===day ? previous.today : 0};
+  (state.bonusXp ||= {})[source]=ledger;
+  const amount=Math.max(0,Math.min(total-taken,cap-ledger.today));
+  ledger.taken=total;
+  ledger.today+=amount;
+  week.xp+=amount;
+  return amount;
+}
 export function recordPuzzle(state,config,day,id,lives,bonus,xp) {
   if (state.solved[id]) return null;
   const coins = 6+2*lives;

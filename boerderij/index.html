@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6efe4">
+  <title>Kattenhoeve · Katten Tuin</title>
+  <script>
+    // Same dark-mode setting as Katten Tuin, applied before the first paint.
+    try { if (JSON.parse(localStorage.getItem('kattentuin.v1.' + location.pathname.replace(/[^/]*$/, '').replace(/boerderij\/$/, '') + '.dark-mode'))) document.documentElement.dataset.theme = 'dark'; } catch {}
+  </script>
+  <link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icon-180.png">
+  <link rel="stylesheet" href="./farm.css">
+  <script type="module" src="./farm.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="../" aria-label="Terug naar Katten Tuin">←</a>
+    <div class="title"><small>Katten Tuin</small><h1>Kattenhoeve</h1></div>
+    <button id="level" class="chip level" type="button"><span>Lv <b id="level-num">1</b></span><span class="xpbar"><i id="xp-fill"></i></span></button>
+  </header>
+  <div class="stats">
+    <span class="chip"><span class="ico" data-icon="coin"></span><b id="coins">0</b><span class="sr-only">hoevemunten</span></span>
+    <button id="barn-chip" class="chip" type="button" aria-label="Schuur"><span class="ico" data-icon="barn"></span><b id="barn-fill">0/50</b></button>
+    <span class="chip" title="Game Pass-XP vandaag"><span class="ico" data-icon="pass"></span><b id="pass-today">0/20</b><span class="sr-only">Game Pass-XP vandaag</span></span>
+  </div>
+  <aside class="test-strip"><strong>Testversie</strong><span id="clock-shift"></span><button id="skip" type="button">+5 min</button></aside>
+
+  <main>
+    <section id="tab-akkers" class="tab">
+      <div class="tab-head"><h2>Akkers</h2><div class="tab-actions"><button id="harvest-all" class="primary small" type="button" hidden>Alles oogsten</button><button id="plant-all" class="ghost small" type="button" hidden>Alles zaaien</button></div></div>
+      <div id="plots" class="plots"></div>
+    </section>
+    <section id="tab-dieren" class="tab" hidden>
+      <div class="tab-head"><h2>Dieren</h2></div>
+      <div id="pens" class="pens"></div>
+    </section>
+    <section id="tab-maken" class="tab" hidden>
+      <div class="tab-head"><h2>Werkplaatsen</h2></div>
+      <div id="shops" class="shops"></div>
+    </section>
+    <section id="tab-klanten" class="tab" hidden>
+      <div class="tab-head"><h2>Bestelbord</h2><p id="order-note" class="note"></p></div>
+      <div id="orders" class="orders"></div>
+    </section>
+    <section id="tab-schuur" class="tab" hidden>
+      <div class="tab-head"><h2>Schuur</h2></div>
+      <div id="barn"></div>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Kattenhoeve">
+    <button type="button" data-tab="akkers"><span class="ico" data-icon="field"></span>Akkers<i class="badge"></i></button>
+    <button type="button" data-tab="dieren"><span class="ico" data-icon="animals"></span>Dieren<i class="badge"></i></button>
+    <button type="button" data-tab="maken"><span class="ico" data-icon="make"></span>Maken<i class="badge"></i></button>
+    <button type="button" data-tab="klanten"><span class="ico" data-icon="orders"></span>Klanten<i class="badge"></i></button>
+    <button type="button" data-tab="schuur"><span class="ico" data-icon="barn"></span>Schuur<i class="badge"></i></button>
+  </nav>
+
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+    <header><h2 id="sheet-title"></h2><form method="dialog"><button class="close" aria-label="Sluiten">✕</button></form></header>
+    <div id="sheet-body"></div>
+  </dialog>
+  <dialog id="levelup" class="levelup" aria-labelledby="levelup-title">
+    <p class="eyebrow">Je hoeve groeit</p>
+    <h2 id="levelup-title"></h2>
+    <p id="levelup-coins" class="levelup-coins"></p>
+    <ul id="levelup-list"></ul>
+    <form method="dialog"><button class="primary">Verder boeren</button></form>
+  </dialog>
+  <p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
+</body>
+</html>
