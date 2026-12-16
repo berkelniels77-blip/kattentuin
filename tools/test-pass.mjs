@@ -1,6 +1,8 @@
-// Game Pass checks: theme file, upgrade of a week that was already started, skins along the track.
+// Battlepass checks: theme file, upgrade of a week that was already started, skins along the track,
+// and the quests for every game.
 // Runs in Node (CI) and in a browser page served from the repository root.
-import {activeWeek,createState,themeFor,validateThemes} from '../economy.mjs';
+import {activeWeek,claimQuest,createState,themeFor,validateThemes} from '../economy.mjs';
+import {allQuests,applyQuestLog,gameQuests,questStart,questState} from '../battle-quests.mjs';
 import {claimMilestone,requiredXp,stageClaimStatus,stageCount,stagePrize} from '../pass-track.mjs';
 import {itemForStage} from '../pass-items.mjs';
 
@@ -68,8 +70,61 @@ const autumn = {theme: config.themes.find(theme => theme.start === '2026-11-02')
 check(itemForStage(autumn, 4)?.label === 'Eikelhoed', 'Herfstpass level 4 is veranderd.');
 check(!stagePrize(autumn, 4).skin, 'Herfstpass level 4 werd een skin.');
 
+// 6. Battlepass quests for every game: two per game each week, plus the bonus.
+check(gameQuests('2026-12-07').length === 0, 'Weken vóór de spelopdrachten kregen toch opdrachten.');
+const weekIds = ['2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04', '2027-06-07'];
+for (const id of weekIds) {
+  const list = gameQuests(id);
+  check(list.length === 9, id + ': verwacht 9 spelopdrachten, kreeg ' + list.length + '.');
+  check(new Set(list.map(quest => quest.id)).size === list.length, id + ': dubbele opdracht-ID.');
+  for (const group of ['hoeve', 'blokken', 'renner', 'bus'])
+    check(list.filter(quest => quest.group === group).length === 2, id + ': ' + group + ' heeft geen 2 opdrachten.');
+  check(list.every(quest => quest.id.startsWith('g-') && Number.isInteger(quest.target) && quest.target > 0 &&
+    Number.isInteger(quest.xp) && quest.xp > 0 && quest.xp <= 60 && quest.label.length <= 70), id + ': een opdracht is ongeldig.');
+  check(JSON.stringify(list) === JSON.stringify(gameQuests(id)), id + ': de keuze is niet vast.');
+}
+check(JSON.stringify(gameQuests('2026-12-14')) !== JSON.stringify(gameQuests('2026-12-21')), 'Twee weken op rij hebben dezelfde opdrachten.');
+for (const theme of config.themes) check(theme.quests.every(quest => !quest.id.startsWith('g-')),
+  theme.name + ': een thema-opdracht gebruikt het voorvoegsel van de spelopdrachten.');
+
+if (doom) {
+  const state = createState();
+  const monday = dayOf(questStart);
+  const week = activeWeek(state, config, monday);
+  week.events.puzzle = 1;
+  // The tally only counts for its own week, ignores unknown kinds and never lowers a count.
+  check(!applyQuestLog(week, questStart, {week: '2026-12-07', counts: {'renner-vis': 99}}) || !week.events['renner-vis'],
+    'Een telling van een andere week telde mee.');
+  applyQuestLog(week, questStart, {week: questStart, counts: {'renner-vis': 70, 'blokken-rijen': '25', coins: 500,
+    'weekly-xp': 9, 'bus-katten': -4, 'hoeve-lever': 1.7}});
+  check(week.events['renner-vis'] === 70 && week.events['blokken-rijen'] === 25, 'De telling van de spellen kwam niet over.');
+  check(!('coins' in week.events) && !('weekly-xp' in week.events) && !('bus-katten' in week.events), 'Een vreemde telling kwam in de pass.');
+  check(week.events['hoeve-lever'] === 1, 'Een kommagetal werd niet naar beneden afgerond.');
+  applyQuestLog(week, questStart, {week: questStart, counts: {'renner-vis': 10}});
+  check(week.events['renner-vis'] === 70, 'Een lagere telling verlaagde de voortgang.');
+  check(week.events.games === 4, 'Gespeelde spellen: verwacht 4 (puzzel, renner, blokken, hoeve), kreeg ' + week.events.games + '.');
+  check(week.xp === 0, 'Alleen tellen mag geen XP geven.');
+
+  // Claiming: once, only when done, and the XP lands in this week.
+  const extra = gameQuests(questStart);
+  const quests = allQuests(week, questStart);
+  check(quests.length === week.theme.quests.length + 9, 'allQuests mist opdrachten.');
+  const fish = extra.find(quest => quest.event === 'renner-vis');
+  const open = extra.find(quest => questState(week, quest) === 'open');
+  if (fish) {
+    check(questState(week, fish) === 'ready', 'De visopdracht staat niet klaar.');
+    check(claimQuest(week, fish.id, extra)?.id === fish.id && week.xp === fish.xp, 'Claimen gaf niet de XP van de opdracht.');
+    check(claimQuest(week, fish.id, extra) === null && week.xp === fish.xp, 'Een opdracht kon twee keer geclaimd worden.');
+    check(questState(week, fish) === 'claimed', 'De opdracht staat niet als geclaimd.');
+  }
+  if (open) check(claimQuest(week, open.id, extra) === null, 'Een opdracht die niet af is kon geclaimd worden.');
+  check(claimQuest(week, 'g-onbekend', extra) === null, 'Een onbekende opdracht kon geclaimd worden.');
+  const xp = week.xp;
+  check(claimQuest(week, fish?.id) === null && week.xp === xp, 'Zonder spelopdrachten kon een spelopdracht toch geclaimd worden.');
+}
+
 if (failures.length) {
   console.error(failures.join('\n'));
   if (globalThis.process) process.exit(1);
-} else console.log('Game Pass: alle controles geslaagd.');
+} else console.log('Battlepass: alle controles geslaagd.');
 export default failures;

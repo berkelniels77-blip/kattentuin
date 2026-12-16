@@ -149,8 +149,9 @@ export function claimTier(state,weekId,tierId) {
   grant(state,week,tier.reward);
   return tier;
 }
-export function claimQuest(week,id) {
-  const quest = week?.theme.quests.find(item=>item.id===id);
+// `extra` holds the week's game quests (battle-quests.mjs); they are not stored in the theme.
+export function claimQuest(week,id,extra=[]) {
+  const quest = [...(week?.theme.quests || []),...extra].find(item=>item.id===id);
   if (!quest || Object.hasOwn(week.questClaims,id) || (week.events[quest.event] || 0)<quest.target) return null;
   week.questClaims[id] = true;
   week.xp += quest.xp;

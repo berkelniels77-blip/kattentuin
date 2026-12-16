@@ -2,7 +2,7 @@
 
 Start vanuit de projectmap met `node nightmare-test/server.mjs` en open daarna `http://127.0.0.1:8788/nightmare-test/` op dezelfde computer.
 
-Dit is een ontwikkeltest met eigen `nightmare-test.sqlite` en eigen browseropslag. De hoofdgame, live Worker, D1, scores, muntjes en Game Pass worden niet aangeraakt. De testserver luistert alleen op `127.0.0.1`; deze pagina wordt niet door de bestaande PWA geladen.
+Dit is een ontwikkeltest met eigen `nightmare-test.sqlite` en eigen browseropslag. De hoofdgame, live Worker, D1, scores, muntjes en Battlepass worden niet aangeraakt. De testserver luistert alleen op `127.0.0.1`; deze pagina wordt niet door de bestaande PWA geladen.
 
 De tien modi gebruiken borden uit de bestaande catalogus. Bij het starten controleert de solver dat een bord precies één oplossing heeft. Double Board gebruikt twee compatibele borden; Shifting Colors gebruikt twee verschillende gebiedsindelingen met dezelfde oplossing; Maze Meowdoku genereert een schuifreeks vanaf de eindstand en controleert de omgekeerde weg. Oefenen heeft drie moeilijkheden en geen dagelijkse limiet.
 

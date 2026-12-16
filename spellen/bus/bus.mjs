@@ -1,6 +1,7 @@
 // Kattenbus: the screen. Rules live in rules.mjs; this file draws the lot, the stops and the line of cats.
 import * as R from './rules.mjs';
 import {store, buzz, calm, dark, toast, fitCanvas, confetti} from '../kit.mjs';
+import {logQuest} from '../../questlog.mjs';
 
 const $ = id => document.getElementById(id);
 const save = store('bus.001');
@@ -518,6 +519,8 @@ function tick(time) {
     if (result) {
       lastBoard = time;
       queueShift = 1;
+      // Battlepass quests: only counts, nothing else leaves this game.
+      logQuest({'bus-katten': 1, 'bus-bussen': result.left ? 1 : 0});
       hop(result.color, result.slot);
       const [sx, sy] = stopCenter(result.slot);
       ring(sx, sy);
@@ -545,6 +548,7 @@ function finish(won) {
     $('done-text').textContent = game.total + ' katten zijn met de bus mee. Op naar level ' + (level + 1) + '!';
     level++;
     save.save({level, seen: true});
+    logQuest({'bus-levels': 1});
     $('done').showModal();
     confetti(60);
   } else {

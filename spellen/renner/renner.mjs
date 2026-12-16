@@ -2,6 +2,7 @@
 // obstacles, fish and the cat seen from behind. Rules live in rules.mjs.
 import * as R from './rules.mjs';
 import {store, buzz, calm, dark, rand, fitCanvas, confetti} from '../kit.mjs';
+import {logQuest, logBest} from '../../questlog.mjs';
 
 const $ = id => document.getElementById(id);
 const save = store('renner.001');
@@ -742,6 +743,11 @@ function gameOver() {
   const record = points > best;
   if (record) best = points;
   save.save({best, seen: true});
+  // Battlepass quests: only counts, nothing else leaves this game.
+  const metres = Math.floor(world.dist);
+  logQuest({'renner-vis': world.fish, 'renner-runs': 1, 'renner-meters': metres});
+  logBest('renner-run', metres);
+  logBest('renner-play', 1);
   const why = {heg: 'Tegen een heg gebotst', lijn: 'In de was blijven hangen', kar: 'Tegen een kar met pompoenen'};
   const titles = {heg: 'Au, mijn snorharen!', lijn: 'Verstrikt in de sokken!', kar: 'Pompoenen overal!'};
   $('over-why').textContent = why[world.why] || 'Botsing!';

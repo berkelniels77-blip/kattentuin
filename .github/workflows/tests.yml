@@ -24,9 +24,9 @@ jobs:
         run: node tools/test-android-colors.mjs
       - name: Leaderboard sync and score store (local SQLite, no network)
         run: node tools/test-d1-optimization.mjs
-      - name: Game Pass themes, week upgrade and skins along the track
+      - name: Battlepass themes, week upgrade, skins along the track and the quests for every game
         run: node tools/test-pass.mjs
-      - name: Kattenhoeve farm rules and the Game Pass bridge
+      - name: Kattenhoeve farm rules and the Battlepass bridge
         run: node tools/test-farm.mjs
       - name: "Side games: Blokkendoos, Kattenbus (every level can be won) and Tuinrenner"
         run: node tools/test-games.mjs

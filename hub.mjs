@@ -30,8 +30,3 @@ refresh();
 // Coming back from a game (also through the back/forward cache) shows the new record right away.
 addEventListener('pageshow', refresh);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
-
-// While the hub is scrolled, the floating pass badge makes room (see design.css).
-const onScroll = () => document.body.classList.toggle('hub-scrolled', scrollY > 24 && !document.getElementById('home')?.hidden);
-addEventListener('scroll', onScroll, {passive: true});
-onScroll();

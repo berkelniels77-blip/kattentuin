@@ -3,6 +3,8 @@ import {activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,i
 import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
 import {speedProfile} from './world-ui.mjs';
 import {doomClock} from './pass-doom.mjs';
+import {allQuests,applyQuestLog,gameQuests,questGroups,questState} from './battle-quests.mjs';
+import {readLog} from './questlog.mjs';
 
 const key='weekly.004';
 const $=id=>document.getElementById(id);
@@ -37,6 +39,8 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     // Pass XP from the Kattenhoeve. Only reads the farm save; never writes it.
     const farm=read('farm.001',null);
     takeBonusXp(current,active,'farm',farm?.id,farm?.pass?.total,day);
+    // Battlepass quests from the side games. Only reads their tally; never writes it.
+    applyQuestLog(active,isoDay(current.latestWeek),readLog());
     const spinDay=read('wheel',{}).spinDay;
     const spinWeek=Number.isInteger(spinDay) && spinDay<=day ? current.weeks[isoDay(weekStart(spinDay))] : null;
     if (spinWeek) {
@@ -77,15 +81,18 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     if (!current) return;
     const id=isoDay(current.latestWeek), week=current.weeks[id], level=currentPassLevel(week);
     if (displayedWeek===id && level>displayedLevel) {
-      hud.classList.remove('pass-hud-up');
-      void hud.offsetWidth;
-      hud.classList.add('pass-hud-up');
+      for (const [node,name] of [[hud,'pass-hud-up'],[$('pass-open'),'bp-up']]) {
+        node?.classList.remove(name);
+        void node?.offsetWidth;
+        node?.classList.add(name);
+      }
     }
     displayedWeek=id;
     displayedLevel=level;
-    const label='Passlevel '+level, xp=amount(week.xp)+' XP';
+    const label='Battlepass '+level, xp=amount(week.xp)+' XP';
     if (hudLabel.textContent!==label) hudLabel.textContent=label;
     if (hudXp.textContent!==xp) hudXp.textContent=xp;
+    renderBanner(current,week,level,id);
     if (pass.open) renderPass(current,id);
     if (wheel.open) renderDaily(current);
   }
@@ -106,7 +113,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     $('pass-dates').textContent=pickedWeek+(pickedWeek===latest?' · Actief':' · Archief');
     $('theme-name').textContent=theme.name;
     $('theme-description').textContent=theme.description;
-    $('theme-note').textContent=skin?'Level 40 · '+skin.name:'40 mijlpalen met XP uit Meowdoku';
+    $('theme-note').textContent=skin?'Level 40 · '+skin.name:'40 levels · XP uit alle spellen';
     pass.dataset.mood=theme.mood || '';
     doomClock($('pass-doom-clock'),theme.mood==='doom' && pickedWeek===latest);
     const hero=$('pass-hero');
@@ -185,25 +192,115 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     else list.scrollLeft=scroll;
     $('pass-finale').onclick=()=>jump(stageCount);
     $('pass-current').onclick=()=>jump(level);
-    $('quests').replaceChildren(...theme.quests.map(quest=>{
-      const row=text('div','','weekly-goal');
-      const complete=Math.min(quest.target,week.events[quest.event] || 0);
-      const claimed=Boolean(week.questClaims?.[quest.id]);
-      const claim=text('button',claimed?'Geclaimd':'+ '+amount(quest.xp)+' XP claimen','pass-claim');
-      claim.type='button';
-      claim.disabled=claimed || complete<quest.target;
-      const weekId=pickedWeek;
-      claim.onclick=async()=>{
-        claim.disabled=true;
-        try { await change(state=>claimQuest(state.weeks[weekId],quest.id)); }
-        finally { if (claim.isConnected) claim.disabled=claimed || complete<quest.target; }
-      };
-      const progress=text('small',complete+' / '+quest.target,'quest-progress');
-      const label=text('div');
-      label.append(text('span',quest.label),progress);
-      row.append(label,claim);
-      return row;
-    }));
+    renderQuests(week,pickedWeek,pickedWeek===latest);
+  }
+
+  // Quests, grouped per game. Each group borrows the little picture of its game from the home screen.
+  const artFor={tuin:'#hub-puzzle-title svg',hoeve:'.hub-farm .hub-art',blokken:'.hub-blocks .hub-art',
+    renner:'.hub-run .hub-art',bus:'.hub-bus .hub-art'};
+  const star='<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#ffe08a"/><path d="m12 4.5 2.3 4.7 5.2.8-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1-3.8-3.6 5.2-.8Z" fill="#f6c34f" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  function groupIcon(id) {
+    const icon=text('span','','quest-icon');
+    const source=artFor[id] && document.querySelector(artFor[id]);
+    if (source) icon.append(source.cloneNode(true));
+    else icon.innerHTML=star;
+    return icon;
+  }
+  function renderQuests(week,weekId,active) {
+    const quests=allQuests(week,weekId), status=new Map(quests.map(quest=>[quest,questState(week,quest)]));
+    const ready=quests.filter(quest=>status.get(quest)==='ready');
+    const done=quests.filter(quest=>status.get(quest)==='claimed').length;
+    const left=quests.filter(quest=>status.get(quest)!=='claimed').reduce((sum,quest)=>sum+quest.xp,0);
+    $('quest-summary').textContent=done+' van '+quests.length+' gedaan'+(left?' · nog '+amount(left)+' XP te verdienen':' · alles gedaan!');
+    const all=$('quest-claim-all');
+    all.hidden=ready.length<2;
+    all.textContent='Claim alles · +'+amount(ready.reduce((sum,quest)=>sum+quest.xp,0))+' XP';
+    all.onclick=async()=>{
+      all.disabled=true;
+      try { await change(state=>ready.map(quest=>claimQuest(state.weeks[weekId],quest.id,gameQuests(weekId)))); }
+      finally { all.disabled=false; }
+    };
+    $('quests').replaceChildren(...questGroups.map(group=>{
+      const items=quests.filter(quest=>quest.group===group.id);
+      if (!items.length) return null;
+      const box=text('section','','quest-group');
+      box.dataset.group=group.id;
+      const head=text('div','','quest-head');
+      const finished=items.filter(quest=>status.get(quest)==='claimed').length;
+      head.append(groupIcon(group.id),text('strong',group.name),text('span',finished+'/'+items.length,'quest-count'));
+      if (group.href && active) {
+        const play=text('a','Speel','quest-play');
+        play.href=group.href;
+        head.append(play);
+      }
+      box.append(head,...items.map(quest=>{
+        const state=status.get(quest);
+        const row=text('div','','weekly-goal quest-row '+state);
+        const complete=Math.min(quest.target,week.events[quest.event] || 0);
+        const bar=text('span','','quest-bar');
+        const fill=text('i');
+        fill.style.width=Math.round(complete/quest.target*100)+'%';
+        bar.append(fill);
+        const info=text('div','','quest-info');
+        info.append(text('span',quest.label,'quest-label'),bar,
+          text('small',state==='claimed'?'Klaar':amount(complete)+' / '+amount(quest.target),'quest-progress'));
+        const claim=text('button',state==='claimed'?'✓':'+'+amount(quest.xp)+' XP','pass-claim');
+        claim.type='button';
+        claim.disabled=state!=='ready';
+        if (state==='claimed') claim.setAttribute('aria-label','Geclaimd');
+        claim.onclick=async()=>{
+          claim.disabled=true;
+          try { await change(current=>claimQuest(current.weeks[weekId],quest.id,gameQuests(weekId))); }
+          finally { if (claim.isConnected) claim.disabled=state!=='ready'; }
+        };
+        row.append(info,claim);
+        return row;
+      }));
+      return box;
+    }).filter(Boolean));
+  }
+
+  // The big Battlepass card on the home screen.
+  function renderBanner(current,week,level,weekId) {
+    const banner=$('pass-open');
+    if (!banner) return;
+    const theme=week.theme, top=level>=stageCount;
+    const from=requiredXp(level), to=top?from:requiredXp(level+1);
+    const share=top?1:Math.max(0,Math.min(1,(week.xp-from)/(to-from)));
+    if (theme.colors?.accent) banner.style.setProperty('--bp-accent',theme.colors.accent);
+    banner.dataset.mood=theme.mood || '';
+    $('bp-level').textContent=level;
+    $('bp-theme').textContent=theme.name;
+    $('bp-fill').style.width=Math.round(share*100)+'%';
+    $('bp-sub').textContent=top?'Alle '+stageCount+' levels vrijgespeeld!':
+      'Nog '+amount(to-week.xp)+' XP tot level '+(level+1);
+    const left=current.latestWeek+7-dutchDay(Date.now());
+    $('bp-time').textContent=left<=1?'Laatste dag!':'Nog '+left+' dagen';
+    const skin=trackSkin(week), prize=skin?null:stageReward(week,Math.min(stageCount,level+1));
+    const picture=$('bp-prize-art');
+    if (skin?.art) {
+      if (picture.dataset.art!==skin.art) {
+        const image=text('img');
+        image.src='./assets/'+skin.art;
+        image.alt='';
+        picture.replaceChildren(image);
+        picture.dataset.art=skin.art;
+      }
+      $('bp-prize-label').textContent='Level '+stageCount;
+    } else {
+      picture.textContent=prize?.icon || '🎁';
+      delete picture.dataset.art;
+      $('bp-prize-label').textContent='Level '+Math.min(stageCount,level+1);
+    }
+    const quests=allQuests(week,weekId), states=quests.map(quest=>questState(week,quest));
+    const tiers=Array.from({length:stageCount},(_,i)=>i+1).filter(stage=>stageClaimStatus(current,week,stage)==='ready').length;
+    const ready=tiers+states.filter(state=>state==='ready').length;
+    $('bp-quests').textContent=states.filter(state=>state==='claimed').length+'/'+quests.length;
+    const alert=$('bp-alert');
+    alert.hidden=!ready;
+    alert.textContent=ready===1?'1 beloning klaar!':ready+' beloningen klaar!';
+    banner.setAttribute('aria-label','Battlepass '+theme.name+', level '+level+' van '+stageCount+
+      (ready?', '+ready+' klaar om te claimen':''));
   }
 
   function celebrate(receipt) {
@@ -292,7 +389,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     care:()=>change(current=>event(current,config,dutchDay(Date.now()),'care')),
     coins:()=>data().coins,
     items:()=>Object.values(data().passItems || {}).map(item=>({...item,passExclusive:true})),
-    skins:()=>Object.values(data().passSkins || {}).map(skin=>({...skin,id:'pass-'+skin.id,description:'Verdiend met de Game Pass.'})),
+    skins:()=>Object.values(data().passSkins || {}).map(skin=>({...skin,id:'pass-'+skin.id,description:'Verdiend met de Battlepass.'})),
     skinArt:id=>id.startsWith('pass-') ? data().passSkins?.[id.slice(5)]?.art : undefined,
     hasItem:item=>Boolean(data().items[item]),
     withStock(pet) {

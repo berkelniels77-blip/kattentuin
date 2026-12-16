@@ -14,7 +14,7 @@ Elk spel bewaart alleen zijn eigen dingen onder een eigen sleutel (`blokken.001`
 - **Tuinrenner** bewaart je beste score.
 - **Kattenbus** bewaart je level.
 
-De spellen raken muntjes, levels, Game Pass en klassement van Katten Tuin niet aan. Donkere modus en trillingen volgen de instellingen van Katten Tuin.
+De spellen raken muntjes, levels, Battlepass-XP en klassement van Katten Tuin niet aan. Ze tellen alleen mee voor de Battlepass-opdrachten: ze schrijven wat je deze week deed (rijen, vissen, katten) in `questlog.mjs`, en `weekly.mjs` leest dat. Donkere modus en trillingen volgen de instellingen van Katten Tuin.
 
 ## Bestanden
 - `spel.css`: de gedeelde stijl (bovenbalk, knoppen, kaarten).

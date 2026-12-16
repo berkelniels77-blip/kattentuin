@@ -1,6 +1,7 @@
 // Blokkendoos: the screen. Rules live in rules.mjs; this file draws the box and handles dragging.
 import * as R from './rules.mjs';
 import {store, buzz, calm, toast, confetti} from '../kit.mjs';
+import {logQuest, logBest} from '../../questlog.mjs';
 
 const $ = id => document.getElementById(id);
 const save = store('blokken.001');
@@ -147,6 +148,11 @@ function endDrag(dropped) {
   const before = game.board.slice();
   const result = R.place(game, slot, target[0], target[1]);
   if (!result.ok) return;
+  // Battlepass quests: only counts, nothing else leaves this game.
+  logQuest({'blokken-rijen': result.lines, 'blokken-dubbel': result.lines >= 2 ? 1 : 0, 'blokken-leeg': result.empty ? 1 : 0,
+    'blokken-potjes': result.over ? 1 : 0});
+  logBest('blokken-punten', game.score);
+  logBest('blokken-play', 1);
   buzz(result.lines ? 24 : 10);
   celebrate(result, before);
   if (game.score > best) best = game.score;

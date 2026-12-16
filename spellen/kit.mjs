@@ -1,5 +1,6 @@
 // Small helpers shared by the side games: their own storage, dark mode, toast, haptics and a seeded random.
-// Each game keeps its own key; nothing here touches the coins, levels or Game Pass of Katten Tuin.
+// Each game keeps its own key; nothing here touches the coins, levels or Battlepass of Katten Tuin.
+// The games only add to the Battlepass quest tally in ../questlog.mjs.
 const root = new URL('../', import.meta.url);
 const prefix = 'kattentuin.v1.' + root.pathname;
 

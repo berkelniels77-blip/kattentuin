@@ -2,6 +2,7 @@
 import * as R from './rules.mjs';
 import {icon, animal as animalSvg, building as buildingSvg} from './art.mjs';
 import {dutchDay} from '../economy.mjs';
+import {logQuest, logBest} from '../questlog.mjs';
 import {createView} from './view3d.mjs';
 import {plotSpot, spots, PLOT} from './world3d.mjs';
 
@@ -120,6 +121,7 @@ function act(result, source, success) {
     return result;
   }
   save();
+  countQuests(result);
   const message = success ? success(result) : result.reason;
   toast(message);
   const got = result.got || (result.item ? {[result.item]: result.amount} : {});
@@ -129,6 +131,19 @@ function act(result, source, success) {
   render();
   if (result.levelUp) setTimeout(() => showLevelUp(result.levelUp), calm() ? 0 : 500);
   return result;
+}
+
+// Battlepass quests: what was harvested, collected, made or delivered. Only counts leave the farm.
+const products = new Set(Object.values(R.animals).map(info => info.product));
+function countQuests(result) {
+  const got = result.got || (result.item ? {[result.item]: result.amount} : {});
+  const add = {'hoeve-lever': result.customer ? 1 : 0};
+  for (const [item, n] of Object.entries(got)) {
+    const kind = R.crops[item] ? 'hoeve-oogst' : products.has(item) ? 'hoeve-dier' : R.recipes[item] ? 'hoeve-maak' : null;
+    if (kind) add[kind] = (add[kind] || 0) + n;
+  }
+  logQuest(add);
+  logBest('hoeve-play', 1);
 }
 
 // ---------- Drawing ----------
@@ -369,7 +384,7 @@ function openShop(id) {
 function openOrders() {
   openSheet('Bestelbord', () => {
   const passLeft = R.PASS_CAP - R.passToday(state, today());
-  const note = el('p', 'sheet-help', 'Lever wat klanten vragen voor hoevemunten, XP en Game Pass-XP (vandaag ' + R.passToday(state, today()) + ' van ' + R.PASS_CAP + '). Kun je iets niet maken? Gooi de bestelling weg, dan komt er een nieuwe.');
+  const note = el('p', 'sheet-help', 'Lever wat klanten vragen voor hoevemunten, XP en Battlepass-XP (vandaag ' + R.passToday(state, today()) + ' van ' + R.PASS_CAP + '). Kun je iets niet maken? Gooi de bestelling weg, dan komt er een nieuwe.');
   const nodes = state.orders.map((order, slot) => {
     const card = el('article', 'order card');
     if (!order.lines) {
@@ -473,7 +488,7 @@ function openHelp() {
       ['field', 'Akkers', 'Tik op een lege akker om te zaaien. Glinstert een akker, dan is hij rijp: tik erop om te oogsten. Tik op een groeiende akker om te zien hoe lang het nog duurt.'],
       ['animals', 'Dieren', 'Een rood wolkje betekent honger, een geel wolkje dat er iets klaar is. Tik op een dier, of tik op de wei om alle dieren tegelijk te verzorgen en er een dier bij te kopen.'],
       ['make', 'Werkplaatsen', 'Tik op een gebouw om er iets te laten maken, bijvoorbeeld voer of brood. Een ring boven het dak laat zien hoe ver het is.'],
-      ['orders', 'Bestelbord', 'Klant-katten wachten bij het bord. Een groen vinkje betekent dat je een bestelling kunt leveren. Dat geeft hoevemunten, XP en Game Pass-XP.'],
+      ['orders', 'Bestelbord', 'Klant-katten wachten bij het bord. Een groen vinkje betekent dat je een bestelling kunt leveren. Dat geeft hoevemunten, XP en Battlepass-XP. Leveren telt ook mee voor de Battlepass-opdrachten.'],
       ['barn', 'Schuur', 'Hier staat alles wat je hebt. Verkoop wat over is, of maak de schuur groter als hij vol raakt.'],
       ['coin', 'Rondkijken', 'Sleep met één vinger om te schuiven. Knijp met twee vingers om in of uit te zoomen en om te draaien. ⌂ brengt je terug naar het midden, ⟳ draait een kwartslag.']
     ];

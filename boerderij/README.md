@@ -31,10 +31,11 @@ De hele Kattenhoeve is één 3D-eiland. Het tekent zelf op een canvas, zonder bi
 - Een kapotte of onbekende opslag wordt veilig hersteld (`load` in `rules.mjs`).
 - Hoevemunten zijn een eigen munt. De boerderij raakt de muntjes, aankopen en scores van Katten Tuin nooit aan.
 
-## Game Pass
+## Battlepass
 - Elke geleverde bestelling geeft 2 pass-XP, met een maximum van 20 per dag.
 - De boerderij telt dat alleen in zijn eigen opslag (`pass.total`).
 - `weekly.mjs` leest dat getal en zet alleen het nieuwe deel over met `takeBonusXp` in `economy.mjs`. Ook daar geldt het maximum van 20 per dag, ook als iemand een nieuwe boerderij begint.
+- Oogsten, dieren, werkplaatsen en leveringen tellen ook mee voor de Battlepass-opdrachten van de Kattenhoeve (via `questlog.mjs`, alleen aantallen).
 - De hoofdgame schrijft nooit in de opslag van de boerderij.
 
 ## Klok

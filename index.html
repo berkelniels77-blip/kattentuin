@@ -54,6 +54,19 @@
         </div>
       </div>
       <div class="home-actions">
+        <button id="pass-open" class="bp-banner" type="button" aria-haspopup="dialog" aria-label="Battlepass">
+          <span class="bp-bg" aria-hidden="true"><span class="bp-shine"></span></span>
+          <span class="bp-badge" aria-hidden="true"><svg viewBox="0 0 56 64"><path d="M28 3 52 11v18c0 16-10 26-24 32C14 55 4 45 4 29V11Z" fill="#f6c34f" stroke="#4a302b" stroke-width="3.2" stroke-linejoin="round"/><path d="M28 9.5 46 15.5v13.5c0 12-7.4 20-18 25-10.6-5-18-13-18-25V15.5Z" fill="#ffe08a"/><path d="M16 17.5 28 13.5l12 4" fill="none" stroke="#fff6d8" stroke-width="2.4" stroke-linecap="round"/></svg><small>Level</small><b id="bp-level">1</b></span>
+          <span class="bp-main">
+            <span class="bp-top"><span class="bp-word">Battlepass</span><span id="bp-time" class="bp-time">Deze week</span></span>
+            <strong id="bp-theme" class="bp-theme">Battlepass</strong>
+            <span class="bp-bar" aria-hidden="true"><i id="bp-fill"></i></span>
+            <small id="bp-sub" class="bp-sub">Verdien XP met elk spel</small>
+          </span>
+          <span class="bp-prize" aria-hidden="true"><span id="bp-prize-art" class="bp-prize-art">🎁</span><small id="bp-prize-label">Level 40</small></span>
+          <span class="bp-strip" aria-hidden="true"><span class="bp-strip-label">Opdrachten in alle spellen</span><b id="bp-quests"></b><span class="bp-strip-go">Bekijk</span></span>
+          <span id="bp-alert" class="bp-alert" hidden></span>
+        </button>
         <section class="hub-section" aria-labelledby="hub-puzzle-title">
           <h2 class="hub-head" id="hub-puzzle-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="#9fd08a" stroke="#4a302b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 12h16M12 4v16" fill="none" stroke="#4a302b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="8" cy="8" r="1.6" fill="#4a302b"/></svg><span>Kattenpuzzel</span></h2>
           <div class="play-card">
@@ -99,10 +112,6 @@
           <button id="wheel-open" class="tile tile-wheel" type="button">
             <svg class="sticker" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.5" r="8.5" fill="#fff6ea"/><path d="M12 12.5V4a8.5 8.5 0 0 1 8.5 8.5Z" fill="#8cc07a"/><path d="M12 12.5h-8.5A8.5 8.5 0 0 1 12 4Z" fill="#f6c34f"/><path d="M12 12.5v8.5a8.5 8.5 0 0 1-8.5-8.5Z" fill="#7cc6e0"/><path d="M12 12.5h8.5A8.5 8.5 0 0 1 12 21Z" fill="#f3a2b4"/><circle cx="12" cy="12.5" r="8.5" fill="none" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 4v17M3.5 12.5h17" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="12.5" r="2" fill="#fff6ea" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.5 1.8h3L12 4.6Z" fill="#d98a6a" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
             <strong>Prijzenrad</strong><small>Elke dag één gratis draai</small>
-          </button>
-          <button id="pass-open" class="tile tile-pass" type="button" aria-haspopup="dialog">
-            <svg class="sticker" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.5C10.4 5.6 6.6 6.4 7.6 9.5M12 9.5c1.6-3.9 5.4-3.1 4.4 0" fill="#fff2c4" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="4.5" y="13" width="15" height="7.5" rx="1.4" fill="#f3a2b4" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="3.5" y="9.5" width="17" height="4" rx="1.4" fill="#f6b9c6" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.5 9.5h3v11h-3Z" fill="#fff2c4" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
-            <strong>Game Pass</strong><small>Beloningen van de week</small>
           </button>
           </div>
         </section>
@@ -181,7 +190,7 @@
       <li><strong>Sneller laden</strong> De levels zijn ruim de helft kleiner geworden. Je voortgang, scores, muntjes en aankopen blijven precies zoals ze waren.</li>
     </ul></details>
     <details class="news-history"><summary>Patchnotes van 0.04.4</summary><ul class="patch-list">
-      <li><strong>Daily Nightmare</strong> Draai elke dag voor een speciale puzzelmodus. Bij de eerste winst ontvang je twee Game Pass-niveaus.</li>
+      <li><strong>Daily Nightmare</strong> Draai elke dag voor een speciale puzzelmodus. Bij de eerste winst ontvang je twee Battlepass-levels.</li>
       <li><strong>Speciale regels</strong> Lees de regels opnieuw via de knop onder het bord. Speciale zones gebruiken figuurtjes zoals &lt;3 en &lt;&gt;.</li>
     </ul>
     </details>
@@ -339,7 +348,7 @@
     </form>
   </dialog>
   <dialog id="pass-dialog" aria-labelledby="pass-dialog-title">
-    <header><h2 id="pass-dialog-title">Wekelijkse Game Pass</h2><form method="dialog"><button class="round close" aria-label="Game Pass sluiten"><img src="./assets/x-lg.svg" alt=""></button></form></header>
+    <header><h2 id="pass-dialog-title">Battlepass</h2><form method="dialog"><button class="round close" aria-label="Battlepass sluiten"><img src="./assets/x-lg.svg" alt=""></button></form></header>
     <section id="pass">
       <label class="week-select">Bekijk week <select id="week-picker"></select></label>
         <article id="pass-hero" class="card pass-hero">
@@ -349,13 +358,13 @@
         <article class="pass-track-card">
           <div id="pass-unlock" role="status" aria-live="polite" hidden></div>
           <div class="puzzle-meta"><h2>Beloningsspoor</h2><strong id="pass-xp"></strong></div>
-          <div class="pass-meter"><progress id="pass-progress" aria-label="Game Pass XP"></progress><span id="pass-cleared"></span></div>
+          <div class="pass-meter"><progress id="pass-progress" aria-label="Battlepass XP"></progress><span id="pass-cleared"></span></div>
           <button id="pass-earn-xp" class="pass-xp-link">Speel een gewone puzzel voor XP</button>
-          <ol id="tiers" class="pass-track" aria-label="40 passlevels"></ol>
+          <ol id="tiers" class="pass-track" aria-label="40 Battlepass-levels"></ol>
           <div class="pass-navigation"><button id="pass-current">Naar mijn level</button><span>Veeg door het spoor</span></div>
           <div class="pass-selection"><div><strong id="stage-title"></strong><p id="stage-info"></p><button id="stage-claim" class="pass-claim" type="button" hidden>Beloning claimen</button></div></div>
         </article>
-        <article class="card"><h2>Weekopdrachten</h2><div id="quests"></div></article>
+        <article class="card quest-card"><div class="quest-top"><h2>Opdrachten</h2><button id="quest-claim-all" class="pass-claim" type="button" hidden>Claim alles</button></div><p id="quest-summary" class="quest-summary"></p><div id="quests"></div></article>
 
     </section>
   </dialog>
