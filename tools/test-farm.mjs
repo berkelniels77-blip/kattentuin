@@ -152,7 +152,7 @@ check(takeBonusXp(pass, week, 'farm', undefined, 50, 2) === 0 && takeBonusXp(pas
 // 8. The 3D farm: everything is drawn without broken numbers, and a tap where a thing is drawn finds that thing.
 // A pretend canvas: drawing calls do nothing, so this runs in Node too.
 const pretend = new Proxy({}, {get: (target, key) => (key in target ? target[key] : () => {}), set: (target, key, value) => { target[key] = value; return true; }});
-const tagShape = /^(plot:\d+|buyplot|animal:(kip|koe|schaap):\d+|pen:(kip|koe|schaap)|shop:(voermolen|bakkerij|zuivel|weverij)|board|barn|house|decor)$/;
+const tagShape = /^(plot:\d+|buyplot|animal:(kip|koe|schaap):\d+|pen:(kip|koe|schaap)|shop:(voermolen|bakkerij|zuivel|weverij)|board|barn|house|boat|decor)$/;
 const look = Object.assign(camera(), {x: 0, y: 0, zoom: 9, width: 1000, height: 1000});
 for (const [name, land] of [['nieuwe hoeve', R.create(T0, 777)], ['volle hoeve', (() => {
   const full = R.create(T0, 778);

@@ -42,7 +42,7 @@ De Worker houdt nu ook de beste score van de bijspellen bij, in de nieuwe tabel 
 
 De Worker maakt die tabel zelf aan met `CREATE TABLE IF NOT EXISTS`. Bestaande tabellen en rijen blijven ongewijzigd.
 
-Een GET geeft nog steeds `players` in de oude vorm, voor app-versies die nog op telefoons in de cache staan. Daarnaast geeft hij `boards` met een lijst per spel en `algemeen`. In `algemeen` krijgt de beste speler van elk spel 1000 punten en de rest naar verhouding, opgeteld over de 5 spellen.
+Een GET geeft nog steeds `players` in de oude vorm, voor app-versies die nog op telefoons in de cache staan. Daarnaast geeft hij `boards` met een lijst per spel en `algemeen`. In `algemeen` staan alle punten van een speler uit de 5 spellen gewoon bij elkaar opgeteld (sinds 16 december 2026; daarvoor kreeg de beste van elk spel 1000 punten).
 
 Bijspelscores worden op de telefoon bijgehouden en kunnen dus niet worden nagerekend zoals puzzelscores. De server controleert alleen dat het hele getallen onder een maximum zijn.
 

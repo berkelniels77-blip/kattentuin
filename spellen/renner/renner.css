@@ -16,5 +16,17 @@
 .stats span { padding: 5px 12px; border-radius: 99px; background: var(--card-2); font-weight: 800; color: var(--ink-soft); }
 .stats b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .best-line.record { color: #c0392b; }
+/* Power-ups that are on: a chip with a bar that runs down. */
+.powers { position: relative; z-index: 2; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; min-height: 30px; pointer-events: none; }
+.power-chip {
+  --left: 1; display: inline-flex; align-items: center; gap: 5px; padding: 2px 11px 2px 3px; border: 2px solid #4a302b; border-radius: 99px;
+  background: linear-gradient(90deg, #fff6d8 calc(var(--left) * 100%), #e2d4c2 0); box-shadow: 0 2px 0 #4a302b;
+  color: #4a302b; font-weight: 900; font-size: .78rem; animation: power-in .35s cubic-bezier(.2, 1.6, .4, 1);
+}
+.power-chip svg { width: 22px; height: 22px; }
+.power-chip.ending { animation: power-blink .5s steps(2) infinite; }
+@keyframes power-in { from { transform: scale(.3); } }
+@keyframes power-blink { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .power-chip, .power-chip.ending { animation: none; } }
 .best-line { margin-top: 8px; font-weight: 900; color: var(--ink); }
 .ghost.link { display: grid; place-items: center; text-decoration: none; }

@@ -38,7 +38,6 @@ export function buildBoards(puzzleRows, gameRows, limit = 50) {
     if (Object.hasOwn(sideGames, row.game) && row.points > 0) entry(row.id, row.name).scores[row.game] = row.points;
   }
   const everyone = [...players.values()];
-  const best = Object.fromEntries(boardGames.map(game => [game, Math.max(0, ...everyone.map(player => player.scores[game] || 0))]));
   const strip = ({id, ...rest}) => rest;
   const boards = {};
   for (const game of boardGames) {
@@ -47,9 +46,9 @@ export function buildBoards(puzzleRows, gameRows, limit = 50) {
         ...(game === 'puzzel' ? {levels:player.levels, currentLevel:player.currentLevel, coins:player.coins} : {})}))
       .sort(byScore).slice(0, limit).map(strip);
   }
+  // Algemeen: every point from every game, simply added up.
   boards.algemeen = everyone.map(player => {
-    const parts = Object.fromEntries(boardGames.map(game =>
-      [game, best[game] ? Math.round((player.scores[game] || 0) * 1000 / best[game]) : 0]));
+    const parts = Object.fromEntries(boardGames.map(game => [game, player.scores[game] || 0]));
     return {id:player.id, name:player.name, score:Object.values(parts).reduce((sum, part) => sum + part, 0), parts};
   }).filter(player => player.score > 0).sort(byScore).slice(0, limit).map(strip);
   return boards;

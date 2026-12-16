@@ -10,14 +10,24 @@ export const KINDS = {
 };
 export const GRAVITY = 26, JUMP = 9.2, SLIDE = 0.62;
 
+// Power-ups float in a free lane now and then. They last a few seconds; a new one of the same kind starts the clock again.
+// magneet: fish from every lane fly to the cat. schild: a soap bubble that takes one bump. dubbel: every fish counts twice.
+export const POWERS = {
+  magneet: {label: 'Magneet', seconds: 9, color: '#e8495a'},
+  schild: {label: 'Bubbelschild', seconds: 15, color: '#7cc6e0'},
+  dubbel: {label: 'Dubbele vis', seconds: 10, color: '#f6c34f'}
+};
+export const POWER_KINDS = Object.keys(POWERS);
+export const POWER_CHANCE = 0.08;
+
 // Running speed in metres a second after `t` seconds: it slowly gets faster.
 export const speedAt = t => Math.min(24, 10 + t * 0.16);
 // How hard rows get, 0 to 1.
 export const hardness = t => Math.min(1, t / 90);
 
 // One row of things on the path. There is always at least one lane you can get through somehow,
-// and never three carts side by side.
-export function makeRow(rnd, hard) {
+// and never three carts side by side. With `powers` on, a power-up sometimes floats in a free lane.
+export function makeRow(rnd, hard, powers = false) {
   const count = rnd() < 0.25 + hard * 0.35 ? 2 : 1;
   const lanes = [...LANES].sort(() => rnd() - 0.5).slice(0, count + (hard > 0.6 && rnd() < 0.25 ? 1 : 0));
   const obstacles = lanes.map(lane => {
@@ -34,7 +44,13 @@ export function makeRow(rnd, hard) {
     const lane = free[Math.floor(rnd() * free.length)];
     for (let i = 0; i < 5; i++) fish.push({lane, dz: -6 + i * 1.6, y: 0.5});
   }
-  return {obstacles, fish};
+  let power = null;
+  if (powers && free.length && rnd() < POWER_CHANCE) {
+    const open = free.filter(lane => !fish.some(f => f.lane === lane));
+    const lane = (open.length ? open : free)[Math.floor(rnd() * (open.length || free.length))];
+    power = {lane, kind: POWER_KINDS[Math.floor(rnd() * POWER_KINDS.length)], dz: open.length ? 0 : 2.4, y: 0.95};
+  }
+  return {obstacles, fish, power};
 }
 
 // True when some lane in the row can be passed: an empty lane, or a hedge to jump, or a line to duck under.
@@ -55,5 +71,16 @@ export function hits(kind, y, sliding) {
   return true;
 }
 
-// Points: one per metre, ten per fish.
+// Points: one per metre, ten per fish (with dubbel a fish counts as two).
 export const score = (metres, fish) => Math.floor(metres) + fish * 10;
+
+// The sky changes while you run: day, sunset, night, dawn and day again, every 1400 metres.
+// Returns how dark it is (0 day, 1 night) and how golden (0 none, 1 full sunset).
+export const CYCLE = 1400;
+export function skyAt(metres) {
+  const m = ((metres % CYCLE) + CYCLE) % CYCLE;
+  const ramp = (a, b) => Math.max(0, Math.min(1, (m - a) / (b - a)));
+  const night = m < 560 ? 0 : m < 760 ? ramp(560, 760) : m < 1080 ? 1 : m < 1260 ? 1 - ramp(1080, 1260) : 0;
+  const gold = m < 300 ? 0 : m < 470 ? ramp(300, 470) : m < 680 ? 1 - ramp(470, 680) : m < 1100 ? 0 : m < 1180 ? ramp(1100, 1180) : 1 - ramp(1180, 1330);
+  return {night, gold};
+}

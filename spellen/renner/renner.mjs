@@ -2,6 +2,7 @@
 // obstacles, fish and the cat seen from behind. Rules live in rules.mjs.
 import * as R from './rules.mjs';
 import {store, buzz, calm, dark, rand, fitCanvas, confetti} from '../kit.mjs';
+import {sfx} from '../sfx.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
 
 const $ = id => document.getElementById(id);
@@ -18,7 +19,11 @@ function fresh() {
   return {
     rnd: rand(seed), t: 0, dist: 0, fish: 0, speed: R.speedAt(0),
     cat: {lane: 0, x: 0, y: 0, vy: 0, slide: 0, phase: 0},
-    things: [], scenery: [], fx: [], nextRow: 34, nextScene: 0, crash: 0, why: '', dust: 0
+    things: [], scenery: [], fx: [], nextRow: 34, nextScene: 0, crash: 0, why: '', dust: 0,
+    // Power-ups (seconds left), real fish caught, the fish streak, milestones, a big word on screen,
+    // the 3-2-1 before the start, a moment of safety after the bubble pops, and where the sky cycle starts.
+    powers: {}, caught: 0, combo: 0, lastFish: -9, nextMile: 250, banner: null, count: 0, safe: 0, trail: 0,
+    beat: false, skyShift: dark() ? 820 : 0
   };
 }
 world = fresh();
@@ -37,23 +42,26 @@ function proj(x, y, z) {
 }
 
 // ---------- Spawning ----------
-const sceneryKinds = ['huis', 'boom', 'boom', 'struik', 'huis', 'bloemen', 'boom', 'zonnebloem', 'struik', 'paddo'];
+const sceneryKinds = ['huis', 'boom', 'boom', 'struik', 'huis', 'bloemen', 'boom', 'zonnebloem', 'struik', 'paddo', 'molen'];
 const housePaint = ['#f3a2b4', '#7cc6e0', '#f6d65a', '#a387c4', '#fbe7cf', '#8cc07a'];
 const roofPaint = ['#d0604c', '#7a5a9e', '#4f8f9c', '#c9783c'];
 function spawn() {
   const hard = R.hardness(world.t);
   while (world.nextRow < world.dist + 90) {
-    const row = R.makeRow(world.rnd, hard);
+    const row = R.makeRow(world.rnd, hard, world.t > 3);
     for (const o of row.obstacles) world.things.push({type: o.kind, lane: o.lane, z: world.nextRow - world.dist});
     for (const f of row.fish) world.things.push({type: 'vis', lane: f.lane, z: world.nextRow - world.dist + f.dz, y: f.y});
+    if (row.power) world.things.push({type: 'power', kind: row.power.kind, lane: row.power.lane, z: world.nextRow - world.dist + row.power.dz, y: row.power.y});
     world.nextRow += R.gapAt(world.speed, hard, world.rnd);
   }
   while (world.nextScene < world.dist + 90) {
     for (const side of [-1, 1]) {
       const kind = sceneryKinds[Math.floor(world.rnd() * sceneryKinds.length)];
-      world.scenery.push({kind, side, z: world.nextScene - world.dist + world.rnd() * 3, x: side * (R.LANE_W * 1.5 + (kind === 'huis' ? 3.1 : 2.2) + world.rnd() * 2.2),
+      world.scenery.push({kind, side, z: world.nextScene - world.dist + world.rnd() * 3, x: side * (R.LANE_W * 1.5 + (kind === 'huis' || kind === 'molen' ? 3.1 : 2.2) + world.rnd() * 2.2),
         color: housePaint[Math.floor(world.rnd() * housePaint.length)], roof: roofPaint[Math.floor(world.rnd() * roofPaint.length)], size: 0.8 + world.rnd() * 0.5});
     }
+    // Now and then a rose arch over the whole path.
+    if (world.rnd() < 0.09) world.scenery.push({kind: 'boog', side: 0, x: 0, z: world.nextScene - world.dist + 1.5, size: 1});
     world.nextScene += 7 + world.rnd() * 4;
   }
 }
@@ -72,6 +80,16 @@ function poly(ctx, pts, fill, line = 1.4) {
 function shade(hex, k) {
   const n = parseInt(hex.slice(1), 16);
   return '#' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.min(255, Math.round(v * k)).toString(16).padStart(2, '0')).join('');
+}
+// Colours that follow the time of day: the day colour, golden at sunset, the night colour after dark.
+function mixHex(a, b, k) {
+  const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
+  return '#' + [16, 8, 0].map(s => Math.round((x >> s & 255) + ((y >> s & 255) - (x >> s & 255)) * k).toString(16).padStart(2, '0')).join('');
+}
+const tint = (sky, day, gold, night) => mixHex(mixHex(day, gold, sky.gold), night, sky.night);
+function rgba(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`;
 }
 // Outline width that shrinks with distance, like a sticker drawn smaller.
 function lineAt(z) {
@@ -120,13 +138,13 @@ function star(ctx, x, y, r, color, lw = 1.5) {
 // ---------- Sky and far away ----------
 const clouds = [[0.06, 0.34, 1], [0.4, 0.14, 0.7], [0.7, 0.42, 1.15], [1.02, 0.2, 0.85]];
 const stars = Array.from({length: 46}, (_, i) => [((i * 97) % 101) / 101, ((i * 53) % 89) / 89, i]);
-function cloud(ctx, cx, cy, s) {
+function cloud(ctx, cx, cy, s, fill, belly) {
   const bumps = [[-1.15, 0.25, 0.5], [-0.5, -0.05, 0.72], [0.3, -0.22, 0.86], [1.1, 0.18, 0.58], [0.1, 0.3, 0.6]];
   ctx.fillStyle = ink;
   for (const [x, y, r] of bumps) { ctx.beginPath(); ctx.arc(cx + x * s, cy + y * s, r * s + 2.2, 0, Math.PI * 2); ctx.fill(); }
-  ctx.fillStyle = '#fffdf8';
+  ctx.fillStyle = fill;
   for (const [x, y, r] of bumps) { ctx.beginPath(); ctx.arc(cx + x * s, cy + y * s, r * s, 0, Math.PI * 2); ctx.fill(); }
-  ctx.fillStyle = '#e6f2f6';
+  ctx.fillStyle = belly;
   ctx.beginPath();
   ctx.ellipse(cx, cy + 0.42 * s, 1.3 * s, 0.16 * s, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -155,25 +173,88 @@ function hills(ctx, base, amp, waves, shift, fill, trees) {
     ctx.beginPath(); ctx.arc(x, y - r * 1.3, r, 0, Math.PI * 2); ctx.fill();
   }
 }
-function drawSky(ctx, night, time) {
+// A hot-air balloon shaped like a cat's head drifts across the sky.
+function balloon(ctx, time, sky) {
+  const {w, h, hy} = view, r = Math.min(w, h) * 0.045;
+  const k = calm() ? 0.22 : ((time / 1000) * 0.011 + 0.3) % 1.35 - 0.15;
+  const x = k * w, y = hy * 0.5 + (calm() ? 0 : Math.sin(time / 1500) * hy * 0.04);
+  ctx.save();
+  ctx.globalAlpha = 1 - sky.night * 0.45;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(x - r * 0.5, y + r * 0.8); ctx.lineTo(x - r * 0.26, y + r * 1.42);
+  ctx.moveTo(x + r * 0.5, y + r * 0.8); ctx.lineTo(x + r * 0.26, y + r * 1.42);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.roundRect(x - r * 0.32, y + r * 1.38, r * 0.64, r * 0.44, r * 0.08);
+  ctx.fillStyle = '#c58b52';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  const head = () => {
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.78, y - r * 0.45);
+    ctx.lineTo(x - r * 0.66, y - r * 1.25);
+    ctx.lineTo(x - r * 0.24, y - r * 0.95);
+    ctx.lineTo(x + r * 0.24, y - r * 0.95);
+    ctx.lineTo(x + r * 0.66, y - r * 1.25);
+    ctx.lineTo(x + r * 0.78, y - r * 0.45);
+    ctx.bezierCurveTo(x + r * 1.08, y + r * 0.15, x + r * 0.55, y + r * 0.72, x + r * 0.32, y + r * 0.86);
+    ctx.lineTo(x - r * 0.32, y + r * 0.86);
+    ctx.bezierCurveTo(x - r * 0.55, y + r * 0.72, x - r * 1.08, y + r * 0.15, x - r * 0.78, y - r * 0.45);
+    ctx.closePath();
+  };
+  head();
+  ctx.fillStyle = '#f3a2b4';
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = '#fffbf4';
+  for (const dx of [-0.62, 0.38]) ctx.fillRect(x + dx * r, y - r * 1.4, r * 0.24, r * 2.4);
+  ctx.restore();
+  head();
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  ctx.fillStyle = ink;
+  for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x + side * r * 0.3, y - r * 0.12, r * 0.08, r * 0.11, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.beginPath();
+  ctx.moveTo(x - r * 0.07, y + r * 0.06); ctx.lineTo(x + r * 0.07, y + r * 0.06); ctx.lineTo(x, y + r * 0.14); ctx.closePath();
+  ctx.fillStyle = '#e07a8a';
+  ctx.fill();
+  ctx.restore();
+}
+function drawSky(ctx, sky, time) {
   const {w, h, hy} = view;
   const u = Math.min(w, h);
-  const sky = ctx.createLinearGradient(0, 0, 0, hy);
-  sky.addColorStop(0, night ? '#1b2448' : '#74c4e8');
-  sky.addColorStop(1, night ? '#4f4f80' : '#e8f7f3');
-  ctx.fillStyle = sky;
+  const grad = ctx.createLinearGradient(0, 0, 0, hy);
+  grad.addColorStop(0, tint(sky, '#74c4e8', '#8d8fd6', '#1b2448'));
+  grad.addColorStop(0.55, tint(sky, '#a9dcee', '#f4a3a0', '#2f3466'));
+  grad.addColorStop(1, tint(sky, '#e8f7f3', '#ffd59a', '#4f4f80'));
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, hy + 2);
   const still = calm();
-  if (night) {
+  if (sky.night > 0.02) {
     for (const [sx, sy, i] of stars) {
-      ctx.globalAlpha = still ? 0.8 : 0.45 + 0.55 * Math.abs(Math.sin(time / 700 + i));
+      ctx.globalAlpha = sky.night * (still ? 0.8 : 0.45 + 0.55 * Math.abs(Math.sin(time / 700 + i)));
       ctx.fillStyle = '#fff6d8';
       ctx.beginPath();
       ctx.arc(sx * w, sy * hy * 0.85, 0.8 + (i % 3) * 0.55, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.globalAlpha = 1;
-    const mx = w * 0.8, my = hy * 0.62, r = u * 0.06;
+    // A shooting star now and then.
+    const shoot = (time / 5200) % 1;
+    if (!still && shoot < 0.12) {
+      const k = shoot / 0.12, x = w * (0.15 + 0.5 * ((Math.floor(time / 5200) * 0.37) % 1)) + k * w * 0.25, y = hy * (0.12 + k * 0.22);
+      ctx.globalAlpha = sky.night * (1 - k);
+      ctx.strokeStyle = '#fff6d8';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - w * 0.07, y - hy * 0.06); ctx.stroke();
+    }
+    ctx.globalAlpha = sky.night;
+    const mx = w * 0.8, my = hy * (0.86 - 0.24 * sky.night), r = u * 0.06;
     ctx.fillStyle = 'rgba(255,246,216,.12)';
     ctx.beginPath(); ctx.arc(mx, my, r * 2, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2);
@@ -181,14 +262,21 @@ function drawSky(ctx, night, time) {
     ctx.lineWidth = 2.4; ctx.strokeStyle = ink; ctx.stroke();
     ctx.fillStyle = '#e8dcb4';
     for (const [dx, dy, rr] of [[-0.3, -0.2, 0.2], [0.25, 0.15, 0.14], [-0.05, 0.4, 0.1]]) { ctx.beginPath(); ctx.arc(mx + dx * r, my + dy * r, rr * r, 0, Math.PI * 2); ctx.fill(); }
-  } else {
-    const sx = w * 0.8, sy = hy * 0.64, r = u * 0.065;
-    ctx.fillStyle = 'rgba(255,240,170,.35)';
-    ctx.beginPath(); ctx.arc(sx, sy, r * 2.1, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  if (sky.night < 0.98) {
+    // The sun sinks and turns orange at sunset.
+    ctx.globalAlpha = 1 - sky.night;
+    const sx = w * 0.8, sy = hy * (0.64 + 0.3 * Math.max(sky.gold, sky.night)), r = u * (0.065 + sky.gold * 0.02);
+    const glow = ctx.createRadialGradient(sx, sy, r * 0.5, sx, sy, r * (2.2 + sky.gold * 2.5));
+    glow.addColorStop(0, rgba(tint(sky, '#fff0aa', '#ffb36b', '#fff0aa'), 0.55));
+    glow.addColorStop(1, rgba(tint(sky, '#fff0aa', '#ff9b6a', '#fff0aa'), 0));
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(sx, sy, r * (2.2 + sky.gold * 2.5), 0, Math.PI * 2); ctx.fill();
     ctx.save();
     ctx.translate(sx, sy);
     ctx.rotate(still ? 0 : time / 4000);
-    ctx.fillStyle = '#ffd25e';
+    ctx.fillStyle = tint(sky, '#ffd25e', '#ff9b4a', '#ffd25e');
     ctx.lineWidth = 2;
     ctx.strokeStyle = ink;
     ctx.lineJoin = 'round';
@@ -204,26 +292,29 @@ function drawSky(ctx, night, time) {
     }
     ctx.restore();
     ctx.beginPath(); ctx.arc(sx, sy, r * 1.1, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffe58e'; ctx.fill();
+    ctx.fillStyle = tint(sky, '#ffe58e', '#ffb36b', '#ffe58e'); ctx.fill();
     ctx.lineWidth = 2.4; ctx.strokeStyle = ink; ctx.stroke();
     ctx.beginPath(); ctx.arc(sx - r * 0.35, sy - r * 0.35, r * 0.3, 0, Math.PI * 2);
-    ctx.fillStyle = '#fff6cf'; ctx.fill();
+    ctx.fillStyle = 'rgba(255,246,207,.85)'; ctx.fill();
+    ctx.globalAlpha = 1;
   }
-  // Clouds drift slowly to the right.
+  // Clouds drift slowly to the right, pink at sunset.
   const drift = still ? 0 : time / 1000 * 0.008;
-  ctx.globalAlpha = night ? 0.35 : 1;
-  for (const [cx, cy, s] of clouds) cloud(ctx, (((cx + drift * s) % 1.3) - 0.15) * w, cy * hy, s * u * 0.045);
+  ctx.globalAlpha = 1 - sky.night * 0.65;
+  const fill = tint(sky, '#fffdf8', '#ffe0cf', '#c9c6e6'), belly = tint(sky, '#e6f2f6', '#f6b9a8', '#9d9ac8');
+  for (const [cx, cy, s] of clouds) cloud(ctx, (((cx + drift * s) % 1.3) - 0.15) * w, cy * hy, s * u * 0.045, fill, belly);
   ctx.globalAlpha = 1;
+  balloon(ctx, time, sky);
   // Two rows of hills that shift a little when the cat changes lanes.
-  hills(ctx, hy + 2, hy * 0.26, 1.6, -view.camX * 6, night ? '#2e4a4a' : '#bfe0c0', null);
-  hills(ctx, hy + 2, hy * 0.14, 2.7, -view.camX * 12 + w * 0.3, night ? '#2f4a33' : '#a2d08c', night ? '#26402b' : '#6fae5c');
+  hills(ctx, hy + 2, hy * 0.26, 1.6, -view.camX * 6, tint(sky, '#bfe0c0', '#e0c49c', '#2e4a4a'), null);
+  hills(ctx, hy + 2, hy * 0.14, 2.7, -view.camX * 12 + w * 0.3, tint(sky, '#a2d08c', '#c9b97a', '#2f4a33'), tint(sky, '#6fae5c', '#8f9a4c', '#26402b'));
 }
 
 // ---------- Ground ----------
 const FENCE_X = R.LANE_W * 1.5 + 0.95, POST = 1.6;
-function drawGround(ctx, night) {
-  const {w, h, hy} = view;
-  ctx.fillStyle = night ? '#35553a' : '#9fd08a';
+function drawGround(ctx, sky) {
+  const {w, h, hy} = view, night = sky.night > 0.5;
+  ctx.fillStyle = tint(sky, '#9fd08a', '#b9c27a', '#35553a');
   ctx.fillRect(0, hy, w, h - hy);
   // Mowing stripes on the grass that rush past.
   const band = 6, offset = world.dist % (band * 2);
@@ -234,8 +325,8 @@ function drawGround(ctx, night) {
   }
   // The path: a dark border, the sand, then pavers and the lane lines.
   const half = R.LANE_W * 1.5 + 0.3;
-  poly(ctx, [proj(-half - 0.32, 0, NEAR), proj(half + 0.32, 0, NEAR), proj(half + 0.32, 0, 95), proj(-half - 0.32, 0, 95)], night ? '#4e3f32' : '#b98d5a', 0);
-  poly(ctx, [proj(-half, 0, NEAR), proj(half, 0, NEAR), proj(half, 0, 95), proj(-half, 0, 95)], night ? '#7a6550' : '#ebcd96', 0);
+  poly(ctx, [proj(-half - 0.32, 0, NEAR), proj(half + 0.32, 0, NEAR), proj(half + 0.32, 0, 95), proj(-half - 0.32, 0, 95)], tint(sky, '#b98d5a', '#b47a4e', '#4e3f32'), 0);
+  poly(ctx, [proj(-half, 0, NEAR), proj(half, 0, NEAR), proj(half, 0, 95), proj(-half, 0, 95)], tint(sky, '#ebcd96', '#f0bd88', '#7a6550'), 0);
   ctx.strokeStyle = night ? 'rgba(0,0,0,.18)' : 'rgba(150,105,60,.22)';
   ctx.lineWidth = 1.2;
   ctx.beginPath();
@@ -253,9 +344,9 @@ function drawGround(ctx, night) {
     }
   }
   // A soft haze where the ground meets the sky.
-  const haze = ctx.createLinearGradient(0, hy, 0, hy + h * 0.08);
-  haze.addColorStop(0, night ? 'rgba(79,79,128,.8)' : 'rgba(232,247,243,.9)');
-  haze.addColorStop(1, night ? 'rgba(79,79,128,0)' : 'rgba(232,247,243,0)');
+  const haze = ctx.createLinearGradient(0, hy, 0, hy + h * 0.08), mist = tint(sky, '#e8f7f3', '#ffd59a', '#4f4f80');
+  haze.addColorStop(0, rgba(mist, 0.85));
+  haze.addColorStop(1, rgba(mist, 0));
   ctx.fillStyle = haze;
   ctx.fillRect(0, hy, w, h * 0.08);
 }
@@ -371,7 +462,55 @@ function drawThing(ctx, o) {
     ctx.beginPath(); ctx.arc(-s * 0.5, -s * 0.12, s * 0.13, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
     ctx.restore();
     if (!calm() && Math.sin(world.t * 3 + o.z * 2) > 0.85) star(ctx, p[0] + s * 0.9, p[1] - s * 0.8, s * 0.35, '#fffbe0', 1);
+  } else if (o.type === 'power') {
+    // A soap bubble with the power-up inside, glowing in its colour.
+    const bob = calm() ? 0 : Math.sin(world.t * 4 + o.z) * 0.1;
+    const p = proj(x, o.y + bob, z), g = proj(x, 0, z);
+    if (!p) return;
+    const r = 0.44 * p[2], color = R.POWERS[o.kind].color;
+    if (g) { ctx.beginPath(); ctx.ellipse(g[0], g[1], 0.3 * g[2], 0.08 * g[2], 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(42,28,30,.15)'; ctx.fill(); }
+    const pulse = calm() ? 1 : 1 + Math.sin(world.t * 8) * 0.08;
+    ctx.beginPath(); ctx.arc(p[0], p[1], r * 1.7 * pulse, 0, Math.PI * 2); ctx.fillStyle = rgba(color, 0.28); ctx.fill();
+    ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,253,248,.7)'; ctx.fill();
+    ctx.lineWidth = Math.max(1.2, r / 9); ctx.strokeStyle = ink; ctx.stroke();
+    powerIcon(ctx, o.kind, p[0], p[1], r * 0.6);
+    ctx.beginPath(); ctx.arc(p[0], p[1], r * 0.78, -2.5, -1.7); ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = Math.max(1.5, r / 6); ctx.lineCap = 'round'; ctx.stroke();
   }
+}
+// The picture inside a power-up: a magnet, a shield, or "x2".
+function powerIcon(ctx, kind, x, y, s) {
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'butt';
+  if (kind === 'magneet') {
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.55, y - s * 0.7);
+    ctx.lineTo(x - s * 0.55, y);
+    ctx.arc(x, y, s * 0.55, Math.PI, 0, true);
+    ctx.lineTo(x + s * 0.55, y - s * 0.7);
+    ctx.strokeStyle = ink; ctx.lineWidth = s * 0.62; ctx.stroke();
+    ctx.strokeStyle = '#e8495a'; ctx.lineWidth = s * 0.38; ctx.stroke();
+    for (const side of [-1, 1]) {
+      ctx.beginPath(); ctx.rect(x + side * s * 0.55 - s * 0.19, y - s * 0.86, s * 0.38, s * 0.26);
+      ctx.fillStyle = '#e9e4de'; ctx.fill(); ctx.lineWidth = Math.max(1, s * 0.1); ctx.strokeStyle = ink; ctx.stroke();
+    }
+  } else if (kind === 'schild') {
+    ctx.beginPath();
+    ctx.moveTo(x, y - s * 0.9);
+    ctx.lineTo(x + s * 0.72, y - s * 0.6);
+    ctx.quadraticCurveTo(x + s * 0.72, y + s * 0.45, x, y + s * 0.92);
+    ctx.quadraticCurveTo(x - s * 0.72, y + s * 0.45, x - s * 0.72, y - s * 0.6);
+    ctx.closePath();
+    ctx.fillStyle = '#7cc6e0'; ctx.fill(); ctx.lineWidth = Math.max(1.2, s * 0.14); ctx.strokeStyle = ink; ctx.stroke();
+    star(ctx, x, y, s * 0.36, '#fffbf4', Math.max(0.8, s * 0.06));
+  } else {
+    ctx.font = `900 ${Math.round(s * 1.25)}px ui-rounded, system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = Math.max(2, s * 0.28); ctx.strokeStyle = ink; ctx.strokeText('x2', x, y + s * 0.05);
+    ctx.fillStyle = '#f6c34f'; ctx.fillText('x2', x, y + s * 0.05);
+  }
+  ctx.restore();
 }
 
 // ---------- The garden along the path ----------
@@ -437,6 +576,38 @@ function drawScenery(ctx, s, night) {
       }
       ctx.beginPath(); ctx.arc(p[0], p[1], r * 0.55, 0, Math.PI * 2); ctx.fillStyle = '#8b5a3c'; ctx.fill(); ctx.stroke();
     }
+  } else if (s.kind === 'molen') {
+    // A little windmill whose sails keep turning.
+    const bw = 0.95 * size, tw = 0.55 * size, hgt = 3.3 * size, zf = z + bw - tw;
+    poly(ctx, [proj(x - bw, 0, z), proj(x + bw, 0, z), proj(x + tw, hgt, zf), proj(x - tw, hgt, zf)], '#c49a6c', lw);
+    const sx = x < view.camX ? 1 : -1;
+    poly(ctx, [proj(x + sx * bw, 0, z), proj(x + sx * bw, 0, z + bw * 2), proj(x + sx * tw, hgt, zf + tw * 2), proj(x + sx * tw, hgt, zf)], '#a07a52', lw);
+    poly(ctx, [proj(x - tw - 0.2, hgt, zf - 0.1), proj(x + tw + 0.2, hgt, zf - 0.1), proj(x, hgt + 0.95 * size, zf + tw)], s.roof, lw);
+    flat(ctx, x, 0, z - 0.01, [[-0.26, 0], [0.26, 0], [0.26, 0.75], [0, 0.92], [-0.26, 0.75]], '#8b5a3c', lw);
+    const glow = night ? '#ffd76a' : '#bfe3ee', wy = hgt * 0.55;
+    flat(ctx, x, wy, z + (bw - tw) * 0.55 - 0.01, [[-0.2, 0], [0.2, 0], [0.2, 0.36], [-0.2, 0.36]], glow, lw);
+    const hub = [x, hgt - 0.15 * size, zf - 0.3], spin = calm() ? 0.5 : world.t * 1.4 + size * 3, L = 2.05 * size;
+    for (let i = 0; i < 4; i++) {
+      const a = spin + i * Math.PI / 2, c = Math.cos(a), sn = Math.sin(a), along = d => [c * d, sn * d], side = (d, wd) => [c * d - sn * wd, sn * d + c * wd];
+      flat(ctx, hub[0], hub[1], hub[2], [along(0), side(0.08, 0.06), side(L, 0.06), side(L, -0.06), side(0.08, -0.06)], '#7a5236', Math.max(0.8, lw * 0.6));
+      flat(ctx, hub[0], hub[1], hub[2] - 0.01, [side(L * 0.3, 0.07), side(L, 0.07), side(L, 0.44), side(L * 0.3, 0.44)], '#fffbf4', Math.max(0.8, lw * 0.7));
+      flat(ctx, hub[0], hub[1], hub[2] - 0.02, [side(L * 0.3, 0.25), side(L, 0.25), side(L, 0.27), side(L * 0.3, 0.27)], 'rgba(74,48,43,.35)', 0);
+    }
+    const p = proj(...hub);
+    if (p) { ctx.beginPath(); ctx.arc(p[0], p[1], 0.13 * p[2], 0, Math.PI * 2); ctx.fillStyle = '#7a5236'; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = ink; ctx.stroke(); }
+  } else if (s.kind === 'boog') {
+    // A rose arch over the whole path: two white posts under a bow of leaves and roses.
+    const half = R.LANE_W * 1.5 + 0.55, top = 3.2;
+    for (const side of [-1, 1]) box(ctx, side * half - 0.1, side * half + 0.1, 0, top, z, z + 0.2, '#fffbf4', lw);
+    const leaves = [];
+    for (let i = 0; i <= 12; i++) { const a = Math.PI - i / 12 * Math.PI; leaves.push([Math.cos(a) * half, top + Math.sin(a) * 0.95, z + 0.1, 0.34]); }
+    for (const side of [-1, 1]) for (let y = 0.5; y < top; y += 0.7) leaves.push([side * (half + 0.05), y, z + 0.1, 0.24]);
+    blob(ctx, leaves, '#6fae5c');
+    leaves.forEach(([lx, ly], i) => {
+      if (i % 2) return;
+      const p = proj(lx + 0.08, ly + 0.05, z - 0.2);
+      if (p) star(ctx, p[0], p[1], Math.max(2, 0.15 * p[2]), i % 4 ? '#e8495a' : '#f3a2b4', Math.max(0.8, lw * 0.6));
+    });
   } else if (s.kind === 'paddo') {
     for (const [dx, sz] of [[-0.3, 1], [0.35, 0.7]]) {
       box(ctx, x + dx - 0.1 * sz, x + dx + 0.1 * sz, 0, 0.42 * sz, z, z + 0.15, '#fbf1e0', lw);
@@ -474,6 +645,8 @@ function drawCat(ctx, time) {
   const c = world.cat, ground = proj(c.x, 0, 0);
   if (!ground) return;
   const k = ground[2], sliding = c.slide > 0, crashed = state === 'crash';
+  // Just after the bubble popped the cat blinks: it cannot be hit for a moment.
+  if (world.safe > 0 && !calm() && Math.floor(time / 90) % 2) ctx.globalAlpha = 0.45;
   const air = 1 + c.y * 0.6;
   ctx.beginPath();
   ctx.ellipse(ground[0], ground[1], 0.44 * k / air, 0.13 * k / air, 0, 0, Math.PI * 2);
@@ -578,6 +751,35 @@ function drawCat(ctx, time) {
   line(0.025);
   ctx.stroke();
   ctx.restore();
+  ctx.globalAlpha = 1;
+  // The bubble shield around the cat, blinking when it is almost gone.
+  const shield = world.powers.schild || 0;
+  if (shield > 0 && !(shield < 2 && Math.floor(time / 130) % 2)) {
+    const cx = bx, cy = by - 0.5 * k, r = 0.8 * k;
+    const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r);
+    g.addColorStop(0, 'rgba(255,255,255,.45)');
+    g.addColorStop(0.7, 'rgba(124,198,224,.14)');
+    g.addColorStop(1, 'rgba(124,198,224,.5)');
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, -2.7, -1.9); ctx.strokeStyle = 'rgba(243,162,180,.85)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, 0.3, 0.8); ctx.strokeStyle = 'rgba(246,214,90,.75)'; ctx.stroke();
+  }
+  // The magnet's pull: red rings on the ground and a magnet above the head.
+  if (world.powers.magneet > 0) {
+    if (!calm()) for (let i = 0; i < 3; i++) {
+      const q = (time / 650 + i / 3) % 1;
+      ctx.beginPath();
+      ctx.ellipse(ground[0], ground[1], (0.5 + q * 2.4) * k, (0.15 + q * 0.7) * k, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(232,73,90,${0.55 * (1 - q)})`;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+    const bob = calm() ? 0 : Math.sin(time / 200) * 0.05 * k;
+    powerIcon(ctx, 'magneet', bx, by - 1.5 * k + bob, 0.26 * k);
+  }
   if (crashed && !calm()) {
     for (let i = 0; i < 3; i++) {
       const a = time / 200 + i * 2.1;
@@ -592,21 +794,61 @@ function puff(n, big = 1) {
   const c = world.cat;
   for (let i = 0; i < n; i++) world.fx.push({kind: 'dust', x: c.x + (Math.random() - 0.5) * 0.5, y: 0.05, z: -0.2, vx: (Math.random() - 0.5) * 1.2, vy: 0.3 + Math.random() * 0.5, life: 0, max: 0.35 + Math.random() * 0.15, r: (0.07 + Math.random() * 0.05) * big});
 }
-function sparkle(o) {
-  const x = o.lane * R.LANE_W;
-  world.fx.push({kind: 'text', x, y: o.y + 0.4, z: 0.4, vx: 0, vy: 1.6, life: 0, max: 0.7});
+function sparkle(o, text, color = '#ffe58e') {
+  const x = o.mx ?? o.lane * R.LANE_W, y = o.my ?? o.y;
+  world.fx.push({kind: 'text', text, color, x, y: y + 0.4, z: 0.4, vx: 0, vy: 1.6, life: 0, max: 0.7});
   if (calm()) return;
   for (let i = 0; i < 7; i++) {
     const a = i / 7 * Math.PI * 2;
-    world.fx.push({kind: 'spark', x, y: o.y, z: 0.4, vx: Math.cos(a) * 2.2, vy: Math.sin(a) * 2.2 + 0.6, life: 0, max: 0.45});
+    world.fx.push({kind: 'spark', color, x, y, z: 0.4, vx: Math.cos(a) * 2.2, vy: Math.sin(a) * 2.2 + 0.6, life: 0, max: 0.45});
   }
+}
+// A ring of sparks in one colour around the cat: a power-up, or the bubble popping.
+function burst(color, count = 14, speed = 3.2) {
+  if (calm()) return;
+  const c = world.cat;
+  for (let i = 0; i < count; i++) {
+    const a = i / count * Math.PI * 2;
+    world.fx.push({kind: 'spark', color, x: c.x, y: c.y + 0.6, z: 0, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed + 1, life: 0, max: 0.55});
+  }
+}
+// A big word in the middle of the screen: "Rennen!", "500 m!", "Magneet!".
+function banner(text, color = '#ffe58e') { world.banner = {text, color, life: 0}; }
+function drawWord(ctx, text, color, t, size) {
+  const {w, h} = view;
+  const pop = calm() ? 1 : t < 0.15 ? 0.55 + t / 0.15 * 0.6 : t < 0.28 ? 1.15 - (t - 0.15) * 1.15 : 1;
+  ctx.save();
+  ctx.globalAlpha = t > 0.72 ? Math.max(0, (1 - t) / 0.28) : 1;
+  ctx.translate(w / 2, h * 0.36 - (calm() ? 0 : t * 16));
+  ctx.scale(pop, pop);
+  ctx.font = `900 ${Math.round(size)}px ui-rounded, system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(6, size * 0.16);
+  ctx.strokeStyle = ink;
+  ctx.strokeText(text, 0, 0);
+  ctx.fillStyle = color;
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+}
+function drawBanner(ctx) {
+  const u = Math.min(view.w, view.h);
+  if (state === 'count') {
+    const n = Math.ceil(world.count / 0.5);
+    if (n > 0) drawWord(ctx, String(n), '#fffbf4', 1 - (world.count - (n - 1) * 0.5) / 0.5, u * 0.22);
+  }
+  const b = world.banner;
+  if (!b) return;
+  if (b.life >= 1.1) { world.banner = null; return; }
+  drawWord(ctx, b.text, b.color, b.life / 1.1, u * 0.105);
 }
 function stepFx(dt, step) {
   for (const f of world.fx) {
     f.life += dt;
     f.x += f.vx * dt;
     f.y += f.vy * dt;
-    if (f.kind === 'dust') f.z -= step * 0.06;
+    if (f.kind === 'dust' || f.trail) f.z -= step * 0.06;
   }
   world.fx = world.fx.filter(f => f.life < f.max);
 }
@@ -620,14 +862,14 @@ function drawFx(ctx) {
       ctx.beginPath(); ctx.arc(p[0], p[1], f.r * (1 + t * 1.4) * p[2], 0, Math.PI * 2);
       ctx.fillStyle = dark() ? '#9a8670' : '#f6e6c8'; ctx.fill();
     } else if (f.kind === 'spark') {
-      star(ctx, p[0], p[1], 0.1 * p[2] * (1 - t * 0.5), '#ffe58e', 1.2);
+      star(ctx, p[0], p[1], 0.1 * p[2] * (1 - t * 0.5), f.color || '#ffe58e', 1.2);
     } else {
       ctx.font = `900 ${Math.round(0.36 * p[2])}px ui-rounded, system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.lineWidth = 4; ctx.strokeStyle = ink; ctx.lineJoin = 'round';
-      ctx.strokeText('+10', p[0], p[1]);
-      ctx.fillStyle = '#ffe58e';
-      ctx.fillText('+10', p[0], p[1]);
+      ctx.strokeText(f.text, p[0], p[1]);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, p[0], p[1]);
     }
   }
   ctx.globalAlpha = 1;
@@ -653,11 +895,11 @@ function speedLines(ctx, time) {
 function draw(time) {
   const {ctx, w, h} = fitCanvas(canvas);
   view = frame(w, h);
-  const night = dark();
+  const sky = R.skyAt(world.dist + world.skyShift), night = sky.night > 0.5;
   ctx.save();
   if (state === 'crash' && !calm()) ctx.translate(Math.sin(time / 25) * 5 * (1 - world.crash / 0.9), 0);
-  drawSky(ctx, night, time);
-  drawGround(ctx, night);
+  drawSky(ctx, sky, time);
+  drawGround(ctx, sky);
   // Far to near: scenery, fence posts and things, with the cat in between at z = 0.
   const all = [];
   for (const s of world.scenery) all.push({z: s.z, s});
@@ -670,6 +912,7 @@ function draw(time) {
     // Far things fade in instead of popping up.
     ctx.globalAlpha = Math.max(0, Math.min(1, (92 - item.z) / 30));
     if (item.s) drawScenery(ctx, item.s, night);
+    else if (item.o?.knock) drawKnocked(ctx, item.o);
     else if (item.o) drawThing(ctx, item.o);
     else drawFence(ctx, item.fence, item.at);
     ctx.globalAlpha = 1;
@@ -677,7 +920,21 @@ function draw(time) {
   if (!catDrawn) drawCat(ctx, time);
   drawFx(ctx);
   speedLines(ctx, time);
-  if (night) { ctx.fillStyle = 'rgba(20,24,60,.16)'; ctx.fillRect(0, 0, w, h); }
+  if (sky.night > 0.02) { ctx.fillStyle = `rgba(20,24,60,${0.16 * sky.night})`; ctx.fillRect(0, 0, w, h); }
+  if (sky.gold > 0.02) { ctx.fillStyle = `rgba(255,140,70,${0.08 * sky.gold})`; ctx.fillRect(0, 0, w, h); }
+  ctx.restore();
+  drawBanner(ctx);
+}
+// A thing the bubble shield bumped away: it tumbles off to the side and fades.
+function drawKnocked(ctx, o) {
+  const base = proj(o.lane * R.LANE_W, 0.6, o.z), moved = proj(o.lane * R.LANE_W + o.knock.x, 0.6 + o.knock.y, o.z);
+  if (!base || !moved) return;
+  ctx.save();
+  ctx.globalAlpha *= Math.max(0, 1 - o.knock.life / 1.1);
+  ctx.translate(moved[0], moved[1]);
+  ctx.rotate(o.knock.spin);
+  ctx.translate(-base[0], -base[1]);
+  drawThing(ctx, o);
   ctx.restore();
 }
 
@@ -685,9 +942,22 @@ function draw(time) {
 function laneOf(x) { return Math.round(x / R.LANE_W); }
 function update(dt) {
   const c = world.cat;
+  if (world.banner) world.banner.life += dt;
   if (state === 'crash') {
     world.crash += dt;
+    stepFx(dt, 0);
     if (world.crash > 0.9) gameOver();
+    return;
+  }
+  if (state === 'count') {
+    // 3, 2, 1... the cat already runs on the spot.
+    const before = Math.ceil(world.count / 0.5);
+    world.count -= dt;
+    c.phase += dt * 9;
+    const after = Math.ceil(world.count / 0.5);
+    if (after !== before && after > 0) sfx.count(false);
+    if (world.count <= 0) { state = 'run'; sfx.count(true); banner('Rennen!', '#8cc07a'); }
+    stepFx(dt, 0);
     return;
   }
   if (state !== 'run') { c.phase += dt * 6; stepFx(dt, 0); return; }
@@ -697,7 +967,7 @@ function update(dt) {
   world.dist += step;
   for (const o of world.things) o.z -= step;
   for (const s of world.scenery) s.z -= step;
-  world.things = world.things.filter(o => o.z > -6 && !o.taken);
+  world.things = world.things.filter(o => o.z > -6 && !o.taken && !(o.knock && o.knock.life > 1.1));
   world.scenery = world.scenery.filter(s => s.z > -8);
   spawn();
   // Lanes, jumping and sliding.
@@ -706,23 +976,70 @@ function update(dt) {
   if (c.y > 0 || c.vy > 0) {
     c.vy -= R.GRAVITY * dt * (c.slide > 0 ? 3 : 1);
     c.y = Math.max(0, c.y + c.vy * dt);
-    if (c.y === 0) { c.vy = 0; puff(6, 1.3); }
+    if (c.y === 0) { c.vy = 0; puff(6, 1.3); sfx.land(); }
   }
   // Little clouds of dust from the paws.
   world.dust -= dt;
   if (c.y === 0 && world.dust <= 0) { puff(c.slide > 0 ? 3 : 1); world.dust = c.slide > 0 ? 0.06 : 0.14; }
+  // Power-ups run out; with double fish the cat leaves a trail of coloured sparks.
+  for (const kind of R.POWER_KINDS) if (world.powers[kind] > 0) world.powers[kind] = Math.max(0, world.powers[kind] - dt);
+  world.safe = Math.max(0, world.safe - dt);
+  world.trail -= dt;
+  if (world.powers.dubbel > 0 && world.trail <= 0 && !calm()) {
+    world.trail = 0.045;
+    const colors = ['#f6c34f', '#f3a2b4', '#7cc6e0', '#8cc07a', '#a387c4'];
+    world.fx.push({kind: 'spark', trail: true, color: colors[Math.floor(world.t * 20) % colors.length], x: c.x + (Math.random() - 0.5) * 0.5, y: c.y + 0.3 + Math.random() * 0.6, z: -0.2, vx: (Math.random() - 0.5) * 0.6, vy: 0.4, life: 0, max: 0.5});
+  }
   stepFx(dt, step);
   c.slide = Math.max(0, c.slide - dt);
   c.phase += dt * world.speed * 1.1;
-  // Hits and fish: the cat is about half a metre deep, around z = 0.
+  // Every 250 metres a cheer, and one when you pass your best score.
+  if (world.dist >= world.nextMile) {
+    banner(world.nextMile.toLocaleString('nl-NL') + ' m!', '#fffbf4');
+    sfx.milestone();
+    world.nextMile += 250;
+  }
+  if (best > 0 && !world.beat && R.score(world.dist, world.fish) > best) {
+    world.beat = true;
+    banner('Nieuw record!', '#f3a2b4');
+    sfx.milestone();
+  }
+  // The magnet pulls fish from every lane toward the cat.
+  const magnet = world.powers.magneet > 0;
+  for (const o of world.things) {
+    if (o.knock) {
+      o.knock.life += dt;
+      o.knock.x += o.knock.vx * dt;
+      o.knock.y += o.knock.vy * dt;
+      o.knock.vy -= 20 * dt;
+      o.knock.spin += o.knock.vx * dt * 0.6;
+      continue;
+    }
+    if (!magnet || o.type !== 'vis' || o.z > 18 || o.z < -1) continue;
+    o.mx ??= o.lane * R.LANE_W;
+    o.my ??= o.y;
+    const pull = Math.min(1, dt * (o.z < 7 ? 11 : 4));
+    o.mx += (c.x - o.mx) * pull;
+    o.my += (c.y + 0.5 - o.my) * pull;
+    if (o.z > 0.1) o.z = Math.max(0.1, o.z - dt * 9);
+  }
+  // Hits, fish and power-ups: the cat is about half a metre deep, around z = 0.
   const lane = laneOf(c.x), between = Math.abs(c.x - lane * R.LANE_W) > R.LANE_W * 0.42;
   for (const o of world.things) {
+    if (o.taken || o.knock) continue;
     if (o.type === 'vis') {
-      if (Math.abs(o.z) < 0.6 && o.lane === lane && Math.abs(o.y - (c.y + 0.5)) < 0.8) { o.taken = true; world.fish++; buzz(6); sparkle(o); }
+      const near = o.mx !== undefined ? Math.abs(o.mx - c.x) < 0.9 : o.lane === lane;
+      if (Math.abs(o.z) < 0.6 && near && Math.abs((o.my ?? o.y) - (c.y + 0.5)) < 0.85) takeFish(o);
+      continue;
+    }
+    if (o.type === 'power') {
+      if (Math.abs(o.z) < 0.7 && o.lane === lane && Math.abs(o.y - (c.y + 0.5)) < 1.1) takePower(o);
       continue;
     }
     const depth = R.KINDS[o.type].depth;
     if (o.z < 0.3 && o.z + depth > -0.3 && o.lane === lane && !between && R.hits(o.type, c.y, c.slide > 0)) {
+      if (world.safe > 0) continue;
+      if (world.powers.schild > 0) { popShield(o); continue; }
       crash(o.type);
       return;
     }
@@ -730,12 +1047,45 @@ function update(dt) {
   if (world.t > 3.5) $('hint').hidden = true;
   hud();
 }
+function takeFish(o) {
+  o.taken = true;
+  const value = world.powers.dubbel > 0 ? 2 : 1;
+  world.fish += value;
+  world.caught++;
+  // Fish close after each other ring higher and higher.
+  world.combo = world.t - world.lastFish < 0.75 ? world.combo + 1 : 0;
+  world.lastFish = world.t;
+  sfx.fish(world.combo);
+  buzz(6);
+  sparkle(o, '+' + value * 10, value > 1 ? '#f3a2b4' : '#ffe58e');
+}
+function takePower(o) {
+  o.taken = true;
+  const info = R.POWERS[o.kind];
+  world.powers[o.kind] = info.seconds;
+  sfx.power();
+  buzz(14);
+  banner(info.label + '!', info.color);
+  burst(info.color);
+}
+// The bubble takes the bump: the thing tumbles away and the cat runs on.
+function popShield(o) {
+  world.powers.schild = 0;
+  world.safe = 1;
+  const away = o.lane === 0 ? (Math.random() < 0.5 ? -1 : 1) : o.lane;
+  o.knock = {x: 0, y: 0, vx: away * 7, vy: 7, spin: 0, life: 0};
+  sfx.shieldPop();
+  buzz(30);
+  banner('Plop!', '#7cc6e0');
+  burst('#bfe3ee', 18, 4);
+}
 
 function crash(kind) {
   state = 'crash';
   world.crash = 0;
   world.why = kind;
   buzz(40);
+  sfx.crash();
 }
 function gameOver() {
   state = 'over';
@@ -745,7 +1095,7 @@ function gameOver() {
   save.save({best, seen: true});
   // Battlepass quests: only counts, nothing else leaves this game.
   const metres = Math.floor(world.dist);
-  logQuest({'renner-vis': world.fish, 'renner-runs': 1, 'renner-meters': metres});
+  logQuest({'renner-vis': world.caught, 'renner-runs': 1, 'renner-meters': metres});
   logBest('renner-run', metres);
   logBest('renner-play', 1);
   const why = {heg: 'Tegen een heg gebotst', lijn: 'In de was blijven hangen', kar: 'Tegen een kar met pompoenen'};
@@ -754,25 +1104,50 @@ function gameOver() {
   $('over-title').textContent = titles[world.why] || 'Au!';
   $('over-score').textContent = points.toLocaleString('nl-NL');
   $('over-m').textContent = Math.floor(world.dist).toLocaleString('nl-NL');
-  $('over-f').textContent = world.fish;
+  $('over-f').textContent = world.caught;
   $('over-best').textContent = record ? 'Nieuwe beste score!' : 'Beste: ' + best.toLocaleString('nl-NL');
   $('over-best').classList.toggle('record', record);
   $('over').showModal();
-  if (record) confetti(50);
+  if (record) { confetti(50); sfx.record(); }
 }
+let shownScore = -1, shownPowers = '';
 function hud() {
-  $('fish').textContent = world.fish;
-  $('score').textContent = R.score(world.dist, world.fish).toLocaleString('nl-NL');
+  $('fish').textContent = world.caught;
+  const points = R.score(world.dist, world.fish);
+  if (points !== shownScore) { shownScore = points; $('score').textContent = points.toLocaleString('nl-NL'); }
+  // The power-ups that are on, each with a bar that runs down.
+  const active = R.POWER_KINDS.filter(kind => world.powers[kind] > 0), key = active.join();
+  const box = $('powers');
+  if (key !== shownPowers) {
+    shownPowers = key;
+    box.replaceChildren(...active.map(kind => {
+      const chip = document.createElement('span');
+      chip.className = 'power-chip';
+      chip.dataset.kind = kind;
+      chip.innerHTML = powerSvg[kind] + '<b>' + R.POWERS[kind].label + '</b>';
+      return chip;
+    }));
+  }
+  for (const chip of box.children) {
+    const left = world.powers[chip.dataset.kind] || 0;
+    chip.style.setProperty('--left', (left / R.POWERS[chip.dataset.kind].seconds).toFixed(3));
+    chip.classList.toggle('ending', left < 2);
+  }
 }
+const powerSvg = {
+  magneet: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v7a6 6 0 0 0 12 0V5" fill="none" stroke="#4a302b" stroke-width="7"/><path d="M6 5v7a6 6 0 0 0 12 0V5" fill="none" stroke="#e8495a" stroke-width="4"/><path d="M3.5 2.5h5v3.4h-5zM15.5 2.5h5v3.4h-5z" fill="#e9e4de" stroke="#4a302b" stroke-width="1.4"/></svg>',
+  schild: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 19.5 5.5c0 8-3 13-7.5 16-4.5-3-7.5-8-7.5-16Z" fill="#7cc6e0" stroke="#4a302b" stroke-width="2" stroke-linejoin="round"/><path d="m12 7.5 1.4 2.9 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4Z" fill="#fffbf4"/></svg>',
+  dubbel: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f6c34f" stroke="#4a302b" stroke-width="2"/><text x="12" y="16.3" text-anchor="middle" font-size="11.5" font-weight="900" font-family="system-ui,sans-serif" fill="#4a302b">x2</text></svg>'
+};
 
 // ---------- Controls ----------
 function move(dir) {
   if (state !== 'run') return;
   const c = world.cat;
-  if (dir === 'left' && c.lane > -1) { c.lane--; buzz(6); }
-  else if (dir === 'right' && c.lane < 1) { c.lane++; buzz(6); }
-  else if (dir === 'up' && c.y === 0) { c.vy = R.JUMP; c.slide = 0; c.y = 0.001; buzz(6); }
-  else if (dir === 'down') { c.slide = R.SLIDE; buzz(6); }
+  if (dir === 'left' && c.lane > -1) { c.lane--; buzz(6); sfx.lane(); }
+  else if (dir === 'right' && c.lane < 1) { c.lane++; buzz(6); sfx.lane(); }
+  else if (dir === 'up' && c.y === 0) { c.vy = R.JUMP; c.slide = 0; c.y = 0.001; buzz(6); sfx.jump(); }
+  else if (dir === 'down') { c.slide = R.SLIDE; buzz(6); sfx.slide(); }
 }
 let swipe = null;
 canvas.addEventListener('pointerdown', event => { swipe = {x: event.clientX, y: event.clientY, done: false, id: event.pointerId}; });
@@ -793,7 +1168,12 @@ addEventListener('keydown', event => {
 function begin() {
   world = fresh();
   spawn();
-  state = 'run';
+  // A short 3-2-1 first, so your thumb is ready.
+  state = calm() ? 'run' : 'count';
+  world.count = 1.5;
+  shownPowers = '';
+  $('powers').replaceChildren();
+  if (state === 'count') sfx.count(false);
   for (const id of ['intro', 'over', 'paused']) if ($(id).open) $(id).close();
   $('hint').textContent = 'Veeg links, rechts, omhoog of omlaag';
   $('hint').hidden = false;

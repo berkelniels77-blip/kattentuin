@@ -2,6 +2,7 @@
 import * as R from './rules.mjs';
 import {store, buzz, calm, dark, toast, fitCanvas, confetti} from '../kit.mjs';
 import {logQuest} from '../../questlog.mjs';
+import {sfx} from '../sfx.mjs';
 
 const $ = id => document.getElementById(id);
 const save = store('bus.001');
@@ -14,6 +15,8 @@ const ANGLE = {E: 0, S: Math.PI / 2, W: Math.PI, N: -Math.PI / 2};
 
 let anims = [];
 let lastBoard = 0, queueShift = 0, flash = null, ended = false, layout = null, fx = [];
+// Bumps cost stars; buses that fill up shortly after each other make a combo; one warning when the stops run out.
+let bumps = 0, combo = 0, lastLeave = -1e9, warned = false, intro = performance.now();
 
 // ---------- Layout ----------
 function measure(w, h) {
@@ -285,6 +288,7 @@ function draw(time) {
       ctx.fill();
     }
     catHead(ctx, x, y - hop, i === 0 ? r * 1.15 : r, R.COLORS[game.queue[i]].fill);
+    if (i === 0 && !ended && !anims.length && time - lastBoard > 1400 && !game.slots.some(s => s && s.bus.color === game.queue[0])) wish(ctx, x, y - hop - r * 1.9, r, game.queue[0], time);
   }
   if (game.queue.length > shown) {
     const spot = queueSpot(shown), label = '+' + (game.queue.length - shown);
@@ -319,11 +323,18 @@ function draw(time) {
   ctx.strokeStyle = ink;
   ctx.stroke();
   const arriving = new Set(anims.filter(a => a.kind === 'drive').map(a => a.slot));
+  const danger = !ended && game.slots.filter(s => !s).length <= 1;
+  const pulse = calm() ? 1 : 0.55 + 0.45 * Math.sin(time / 160);
   for (let i = 0; i < R.SLOTS; i++) {
     const [x, y] = stopCenter(i), u = stopUnit();
+    if (danger && !game.slots[i]) {
+      roundRect(ctx, x - layout.bay * 0.44, y - layout.stopH * 0.44, layout.bay * 0.88, layout.stopH * 0.88, 11);
+      ctx.fillStyle = `rgba(232,73,90,${0.18 * pulse})`;
+      ctx.fill();
+    }
     ctx.setLineDash([7, 5]);
     roundRect(ctx, x - layout.bay * 0.42, y - layout.stopH * 0.42, layout.bay * 0.84, layout.stopH * 0.84, 10);
-    ctx.strokeStyle = night ? '#8a7a4a' : '#e2b54a';
+    ctx.strokeStyle = danger && !game.slots[i] ? `rgba(232,73,90,${0.5 + 0.5 * pulse})` : night ? '#8a7a4a' : '#e2b54a';
     ctx.lineWidth = 2.6;
     ctx.stroke();
     ctx.setLineDash([]);
@@ -379,6 +390,7 @@ function draw(time) {
     return k < 1;
   });
   drawFx(ctx, time);
+  levelTitle(ctx, time);
 }
 
 // ---------- Little effects: stars and words ----------
@@ -421,19 +433,89 @@ function drawFx(ctx, time) {
       ctx.lineWidth = 3 * (1 - t);
       ctx.strokeStyle = '#fffbf4';
       ctx.stroke();
+    } else if (f.kind === 'puff') {
+      ctx.beginPath();
+      ctx.arc(f.x + f.vx * t, f.y + f.vy * t, f.r * (0.6 + t * 1.2), 0, Math.PI * 2);
+      ctx.fillStyle = night() ? 'rgba(180,170,190,.5)' : 'rgba(255,253,248,.85)';
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(74,48,43,.3)';
+      ctx.stroke();
+    } else if (f.kind === 'heart') {
+      const x = f.x + Math.sin(t * 6 + f.vx) * 6, y = f.y - t * 46, s = 7 * (0.6 + Math.min(1, t * 4) * 0.4);
+      ctx.beginPath();
+      ctx.moveTo(x, y + s * 0.9);
+      ctx.bezierCurveTo(x - s * 1.4, y - s * 0.1, x - s * 0.7, y - s * 1.2, x, y - s * 0.4);
+      ctx.bezierCurveTo(x + s * 0.7, y - s * 1.2, x + s * 1.4, y - s * 0.1, x, y + s * 0.9);
+      ctx.fillStyle = f.color;
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = ink;
+      ctx.stroke();
     } else {
-      const y = f.y - 34 - t * 26, size = 26 * Math.min(1, t * 6) * (1 + 0.15 * Math.sin(Math.min(1, t * 3) * Math.PI));
+      const big = f.size || 26;
+      const y = f.y - 34 - t * 26, size = big * Math.min(1, t * 6) * (1 + 0.15 * Math.sin(Math.min(1, t * 3) * Math.PI));
       ctx.font = `900 ${Math.round(size)}px ui-rounded, system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.lineJoin = 'round';
       ctx.lineWidth = 5;
       ctx.strokeStyle = ink;
-      ctx.strokeText(f.word, f.x, y);
-      ctx.fillStyle = '#ffe58e';
-      ctx.fillText(f.word, f.x, y);
+      // Keep the word on screen near the edges.
+      const half = ctx.measureText(f.word).width / 2 + 6, x = Math.max(half, Math.min(layout.w - half, f.x));
+      ctx.strokeText(f.word, x, y);
+      ctx.fillStyle = f.color || '#ffe58e';
+      ctx.fillText(f.word, x, y);
     }
   }
   ctx.globalAlpha = 1;
+}
+const night = () => dark();
+function word(x, y, text, color, size = 26) {
+  fx.push({kind: 'word', x, y, word: text, color, size, start: performance.now(), dur: 900});
+}
+function hearts(x, y, color) {
+  if (calm()) return;
+  const now = performance.now();
+  for (let i = 0; i < 4; i++) fx.push({kind: 'heart', x: x + (i - 1.5) * 12, y: y - 6, vx: i * 1.7, color, start: now + i * 70, dur: 900});
+}
+// A thought bubble over the front cat: the colour of bus it is waiting for.
+function wish(ctx, x, y, r, color, time) {
+  const bob = calm() ? 0 : Math.sin(time / 300) * 2, w = r * 2.6, h = r * 1.7;
+  ctx.save();
+  ctx.translate(x, y + bob);
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, -h / 2, w, h, h / 2);
+  ctx.fillStyle = '#fffbf4';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = ink;
+  ctx.stroke();
+  for (const [dx, dy, rr] of [[r * 0.3, h / 2 + 4, 3.2], [r * 0.5, h / 2 + 10, 2]]) {
+    ctx.beginPath(); ctx.arc(dx, dy, rr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  drawBus(ctx, 0, -1, 0, 2, r * 1.05, color);
+  ctx.restore();
+}
+// A big "Level 12" over the lot when a level starts.
+function levelTitle(ctx, time) {
+  const t = (time - intro) / 1300;
+  if (t < 0 || t > 1 || calm()) return;
+  const {lot} = layout, size = Math.min(54, lot.w * 0.16);
+  const pop = t < 0.15 ? 0.5 + t / 0.15 * 0.65 : t < 0.28 ? 1.15 - (t - 0.15) * 1.15 : 1;
+  ctx.save();
+  ctx.globalAlpha = t > 0.7 ? (1 - t) / 0.3 : 1;
+  ctx.translate(lot.x + lot.w / 2, lot.y + lot.h / 2);
+  ctx.scale(pop, pop);
+  ctx.font = `900 ${Math.round(size)}px ui-rounded, system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 9;
+  ctx.strokeStyle = ink;
+  ctx.strokeText('Level ' + level, 0, 0);
+  ctx.fillStyle = '#fffbf4';
+  ctx.fillText('Level ' + level, 0, 0);
+  ctx.restore();
 }
 
 // ---------- Moving buses ----------
@@ -462,6 +544,14 @@ function driveOut(bus, slot) {
       angle = ANGLE[bus.dir] + turn * e; unit = s + (stopUnit() - s) * e;
     }
     drawBus(ctx, x, y, angle, bus.len, unit, bus.color);
+    // Little clouds from the exhaust.
+    const now = performance.now();
+    if (!calm() && k < 0.95 && now - (anim.puffed || 0) > 45) {
+      anim.puffed = now;
+      const back = bus.len * unit / 2;
+      fx.push({kind: 'puff', x: x - Math.cos(angle) * back, y: y - Math.sin(angle) * back, vx: -Math.cos(angle) * 14 + (Math.random() - 0.5) * 8,
+        vy: -Math.sin(angle) * 14 - 6, r: unit * 0.12, start: now, dur: 420});
+    }
   };
   anims.push(anim);
 }
@@ -482,15 +572,22 @@ function bump(bus, blockerId) {
 }
 function leave(bus, slot) {
   const [x, y] = stopCenter(slot), u = stopUnit();
+  hearts(x, y - u * 0.6, R.COLORS[bus.color].fill);
   anims.push({kind: 'leave', start: performance.now(), dur: calm() ? 1 : 520, run(ctx, k) {
     drawBus(ctx, x + k * k * layout.w * 0.9, y, -Math.PI / 2 + k * Math.PI / 2, bus.len, u, bus.color, {seats: {cap: bus.cap, filled: bus.cap}, alpha: 1 - k * 0.6});
   }});
 }
 function hop(color, slot) {
   const from = queueSpot(0), to = stopCenter(slot);
-  anims.push({kind: 'hop', start: performance.now(), dur: calm() ? 1 : 200, run(ctx, k) {
-    const x = from.x + (to[0] - from.x) * k, y = from.y + (to[1] - from.y) * k - Math.sin(Math.PI * k) * 26;
-    catHead(ctx, x, y, from.r, R.COLORS[color].fill);
+  anims.push({kind: 'hop', start: performance.now(), dur: calm() ? 1 : 230, run(ctx, k) {
+    const e = k * k * (3 - 2 * k);
+    const x = from.x + (to[0] - from.x) * e, y = from.y + (to[1] - from.y) * e - Math.sin(Math.PI * k) * 34;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(Math.PI * k) * 0.5 * (to[0] < from.x ? -1 : 1));
+    ctx.scale(1 + Math.sin(Math.PI * k) * 0.12, 1 - Math.sin(Math.PI * k) * 0.08);
+    catHead(ctx, 0, 0, from.r, R.COLORS[color].fill);
+    ctx.restore();
   }});
 }
 
@@ -502,9 +599,20 @@ function tapAt(x, y) {
   const bus = game.buses.find(b => R.cellsOf(b).some(([cx, cy]) => gx >= cx - 0.08 && gx < cx + 1.08 && gy >= cy - 0.08 && gy < cy + 1.08));
   if (!bus || anims.some(a => a.bus && a.bus.id === bus.id)) return;
   const result = R.tap(game, bus.id);
-  if (result.ok) { buzz(10); driveOut(bus, result.slot); }
-  else if (result.blocked !== undefined) { buzz(25); bump(bus, result.blocked); }
-  else if (result.full) { buzz(25); toast('Alle haltes zijn bezet. Wacht tot er een bus vol is.'); }
+  if (result.ok) { buzz(10); sfx.vroom(); driveOut(bus, result.slot); }
+  else if (result.blocked !== undefined) {
+    buzz(25);
+    sfx.honk();
+    bumps++;
+    bump(bus, result.blocked);
+    const [cx, cy] = busCenter(bus);
+    word(cx, cy + 10, 'Toet!', '#fffbf4', 20);
+  }
+  else if (result.full) { buzz(25); sfx.warn(); toast('Alle haltes zijn bezet. Wacht tot er een bus vol is.'); }
+  // One warning per level when only one stop is left.
+  const free = game.slots.filter(s => !s).length;
+  if (free <= 1 && !warned && game.queue.length) { warned = true; sfx.warn(); toast('Let op: nog maar één halte vrij!'); }
+  if (free >= 3) warned = false;
   hud();
 }
 canvas.addEventListener('pointerup', event => {
@@ -524,7 +632,16 @@ function tick(time) {
       hop(result.color, result.slot);
       const [sx, sy] = stopCenter(result.slot);
       ring(sx, sy);
-      if (result.left) { leave(result.bus, result.slot); buzz(14); burst(sx, sy, ['Vol!', 'Miauw!', 'Rijden!'][game.boarded % 3]); }
+      sfx.board(game.boarded);
+      if (result.left) {
+        leave(result.bus, result.slot);
+        buzz(14);
+        // Buses that fill up quickly after each other make a combo.
+        combo = time - lastLeave < 2200 ? combo + 1 : 1;
+        lastLeave = time;
+        if (combo > 1) { burst(sx, sy, 'Combo x' + combo); sfx.combo(combo); }
+        else { burst(sx, sy, ['Vol!', 'Miauw!', 'Rijden!'][game.boarded % 3]); sfx.full(); }
+      }
       hud();
     } else if (!anims.length) {
       if (R.won(game)) finish(true);
@@ -544,14 +661,27 @@ function finish(won) {
   ended = true;
   if (won) {
     buzz(30);
+    sfx.win();
+    // Stars: three without a single bump, two with at most two bumps.
+    const stars = bumps === 0 ? 3 : bumps <= 2 ? 2 : 1;
+    $('done-stars').replaceChildren(...[0, 1, 2].map(i => {
+      const star = document.createElement('i');
+      star.className = i < stars ? 'on' : '';
+      star.style.animationDelay = 0.25 + i * 0.22 + 's';
+      return star;
+    }));
+    $('done-stars').setAttribute('aria-label', stars + ' van de 3 sterren');
     $('done-title').textContent = 'Level ' + level + ' klaar!';
-    $('done-text').textContent = game.total + ' katten zijn met de bus mee. Op naar level ' + (level + 1) + '!';
+    $('done-text').textContent = game.total + ' katten zijn met de bus mee' +
+      (stars === 3 ? ', zonder één keer te botsen!' : bumps === 1 ? '. Eén keer gebotst.' : '. ' + bumps + ' keer gebotst.') +
+      ' Op naar level ' + (level + 1) + '!';
     level++;
     save.save({level, seen: true});
     logQuest({'bus-levels': 1});
     $('done').showModal();
     confetti(60);
   } else {
+    sfx.lose();
     $('stuck').showModal();
   }
 }
@@ -561,6 +691,10 @@ function start() {
   fx = [];
   ended = false;
   flash = null;
+  bumps = 0;
+  combo = 0;
+  warned = false;
+  intro = performance.now();
   for (const id of ['done', 'stuck']) if ($(id).open) $(id).close();
   hud();
 }

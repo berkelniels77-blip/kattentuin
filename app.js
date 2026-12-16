@@ -662,9 +662,9 @@ async function syncRanking(player = profile, includeRanking = true) {
     rankingSyncInFlight = null;
   }
 }
-// One tab per game, and "Algemeen" first: there every game counts up to 1000 points.
+// One tab per game, and "Algemeen" first: there all points of all games are added up.
 const boardInfo = {
-  algemeen: {name:'Algemeen', explain:'De beste in een spel krijgt 1.000 punten, de rest naar verhouding. Alle 5 spellen samen tellen op.'},
+  algemeen: {name:'Algemeen', explain:'Al je punten uit alle 5 spellen bij elkaar opgeteld.'},
   puzzel: {name:'Meowdoku', explain:'Je beste score per level, bij elkaar opgeteld.', art:'#hub-puzzle-title svg', color:'#8cc07a'},
   hoeve: {name:'Kattenhoeve', explain:'Alle XP die je hoeve heeft verdiend.', art:'.hub-farm .hub-art', color:'#f6c34f'},
   blokken: {name:'Blokkendoos', explain:'Je hoogste score in één potje.', art:'.hub-blocks .hub-art', color:'#f3a2b4'},
@@ -701,11 +701,13 @@ function boardLine(board, player) {
     details.textContent = 'Level ' + player.currentLevel + ' · ' +
       (player.coins == null ? 'saldo volgt na synchronisatie' : scoreText(player.coins) + ' muntjes');
   } else if (board === 'algemeen' && player.parts) {
+    // The bar is as long as this total next to the leader's, split into the colours of the games.
     const bar = document.createElement('span');
     bar.className = 'rank-parts';
+    const top = Math.max(1, ...(rankingData?.boards?.algemeen || []).map(row => row.score));
     for (const game of gameBoards) {
       const part = document.createElement('i');
-      part.style.width = (player.parts[game] || 0) / 50 + '%';
+      part.style.width = (player.parts[game] || 0) / top * 100 + '%';
       part.style.background = boardInfo[game].color;
       bar.append(part);
     }

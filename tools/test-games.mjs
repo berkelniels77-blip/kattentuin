@@ -118,6 +118,30 @@ for (let level = 1; level <= 80; level++) {
   const air = 2 * T.JUMP / T.GRAVITY, peak = T.JUMP * T.JUMP / (2 * T.GRAVITY);
   check(air >= 0.6 && peak > T.KINDS.heg.height + 0.3, 'renner: een sprong is te kort of te laag.');
   check(T.speedAt(0) > 0 && T.speedAt(10000) <= 24, 'renner: de snelheid loopt uit de hand.');
+  // Power-ups: only with powers on, always in a free lane, and every kind turns up.
+  const prnd = rand(11), kinds = new Set();
+  let powers = 0;
+  for (let i = 0; i < 4000; i++) {
+    const row = T.makeRow(prnd, (i % 100) / 100, true);
+    if (!row.power) continue;
+    powers++;
+    kinds.add(row.power.kind);
+    check(!row.obstacles.some(o => o.lane === row.power.lane), 'renner: een power-up staat in een baan met een obstakel.');
+    check(T.POWERS[row.power.kind] && T.POWERS[row.power.kind].seconds > 0, 'renner: onbekende power-up.');
+  }
+  check(powers > 150 && powers < 600, 'renner: power-ups komen te vaak of te weinig (' + powers + ' op 4000 rijen).');
+  check(kinds.size === T.POWER_KINDS.length, 'renner: niet elke power-up komt voor.');
+  const norand = rand(11);
+  check([...Array(500)].every(() => !T.makeRow(norand, 0.5).power), 'renner: power-up zonder dat het aan staat.');
+  // The sky: day at the start, a sunset, a real night, and day again after a full round.
+  check(T.skyAt(0).night === 0 && T.skyAt(0).gold === 0, 'renner: de lucht begint niet overdag.');
+  check(T.skyAt(470).gold === 1, 'renner: er komt geen zonsondergang.');
+  check(T.skyAt(900).night === 1, 'renner: het wordt geen nacht.');
+  check(T.skyAt(T.CYCLE).night === 0, 'renner: na een rondje wordt het geen dag meer.');
+  for (let m = 0; m < T.CYCLE * 2; m += 7) {
+    const sky = T.skyAt(m);
+    check(sky.night >= 0 && sky.night <= 1 && sky.gold >= 0 && sky.gold <= 1, 'renner: de lucht gaat buiten 0 tot 1.');
+  }
 }
 
 if (typeof process !== 'undefined' && process.argv?.[1]?.endsWith('test-games.mjs')) {

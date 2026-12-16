@@ -142,14 +142,19 @@ assert.deepEqual(boards.renner.map(({name}) => name), ['Testspeler']);
 assert.ok(boards.puzzel.every(player => 'currentLevel' in player && 'coins' in player && !('id' in player)), 'puzzellijst zonder speler-id');
 assert.ok(Object.values(boards).flat().every(player => !('id' in player)), 'geen speler-id in de lijsten');
 const general = Object.fromEntries(boards.algemeen.map(player => [player.name, player]));
-assert.equal(general.Bo.parts.blokken, 1000, 'de beste krijgt 1000');
-assert.equal(general.Testspeler.parts.blokken, 500, 'de helft van de beste geeft 500');
-assert.equal(general.Testspeler.parts.renner, 1000);
-assert.equal(general['Alleen bus'].parts.bus, 1000);
-assert.equal(general.Bo.parts.bus, 250);
-assert.equal(general.Bo.score, Object.values(general.Bo.parts).reduce((sum, part) => sum + part, 0), 'algemeen telt alle delen op');
+assert.equal(general.Bo.parts.blokken, 3000, 'algemeen neemt de echte blokkenscore');
+assert.equal(general.Testspeler.parts.blokken, 1500);
+assert.equal(general.Testspeler.parts.renner, 300);
+assert.equal(general['Alleen bus'].parts.bus, 8);
+assert.equal(general['Alleen bus'].score, 8, 'alleen de bus telt mee');
+assert.equal(general.Bo.parts.bus, 2);
+assert.equal(general.Bo.parts.hoeve, 40);
+for (const player of boards.algemeen) {
+  const own = game => (boards[game].find(row => row.name === player.name)?.score || 0);
+  assert.equal(player.score, ['puzzel', 'hoeve', 'blokken', 'renner', 'bus'].reduce((sum, game) => sum + own(game), 0),
+    'algemeen is de optelsom van alle spellen voor ' + player.name);
+}
 assert.ok(boards.algemeen.every((player, index, list) => index === 0 || list[index - 1].score >= player.score), 'algemeen aflopend');
-assert.ok(boards.algemeen.every(player => player.score <= 5000), 'algemeen hooguit 5 x 1000');
 gamesDb.close();
 assert.deepEqual(buildBoards([], []), {puzzel:[], hoeve:[], blokken:[], renner:[], bus:[], algemeen:[]}, 'lege database');
 

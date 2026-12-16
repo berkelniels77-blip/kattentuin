@@ -26,6 +26,22 @@ export function nightAt(date = new Date()) {
   return 0;
 }
 
+// The golden hour: warm light around sunset and sunrise, 0 to 1.
+export function duskAt(date = new Date()) {
+  const h = date.getHours() + date.getMinutes() / 60;
+  const peak = (a, m, b) => (h <= a || h >= b ? 0 : h < m ? (h - a) / (m - a) : (b - h) / (b - m));
+  return Math.max(peak(17, 19, 20.6), peak(5.8, 7, 8.4));
+}
+const mix = (a, b, k) => {
+  const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
+  return '#' + [16, 8, 0].map(s => Math.round((x >> s & 255) + ((y >> s & 255) - (x >> s & 255)) * k).toString(16).padStart(2, '0')).join('');
+};
+// Glints on the sea around the island, fixed in the world so they move with the camera.
+const GLINTS = Array.from({length: 70}, (_, i) => {
+  const a = i * 2.399, r = 1.22 + ((i * 37) % 23) / 23 * 0.9;
+  return [Math.cos(a) * 18.2 * r, Math.sin(a) * 15.2 * r, i];
+});
+
 // insets() says how much of the top and bottom of the screen is covered by buttons and the tip.
 export function createView({canvas, getState, now, onTap, calm, insets = () => ({top: 150, bottom: 130})}) {
   const ctx = canvas.getContext('2d');
@@ -200,6 +216,33 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
         }
         return 0;
       }
+      case 'butterfly': {
+        if (calm()) return 0;
+        const flap = 0.25 + 0.75 * Math.abs(Math.sin(time / 85 + s.phase * 3)), r = Math.max(4, Math.min(9, cam.zoom * 0.2));
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.sin(time / 700 + s.phase) * 0.3);
+        ctx.fillStyle = s.color;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.2;
+        for (const side of [-1, 1]) {
+          ctx.beginPath(); ctx.ellipse(side * r * 0.55 * flap, -r * 0.25, r * 0.6 * flap + 0.6, r * 0.72, side * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(side * r * 0.42 * flap, r * 0.42, r * 0.42 * flap + 0.6, r * 0.45, -side * 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = ink;
+        ctx.beginPath(); ctx.roundRect(-1.2, -r * 0.65, 2.4, r * 1.35, 1.2); ctx.fill();
+        ctx.restore();
+        return 0;
+      }
+      case 'firefly': {
+        if (calm()) return 0;
+        const k = 0.5 + 0.5 * Math.sin(time / 280 + s.phase * 2.1);
+        ctx.beginPath(); ctx.arc(x, y, 10 * (0.6 + k * 0.4), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,240,150,${0.28 * k})`; ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,246,160,${0.5 + k * 0.5})`; ctx.fill();
+        return 0;
+      }
       case 'cat': {
         const img = image('skin-' + s.skin, new URL('../assets/skin-' + s.skin + '.svg', import.meta.url).href, redraw);
         const w = catSize();
@@ -233,11 +276,21 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
       const k = 1 - (litUntil - time) / 320;
       world.pop = {tag: lit, k: 1 + Math.sin(k * Math.PI) * 0.09};
     }
-    ctx.fillStyle = cam.night > 0.3 ? '#2c4f78' : '#59bde0';
+    // The sea: lighter far away, deeper close by; warm at sunset, dark blue at night.
+    const dusk = duskAt(), dark = Math.min(1, cam.night / 0.8);
+    const sea = ctx.createLinearGradient(0, 0, 0, cam.height);
+    sea.addColorStop(0, mix(mix('#7fd3ee', '#f2b893', dusk * 0.7), '#2f5580', dark));
+    sea.addColorStop(1, mix(mix('#3fa2d4', '#5a8cc4', dusk * 0.5), '#1b3456', dark));
+    ctx.fillStyle = sea;
     ctx.fillRect(0, 0, cam.width, cam.height);
+    if (!calm()) glints(time, dark);
     if (!calm()) clouds(time);
     hits = render(ctx, cam, world, drawSprite);
     if (!calm()) birds(time);
+    if (dusk > 0.02) {
+      ctx.fillStyle = `rgba(255,150,80,${dusk * 0.11})`;
+      ctx.fillRect(0, 0, cam.width, cam.height);
+    }
     if (cam.night > 0.05) {
       ctx.fillStyle = `rgba(20,24,60,${cam.night * 0.22})`;
       ctx.fillRect(0, 0, cam.width, cam.height);
@@ -256,6 +309,21 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
       ctx.beginPath();
       ctx.ellipse(sx, sy, cam.zoom * (3.2 + i * 0.6), cam.zoom * 1.4, 0, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(30,60,40,.07)';
+      ctx.fill();
+    }
+  }
+  // Sunlight (or moonlight) twinkling on the waves.
+  function glints(time, dark) {
+    ctx.fillStyle = dark > 0.5 ? 'rgba(220,230,255,.8)' : 'rgba(255,255,255,.9)';
+    for (const [gx, gy, i] of GLINTS) {
+      const k = Math.sin(time / 520 + i * 1.7);
+      if (k < 0.55) continue;
+      const [x, y] = project(cam, [gx, gy, -1.1]);
+      if (x < -10 || y < -10 || x > cam.width + 10 || y > cam.height + 10) continue;
+      const r = (k - 0.55) / 0.45 * Math.max(3, cam.zoom * 0.14);
+      ctx.beginPath();
+      ctx.moveTo(x - r * 1.6, y); ctx.lineTo(x, y - r * 0.5); ctx.lineTo(x + r * 1.6, y); ctx.lineTo(x, y + r * 0.5);
+      ctx.closePath();
       ctx.fill();
     }
   }

@@ -590,6 +590,29 @@ function stillParts(state, t, night) {
   return {ground: groundFaces, objects, mills};
 }
 
+// ---------- A sailboat with a cat on board, going round the island ----------
+function boatModel() {
+  const L = 1.5, W = 0.55, H = 0.5, faces = [], c = [0, 0, H / 2];
+  const top = [[-L, -W, H], [L * 0.6, -W, H], [L * 1.1, 0, H], [L * 0.6, W, H], [-L, W, H]];
+  const bottom = top.map(([x, y]) => [x * 0.82, y * 0.5, 0]);
+  faces.push(face(top, '#e8c890', c));
+  top.forEach((_, i) => { const j = (i + 1) % top.length; faces.push(face([bottom[i], bottom[j], top[j], top[i]], i % 2 ? '#c0603c' : '#d0704a', c)); });
+  faces.push(...box(-0.06, -0.06, H, 0.06, 0.06, H + 2.5, '#8b5a3c'));
+  // Sails and a flag have two sides, so they show from every angle.
+  const twoSided = (pts, color) => [face(pts, color, [0.4, 0.4, H + 1]), face(pts, color, [0.4, -0.4, H + 1])];
+  faces.push(...twoSided([[0.12, 0, H + 0.35], [0.12, 0, H + 2.35], [1.35, 0, H + 0.35]], '#fffbf4'));
+  faces.push(...twoSided([[-0.12, 0, H + 0.5], [-0.12, 0, H + 1.9], [-1.0, 0, H + 0.5]], '#f3a2b4'));
+  faces.push(...twoSided([[0, 0, H + 2.5], [0, 0, H + 2.2], [-0.5, 0, H + 2.35]], '#e8495a'));
+  // The captain: an orange cat at the back.
+  faces.push(...ball(-1.05, 0, H + 0.28, 0.3, '#f4a94a', 7, 4));
+  faces.push(...cone(-1.05, -0.14, H + 0.45, H + 0.72, 0.1, 4, '#f4a94a'), ...cone(-1.05, 0.14, H + 0.45, H + 0.72, 0.1, 4, '#f4a94a'));
+  return faces;
+}
+const BOAT = boatModel();
+// Butterflies by day and fireflies at night, around the flowers, the bushes and the fields.
+const FLUTTER = [[-7.8, -12.4], [-4.6, -1.4], [7.2, 9.6], [-16.2, 9.2], [3.2, 9.8], [-3.5, -6.5], [-12.5, -5.5]];
+const WINGS = ['#f3a2b4', '#f6d65a', '#a387c4', '#7cc6e0', '#fffbf4', '#f4a94a', '#8cc07a'];
+
 let still = null;
 // time: real milliseconds for animations; t: farm clock for the rules.
 export function scene(state, t, time, night = 0) {
@@ -631,6 +654,15 @@ export function scene(state, t, time, night = 0) {
 
   // Little white waves that come and go along the beach.
   if (time) WAVES.forEach((at, i) => sprites.push({kind: 'wave', at, phase: i * 1.7}));
+  // The sailboat: one lap round the island takes about three minutes.
+  const lap = time / 28000 + 0.6, bx = Math.cos(lap) * 23, by = Math.sin(lap) * 19.5;
+  const heading = Math.atan2(Math.cos(lap) * 19.5, -Math.sin(lap) * 23), sway = time ? Math.sin(time / 650) * 0.06 : 0;
+  objects.push({at: [bx, by, -0.5], tag: 'boat', faces: place(BOAT, {x: bx, y: by, z: -1.12 + sway, angle: heading, scale: 1.15})});
+  if (time) FLUTTER.forEach(([cx, cy], i) => {
+    const a = time / (1900 + i * 260) + i * 2.3;
+    sprites.push({kind: night > 0.3 ? 'firefly' : 'butterfly', phase: i, color: WINGS[i % WINGS.length],
+      at: [cx + Math.cos(a) * 1.7, cy + Math.sin(a * 1.3) * 1.3, 1.2 + Math.sin(a * 2.3) * 0.45]});
+  });
   // Customers and the board's badge.
   sprites.push(...customerSprites(state, t, time));
   const ready = R.summary(state, t).deliverable;

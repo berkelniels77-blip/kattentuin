@@ -5,6 +5,7 @@ import {dutchDay} from '../economy.mjs';
 import {logQuest, logBest} from '../questlog.mjs';
 import {createView} from './view3d.mjs';
 import {plotSpot, spots, PLOT} from './world3d.mjs';
+import {sfx} from '../spellen/sfx.mjs';
 
 const root = new URL('../', import.meta.url);
 const KEY = 'kattentuin.v1.' + root.pathname + '.farm.001';
@@ -105,6 +106,39 @@ function floatText(from, text) {
   node.animate([{transform: 'translateY(0)', opacity: 1}, {transform: 'translateY(-36px)', opacity: 0}],
     {duration: 900, easing: 'ease-out'}).onfinish = () => node.remove();
 }
+// A little burst of stars (or hearts) where you tapped.
+function sparks(from, kind = 'star', count = 8) {
+  if (!from || calm()) return;
+  const cx = from.left + from.width / 2, cy = from.top + from.height / 2;
+  for (let i = 0; i < count; i++) {
+    const node = el('span', kind === 'heart' ? 'pop-heart' : 'pop-star');
+    node.style.left = cx - 8 + 'px';
+    node.style.top = cy - 8 + 'px';
+    layer().append(node);
+    const a = i / count * Math.PI * 2 + Math.random() * 0.5, d = 30 + Math.random() * 22, rise = kind === 'heart' ? 34 : 0;
+    node.animate([
+      {transform: 'translate(0,0) scale(.3)', opacity: 1},
+      {transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d * 0.7 - rise}px) scale(1)`, opacity: 1, offset: .6},
+      {transform: `translate(${Math.cos(a) * d * 1.2}px, ${Math.sin(a) * d * 0.8 - rise * 1.6}px) scale(.8)`, opacity: 0}
+    ], {duration: 700 + Math.random() * 250, easing: 'cubic-bezier(.2,.8,.4,1)'}).onfinish = () => node.remove();
+  }
+}
+// Confetti for a new level.
+function confetti() {
+  if (calm()) return;
+  const colors = ['#f4a94a', '#8cc07a', '#7cc6e0', '#f3a2b4', '#a387c4', '#f6d65a'];
+  for (let i = 0; i < 44; i++) {
+    const bit = el('i', 'confetti-bit');
+    bit.style.left = Math.random() * 100 + 'vw';
+    bit.style.background = colors[i % colors.length];
+    layer().append(bit);
+    bit.animate([
+      {transform: 'translate(0,-24px) rotate(0deg)'},
+      {transform: `translate(${(Math.random() - 0.5) * 170}px, 105vh) rotate(${(Math.random() - 0.5) * 1440}deg)`}
+    ], {duration: 1500 + Math.random() * 1200, delay: Math.random() * 400, easing: 'cubic-bezier(.3,.6,.6,1)', fill: 'backwards'}).onfinish = () => bit.remove();
+  }
+}
+const voices = {kip: 'cluck', koe: 'moo', schaap: 'baa'};
 function shake(node) {
   if (!node?.classList || calm()) return;
   node.classList.remove('shake');
@@ -125,6 +159,13 @@ function act(result, source, success) {
   const message = success ? success(result) : result.reason;
   toast(message);
   const got = result.got || (result.item ? {[result.item]: result.amount} : {});
+  // A sound and a burst of stars for everything that works out.
+  if (result.customer) sfx.coin();
+  else if (Object.keys(got).length) sfx.harvest();
+  else if (result.coins) sfx.coin();
+  else sfx.tap();
+  if (result.xp) setTimeout(() => sfx.sparkle(), 170);
+  sparks(from);
   Object.keys(got).slice(0, 3).forEach((item, i) => setTimeout(() => fly(item, from, 'barn-chip'), i * 90));
   if (result.coins && !result.item) fly('coin', from, 'coins');
   if (result.xp) floatText(from, '+' + result.xp + ' XP');
@@ -244,7 +285,8 @@ function tapWorld(tag, rect) {
   }
   if (kind === 'board') return openOrders();
   if (kind === 'barn') return openBarn();
-  if (kind === 'house') return toast('Hier woont de boerenkat. Miauw!');
+  if (kind === 'house') { sfx.meow(); return toast('Hier woont de boerenkat. Miauw!'); }
+  if (kind === 'boat') { sfx.meow(1.25); sparks(rect, 'heart', 5); return toast('Ahoi! De zeilkat vaart rondjes om je eiland.'); }
 }
 
 function openSeeds(index) {
@@ -323,18 +365,31 @@ function openPen(kind) {
 function tapAnimal(kind, i, source) {
   const info = R.animals[kind], animal = state.pens[kind]?.[i];
   if (!animal) return;
-  if (!animal.fed) return act(R.feed(state, kind, i, now()), source, () => info.one + ' gevoerd.');
-  if (animal.ready <= now()) return act(R.collect(state, kind, i, now()), source);
+  if (!animal.fed) {
+    const result = act(R.feed(state, kind, i, now()), source, () => info.one + ' gevoerd.');
+    if (result.ok) { sfx[voices[kind]](); sparks(source.getBoundingClientRect(), 'heart', 5); }
+    return result;
+  }
+  if (animal.ready <= now()) {
+    const result = act(R.collect(state, kind, i, now()), source);
+    if (result.ok) setTimeout(() => sfx[voices[kind]](), 120);
+    return result;
+  }
   toast(info.one + ' is bezig · nog ' + fmt(animal.ready - now()));
 }
 function tendPen(kind, source) {
   const info = R.animals[kind];
-  return act(R.tend(state, kind, now()), source, r => {
+  const result = act(R.tend(state, kind, now()), source, r => {
     const parts = [];
     if (r.count) parts.push(r.count + '× ' + label(info.product).toLowerCase() + ' opgehaald');
     if (r.fed) parts.push(r.fed + ' gevoerd');
     return parts.join(', ') + '.' + (r.hint ? ' ' + r.hint : '') + (r.reason ? ' ' + r.reason : '');
   });
+  if (result.ok) {
+    setTimeout(() => sfx[voices[kind]](), 120);
+    if (result.fed) sparks(source?.getBoundingClientRect?.(), 'heart', 5);
+  }
+  return result;
 }
 
 function openShop(id) {
@@ -531,6 +586,8 @@ function showLevelUp(info) {
   });
   $('levelup-list').replaceChildren(...(list.length ? list : [el('li', '', 'Meer klanten en grotere bestellingen.')]));
   if (!$('levelup').open) $('levelup').showModal();
+  sfx.levelUp();
+  confetti();
 }
 
 // ---------- Start ----------
