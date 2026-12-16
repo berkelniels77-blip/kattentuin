@@ -1,8 +1,8 @@
-# Kattenhoeve (testversie)
+# Kattenhoeve
 
 Een eigen boerderijspel met de katten van Katten Tuin. Je zaait en oogst, verzorgt dieren, maakt producten in werkplaatsen en levert bestellingen aan klant-katten.
 
-De hoofdgame laadt deze map niet. Je opent het spel via **Instellingen → Kattenhoeve**.
+De hoofdgame laadt deze map niet. Je opent het spel via de rij spellen op het hoofdmenu.
 
 ## De hoeve in 3D
 De hele Kattenhoeve is één 3D-eiland. Het tekent zelf op een canvas, zonder bibliotheek of WebGL, zodat het offline en op elke iPhone werkt.
@@ -37,5 +37,5 @@ De hele Kattenhoeve is één 3D-eiland. Het tekent zelf op een canvas, zonder bi
 - `weekly.mjs` leest dat getal en zet alleen het nieuwe deel over met `takeBonusXp` in `economy.mjs`. Ook daar geldt het maximum van 20 per dag, ook als iemand een nieuwe boerderij begint.
 - De hoofdgame schrijft nooit in de opslag van de boerderij.
 
-## Testmodus
-De knop **+5 min** zet alleen de boerderijklok vooruit. De pass-dag volgt altijd de echte datum.
+## Klok
+De boerderij volgt de echte tijd. Oude opslag van de testversie kan nog een `clockShift` hebben (van de vroegere knop +5 min); die blijft gelden, zodat niemand groeitijd verliest. De pass-dag volgt altijd de echte datum.

@@ -151,7 +151,6 @@ function renderTop() {
   $('barn-fill').textContent = stock + '/' + room;
   $('barn-chip').classList.toggle('full', stock >= room * 0.9);
   $('pass-today').textContent = R.passToday(state, today()) + '/' + R.PASS_CAP;
-  $('clock-shift').textContent = state.clockShift ? 'klok +' + Math.round(state.clockShift / MIN) + ' min' : '';
 }
 
 // ---------- The 3D farm ----------
@@ -525,7 +524,7 @@ load();
 save();
 try {
   view = createView({canvas: $('world'), getState: () => state, now, onTap: tapWorld, calm, insets: () => ({
-    top: ($('coach').hidden ? document.querySelector('.test-strip') || document.querySelector('.stats') : $('coach')).getBoundingClientRect().bottom,
+    top: ($('coach').hidden ? document.querySelector('.stats') : $('coach')).getBoundingClientRect().bottom,
     bottom: innerHeight - document.querySelector('.dock').getBoundingClientRect().top + 60
   })});
 } catch {
@@ -552,12 +551,6 @@ $('coach-close').onclick = () => {
 $('level').onclick = () => {
   const high = R.levels[state.level];
   toast(high === undefined ? 'Je hoeve is op het hoogste level!' : 'Nog ' + (high - state.xp) + ' XP tot level ' + (state.level + 1) + '.');
-};
-$('skip').onclick = () => {
-  state.clockShift += 5 * MIN;
-  save();
-  render();
-  toast('Testklok: 5 minuten vooruit.');
 };
 $('sheet').addEventListener('close', () => { sheetBuild = null; });
 window.addEventListener('storage', event => { if (event.key === KEY) { load(); render(); } });

@@ -1,0 +1,106 @@
+/* The shared look of the Katten Tuin side games: cream cards, cacao outlines, hard sticker shadows. */
+:root {
+  --paper: #f6efe4;
+  --card: #fffbf4;
+  --card-2: #f3e8da;
+  --ink: #4a302b;
+  --ink-soft: #7d625a;
+  --line: #e6d6c4;
+  --lip: #dcc7b0;
+  --edge: #4a302b;
+  --sun: #f4a94a;
+  --leaf: #5c8a4e;
+  --bad: #b3262b;
+  --sky: #bfe3ee;
+  color-scheme: light;
+  color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+:root[data-theme="dark"] {
+  --paper: #1d1822;
+  --card: #2a2330;
+  --card-2: #352c3c;
+  --ink: #f4e8da;
+  --ink-soft: #c9b6aa;
+  --line: #43384c;
+  --lip: #120e15;
+  --edge: #0e0a12;
+  --bad: #ff7b73;
+  --sky: #2a3f4c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  min-height: 100dvh; overflow: hidden; overscroll-behavior: none;
+  padding: max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+  background: var(--paper);
+  display: flex; flex-direction: column;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+h1, h2, h3, p { margin: 0; }
+.haptic-switch { position: fixed; left: -100px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 3px solid #5b4277; outline-offset: 2px; }
+
+/* Top bar: back, title, score chips. */
+.top { position: relative; z-index: 5; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; margin-top: 4px; }
+.back {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: 50%; background: var(--card); border: 2px solid var(--edge); box-shadow: 0 3px 0 var(--edge);
+  color: var(--ink); text-decoration: none; font-size: 1.3rem; font-weight: 900;
+}
+.title small { display: block; font-size: .66rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.title h1 {
+  font-size: 1.6rem; font-weight: 900; letter-spacing: -.03em; line-height: 1;
+  color: #fff6e8; -webkit-text-stroke: 2px var(--edge); paint-order: stroke fill; text-shadow: 0 3px 0 var(--edge);
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px 0 8px;
+  border-radius: 99px; background: var(--card); border: 2px solid var(--edge); box-shadow: 0 3px 0 var(--edge);
+  font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.chip .ico { font-size: 1rem; }
+.round {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  border: 2px solid var(--edge); background: var(--card); box-shadow: 0 3px 0 var(--edge); font-size: 1.15rem; font-weight: 900; line-height: 1;
+}
+
+.primary, .ghost {
+  min-height: 48px; padding: 0 18px; border-radius: 16px; font-weight: 900; font-size: 1.05rem;
+  border: 2px solid var(--edge); box-shadow: 0 4px 0 var(--edge);
+}
+.primary { background: var(--sun); color: #3b2417; }
+.ghost { background: var(--card-2); color: var(--ink); }
+button:not(:disabled):active { transform: translateY(2px); }
+.primary:not(:disabled):active, .ghost:not(:disabled):active { box-shadow: 0 2px 0 var(--edge); }
+
+/* Pop-up card for start, game over and level done. */
+.card-dialog {
+  width: min(90vw, 360px); padding: 22px 18px 18px; text-align: center; color: var(--ink);
+  background: var(--card); border: 2px solid var(--edge); border-radius: 26px; box-shadow: 0 6px 0 var(--edge);
+}
+.card-dialog::backdrop { background: rgb(42 28 30 / .5); }
+.card-dialog[open] { animation: pop .4s cubic-bezier(.2, .8, .3, 1.25); }
+.card-dialog .eyebrow { font-size: .72rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--leaf); }
+.card-dialog h2 { margin: 4px 0 8px; font-size: 1.9rem; font-weight: 900; color: #fff6e8; -webkit-text-stroke: 2px var(--edge); paint-order: stroke fill; text-shadow: 0 3px 0 var(--edge); }
+.card-dialog p { font-weight: 750; color: var(--ink-soft); line-height: 1.35; }
+.card-dialog .big-number { margin: 6px 0; font-size: 2.6rem; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+.card-dialog .actions { display: grid; gap: 10px; margin-top: 16px; }
+.how { display: grid; gap: 8px; margin: 12px 0 4px; padding: 0; list-style: none; text-align: left; }
+.how li { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 14px; background: var(--card-2); font-size: .86rem; font-weight: 800; line-height: 1.3; }
+.how li span { font-size: 1.3rem; text-align: center; }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 20; translate: -50% 0;
+  width: max-content; max-width: min(90vw, 420px); padding: 10px 14px; border-radius: 14px;
+  background: #3a2a2c; color: #fff6e8; font-size: .86rem; font-weight: 800; text-align: center; box-shadow: 0 4px 0 #1d1416;
+}
+.toast[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

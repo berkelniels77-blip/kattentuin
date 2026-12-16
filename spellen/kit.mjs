@@ -1,0 +1,86 @@
+// Small helpers shared by the side games: their own storage, dark mode, toast, haptics and a seeded random.
+// Each game keeps its own key; nothing here touches the coins, levels or Game Pass of Katten Tuin.
+const root = new URL('../', import.meta.url);
+const prefix = 'kattentuin.v1.' + root.pathname;
+
+export function store(name) {
+  const key = prefix + '.' + name;
+  return {
+    key,
+    load(fallback) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(key));
+        return raw && typeof raw === 'object' ? raw : fallback;
+      } catch { return fallback; }
+    },
+    save(value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    }
+  };
+}
+
+// The same dark-mode setting as Katten Tuin.
+export function applyTheme() {
+  try { if (JSON.parse(localStorage.getItem(prefix + '.dark-mode'))) document.documentElement.dataset.theme = 'dark'; } catch {}
+}
+
+export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const dark = () => document.documentElement.dataset.theme === 'dark';
+
+// Same switch as the main game's haptics setting. On iPhone there is no vibrate(), but WebKit gives a light
+// tick when a native switch is flipped during a tap, just as in Katten Tuin itself.
+let tick = null;
+export function buzz(ms = 12) {
+  try {
+    if (JSON.parse(localStorage.getItem(prefix + '.haptics-enabled')) === false) return;
+    if (typeof navigator.vibrate === 'function') {
+      if (navigator.userActivation?.hasBeenActive) navigator.vibrate(ms);
+      return;
+    }
+    if (!navigator.userActivation?.isActive) return;
+    if (!tick) {
+      tick = document.createElement('input');
+      tick.type = 'checkbox';
+      tick.setAttribute('switch', '');
+      tick.className = 'haptic-switch';
+      tick.tabIndex = -1;
+      tick.setAttribute('aria-hidden', 'true');
+      document.body.append(tick);
+    }
+    tick.click();
+  } catch {}
+}
+
+let toastTimer;
+export function toast(text, ms = 2400) {
+  const node = document.getElementById('toast');
+  if (!node) return;
+  node.textContent = text;
+  node.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { node.hidden = true; }, ms);
+}
+
+// A small seeded random generator (mulberry32), so levels can be replayed and tested.
+export function rand(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// A canvas that fills its box and draws in CSS pixels at up to 2x sharpness.
+export function fitCanvas(canvas) {
+  const ratio = Math.min(2, devicePixelRatio || 1);
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  return {ctx, w, h};
+}

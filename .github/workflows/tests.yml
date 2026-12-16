@@ -28,5 +28,7 @@ jobs:
         run: node tools/test-pass.mjs
       - name: Kattenhoeve farm rules and the Game Pass bridge
         run: node tools/test-farm.mjs
+      - name: "Side games: Blokkendoos, Kattenbus (every level can be won) and Tuinrenner"
+        run: node tools/test-games.mjs
       - name: JSON catalogs parse
         run: node -e "for (const f of ['campaign.json','levels.json','world-catalog.json','themes.json','manifest.webmanifest']) JSON.parse(require('fs').readFileSync(f,'utf8'))"

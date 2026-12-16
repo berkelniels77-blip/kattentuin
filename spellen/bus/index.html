@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6efe4">
+  <title>Kattenbus · Katten Tuin</title>
+  <script>
+    try { if (JSON.parse(localStorage.getItem('kattentuin.v1.' + location.pathname.replace(/spellen\/bus\/[^/]*$/, '') + '.dark-mode'))) document.documentElement.dataset.theme = 'dark'; } catch {}
+  </script>
+  <link rel="icon" href="../../assets/cat.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="stylesheet" href="../spel.css">
+  <link rel="stylesheet" href="./bus.css">
+  <script type="module" src="./bus.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="../../" aria-label="Terug naar Katten Tuin">←</a>
+    <div class="title"><small>Katten Tuin</small><h1>Kattenbus</h1></div>
+    <span class="chip">Level <b id="level">1</b></span>
+  </header>
+  <div class="bar">
+    <span class="meter" aria-hidden="true"><i id="progress"></i></span>
+    <span id="left" class="left">0 katten</span>
+    <button id="restart" class="round small" type="button" aria-label="Level opnieuw">↺</button>
+    <button id="help" class="round small" type="button" aria-label="Zo speel je">?</button>
+  </div>
+  <canvas id="lot" class="lot" role="img" aria-label="Het parkeerterrein met bussen, de bushaltes en de rij wachtende katten."></canvas>
+
+  <dialog id="intro" class="card-dialog" aria-labelledby="intro-title">
+    <p class="eyebrow">Zo speel je</p>
+    <h2 id="intro-title">Kattenbus</h2>
+    <ul class="how">
+      <li><span>👆</span>Tik op een bus. Hij rijdt rechtdoor, de kant op van zijn pijl.</li>
+      <li><span>🚧</span>Staat er iets in de weg? Dan kan hij er niet uit. Haal eerst de andere bus weg.</li>
+      <li><span>🚏</span>Een bus die eruit is, wacht bij een halte. Er zijn er maar 5.</li>
+      <li><span>🐱</span>De voorste kat stapt in een bus van haar eigen kleur. Een volle bus rijdt weg.</li>
+      <li><span>⚠️</span>Alle haltes vol en niemand kan instappen? Dan moet je opnieuw.</li>
+    </ul>
+    <form method="dialog" class="actions"><button class="primary">Spelen</button></form>
+  </dialog>
+  <dialog id="done" class="card-dialog" aria-labelledby="done-title">
+    <p class="eyebrow">Alle katten zijn mee</p>
+    <h2 id="done-title">Level klaar!</h2>
+    <p id="done-text"></p>
+    <div class="actions"><button id="next" class="primary" type="button">Volgend level</button></div>
+  </dialog>
+  <dialog id="stuck" class="card-dialog" aria-labelledby="stuck-title">
+    <p class="eyebrow">Alle haltes vol</p>
+    <h2 id="stuck-title">Oeps!</h2>
+    <p>Geen enkele bus heeft de kleur van de voorste kat. Kijk goed welke kleur er vooraan staat voordat je een bus naar de halte stuurt.</p>
+    <div class="actions"><button id="retry" class="primary" type="button">Opnieuw proberen</button></div>
+  </dialog>
+  <p id="toast" class="toast" role="status" hidden></p>
+</body>
+</html>

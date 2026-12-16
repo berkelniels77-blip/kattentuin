@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6efe4">
+  <title>Blokkendoos · Katten Tuin</title>
+  <script>
+    // Same dark-mode setting as Katten Tuin, applied before the first paint.
+    try { if (JSON.parse(localStorage.getItem('kattentuin.v1.' + location.pathname.replace(/spellen\/blokken\/[^/]*$/, '') + '.dark-mode'))) document.documentElement.dataset.theme = 'dark'; } catch {}
+  </script>
+  <link rel="icon" href="../../assets/cat.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="stylesheet" href="../spel.css">
+  <link rel="stylesheet" href="./blokken.css">
+  <script type="module" src="./blokken.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="../../" aria-label="Terug naar Katten Tuin">←</a>
+    <div class="title"><small>Katten Tuin</small><h1>Blokkendoos</h1></div>
+    <button id="help" class="round" type="button" aria-label="Zo speel je">?</button>
+  </header>
+
+  <div class="scores">
+    <p class="best"><span aria-hidden="true">👑</span> <b id="best">0</b><span class="sr-only"> beste score</span></p>
+    <p id="score" class="score" aria-live="polite">0</p>
+  </div>
+
+  <main class="play">
+    <div id="board" class="board" role="grid" aria-label="Blokkendoos, 8 bij 8"></div>
+    <div id="tray" class="tray" aria-label="Je drie blokken"></div>
+  </main>
+  <p id="combo" class="combo" aria-live="polite" hidden></p>
+
+  <dialog id="intro" class="card-dialog" aria-labelledby="intro-title">
+    <p class="eyebrow">Zo speel je</p>
+    <h2 id="intro-title">Blokkendoos</h2>
+    <ul class="how">
+      <li><span>👆</span>Sleep een blok uit het bakje naar de doos.</li>
+      <li><span>✨</span>Een volle rij of kolom verdwijnt en geeft punten.</li>
+      <li><span>🔥</span>Meerdere rijen tegelijk, of steeds weer een rij, geeft extra veel.</li>
+      <li><span>🐾</span>Past geen enkel blok meer? Dan is het spel voorbij.</li>
+    </ul>
+    <form method="dialog" class="actions"><button class="primary">Spelen</button></form>
+  </dialog>
+  <dialog id="over" class="card-dialog" aria-labelledby="over-title">
+    <p class="eyebrow">Geen plek meer</p>
+    <h2 id="over-title">Doos vol!</h2>
+    <p class="big-number" id="over-score">0</p>
+    <p id="over-best"></p>
+    <div class="actions"><button id="again" class="primary" type="button">Nog een keer</button><a class="ghost link" href="../../">Naar het menu</a></div>
+  </dialog>
+  <p id="toast" class="toast" role="status" hidden></p>
+</body>
+</html>

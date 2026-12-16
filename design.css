@@ -515,16 +515,20 @@ dialog header h2, .news-hero h2 { letter-spacing: -.02em; }
 #pass-dialog[data-mood="doom"] .quest-progress { color:#9fb3a5; }
 #pass-dialog[data-mood="doom"] .pass-claim { background:#7cf06a; color:#10200f; border:2px solid #0c120f; box-shadow:0 3px 0 #0c120f; }
 #pass-dialog[data-mood="doom"] .pass-claim:disabled { background:#2b3a32; color:#8aa092; box-shadow:none; }
-/* ---------- Kattenhoeve test link (settings) ---------- */
-.farm-test-link {
-  display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center;
-  margin: 12px 0; padding: 10px 12px; border-radius: 18px; text-decoration: none; color: var(--ink);
-  background: #e3f3d6; border: 2px solid var(--ink-line); box-shadow: 0 3px 0 var(--ink-line);
+/* ---------- Game hub: the other games, one row of stickers on the home screen ---------- */
+.game-hub { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.hub-game {
+  --tint: #cfe6c4;
+  display: grid; justify-items: center; gap: 3px; padding: 7px 0 6px; min-width: 0;
+  border-radius: 18px; background: var(--card); border: 2px solid var(--ink-line); box-shadow: 0 3px 0 var(--ink-line);
+  color: var(--ink); text-decoration: none;
 }
-.farm-test-link::before {
-  content: ""; grid-row: span 2; width: 44px; height: 44px; border-radius: 12px; background: #c2dca2 center / 34px no-repeat
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg stroke='%234a302b' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M7 44V20L24 8l17 12v24Z' fill='%23d0604c'/%3E%3Cpath d='M17 44V30h14v14' fill='%23fbe7cf'/%3E%3Cpath d='M17 30l14 14M31 30 17 44' fill='none' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E");
-}
-.farm-test-link strong { font-weight: 900; }
-.farm-test-link small { font-size: .74rem; font-weight: 700; color: var(--ink-soft); }
-[data-theme="dark"] .farm-test-link { background: #2c3a2a; }
+.hub-game .sticker { width: 42px; height: 42px; padding: 5px; border-radius: 13px; background: var(--tint); transition: transform .2s; }
+.hub-game strong { font-size: clamp(.6rem, 2.75vw, .76rem); font-weight: 900; line-height: 1.1; letter-spacing: -.03em; text-align: center; white-space: nowrap; }
+.hub-game:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink-line); }
+.hub-game:not(:active):hover .sticker { transform: rotate(-6deg) scale(1.05); }
+.hub-farm { --tint: #cfe6c4; }
+.hub-blocks { --tint: #fbdca2; }
+.hub-run { --tint: #bfe3ee; }
+.hub-bus { --tint: #f6cdd8; }
+[data-theme="dark"] .hub-game .sticker { background: color-mix(in srgb, var(--tint) 30%, var(--card-2)); }

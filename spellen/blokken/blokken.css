@@ -1,0 +1,52 @@
+/* Blokkendoos: a wooden toy box full of sticker blocks. */
+body { background: linear-gradient(180deg, #fde9c9 0, #f6d3a6 100%); }
+[data-theme="dark"] body { background: linear-gradient(180deg, #2b2028 0, #21181f 100%); }
+
+.scores { display: grid; justify-items: center; margin: 10px 0 6px; }
+.best { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 99px; background: var(--card); border: 2px solid var(--edge); box-shadow: 0 2px 0 var(--edge); font-weight: 900; font-variant-numeric: tabular-nums; }
+.score {
+  margin-top: 4px; font-size: 3.2rem; font-weight: 900; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums;
+  color: #fff6e8; -webkit-text-stroke: 3px var(--edge); paint-order: stroke fill; text-shadow: 0 4px 0 var(--edge);
+}
+.score.bump { animation: bump .35s cubic-bezier(.2, .8, .3, 1.4); }
+@keyframes bump { 40% { transform: scale(1.14); } }
+
+.play { flex: 1; display: grid; grid-template-rows: auto auto; justify-items: center; align-content: center; gap: 18px; min-height: 0; }
+/* The box: --cell is set from the screen width in blokken.mjs. */
+.board {
+  --cell: 40px;
+  position: relative; display: grid; grid-template-columns: repeat(8, var(--cell)); grid-template-rows: repeat(8, var(--cell)); gap: 0;
+  padding: 8px; border-radius: 22px; touch-action: none;
+  background: #b97a4c; border: 3px solid var(--edge); box-shadow: 0 6px 0 var(--edge), inset 0 0 0 4px #d39a68;
+}
+[data-theme="dark"] .board { background: #5a3c2b; box-shadow: 0 6px 0 var(--edge), inset 0 0 0 4px #6e4a33; }
+.cell { position: relative; border-radius: 7px; margin: 1.5px; background: rgb(74 48 43 / .22); box-shadow: inset 0 2px 0 rgb(74 48 43 / .18); }
+.block, .cell.on, .cell.ghost {
+  background: var(--c); border: 2px solid var(--edge);
+  box-shadow: inset 0 3px 0 rgb(255 255 255 / .45), inset 0 -4px 0 rgb(74 48 43 / .22);
+}
+.cell.ghost { opacity: .5; }
+.cell.glow::after { content: ""; position: absolute; inset: -2px; border-radius: 8px; background: rgb(255 246 200 / .55); box-shadow: 0 0 10px #fff3b8; }
+.cell.on { animation: land .22s ease-out; }
+@keyframes land { from { transform: scale(.82); } }
+/* A cleared cell flies up as a little star. */
+.poof { position: fixed; z-index: 30; pointer-events: none; border-radius: 7px; border: 2px solid var(--edge); background: var(--c); animation: poof .5s ease-in forwards; }
+@keyframes poof { to { transform: translateY(-26px) scale(.2) rotate(40deg); opacity: 0; } }
+
+.tray { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 420px; align-items: center; justify-items: center; min-height: 130px; }
+.piece { position: relative; display: grid; gap: 0; padding: 8px; touch-action: none; cursor: grab; border-radius: 16px; }
+.piece .block { border-radius: 5px; margin: 1px; }
+.piece.dim { opacity: .35; filter: grayscale(.6); }
+.piece.lifted { visibility: hidden; }
+.drag { position: fixed; z-index: 40; display: grid; pointer-events: none; filter: drop-shadow(0 8px 6px rgb(42 28 30 / .3)); }
+.drag .block { border-radius: 7px; margin: 1.5px; }
+
+.combo {
+  position: fixed; left: 50%; top: 38%; z-index: 35; translate: -50% -50%; pointer-events: none; white-space: nowrap;
+  font-size: 2rem; font-weight: 900; color: #fff6e8; -webkit-text-stroke: 3px var(--edge); paint-order: stroke fill; text-shadow: 0 4px 0 var(--edge);
+  animation: combo 1s ease-out forwards;
+}
+@keyframes combo { 0% { transform: scale(.5); opacity: 0; } 20% { transform: scale(1.15); opacity: 1; } 70% { transform: none; opacity: 1; } 100% { transform: translateY(-30px); opacity: 0; } }
+.float { position: fixed; z-index: 36; pointer-events: none; font-weight: 900; font-size: 1.1rem; color: #2f6b27; -webkit-text-stroke: 3px #fffbf4; paint-order: stroke fill; animation: rise .8s ease-out forwards; }
+@keyframes rise { to { transform: translateY(-34px); opacity: 0; } }
+.ghost.link { display: grid; place-items: center; text-decoration: none; }

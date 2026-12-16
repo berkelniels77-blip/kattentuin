@@ -1,0 +1,127 @@
+// Checks the rules of the three side games: Blokkendoos, Kattenbus and Tuinrenner.
+// Runs in Node (CI) and in the browser (import it; the default export is the list of failures).
+import * as B from '../spellen/blokken/rules.mjs';
+import * as K from '../spellen/bus/rules.mjs';
+import * as T from '../spellen/renner/rules.mjs';
+import {rand} from '../spellen/kit.mjs';
+
+const failures = [];
+const check = (ok, message) => { if (!ok) failures.push(message); };
+
+// ---------- 1. Blokkendoos ----------
+{
+  const game = B.newGame(42);
+  check(game.hand.length === 3 && game.hand.every(p => p && B.SHAPES[p.shape]), 'blokken: een nieuw spel heeft geen drie blokken.');
+  // A full row disappears and gives points.
+  const g = B.newGame(1);
+  for (let c = 0; c < 7; c++) g.board[c] = 1;
+  g.board[20] = 3; // one block stays, so this is not the "box empty" bonus
+  const one = B.SHAPES.findIndex(cells => cells.length === 1);
+  g.hand[0] = {shape: one, color: 2};
+  const result = B.place(g, 0, 0, 7);
+  check(result.ok && result.lines === 1 && g.board.slice(0, 8).every(c => c === 0), 'blokken: een volle rij verdwijnt niet.');
+  check(result.points === 1 + 10, 'blokken: een rij geeft niet 1 + 10 punten (' + result.points + ').');
+  check(!B.place(g, 1, -1, 0).ok, 'blokken: een blok buiten de doos wordt toch geplaatst.');
+  // Emptying the whole box gives 300 extra.
+  const e = B.newGame(2);
+  for (let c = 0; c < 7; c++) e.board[c] = 1;
+  e.hand[0] = {shape: one, color: 0};
+  const empty = B.place(e, 0, 0, 7);
+  check(empty.empty && empty.points === 311, 'blokken: een lege doos geeft geen 300 extra.');
+  // Bad saves start a new game instead of breaking.
+  for (const bad of [null, {v: 1}, {v: 1, board: Array(64).fill(99), hand: [null, null, null]}, {v: 1, board: Array(64).fill(0), hand: [{shape: 999, color: 0}, null, null]}]) {
+    const loaded = B.load(bad);
+    check(loaded.board.length === 64 && loaded.hand.length === 3 && loaded.hand.some(Boolean), 'blokken: kapotte opslag geeft geen nieuw spel.');
+  }
+  // Many games, playing the first move that fits: nothing ever goes out of bounds and the score only rises.
+  for (let seed = 0; seed < 150; seed++) {
+    const play = B.newGame(seed);
+    let last = 0, moves = 0;
+    while (!play.over && moves < 400) {
+      let moved = false;
+      for (let slot = 0; slot < 3 && !moved; slot++) {
+        const piece = play.hand[slot];
+        if (!piece) continue;
+        for (let i = 0; i < 64 && !moved; i++) if (B.fits(play.board, piece.shape, Math.floor(i / 8), i % 8)) moved = B.place(play, slot, Math.floor(i / 8), i % 8).ok;
+      }
+      if (!moved) break;
+      moves++;
+      check(play.score >= last, 'blokken: de score ging omlaag.');
+      last = play.score;
+      check(play.board.every(c => Number.isInteger(c) && c >= 0 && c <= B.COLORS.length), 'blokken: een vakje heeft een vreemde waarde.');
+      check(play.hand.some(Boolean), 'blokken: na een zet is het bakje leeg.');
+    }
+    check(play.over || moves === 400, 'blokken: het spel stopt zonder game over (seed ' + seed + ').');
+    const copy = B.load(JSON.parse(JSON.stringify(play)));
+    check(JSON.stringify(copy) === JSON.stringify(play), 'blokken: opslaan en laden verandert het spel (seed ' + seed + ').');
+  }
+}
+
+// ---------- 2. Kattenbus ----------
+for (let level = 1; level <= 80; level++) {
+  const game = K.makeLevel(level);
+  const where = ' (level ' + level + ')';
+  const seen = new Set();
+  for (const bus of game.buses) {
+    for (const [x, y] of K.cellsOf(bus)) {
+      check(x >= 0 && y >= 0 && x < game.w && y < game.h, 'bus: een bus staat buiten het terrein' + where + '.');
+      check(!seen.has(x + ',' + y), 'bus: twee bussen staan op hetzelfde vak' + where + '.');
+      seen.add(x + ',' + y);
+    }
+    check(bus.cap === K.CAP[bus.len], 'bus: een bus heeft een verkeerd aantal plaatsen' + where + '.');
+  }
+  // Exactly enough seats for every colour.
+  const seats = {}, cats = {};
+  for (const bus of game.buses) seats[bus.color] = (seats[bus.color] || 0) + bus.cap;
+  for (const color of game.queue) cats[color] = (cats[color] || 0) + 1;
+  check(JSON.stringify(Object.entries(seats).sort()) === JSON.stringify(Object.entries(cats).sort()), 'bus: stoelen en katten per kleur kloppen niet' + where + '.');
+  check(game.buses.some(bus => K.blocker(game, bus) !== null), 'bus: geen enkele bus staat klem, te makkelijk' + where + '.');
+  check(game.buses.some(bus => K.blocker(game, bus) === null), 'bus: alle bussen staan klem, het level begint vast' + where + '.');
+  check(JSON.stringify(K.makeLevel(level)) === JSON.stringify(game), 'bus: hetzelfde level komt er twee keer anders uit' + where + '.');
+  // It can be won: take buses in reverse order of building, and let cats get on after each tap.
+  const play = JSON.parse(JSON.stringify(game));
+  for (const bus of [...play.buses].sort((a, b) => b.id - a.id)) {
+    while (K.board(play));
+    const result = K.tap(play, bus.id);
+    check(result.ok, 'bus: de bus die volgens de bouwvolgorde vrij moet zijn, kan niet weg' + where + (result.blocked !== undefined ? ' (klem)' : ' (haltes vol)') + '.');
+    if (!result.ok) break;
+    check(!K.lost(play), 'bus: de winnende volgorde loopt vast' + where + '.');
+  }
+  while (K.board(play));
+  check(K.won(play) && play.buses.length === 0 && play.slots.every(s => s === null), 'bus: level is niet te winnen' + where + '.');
+}
+{
+  // Losing is noticed: fill all stops with buses that do not match the front cat.
+  const game = K.makeLevel(12);
+  const front = game.queue[0];
+  game.slots = Array(K.SLOTS).fill(null).map(() => ({bus: {color: (front + 1) % 6, cap: 4, len: 2}, filled: 0}));
+  check(K.lost(game), 'bus: volle haltes zonder passende kleur tellen niet als verloren.');
+}
+
+// ---------- 3. Tuinrenner ----------
+{
+  const rnd = rand(7);
+  for (let i = 0; i < 20000; i++) {
+    const hard = (i % 100) / 99;
+    const row = T.makeRow(rnd, hard);
+    check(T.passable(row), 'renner: een rij kan nergens door.');
+    check(row.obstacles.length >= 1 && row.obstacles.length <= 3, 'renner: een rij heeft een vreemd aantal dingen.');
+    check(new Set(row.obstacles.map(o => o.lane)).size === row.obstacles.length, 'renner: twee dingen staan in dezelfde baan.');
+    for (const f of row.fish) check(T.LANES.includes(f.lane) && f.y >= 0, 'renner: een visje hangt op een rare plek.');
+    const speed = T.speedAt(i / 50);
+    check(T.gapAt(speed, hard, rnd) >= speed * 0.8, 'renner: twee rijen staan te dicht op elkaar.');
+  }
+  check(T.hits('heg', 0, false) && !T.hits('heg', 0.8, false), 'renner: over een heg springen werkt niet.');
+  check(T.hits('lijn', 0, false) && !T.hits('lijn', 0, true), 'renner: onder een waslijn bukken werkt niet.');
+  check(T.hits('kar', 1, false) && T.hits('kar', 0, true), 'renner: door een kar heen kan, dat mag niet.');
+  // A jump is high and long enough for a hedge at top speed: in the air at least 0.6 s.
+  const air = 2 * T.JUMP / T.GRAVITY, peak = T.JUMP * T.JUMP / (2 * T.GRAVITY);
+  check(air >= 0.6 && peak > T.KINDS.heg.height + 0.3, 'renner: een sprong is te kort of te laag.');
+  check(T.speedAt(0) > 0 && T.speedAt(10000) <= 24, 'renner: de snelheid loopt uit de hand.');
+}
+
+if (typeof process !== 'undefined' && process.argv?.[1]?.endsWith('test-games.mjs')) {
+  if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
+  console.log('Blokkendoos, Kattenbus en Tuinrenner: alle controles geslaagd.');
+}
+export default failures;

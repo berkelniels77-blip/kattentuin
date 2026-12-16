@@ -34,7 +34,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     }
     visit(current,day);
     const active=activeWeek(current,config,day);
-    // Pass XP from the Kattenhoeve (test mode). Only reads the farm save; never writes it.
+    // Pass XP from the Kattenhoeve. Only reads the farm save; never writes it.
     const farm=read('farm.001',null);
     takeBonusXp(current,active,'farm',farm?.id,farm?.pass?.total,day);
     const spinDay=read('wheel',{}).spinDay;
