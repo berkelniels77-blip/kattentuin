@@ -623,10 +623,22 @@ function rankingChanges(player, includeRanking) {
   const currentLevel = Math.min(nextLevel()?.id ?? levels.length, rankedCampaign);
   const balance = Math.max(0, coins());
   const ranked = new Map([...best].filter(([id, run]) => run.catalog !== '005' || id <= rankedCampaign));
-  return buildRankingChanges({player, best:ranked, synced, currentLevel, coins:balance, includeRanking});
+  return buildRankingChanges({player, best:ranked, synced, currentLevel, coins:balance, includeRanking, games:sideGameScores()});
 }
-function rememberRankingSync(acknowledged) {
-  write(rankingSyncKey, applyRankingAcknowledgement(read(rankingSyncKey, {scores:{}}), acknowledged));
+// The best result of each side game, read from its own save (never written here).
+function sideGameScores() {
+  const count = value => Number.isInteger(value) && value > 0 ? value : 0;
+  return {
+    hoeve: count(read('farm.001', null)?.xp),
+    blokken: count(read('blokken.001', null)?.best),
+    renner: count(read('renner.001', null)?.best),
+    bus: count((read('bus.001', null)?.level ?? 1) - 1)
+  };
+}
+// A server that does not know the side games yet ignores them: then they are sent again later.
+function rememberRankingSync(acknowledged, response) {
+  const {games, ...rest} = acknowledged;
+  write(rankingSyncKey, applyRankingAcknowledgement(read(rankingSyncKey, {scores:{}}), response?.games === true ? acknowledged : rest));
 }
 async function syncRanking(player = profile, includeRanking = true) {
   if (!player) return includeRanking ? rankingRequest() : null;
@@ -644,31 +656,103 @@ async function syncRanking(player = profile, includeRanking = true) {
   });
   try {
     const response = await rankingSyncInFlight;
-    rememberRankingSync(changes.acknowledged);
+    rememberRankingSync(changes.acknowledged, response);
     return response;
   } finally {
     rankingSyncInFlight = null;
   }
 }
-function renderRanking({players}, message) {
-  byId('ranking-list').replaceChildren(...players.map(player => {
-    const li = document.createElement('li');
-    const points = document.createElement('strong');
-    points.textContent = scoreText(player.score);
-    const details = document.createElement('small');
-    details.className = 'player-meta';
+// One tab per game, and "Algemeen" first: there every game counts up to 1000 points.
+const boardInfo = {
+  algemeen: {name:'Algemeen', explain:'De beste in een spel krijgt 1.000 punten, de rest naar verhouding. Alle 5 spellen samen tellen op.'},
+  puzzel: {name:'Meowdoku', explain:'Je beste score per level, bij elkaar opgeteld.', art:'#hub-puzzle-title svg', color:'#8cc07a'},
+  hoeve: {name:'Kattenhoeve', explain:'Alle XP die je hoeve heeft verdiend.', art:'.hub-farm .hub-art', color:'#f6c34f'},
+  blokken: {name:'Blokkendoos', explain:'Je hoogste score in één potje.', art:'.hub-blocks .hub-art', color:'#f3a2b4'},
+  renner: {name:'Tuinrenner', explain:'Je hoogste score in één run.', art:'.hub-run .hub-art', color:'#7cc6e0'},
+  bus: {name:'Kattenbus', explain:'Hoeveel levels je hebt uitgespeeld.', art:'.hub-bus .hub-art', color:'#a387c4'}
+};
+const gameBoards = ['puzzel', 'hoeve', 'blokken', 'renner', 'bus'];
+let rankingData = null, rankingBoard = 'algemeen', rankingMessage = '';
+for (const tab of document.querySelectorAll('.rank-tabs [data-board]')) {
+  const info = boardInfo[tab.dataset.board], art = info.art && document.querySelector(info.art);
+  if (art) tab.querySelector('.rank-ico').append(art.cloneNode(true));
+  tab.onclick = () => showBoard(tab.dataset.board, true);
+}
+byId('ranking-tabs').addEventListener('keydown', event => {
+  const tabs = [...byId('ranking-tabs').querySelectorAll('[role=tab]')];
+  const step = {ArrowRight:1, ArrowLeft:-1}[event.key];
+  if (!step) return;
+  const next = tabs[(tabs.findIndex(tab => tab.dataset.board === rankingBoard) + step + tabs.length) % tabs.length];
+  showBoard(next.dataset.board, true);
+  next.focus();
+});
+function boardLine(board, player) {
+  const li = document.createElement('li');
+  const me = profile?.name === player.name;
+  if (me) li.classList.add('me');
+  const points = document.createElement('strong');
+  points.textContent = scoreText(player.score) + (board === 'hoeve' ? ' XP' : board === 'bus' ? (player.score === 1 ? ' level' : ' levels') : '');
+  const name = document.createElement('span');
+  name.className = 'rank-name';
+  name.textContent = player.name + (me ? ' (jij)' : '');
+  const details = document.createElement('small');
+  details.className = 'player-meta';
+  if (board === 'puzzel') {
     details.textContent = 'Level ' + player.currentLevel + ' · ' +
       (player.coins == null ? 'saldo volgt na synchronisatie' : scoreText(player.coins) + ' muntjes');
-    li.append(points, player.name, details);
-    return li;
-  }));
-  byId('ranking-status').textContent = message || (players.length ? '' : 'Er staan nog geen scores.');
+  } else if (board === 'algemeen' && player.parts) {
+    const bar = document.createElement('span');
+    bar.className = 'rank-parts';
+    for (const game of gameBoards) {
+      const part = document.createElement('i');
+      part.style.width = (player.parts[game] || 0) / 50 + '%';
+      part.style.background = boardInfo[game].color;
+      bar.append(part);
+    }
+    const played = gameBoards.filter(game => player.parts[game] > 0).length;
+    details.append(bar, played + ' van 5 spellen');
+    details.title = gameBoards.map(game => boardInfo[game].name + ' ' + scoreText(player.parts[game] || 0)).join(', ');
+  }
+  li.append(points, name, details);
+  return li;
+}
+function showBoard(board, picked) {
+  rankingBoard = board;
+  for (const tab of byId('ranking-tabs').querySelectorAll('[role=tab]')) {
+    const on = tab.dataset.board === board;
+    tab.setAttribute('aria-selected', on);
+    tab.tabIndex = on ? 0 : -1;
+  }
+  const legend = byId('ranking-legend');
+  legend.hidden = board !== 'algemeen';
+  byId('ranking-explain').textContent = boardInfo[board].explain;
+  if (!rankingData) return;
+  // An older server only knows the puzzle list.
+  const players = rankingData.boards ? rankingData.boards[board] || [] : board === 'puzzel' ? rankingData.players : null;
+  byId('ranking-list').replaceChildren(...(players || []).map(player => boardLine(board, player)));
+  byId('ranking-status').textContent = (!picked && rankingMessage) || (players === null
+    ? 'Dit klassement komt eraan zodra de klassementserver is bijgewerkt.'
+    : players.length ? '' : 'Hier staan nog geen scores. Speel ' + boardInfo[board].name + ' om de eerste te zijn!');
+}
+function renderRanking(result, message) {
+  rankingData = result;
+  rankingMessage = message || '';
+  showBoard(result.boards || rankingBoard === 'puzzel' ? rankingBoard : 'puzzel');
   byId('ranking-form').hidden = false;
 }
+byId('ranking-legend').replaceChildren(...gameBoards.map(game => {
+  const item = document.createElement('span');
+  const dot = document.createElement('i');
+  dot.style.background = boardInfo[game].color;
+  item.append(dot, boardInfo[game].name);
+  return item;
+}));
 byId('ranking-open').onclick = async () => {
   byId('ranking-status').textContent = 'Klassement laden…';
   byId('ranking-form').hidden = true;
   byId('ranking-list').replaceChildren();
+  rankingData = null;
+  showBoard(rankingBoard);
   byId('nickname').value = profile?.name ?? '';
   byId('ranking-dialog').showModal();
   try {

@@ -336,15 +336,25 @@
   </dialog>
   <dialog id="ranking-dialog" aria-labelledby="ranking-title">
     <header><h2 id="ranking-title">Klassement</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><img src="./assets/x-lg.svg" alt=""></button></form></header>
+    <div id="ranking-tabs" class="rank-tabs" role="tablist" aria-label="Kies een klassement">
+      <button type="button" role="tab" data-board="algemeen" aria-selected="true"><span class="rank-ico rank-ico-all"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#fff2c4"/><path d="M8 5h8v5a4 4 0 0 1-8 0Z" fill="#f6c34f" stroke="#4a302b" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7H5.5a2.5 2.5 0 0 0 2.6 3.6M16 7h2.5a2.5 2.5 0 0 1-2.6 3.6M12 14v3M9 19.5h6l-.6-2.5H9.6Z" fill="none" stroke="#4a302b" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span>Algemeen</button>
+      <button type="button" role="tab" data-board="puzzel" aria-selected="false" tabindex="-1"><span class="rank-ico"></span>Meowdoku</button>
+      <button type="button" role="tab" data-board="hoeve" aria-selected="false" tabindex="-1"><span class="rank-ico"></span>Kattenhoeve</button>
+      <button type="button" role="tab" data-board="blokken" aria-selected="false" tabindex="-1"><span class="rank-ico"></span>Blokkendoos</button>
+      <button type="button" role="tab" data-board="renner" aria-selected="false" tabindex="-1"><span class="rank-ico"></span>Tuinrenner</button>
+      <button type="button" role="tab" data-board="bus" aria-selected="false" tabindex="-1"><span class="rank-ico"></span>Kattenbus</button>
+    </div>
+    <p id="ranking-explain" class="rank-explain"></p>
+    <p id="ranking-legend" class="rank-legend" aria-hidden="true"></p>
     <p id="ranking-status" role="status"></p>
-    <ol id="ranking-list" class="ranking-list"></ol>
+    <ol id="ranking-list" class="ranking-list" role="tabpanel" aria-labelledby="ranking-title"></ol>
     <form id="ranking-form" hidden>
       <label for="nickname">Jouw bijnaam</label>
       <div class="nickname-row">
         <input id="nickname" maxlength="24" required autocomplete="nickname">
         <button type="submit">Meedoen</button>
       </div>
-      <p>Je beste score per level telt mee. Je deelt ook je huidige level en muntjessaldo.</p>
+      <p>Je beste scores in alle spellen tellen mee. Je deelt ook je huidige level en muntjessaldo.</p>
     </form>
   </dialog>
   <dialog id="pass-dialog" aria-labelledby="pass-dialog-title">

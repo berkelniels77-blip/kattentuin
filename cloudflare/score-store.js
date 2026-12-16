@@ -1,3 +1,60 @@
+// The side games keep their own scores on the phone; the server cannot replay them like a puzzle,
+// so it only checks that each is a whole number below a sensible ceiling.
+export const sideGames = {hoeve: 10_000_000, blokken: 1_000_000, renner: 1_000_000, bus: 100_000};
+export const boardGames = ['puzzel', ...Object.keys(sideGames)];
+
+export const gameTableSql = `CREATE TABLE IF NOT EXISTS game_scores (
+  player TEXT NOT NULL REFERENCES players(id),
+  game TEXT NOT NULL,
+  points INTEGER NOT NULL,
+  PRIMARY KEY (player, game)
+)`;
+export const gamesSql = `
+  SELECT g.player AS id, p.name, g.game, g.points
+  FROM game_scores g JOIN players p ON p.id = g.player
+  WHERE g.points > 0
+`;
+
+const byScore = (a, b) => b.score - a.score || (b.levels || 0) - (a.levels || 0) ||
+  a.name.localeCompare(b.name, 'nl', {sensitivity:'base'}) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+// One list per game, plus "algemeen": in every game the best player gets 1000 points and everyone else
+// a share of that, so a puzzle total of 90.000 and a runner record of 400 weigh the same. Player ids
+// stay on the server; the lists only carry names and numbers.
+export function buildBoards(puzzleRows, gameRows, limit = 50) {
+  const players = new Map();
+  const entry = (id, name) => {
+    if (!players.has(id)) players.set(id, {id, name, scores:{}});
+    return players.get(id);
+  };
+  for (const row of puzzleRows) {
+    const player = entry(row.id, row.name);
+    player.scores.puzzel = row.score;
+    player.levels = row.levels;
+    player.currentLevel = row.currentLevel;
+    player.coins = row.coins;
+  }
+  for (const row of gameRows) {
+    if (Object.hasOwn(sideGames, row.game) && row.points > 0) entry(row.id, row.name).scores[row.game] = row.points;
+  }
+  const everyone = [...players.values()];
+  const best = Object.fromEntries(boardGames.map(game => [game, Math.max(0, ...everyone.map(player => player.scores[game] || 0))]));
+  const strip = ({id, ...rest}) => rest;
+  const boards = {};
+  for (const game of boardGames) {
+    boards[game] = everyone.filter(player => player.scores[game] > 0)
+      .map(player => ({id:player.id, name:player.name, score:player.scores[game],
+        ...(game === 'puzzel' ? {levels:player.levels, currentLevel:player.currentLevel, coins:player.coins} : {})}))
+      .sort(byScore).slice(0, limit).map(strip);
+  }
+  boards.algemeen = everyone.map(player => {
+    const parts = Object.fromEntries(boardGames.map(game =>
+      [game, best[game] ? Math.round((player.scores[game] || 0) * 1000 / best[game]) : 0]));
+    return {id:player.id, name:player.name, score:Object.values(parts).reduce((sum, part) => sum + part, 0), parts};
+  }).filter(player => player.score > 0).sort(byScore).slice(0, limit).map(strip);
+  return boards;
+}
+
 export function createScoreStore({classicLevels, campaignLevels, runScore}) {
   const maxRuns = Math.max(classicLevels.size, campaignLevels.size);
   const rankingSql = `
@@ -8,16 +65,21 @@ export function createScoreStore({classicLevels, campaignLevels, runScore}) {
     LEFT JOIN player_progress progress ON p.id = progress.player
     GROUP BY p.id ORDER BY score DESC, levels DESC, p.name COLLATE NOCASE, p.id LIMIT 50
   `;
+  // The same list for every player, with the id kept on the server to join the side-game scores.
+  const puzzleSql = rankingSql.replace('SELECT p.name,', 'SELECT p.id, p.name,').replace(' LIMIT 50', '');
 
   function validSubmission(input) {
-    const {name, token, runs, currentLevel, coins, includeRanking} = input ?? {};
+    const {name, token, runs, currentLevel, coins, includeRanking, games} = input ?? {};
     const hasProgress = currentLevel !== undefined || coins !== undefined;
+    const gamesOk = games === undefined || (games !== null && typeof games === 'object' && !Array.isArray(games) &&
+      Object.entries(games).every(([game, points]) => Object.hasOwn(sideGames, game) &&
+        Number.isInteger(points) && points >= 0 && points <= sideGames[game]));
     return typeof name === 'string' && name === name.trim() && name.length > 0 && name.length <= 24 &&
       !/[\p{C}]/u.test(name) && typeof token === 'string' && /^[a-f0-9]{32}$/.test(token) &&
       Array.isArray(runs) && runs.length <= maxRuns &&
       (!hasProgress || (Number.isInteger(currentLevel) && currentLevel >= 1 &&
         currentLevel <= campaignLevels.size && Number.isInteger(coins) && coins >= 0 && coins <= 2147483647)) &&
-      (includeRanking === undefined || typeof includeRanking === 'boolean');
+      (includeRanking === undefined || typeof includeRanking === 'boolean') && gamesOk;
   }
 
   function validatedScores(runs) {
@@ -69,9 +131,16 @@ export function createScoreStore({classicLevels, campaignLevels, runScore}) {
       `).bind(...chunk.flatMap(([level, points]) => [player, level, points])));
     }
 
+    const games = Object.entries(input.games || {}).filter(([, points]) => points > 0);
+    if (games.length) writes.push(db.prepare(`
+      INSERT INTO game_scores (player, game, points) VALUES ${games.map(() => '(?, ?, ?)').join(', ')}
+      ON CONFLICT(player, game) DO UPDATE SET points = excluded.points
+      WHERE excluded.points > game_scores.points
+    `).bind(...games.flatMap(([game, points]) => [player, game, points])));
+
     const results = await db.batch(writes);
     return results.reduce((total, result) => total + (result?.meta?.changes ?? 0), 0);
   }
 
-  return {maxRuns, rankingSql, saveScores, validSubmission, validatedScores};
+  return {maxRuns, rankingSql, puzzleSql, saveScores, validSubmission, validatedScores};
 }

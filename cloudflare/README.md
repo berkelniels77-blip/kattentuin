@@ -31,3 +31,25 @@ De meting met 600 levels geeft:
 | Eén verbeterde score na eerdere synchronisatie | tot 602 geschreven rijen | 1 geschreven rij |
 
 De eerste synchronisatie van een echt nieuwe speler moet vanzelfsprekend de speler, voortgang en scores bewaren. Daarna zijn identieke verzoeken idempotent.
+
+## Klassement per spel (december 2026)
+
+De Worker houdt nu ook de beste score van de bijspellen bij, in de nieuwe tabel `game_scores`:
+
+- Kattenhoeve: verdiende hoeve-XP;
+- Blokkendoos en Tuinrenner: de hoogste score;
+- Kattenbus: het aantal uitgespeelde levels.
+
+De Worker maakt die tabel zelf aan met `CREATE TABLE IF NOT EXISTS`. Bestaande tabellen en rijen blijven ongewijzigd.
+
+Een GET geeft nog steeds `players` in de oude vorm, voor app-versies die nog op telefoons in de cache staan. Daarnaast geeft hij `boards` met een lijst per spel en `algemeen`. In `algemeen` krijgt de beste speler van elk spel 1000 punten en de rest naar verhouding, opgeteld over de 5 spellen.
+
+Bijspelscores worden op de telefoon bijgehouden en kunnen dus niet worden nagerekend zoals puzzelscores. De server controleert alleen dat het hele getallen onder een maximum zijn.
+
+**Volgorde bij uitrol:**
+
+1. Maak een D1-export als back-up.
+2. Publiceer deze Worker.
+3. Publiceer daarna de app.
+
+Een app zonder bijgewerkte server laat alleen het Meowdoku-tabblad zien en stuurt de spelscores later opnieuw.

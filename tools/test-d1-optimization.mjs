@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {DatabaseSync} from 'node:sqlite';
 import {runScore} from '../game.js';
-import {createScoreStore} from '../cloudflare/score-store.js';
-import {applyRankingAcknowledgement, buildRankingChanges} from '../ranking-sync.mjs';
+import {buildBoards, createScoreStore, gamesSql, sideGames} from '../cloudflare/score-store.js';
+import {applyRankingAcknowledgement, buildRankingChanges, sideGameCaps} from '../ranking-sync.mjs';
 
 const root = new URL('../', import.meta.url);
 const schema = await readFile(new URL('cloudflare/schema.sql', root), 'utf8');
@@ -110,6 +110,62 @@ assert.equal(improvedDelta.body.runs.length, 1, 'alleen verbeterd level verstuur
 const oldAckAfterConcurrentImprovement = applyRankingAcknowledgement({}, initialDelta.acknowledged);
 assert.equal(buildRankingChanges({player, best, synced:oldAckAfterConcurrentImprovement, currentLevel:2, coins:12, includeRanking:false}).body.runs.length, 1, 'verbetering tijdens lopende sync blijft klaarstaan');
 assert.equal(buildRankingChanges({player:{name:'Ander', token:tokenB}, best, synced:acknowledged, currentLevel:2, coins:12, includeRanking:false}).body.runs.length, 1, 'accountwissel gebruikt geen oude bevestiging');
+
+// Side games and the tabs per game.
+assert.deepEqual(sideGameCaps, sideGames, 'app en server gebruiken dezelfde maxima per spel');
+const gamesDb = new LocalD1();
+const third = campaignLevels.get(3);
+assert.equal(await store.saveScores(gamesDb, base({runs:[perfectRun(first)], games:{blokken:1200, renner:300}})), 5,
+  'speler + voortgang + score + twee spelscores');
+assert.equal(await store.saveScores(gamesDb, base({runs:[], games:{blokken:1200, renner:300}})), 0, 'gelijke spelscores schrijven niets');
+assert.equal(await store.saveScores(gamesDb, base({runs:[], games:{blokken:900}})), 0, 'lagere spelscore schrijft niets');
+assert.equal(await store.saveScores(gamesDb, base({runs:[], games:{blokken:1500, bus:0}})), 1, 'alleen het verbeterde spel schrijft');
+assert.equal(await store.saveScores(gamesDb, base({runs:[], games:{onbekend:5}})), null, 'onbekend spel geweigerd');
+assert.equal(await store.saveScores(gamesDb, base({runs:[], games:{renner:-1}})), null, 'negatieve score geweigerd');
+assert.equal(await store.saveScores(gamesDb, base({runs:[], games:{renner:1.5}})), null, 'kommagetal geweigerd');
+assert.equal(await store.saveScores(gamesDb, base({runs:[], games:{bus:sideGames.bus + 1}})), null, 'te hoge score geweigerd');
+assert.equal(await store.saveScores(gamesDb, base({runs:[], games:[1, 2]})), null, 'lijst in plaats van spellen geweigerd');
+assert.equal(await store.saveScores(gamesDb, base({name:'Bo', token:tokenB, runs:[perfectRun(third)], currentLevel:4, coins:3,
+  games:{blokken:3000, hoeve:40, bus:2}})), 6);
+const tokenC = 'aaaaaaaaaaaaaaaabbbbbbbbbbbbbbbb';
+assert.equal(await store.saveScores(gamesDb, base({name:'Alleen bus', token:tokenC, runs:[], currentLevel:1, coins:0, games:{bus:8}})), 3,
+  'speler zonder puzzelscore maar met de bus');
+const puzzles = (await gamesDb.prepare(store.puzzleSql).all()).results;
+const sideScores = (await gamesDb.prepare(gamesSql).all()).results;
+const oldList = (await gamesDb.prepare(store.rankingSql).all()).results;
+assert.deepEqual(puzzles.slice(0, 50).map(({id, ...rest}) => rest), oldList.map(row => ({...row})), 'de oude lijst voor oude apps blijft gelijk');
+const boards = buildBoards(puzzles, sideScores);
+assert.deepEqual(Object.keys(boards).sort(), ['algemeen', 'blokken', 'bus', 'hoeve', 'puzzel', 'renner']);
+assert.deepEqual(boards.blokken.map(({name, score}) => [name, score]), [['Bo', 3000], ['Testspeler', 1500]]);
+assert.deepEqual(boards.bus.map(({name}) => name), ['Alleen bus', 'Bo'], 'bus: hoogste level eerst');
+assert.deepEqual(boards.renner.map(({name}) => name), ['Testspeler']);
+assert.ok(boards.puzzel.every(player => 'currentLevel' in player && 'coins' in player && !('id' in player)), 'puzzellijst zonder speler-id');
+assert.ok(Object.values(boards).flat().every(player => !('id' in player)), 'geen speler-id in de lijsten');
+const general = Object.fromEntries(boards.algemeen.map(player => [player.name, player]));
+assert.equal(general.Bo.parts.blokken, 1000, 'de beste krijgt 1000');
+assert.equal(general.Testspeler.parts.blokken, 500, 'de helft van de beste geeft 500');
+assert.equal(general.Testspeler.parts.renner, 1000);
+assert.equal(general['Alleen bus'].parts.bus, 1000);
+assert.equal(general.Bo.parts.bus, 250);
+assert.equal(general.Bo.score, Object.values(general.Bo.parts).reduce((sum, part) => sum + part, 0), 'algemeen telt alle delen op');
+assert.ok(boards.algemeen.every((player, index, list) => index === 0 || list[index - 1].score >= player.score), 'algemeen aflopend');
+assert.ok(boards.algemeen.every(player => player.score <= 5000), 'algemeen hooguit 5 x 1000');
+gamesDb.close();
+assert.deepEqual(buildBoards([], []), {puzzel:[], hoeve:[], blokken:[], renner:[], bus:[], algemeen:[]}, 'lege database');
+
+// The app only sends a side-game score when it is a new best, and caps it.
+const games = {blokken:800, renner:0, bus:3, hoeve:sideGames.hoeve + 50};
+const withGames = buildRankingChanges({player, best:new Map(), synced:{}, currentLevel:2, coins:12, includeRanking:false, games});
+assert.deepEqual(withGames.body.games, {blokken:800, bus:3, hoeve:sideGames.hoeve});
+const gamesAck = applyRankingAcknowledgement({}, withGames.acknowledged);
+assert.equal(buildRankingChanges({player, best:new Map(), synced:gamesAck, currentLevel:2, coins:12, includeRanking:false, games}), null,
+  'geen nieuwe beste score: niets te versturen');
+const better = buildRankingChanges({player, best:new Map(), synced:gamesAck, currentLevel:2, coins:12, includeRanking:false,
+  games:{...games, blokken:950}});
+assert.deepEqual(better.body.games, {blokken:950}, 'alleen het verbeterde spel');
+assert.equal(better.body.runs.length, 0);
+assert.equal(applyRankingAcknowledgement(gamesAck, better.acknowledged).games.blokken, 950);
+assert.equal(applyRankingAcknowledgement(gamesAck, {...better.acknowledged, token:tokenB}).games.bus, undefined, 'accountwissel begint opnieuw');
 
 const allRuns = campaign.map(perfectRun);
 const initialFullRuns = [imperfectRun(campaign[0]), ...allRuns.slice(1)];

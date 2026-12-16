@@ -1,11 +1,18 @@
 import {runScore} from '../game.js';
 import catalog from '../levels.json';
 import campaign from '../campaign.json';
-import {createScoreStore} from './score-store.js';
+import {buildBoards, createScoreStore, gameTableSql, gamesSql} from './score-store.js';
 
 const levels = new Map(catalog.map(level => [level.id, level]));
 const campaignLevels = new Map(campaign.puzzles.map(level => [level.id, level]));
-const {rankingSql, saveScores} = createScoreStore({classicLevels:levels, campaignLevels, runScore});
+const {puzzleSql, saveScores} = createScoreStore({classicLevels:levels, campaignLevels, runScore});
+
+// The table for the side games is new; creating it when it already exists changes nothing.
+let tableReady = null;
+const ensureGameTable = db => tableReady ||= db.prepare(gameTableSql).run().catch(error => {
+  tableReady = null;
+  throw error;
+});
 
 async function readSubmission(request) {
   const reader = request.body?.getReader();
@@ -42,6 +49,7 @@ export default {
       }});
     }
 
+    await ensureGameTable(env.DB);
     if (request.method === 'POST') {
       if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') {
         return json({error:'Gebruik application/json'}, 415);
@@ -49,13 +57,16 @@ export default {
       const input = await readSubmission(request);
       const saved = await saveScores(env.DB, input);
       if (saved === null) return json({error:'Ongeldige speler of ronde'}, 400);
-      if (input.includeRanking === false) return json({saved});
+      // `games: true` tells the app this server keeps the side-game scores too.
+      if (input.includeRanking === false) return json({saved, games:true});
     } else if (request.method !== 'GET') {
       return json({error:'Methode niet toegestaan'}, 405);
     }
 
-    const {results} = await env.DB.prepare(rankingSql).all();
-    return json({players:results});
+    const [{results:puzzles}, {results:games}] = await Promise.all([env.DB.prepare(puzzleSql).all(), env.DB.prepare(gamesSql).all()]);
+    // `players` keeps the old shape for app versions that are still cached on phones.
+    const players = puzzles.slice(0, 50).map(({id, ...player}) => player);
+    return json({players, boards:buildBoards(puzzles, games), games:true});
   }
 };
 

@@ -22,7 +22,7 @@ jobs:
         run: node tools/audit-levels.mjs
       - name: Android colors stay off iPhone and iPad
         run: node tools/test-android-colors.mjs
-      - name: Leaderboard sync and score store (local SQLite, no network)
+      - name: Leaderboard sync, score store and the tabs per game (local SQLite, no network)
         run: node tools/test-d1-optimization.mjs
       - name: Battlepass themes, week upgrade, skins along the track and the quests for every game
         run: node tools/test-pass.mjs
