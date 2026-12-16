@@ -11,7 +11,8 @@ const palettes = [
   ['Maanglas','8191c3 9ba7df b3afd4 7c81a6 c4ade6 7aaab9 b2c6dc e7d091 d893b7 94ba9b d9ab91 64a39d'],
   ['Amberzand','dc9d55 edbd7d f5d693 c28a67 cf7761 a9809a 8ba795 d4c48f 86acc2 e4a496 a8a7cf 7eae85'],
   ['Havenlicht','6f9ac6 5f80af 97b9df 86abc8 83bdb6 eac97e d9a2a9 b4a2d5 a3c58a e6a37b 9b7fae c6c6df'],
-  ['Aurorasluier','82c8b2 66b6a2 8ca9dc b4a0df 9a82c9 e0abd4 93c7de c3d29d e8c883 d788ad 7a8cbb eba996']
+  ['Aurorasluier','82c8b2 66b6a2 8ca9dc b4a0df 9a82c9 e0abd4 93c7de c3d29d e8c883 d788ad 7a8cbb eba996'],
+  ['Kattenkunst','e58fb4 f3b27a 8fc7a8 9aa6e3 f0d36e c79ad8 6fb9c9 e98f7f b6cf7d d9a6c0 8e9bd0 f2c2a0']
 ].map(([name,colors])=>({name,colors:colors.split(' ').map(color=>'#'+color)}));
 export const worldNumber = level => Math.floor((level.id-1)/50)+1;
 

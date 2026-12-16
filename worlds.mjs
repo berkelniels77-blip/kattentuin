@@ -12,7 +12,8 @@ export const worlds=[
   ['Maanserre',229,39,'horizontal',2],
   ['Amberduinen',37,46,'vertical',5],
   ['Sterrenhaven',205,38,'horizontal',8],
-  ['Noorderlicht',289,36,'vertical',3]
+  ['Noorderlicht',289,36,'vertical',3],
+  ['Kattenkunst',320,40,'horizontal',6]
 ].map(([name,hue,contrast,axis,spread],i)=>({id:i+1,name,hue,contrast,axis,spread}));
 
 const curve=[[0,18],[50,32],[100,48],[150,65],[200,86],[250,112],[300,139],

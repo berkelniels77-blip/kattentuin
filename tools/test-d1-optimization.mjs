@@ -123,10 +123,10 @@ const optimizedFirst = await store.saveScores(optimizedDb, base({runs:initialFul
 const optimizedImproved = await store.saveScores(optimizedDb, base({runs:allRuns, currentLevel:600}));
 const optimizedRepeat = await store.saveScores(optimizedDb, base({runs:allRuns, currentLevel:600}));
 optimizedDb.close();
-assert.equal(legacyFirst, 602);
-assert.equal(legacyImproved, 602);
-assert.equal(legacyRepeat, 602);
-assert.equal(optimizedFirst, 602);
+assert.equal(legacyFirst, campaign.length + 2);
+assert.equal(legacyImproved, campaign.length + 2);
+assert.equal(legacyRepeat, campaign.length + 2);
+assert.equal(optimizedFirst, campaign.length + 2);
 assert.equal(optimizedImproved, 1);
 assert.equal(optimizedRepeat, 0);
 

@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'kattentuin:' + scope + ':';
-const cacheName = prefix + 'v29-kattenhoeve';
+const cacheName = prefix + 'v30-kattenkunst';
 const absolute = path => new URL(path, scope).href;
 const entry = absolute('./index.html');
 const assets = new Set([
@@ -11,7 +11,7 @@ const assets = new Set([
   './pass-track.mjs','./worlds.mjs','./world-ui.mjs','./palettes.mjs','./solver.mjs','./world-catalog.json','./campaign.json','./themes.json',
   './nightmare-test/index.html','./nightmare-test/style.css','./nightmare-test/app.mjs','./nightmare-test/rules.mjs',
   './boerderij/index.html','./boerderij/farm.css','./boerderij/farm.mjs','./boerderij/rules.mjs','./boerderij/art.mjs',
-  './assets/world-01.svg', './assets/world-02.svg', './assets/world-03.svg', './assets/world-04.svg', './assets/world-05.svg', './assets/world-06.svg', './assets/world-07.svg', './assets/world-08.svg', './assets/world-09.svg', './assets/world-10.svg', './assets/world-11.svg', './assets/world-12.svg',
+  './assets/world-01.svg', './assets/world-02.svg', './assets/world-03.svg', './assets/world-04.svg', './assets/world-05.svg', './assets/world-06.svg', './assets/world-07.svg', './assets/world-08.svg', './assets/world-09.svg', './assets/world-10.svg', './assets/world-11.svg', './assets/world-12.svg', './assets/world-13.svg',
   './assets/mascot-home.webp','./assets/capy-accessories.svg','./assets/skin-pompoenpoot.svg',
   './assets/skin-vonkpoot.svg','./assets/skin-schildwacht.svg','./assets/skin-donderstaart.svg','./assets/skin-spreukpoot.svg','./assets/skin-doemsnor.svg'
 ].map(absolute));

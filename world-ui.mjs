@@ -14,7 +14,8 @@ const scenery = [
   ['#dbeccc','#426d49'], ['#f8cfb6','#8b4e38'], ['#cee9e9','#2b6779'],
   ['#e6d9f3','#695090'], ['#f9e4b2','#80551c'], ['#d9e5bc','#526a39'],
   ['#f5d7d4','#8f4862'], ['#bed8ce','#37665a'], ['#d4dcf2','#4f598c'],
-  ['#f2d2ab','#925227'], ['#c2d6ef','#345887'], ['#d0c8e9','#5c478a']
+  ['#f2d2ab','#925227'], ['#c2d6ef','#345887'], ['#d0c8e9','#5c478a'],
+  ['#f4cfe0','#8a3f6a']
 ];
 function atmosphere(level) {
   if (!level) return;
@@ -36,7 +37,7 @@ export function homeWorld(level) {
 export function worldBadge(level) {
  const world=atmosphere(level),label=id('world-badge');
  label.hidden=false;
- label.textContent='Wereld '+world+' · '+worlds[world-1].name+' · '+levelPalette(level).name;
+ label.textContent='Wereld '+world+' · '+worlds[world-1].name+' · '+(level.theme || levelPalette(level).name);
 }
 const profiles=new Map();
 function speedProfile(level) {

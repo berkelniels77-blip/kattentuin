@@ -615,11 +615,15 @@ async function rankingRequest(options) {
   if (!response.ok) throw Error('Klassement onbereikbaar');
   return response.json();
 }
+// The live leaderboard server knows campaign levels 1–600. Newer worlds stay out of the ranking until the
+// server has the new catalog, so it never refuses a player's whole sync.
+const rankedCampaign = 600;
 function rankingChanges(player, includeRanking) {
   const synced = read(rankingSyncKey, {scores:{}});
-  const currentLevel = nextLevel()?.id ?? levels.length;
+  const currentLevel = Math.min(nextLevel()?.id ?? levels.length, rankedCampaign);
   const balance = Math.max(0, coins());
-  return buildRankingChanges({player, best, synced, currentLevel, coins:balance, includeRanking});
+  const ranked = new Map([...best].filter(([id, run]) => run.catalog !== '005' || id <= rankedCampaign));
+  return buildRankingChanges({player, best:ranked, synced, currentLevel, coins:balance, includeRanking});
 }
 function rememberRankingSync(acknowledged) {
   write(rankingSyncKey, applyRankingAcknowledgement(read(rankingSyncKey, {scores:{}}), acknowledged));
