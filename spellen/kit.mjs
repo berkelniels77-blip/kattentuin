@@ -84,3 +84,21 @@ export function fitCanvas(canvas) {
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   return {ctx, w, h};
 }
+
+// A short shower of confetti in the Katten Tuin colours (skipped with reduced motion).
+export function confetti(count = 36) {
+  if (calm()) return;
+  const colors = ['#f4a94a', '#8cc07a', '#7cc6e0', '#f3a2b4', '#a387c4', '#f6d65a'];
+  for (let i = 0; i < count; i++) {
+    const bit = document.createElement('i');
+    bit.className = 'confetti';
+    bit.style.left = Math.random() * 100 + 'vw';
+    bit.style.background = colors[i % colors.length];
+    bit.style.setProperty('--dx', (Math.random() - 0.5) * 160 + 'px');
+    bit.style.setProperty('--r', (Math.random() - 0.5) * 1440 + 'deg');
+    bit.style.setProperty('--t', 1.3 + Math.random() * 1.2 + 's');
+    bit.style.animationDelay = Math.random() * 0.4 + 's';
+    document.body.append(bit);
+    setTimeout(() => bit.remove(), 3200);
+  }
+}

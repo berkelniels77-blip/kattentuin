@@ -36,7 +36,8 @@ html, body { margin: 0; height: 100%; }
 body {
   min-height: 100dvh; overflow: hidden; overscroll-behavior: none;
   padding: max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
-  background: var(--paper);
+  /* Each game sets --bg-top and --bg-bottom; a soft pattern of paw prints lies over them. */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%234a302b' fill-opacity='.06'%3E%3Cg transform='translate(22 26) rotate(-18)'%3E%3Cellipse cx='0' cy='6' rx='7' ry='6'/%3E%3Ccircle cx='-7' cy='-3' r='2.8'/%3E%3Ccircle cx='-2.5' cy='-7' r='2.8'/%3E%3Ccircle cx='2.5' cy='-7' r='2.8'/%3E%3Ccircle cx='7' cy='-3' r='2.8'/%3E%3C/g%3E%3Cg transform='translate(84 82) rotate(16)'%3E%3Cellipse cx='0' cy='6' rx='7' ry='6'/%3E%3Ccircle cx='-7' cy='-3' r='2.8'/%3E%3Ccircle cx='-2.5' cy='-7' r='2.8'/%3E%3Ccircle cx='2.5' cy='-7' r='2.8'/%3E%3Ccircle cx='7' cy='-3' r='2.8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 120px, linear-gradient(180deg, var(--bg-top, var(--paper)), var(--bg-bottom, var(--paper)));
   display: flex; flex-direction: column;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
@@ -50,7 +51,7 @@ h1, h2, h3, p { margin: 0; }
 .top { position: relative; z-index: 5; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; margin-top: 4px; }
 .back {
   display: grid; place-items: center; width: 44px; height: 44px;
-  border-radius: 50%; background: var(--card); border: 2px solid var(--edge); box-shadow: 0 3px 0 var(--edge);
+  border-radius: 50%; background: linear-gradient(180deg, var(--card), var(--card-2)); border: 2px solid var(--edge); box-shadow: 0 3px 0 var(--edge);
   color: var(--ink); text-decoration: none; font-size: 1.3rem; font-weight: 900;
 }
 .title small { display: block; font-size: .66rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
@@ -73,16 +74,26 @@ h1, h2, h3, p { margin: 0; }
   min-height: 48px; padding: 0 18px; border-radius: 16px; font-weight: 900; font-size: 1.05rem;
   border: 2px solid var(--edge); box-shadow: 0 4px 0 var(--edge);
 }
-.primary { background: var(--sun); color: #3b2417; }
+.primary {
+  background: linear-gradient(180deg, #ffc978 0, var(--sun) 55%, #e8933a 100%); color: #3b2417;
+  box-shadow: 0 4px 0 var(--edge), inset 0 2px 0 rgb(255 255 255 / .55);
+  text-shadow: 0 1px 0 rgb(255 255 255 / .4);
+}
 .ghost { background: var(--card-2); color: var(--ink); }
 button:not(:disabled):active { transform: translateY(2px); }
 .primary:not(:disabled):active, .ghost:not(:disabled):active { box-shadow: 0 2px 0 var(--edge); }
 
 /* Pop-up card for start, game over and level done. */
 .card-dialog {
-  width: min(90vw, 360px); padding: 22px 18px 18px; text-align: center; color: var(--ink);
+  width: min(90vw, 360px); max-height: 92dvh; padding: 0 18px 18px; text-align: center; color: var(--ink); overflow: auto;
   background: var(--card); border: 2px solid var(--edge); border-radius: 26px; box-shadow: 0 6px 0 var(--edge);
 }
+/* The illustration at the top of a card: a small tilted sticker with a scene from the game. */
+.card-art {
+  display: block; width: 176px; height: 110px; margin: 20px auto 10px; overflow: hidden;
+  border-radius: 18px; border: 2.5px solid var(--edge); box-shadow: 0 4px 0 var(--edge); rotate: -2.5deg;
+}
+.card-dialog .eyebrow:first-child { margin-top: 20px; }
 .card-dialog::backdrop { background: rgb(42 28 30 / .5); }
 .card-dialog[open] { animation: pop .4s cubic-bezier(.2, .8, .3, 1.25); }
 .card-dialog .eyebrow { font-size: .72rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--leaf); }
@@ -92,7 +103,10 @@ button:not(:disabled):active { transform: translateY(2px); }
 .card-dialog .actions { display: grid; gap: 10px; margin-top: 16px; }
 .how { display: grid; gap: 8px; margin: 12px 0 4px; padding: 0; list-style: none; text-align: left; }
 .how li { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 14px; background: var(--card-2); font-size: .86rem; font-weight: 800; line-height: 1.3; }
-.how li span { font-size: 1.3rem; text-align: center; }
+.how li span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--card); border: 1.5px solid var(--line); font-size: 1.1rem; }
+/* Confetti for a record or a finished level. */
+.confetti { position: fixed; z-index: 60; top: -12px; width: 9px; height: 14px; border-radius: 2px; border: 1.5px solid var(--edge); pointer-events: none; animation: fall var(--t, 1.6s) cubic-bezier(.3, .6, .5, 1) forwards; }
+@keyframes fall { to { transform: translate(var(--dx, 0), 105vh) rotate(var(--r, 540deg)); } }
 @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
 
 .toast {

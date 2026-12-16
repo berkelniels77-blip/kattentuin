@@ -1,9 +1,14 @@
 /* Kattenbus: a sunny bus station in the garden. */
-body { background: #cfe6c4; }
-[data-theme="dark"] body { background: #1f2a1e; }
+:root { --bg-top: #d9eecb; --bg-bottom: #b9dca8; }
+:root[data-theme="dark"] { --bg-top: #22301f; --bg-bottom: #18221a; }
 .bar { position: relative; z-index: 5; display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 8px; margin: 10px 0 6px; }
 .meter { height: 14px; border-radius: 99px; background: var(--card); border: 2px solid var(--edge); overflow: hidden; }
-.meter i { display: block; height: 100%; width: 0; background: #8cc07a; transition: width .25s ease; }
+.meter { height: 18px; box-shadow: 0 2px 0 var(--edge); }
+.meter i {
+  display: block; height: 100%; width: 0; border-radius: 99px; transition: width .25s ease;
+  background: repeating-linear-gradient(-45deg, #8cc07a 0 8px, #a6d494 8px 16px); box-shadow: inset 0 -3px 0 rgb(74 48 43 / .15);
+}
+.level-chip { background: linear-gradient(180deg, #fff6d8, #ffe08a); color: #4a302b; }
 .left { font-size: .8rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 .round.small { width: 38px; height: 38px; font-size: 1rem; }
 .lot { flex: 1; width: 100%; min-height: 0; touch-action: manipulation; display: block; }

@@ -519,16 +519,20 @@ dialog header h2, .news-hero h2 { letter-spacing: -.02em; }
 .game-hub { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .hub-game {
   --tint: #cfe6c4;
-  display: grid; justify-items: center; gap: 3px; padding: 7px 0 6px; min-width: 0;
-  border-radius: 18px; background: var(--card); border: 2px solid var(--ink-line); box-shadow: 0 3px 0 var(--ink-line);
+  position: relative; display: grid; justify-items: center; gap: 4px; padding: 4px 4px 5px; min-width: 0;
+  border-radius: 18px; background: linear-gradient(180deg, var(--card), var(--tint)); border: 2px solid var(--ink-line); box-shadow: 0 3px 0 var(--ink-line);
   color: var(--ink); text-decoration: none;
 }
-.hub-game .sticker { width: 42px; height: 42px; padding: 5px; border-radius: 13px; background: var(--tint); transition: transform .2s; }
+.hub-art { display: block; width: 100%; height: 46px; border-radius: 13px; border: 2px solid var(--ink-line); background: var(--tint); transition: transform .2s; }
 .hub-game strong { font-size: clamp(.6rem, 2.75vw, .76rem); font-weight: 900; line-height: 1.1; letter-spacing: -.03em; text-align: center; white-space: nowrap; }
+.hub-new {
+  position: absolute; top: -8px; right: -5px; padding: 1px 6px; border-radius: 99px; rotate: 8deg;
+  background: #e8495a; color: #fff; border: 2px solid var(--ink-line); font-size: .56rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase;
+}
 .hub-game:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink-line); }
-.hub-game:not(:active):hover .sticker { transform: rotate(-6deg) scale(1.05); }
-.hub-farm { --tint: #cfe6c4; }
-.hub-blocks { --tint: #fbdca2; }
-.hub-run { --tint: #bfe3ee; }
-.hub-bus { --tint: #f6cdd8; }
-[data-theme="dark"] .hub-game .sticker { background: color-mix(in srgb, var(--tint) 30%, var(--card-2)); }
+.hub-game:not(:active):hover .hub-art { transform: rotate(-2deg) scale(1.03); }
+.hub-farm { --tint: #d6ecc8; }
+.hub-blocks { --tint: #fde2b5; }
+.hub-run { --tint: #cbe9f3; }
+.hub-bus { --tint: #f9d7e0; }
+[data-theme="dark"] .hub-game { background: linear-gradient(180deg, var(--card), color-mix(in srgb, var(--tint) 22%, var(--card-2))); }

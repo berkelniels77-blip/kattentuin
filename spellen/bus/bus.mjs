@@ -1,6 +1,6 @@
 // Kattenbus: the screen. Rules live in rules.mjs; this file draws the lot, the stops and the line of cats.
 import * as R from './rules.mjs';
-import {store, buzz, calm, dark, toast, fitCanvas} from '../kit.mjs';
+import {store, buzz, calm, dark, toast, fitCanvas, confetti} from '../kit.mjs';
 
 const $ = id => document.getElementById(id);
 const save = store('bus.001');
@@ -12,14 +12,14 @@ const ink = '#4a302b';
 const ANGLE = {E: 0, S: Math.PI / 2, W: Math.PI, N: -Math.PI / 2};
 
 let anims = [];
-let lastBoard = 0, queueShift = 0, flash = null, ended = false, layout = null;
+let lastBoard = 0, queueShift = 0, flash = null, ended = false, layout = null, fx = [];
 
 // ---------- Layout ----------
 function measure(w, h) {
   const pad = 8;
-  const queueH = Math.max(96, Math.min(150, h * 0.2));
+  const queueH = Math.max(108, Math.min(160, h * 0.21));
   const stopH = Math.max(84, Math.min(124, h * 0.17));
-  const stopsTop = queueH + 6;
+  const stopsTop = queueH + 22;
   const lotTop = stopsTop + stopH + 18;
   const lotH = h - lotTop - pad;
   const s = Math.min((w - pad * 2) / game.w, lotH / game.h);
@@ -43,7 +43,7 @@ function queueSpot(i) {
   const gap = Math.max(20, Math.min(30, (w - pad * 2) / 12));
   const perRow = Math.floor((w - pad * 2 - gap) / gap);
   const row = Math.floor(i / perRow), col = i % perRow;
-  const y = queueH - gap * 0.75 - row * gap * 1.02;
+  const y = queueH - gap * 0.72 - row * gap * 1.2;
   // Row 0 runs from the right (front) to the left, row 1 back again, and so on.
   const x = row % 2 === 0 ? w - pad - gap * (col + 0.9) : pad + gap * (col + 0.9);
   return {x, y, r: gap * 0.42, row, perRow};
@@ -69,38 +69,65 @@ function catHead(ctx, x, y, r, fill) {
   ctx.fillStyle = fill;
   ctx.fill();
   ctx.lineWidth = Math.max(1.4, r * 0.16);
+  ctx.lineJoin = 'round';
   ctx.strokeStyle = ink;
   ctx.stroke();
   if (r < 6) return;
-  ctx.fillStyle = ink;
-  for (const dx of [-0.36, 0.36]) { ctx.beginPath(); ctx.arc(x + dx * r, y - r * 0.08, r * 0.12, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = 'rgba(243,162,180,.9)';
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(x + side * r * 0.7, y - r * 0.55);
+    ctx.lineTo(x + side * r * 0.68, y - r * 0.92);
+    ctx.lineTo(x + side * r * 0.36, y - r * 0.7);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(255,251,244,.8)';
   ctx.beginPath();
-  ctx.moveTo(x - r * 0.1, y + r * 0.2);
-  ctx.lineTo(x + r * 0.1, y + r * 0.2);
-  ctx.lineTo(x, y + r * 0.32);
+  ctx.ellipse(x, y + r * 0.34, r * 0.42, r * 0.3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(232,73,90,.28)';
+  for (const side of [-1, 1]) { ctx.beginPath(); ctx.arc(x + side * r * 0.6, y + r * 0.26, r * 0.15, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = ink;
+  for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x + side * r * 0.36, y - r * 0.06, r * 0.12, r * 0.15, 0, 0, Math.PI * 2); ctx.fill(); }
+  if (r >= 9) {
+    ctx.fillStyle = '#fff';
+    for (const side of [-1, 1]) { ctx.beginPath(); ctx.arc(x + side * r * 0.36 + r * 0.04, y - r * 0.12, r * 0.045, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.beginPath();
+  ctx.moveTo(x - r * 0.11, y + r * 0.18);
+  ctx.lineTo(x + r * 0.11, y + r * 0.18);
+  ctx.lineTo(x, y + r * 0.3);
   ctx.closePath();
   ctx.fillStyle = '#e07a8a';
   ctx.fill();
 }
 // A bus seen from above and a little from the front, pointing along `angle`, `len` cells long.
 function drawBus(ctx, cx, cy, angle, len, unit, color, opts = {}) {
-  const L = len * unit - unit * 0.16, W = unit * 0.78, depth = unit * 0.14, r = unit * 0.2;
+  const L = len * unit - unit * 0.16, W = unit * 0.78, depth = unit * 0.14, r = unit * 0.22;
   const fill = R.COLORS[color].fill;
   ctx.save();
   ctx.globalAlpha = opts.alpha ?? 1;
-  // Shadow on the ground, then the dark side, then the roof: a hint of height.
+  ctx.lineJoin = 'round';
+  // Shadow on the ground.
   ctx.save();
-  ctx.translate(cx, cy + depth * 1.6);
+  ctx.translate(cx + depth * 0.5, cy + depth * 1.9);
   ctx.rotate(angle);
   roundRect(ctx, -L / 2, -W / 2, L, W, r);
-  ctx.fillStyle = 'rgba(42,28,30,.22)';
+  ctx.fillStyle = 'rgba(20,12,16,.3)';
   ctx.fill();
   ctx.restore();
+  // Wheels peeking out, then the dark side of the bus: a hint of height.
   ctx.save();
   ctx.translate(cx, cy + depth);
   ctx.rotate(angle);
+  ctx.fillStyle = '#2f2426';
+  for (const wx of [L / 2 - unit * 0.34, -L / 2 + unit * 0.34]) for (const side of [-1, 1]) {
+    roundRect(ctx, wx - unit * 0.14, side * W / 2 - unit * 0.08, unit * 0.28, unit * 0.16, unit * 0.06);
+    ctx.fill();
+  }
   roundRect(ctx, -L / 2, -W / 2, L, W, r);
-  ctx.fillStyle = shade(fill, 0.72);
+  ctx.fillStyle = shade(fill, 0.7);
   ctx.fill();
   ctx.lineWidth = 2;
   ctx.strokeStyle = ink;
@@ -111,18 +138,41 @@ function drawBus(ctx, cx, cy, angle, len, unit, color, opts = {}) {
   roundRect(ctx, -L / 2, -W / 2, L, W, r);
   ctx.fillStyle = fill;
   ctx.fill();
-  ctx.lineWidth = opts.lit ? 3.4 : 2;
+  ctx.lineWidth = opts.lit ? 3.6 : 2;
   ctx.strokeStyle = opts.lit ? '#e8495a' : ink;
   ctx.stroke();
-  // Windscreen at the front, side windows, a light roof panel.
-  roundRect(ctx, L / 2 - unit * 0.3, -W / 2 + unit * 0.1, unit * 0.18, W - unit * 0.2, unit * 0.06);
+  // A light roof panel, the windscreen with a glint, headlights and tail lights.
+  roundRect(ctx, -L / 2 + unit * 0.14, -W / 2 + unit * 0.15, L - unit * 0.56, W - unit * 0.3, unit * 0.12);
+  ctx.fillStyle = shade(fill, 1.13);
+  ctx.fill();
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(74,48,43,.25)';
+  ctx.stroke();
+  roundRect(ctx, L / 2 - unit * 0.32, -W / 2 + unit * 0.09, unit * 0.2, W - unit * 0.18, unit * 0.07);
   ctx.fillStyle = '#bfe3ee';
   ctx.fill();
-  ctx.lineWidth = 1.4;
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = ink;
   ctx.stroke();
-  roundRect(ctx, -L / 2 + unit * 0.14, -W / 2 + unit * 0.16, L - unit * 0.56, W - unit * 0.32, unit * 0.1);
-  ctx.fillStyle = shade(fill, 1.12);
-  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(L / 2 - unit * 0.26, -W / 2 + unit * 0.18);
+  ctx.lineTo(L / 2 - unit * 0.17, -W / 2 + unit * 0.3);
+  ctx.strokeStyle = 'rgba(255,255,255,.85)';
+  ctx.lineWidth = Math.max(1.2, unit * 0.035);
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(L / 2 - unit * 0.055, side * W * 0.33, unit * 0.055, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff6a0';
+    ctx.fill();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = ink;
+    ctx.stroke();
+    roundRect(ctx, -L / 2 + unit * 0.01, side * W * 0.3 - unit * 0.06, unit * 0.06, unit * 0.12, 2);
+    ctx.fillStyle = '#e8495a';
+    ctx.fill();
+  }
   if (opts.seats) {
     // Seats as little windows; the cats that got on look out.
     const {cap, filled} = opts.seats, rows = 2, per = cap / rows;
@@ -133,27 +183,53 @@ function drawBus(ctx, cx, cy, angle, len, unit, color, opts = {}) {
       ctx.save();
       ctx.translate(sx, sy);
       ctx.rotate(-angle);
-      if (i < filled) catHead(ctx, 0, seat * 0.08, seat * 0.34, fill);
-      else { ctx.beginPath(); ctx.arc(0, 0, seat * 0.22, 0, Math.PI * 2); ctx.fillStyle = 'rgba(74,48,43,.18)'; ctx.fill(); }
+      if (i < filled) catHead(ctx, 0, seat * 0.08, seat * 0.36, fill);
+      else { ctx.beginPath(); ctx.arc(0, 0, seat * 0.24, 0, Math.PI * 2); ctx.fillStyle = 'rgba(74,48,43,.16)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(74,48,43,.25)'; ctx.stroke(); }
       ctx.restore();
     }
   } else {
-    // A white arrow on the roof says which way it drives.
-    const a = Math.min(unit * 0.3, L * 0.22);
+    // A white arrow with a dark outline says which way it drives.
+    const a = Math.min(unit * 0.3, L * 0.22), lw = Math.max(3, unit * 0.12);
     ctx.beginPath();
     ctx.moveTo(-L * 0.24, 0);
-    ctx.lineTo(L * 0.12, 0);
-    ctx.moveTo(L * 0.12 - a * 0.7, -a * 0.7);
-    ctx.lineTo(L * 0.12 + a * 0.05, 0);
-    ctx.lineTo(L * 0.12 - a * 0.7, a * 0.7);
-    ctx.strokeStyle = '#fffbf4';
-    ctx.lineWidth = Math.max(3, unit * 0.12);
+    ctx.lineTo(L * 0.1, 0);
+    ctx.moveTo(L * 0.1 - a * 0.7, -a * 0.7);
+    ctx.lineTo(L * 0.1 + a * 0.05, 0);
+    ctx.lineTo(L * 0.1 - a * 0.7, a * 0.7);
     ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = lw + 3.4;
+    ctx.stroke();
+    ctx.strokeStyle = '#fffbf4';
+    ctx.lineWidth = lw;
     ctx.stroke();
   }
   ctx.restore();
 }
+// A striped awning over the stops, with scalloped edges.
+function awning(ctx, x, y, w, hgt) {
+  const n = Math.max(6, Math.round(w / 18)), stripe = w / n;
+  ctx.save();
+  roundRect(ctx, x, y, w, hgt, [12, 12, 0, 0]);
+  ctx.clip();
+  for (let i = 0; i < n; i++) { ctx.fillStyle = i % 2 ? '#fffbf4' : '#e8495a'; ctx.fillRect(x + i * stripe, y, stripe + 0.5, hgt); }
+  ctx.fillStyle = 'rgba(255,255,255,.25)';
+  ctx.fillRect(x, y, w, hgt * 0.3);
+  ctx.restore();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = ink;
+  for (let i = 0; i < n; i++) {
+    ctx.beginPath();
+    ctx.arc(x + i * stripe + stripe / 2, y + hgt, stripe / 2, 0, Math.PI);
+    ctx.fillStyle = i % 2 ? '#fffbf4' : '#e8495a';
+    ctx.fill();
+    ctx.stroke();
+  }
+  roundRect(ctx, x, y, w, hgt, [12, 12, 0, 0]);
+  ctx.stroke();
+}
+// Dots of grit on the asphalt, the same every frame.
+const grit = Array.from({length: 70}, (_, i) => [((i * 61) % 97) / 97, ((i * 37) % 89) / 89, 0.8 + (i % 3) * 0.5]);
 
 // ---------- Frame ----------
 function draw(time) {
@@ -163,61 +239,129 @@ function draw(time) {
   ctx.clearRect(0, 0, w, h);
   queueShift = Math.max(0, queueShift - 0.18);
 
-  // The waiting line on a sandy path.
-  const first = queueSpot(0);
-  ctx.fillStyle = night ? '#3a3226' : '#ecd3a5';
-  for (let row = 0; row < 3; row++) {
-    const y = queueSpot(row * first.perRow).y;
-    roundRect(ctx, layout.pad, y - first.r * 1.45, w - layout.pad * 2, first.r * 2.5, first.r * 1.2);
-    ctx.fill();
+  // The waiting area: a pavement with ropes that make the line snake toward the stops.
+  const first = queueSpot(0), top = queueSpot(first.perRow * 2).y - first.r * 1.7, bottom = first.y + first.r * 1.35;
+  roundRect(ctx, layout.pad, top, w - layout.pad * 2, bottom - top, 18);
+  ctx.fillStyle = night ? '#3a3226' : '#f1dcb4';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = ink;
+  ctx.stroke();
+  const gapX = Math.abs(queueSpot(1).x - first.x);
+  for (let row = 0; row < 2; row++) {
+    const y = (queueSpot(row * first.perRow).y + queueSpot((row + 1) * first.perRow).y) / 2;
+    // Row 0 turns at the left end, row 1 at the right end.
+    const x0 = row === 0 ? layout.pad + gapX * 1.25 : layout.pad + 12, x1 = row === 0 ? w - layout.pad - 12 : w - layout.pad - gapX * 1.25;
+    ctx.beginPath();
+    ctx.moveTo(x0, y);
+    ctx.quadraticCurveTo((x0 + x1) / 2, y + 5, x1, y);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.strokeStyle = '#d0404f';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    for (const x of [x0, (x0 + x1) / 2, x1]) {
+      ctx.beginPath();
+      ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#f6c34f';
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = ink;
+      ctx.stroke();
+    }
   }
-  const shown = Math.min(game.queue.length, first.perRow * 3);
+  // When the line is longer than three rows, the last spot shows how many more are waiting.
+  const room = first.perRow * 3, shown = game.queue.length > room ? room - 1 : game.queue.length;
   for (let i = shown - 1; i >= 0; i--) {
     // Right after a cat got on, the others are still a step behind: they slide forward.
     const {x, y, r} = queueSpot(calm() ? i : i + queueShift);
     const hop = !calm() && i === 0 ? Math.abs(Math.sin(time / 180)) * 3 : 0;
+    if (i === 0) {
+      ctx.beginPath();
+      ctx.arc(x, y + r * 0.1, r * 1.65, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,251,244,.75)';
+      ctx.fill();
+    }
     catHead(ctx, x, y - hop, i === 0 ? r * 1.15 : r, R.COLORS[game.queue[i]].fill);
   }
   if (game.queue.length > shown) {
-    const spot = queueSpot(shown - 1);
-    ctx.font = '900 13px ui-rounded, system-ui, sans-serif';
-    ctx.fillStyle = night ? '#f4e8da' : ink;
+    const spot = queueSpot(shown), label = '+' + (game.queue.length - shown);
+    ctx.font = '900 12px ui-rounded, system-ui, sans-serif';
+    const bw = Math.max(spot.r * 2.2, ctx.measureText(label).width + 12);
+    roundRect(ctx, spot.x - bw / 2, spot.y - 10, bw, 20, 10);
+    ctx.fillStyle = '#fffbf4';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = ink;
+    ctx.stroke();
+    ctx.fillStyle = ink;
     ctx.textAlign = 'center';
-    ctx.fillText('+' + (game.queue.length - shown), spot.x + (spot.row % 2 ? 1 : -1) * spot.r * 2.4, spot.y + 4);
+    ctx.fillText(label, spot.x, spot.y + 4);
   }
 
-  // The stops: a pavement with five bays.
-  roundRect(ctx, layout.pad, layout.stopsTop, w - layout.pad * 2, layout.stopH, 16);
-  ctx.fillStyle = night ? '#352c3c' : '#f3e8da';
+  // The stops: a tiled pavement under a striped awning, with five numbered bays.
+  roundRect(ctx, layout.pad, layout.stopsTop, w - layout.pad * 2, layout.stopH, [0, 0, 16, 16]);
+  ctx.fillStyle = night ? '#352c3c' : '#f6ecdf';
   ctx.fill();
+  ctx.save();
+  ctx.clip();
+  ctx.strokeStyle = night ? 'rgba(255,255,255,.05)' : 'rgba(74,48,43,.07)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = layout.pad + 18; x < w - layout.pad; x += 18) { ctx.moveTo(x, layout.stopsTop); ctx.lineTo(x, layout.stopsTop + layout.stopH); }
+  for (let y = layout.stopsTop + 18; y < layout.stopsTop + layout.stopH; y += 18) { ctx.moveTo(layout.pad, y); ctx.lineTo(w - layout.pad, y); }
+  ctx.stroke();
+  ctx.restore();
+  roundRect(ctx, layout.pad, layout.stopsTop, w - layout.pad * 2, layout.stopH, [0, 0, 16, 16]);
   ctx.lineWidth = 2;
   ctx.strokeStyle = ink;
   ctx.stroke();
   const arriving = new Set(anims.filter(a => a.kind === 'drive').map(a => a.slot));
   for (let i = 0; i < R.SLOTS; i++) {
     const [x, y] = stopCenter(i), u = stopUnit();
-    ctx.setLineDash([5, 5]);
+    ctx.setLineDash([7, 5]);
     roundRect(ctx, x - layout.bay * 0.42, y - layout.stopH * 0.42, layout.bay * 0.84, layout.stopH * 0.84, 10);
-    ctx.strokeStyle = night ? '#6b5a72' : '#cdb89e';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = night ? '#8a7a4a' : '#e2b54a';
+    ctx.lineWidth = 2.6;
     ctx.stroke();
     ctx.setLineDash([]);
     const stop = game.slots[i];
     if (stop && !arriving.has(i)) drawBus(ctx, x, y, -Math.PI / 2, stop.bus.len, u, stop.bus.color, {seats: {cap: stop.bus.cap, filled: stop.filled}});
+    else {
+      ctx.font = `900 ${Math.round(Math.min(22, layout.bay * 0.3))}px ui-rounded, system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = night ? 'rgba(255,255,255,.14)' : 'rgba(74,48,43,.14)';
+      ctx.fillText(String(i + 1), x, y);
+      ctx.textBaseline = 'alphabetic';
+    }
   }
+  awning(ctx, layout.pad - 2, layout.stopsTop - 16, w - layout.pad * 2 + 4, 12);
 
-  // The lot: paving with a grid of parking spaces.
+  // The lot: a kerb, asphalt with grit and painted parking lines.
   const {lot, s} = layout;
-  roundRect(ctx, lot.x - 6, lot.y - 6, lot.w + 12, lot.h + 12, 18);
-  ctx.fillStyle = night ? '#2a2330' : '#e6dccd';
+  roundRect(ctx, lot.x - 8, lot.y - 8, lot.w + 16, lot.h + 16, 20);
+  ctx.fillStyle = night ? '#4a4152' : '#efe2cf';
   ctx.fill();
   ctx.lineWidth = 2;
   ctx.strokeStyle = ink;
   ctx.stroke();
-  ctx.strokeStyle = night ? 'rgba(255,255,255,.07)' : 'rgba(74,48,43,.1)';
+  roundRect(ctx, lot.x - 2, lot.y - 2, lot.w + 4, lot.h + 4, 14);
+  ctx.fillStyle = night ? '#2a2530' : '#6f6876';
+  ctx.fill();
   ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.07)';
+  for (const [gx, gy, gr] of grit) { ctx.beginPath(); ctx.arc(lot.x + gx * lot.w, lot.y + gy * lot.h, gr, 0, Math.PI * 2); ctx.fill(); }
+  ctx.strokeStyle = night ? 'rgba(255,251,244,.16)' : 'rgba(255,251,244,.4)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([s * 0.34, s * 0.16]);
+  ctx.lineDashOffset = -s * 0.08;
   for (let x = 1; x < game.w; x++) { ctx.beginPath(); ctx.moveTo(lot.x + x * s, lot.y + 4); ctx.lineTo(lot.x + x * s, lot.y + lot.h - 4); ctx.stroke(); }
   for (let y = 1; y < game.h; y++) { ctx.beginPath(); ctx.moveTo(lot.x + 4, lot.y + y * s); ctx.lineTo(lot.x + lot.w - 4, lot.y + y * s); ctx.stroke(); }
+  ctx.setLineDash([]);
+  ctx.lineDashOffset = 0;
   // Buses on the lot, back to front so the front ones overlap.
   const moving = new Set(anims.filter(a => a.bus).map(a => a.bus.id));
   for (const bus of [...game.buses].sort((a, b) => busCenter(a)[1] - busCenter(b)[1])) {
@@ -233,6 +377,62 @@ function draw(time) {
     if (k >= 1) a.done?.();
     return k < 1;
   });
+  drawFx(ctx, time);
+}
+
+// ---------- Little effects: stars and words ----------
+function burst(x, y, word) {
+  const now = performance.now();
+  if (word) fx.push({kind: 'word', x, y, word, start: now, dur: 900});
+  if (calm()) return;
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * Math.PI * 2;
+    fx.push({kind: 'star', x, y, vx: Math.cos(a) * 70, vy: Math.sin(a) * 70 - 30, start: now, dur: 600, color: ['#ffe58e', '#fffbf4', '#f3a2b4'][i % 3]});
+  }
+}
+function ring(x, y) {
+  if (!calm()) fx.push({kind: 'ring', x, y, start: performance.now(), dur: 380});
+}
+function starPath(ctx, x, y, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+    ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  ctx.closePath();
+}
+function drawFx(ctx, time) {
+  fx = fx.filter(f => time - f.start < f.dur);
+  for (const f of fx) {
+    const t = Math.max(0, (time - f.start) / f.dur);
+    ctx.globalAlpha = 1 - t * t;
+    if (f.kind === 'star') {
+      const sec = t * f.dur / 1000;
+      starPath(ctx, f.x + f.vx * sec, f.y + f.vy * sec + 120 * sec * sec, 7 * (1 - t * 0.4));
+      ctx.fillStyle = f.color;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = ink;
+      ctx.stroke();
+    } else if (f.kind === 'ring') {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, 10 + t * 26, 0, Math.PI * 2);
+      ctx.lineWidth = 3 * (1 - t);
+      ctx.strokeStyle = '#fffbf4';
+      ctx.stroke();
+    } else {
+      const y = f.y - 34 - t * 26, size = 26 * Math.min(1, t * 6) * (1 + 0.15 * Math.sin(Math.min(1, t * 3) * Math.PI));
+      ctx.font = `900 ${Math.round(size)}px ui-rounded, system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = ink;
+      ctx.strokeText(f.word, f.x, y);
+      ctx.fillStyle = '#ffe58e';
+      ctx.fillText(f.word, f.x, y);
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 
 // ---------- Moving buses ----------
@@ -319,7 +519,9 @@ function tick(time) {
       lastBoard = time;
       queueShift = 1;
       hop(result.color, result.slot);
-      if (result.left) { leave(result.bus, result.slot); buzz(14); }
+      const [sx, sy] = stopCenter(result.slot);
+      ring(sx, sy);
+      if (result.left) { leave(result.bus, result.slot); buzz(14); burst(sx, sy, ['Vol!', 'Miauw!', 'Rijden!'][game.boarded % 3]); }
       hud();
     } else if (!anims.length) {
       if (R.won(game)) finish(true);
@@ -344,6 +546,7 @@ function finish(won) {
     level++;
     save.save({level, seen: true});
     $('done').showModal();
+    confetti(60);
   } else {
     $('stuck').showModal();
   }
@@ -351,6 +554,7 @@ function finish(won) {
 function start() {
   game = R.makeLevel(level);
   anims = [];
+  fx = [];
   ended = false;
   flash = null;
   for (const id of ['done', 'stuck']) if ($(id).open) $(id).close();

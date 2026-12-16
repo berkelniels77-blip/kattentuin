@@ -1,6 +1,6 @@
 // Blokkendoos: the screen. Rules live in rules.mjs; this file draws the box and handles dragging.
 import * as R from './rules.mjs';
-import {store, buzz, calm, toast} from '../kit.mjs';
+import {store, buzz, calm, toast, confetti} from '../kit.mjs';
 
 const $ = id => document.getElementById(id);
 const save = store('blokken.001');
@@ -14,7 +14,7 @@ let drag = null;
 
 function size() {
   // The box takes the width of the screen, but leaves room for the tray on short phones.
-  const room = Math.min(innerWidth - 28 - 22, (innerHeight - 340) * 0.98, 460);
+  const room = Math.min(innerWidth - 28 - 28, (innerHeight - 408) * 0.98, 460);
   $('board').style.setProperty('--cell', Math.max(30, Math.floor(room / R.SIZE)) + 'px');
 }
 
@@ -59,7 +59,7 @@ function pieceNode(piece, unit, className) {
   return {node, rows, cols};
 }
 
-function drawTray() {
+function drawTray(dealt = false) {
   const tray = $('tray');
   const unit = Math.max(16, Math.min(24, Math.floor(innerWidth / 17)));
   tray.replaceChildren(...game.hand.map((piece, slot) => {
@@ -69,6 +69,7 @@ function drawTray() {
     node.classList.toggle('dim', !R.fitsAnywhere(game.board, piece.shape));
     node.setAttribute('aria-label', 'Blok van ' + R.SHAPES[piece.shape].length + ' vakjes');
     node.addEventListener('pointerdown', event => startDrag(event, slot, node));
+    if (dealt && !calm()) { node.classList.add('new'); node.style.animationDelay = slot * 70 + 'ms'; }
     holder.append(node);
     return holder;
   }));
@@ -151,9 +152,10 @@ function endDrag(dropped) {
   if (game.score > best) best = game.score;
   persist();
   drawBoard();
-  drawTray();
+  drawTray(result.dealt);
   drawScore(true);
-  if (result.over) setTimeout(gameOver, calm() ? 0 : 700);
+  mood(result.lines ? 'happy' : null, 900);
+  if (result.over) { mood('sad'); setTimeout(gameOver, calm() ? 0 : 900); }
 }
 
 const cheers = ['Miauw!', 'Mooi zo!', 'Kattastisch!', 'Purrfect!', 'Spinnen maar!'];
@@ -180,6 +182,19 @@ function celebrate(result, before) {
       document.body.append(poof);
       setTimeout(() => poof.remove(), 800);
     }
+    // A few stars burst from the cleared lines.
+    for (let k = 0; k < Math.min(18, result.cleared.length); k++) {
+      const r = cells[result.cleared[Math.floor(Math.random() * result.cleared.length)]].getBoundingClientRect();
+      const spark = document.createElement('i');
+      spark.className = 'spark';
+      spark.textContent = '✦';
+      const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 40;
+      spark.style.setProperty('--dx', Math.cos(a) * d + 'px');
+      spark.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      Object.assign(spark.style, {left: r.left + r.width / 2 - 7 + 'px', top: r.top + r.height / 2 - 7 + 'px'});
+      document.body.append(spark);
+      setTimeout(() => spark.remove(), 800);
+    }
   }
   const text = result.empty ? 'Doos leeg! +300' : result.lines > 1 ? result.lines + ' rijen! ' + cheers[result.lines % cheers.length]
     : result.streak > 1 ? 'Combo ×' + Math.min(result.streak, 5) + '!' : cheers[Math.floor(Math.random() * cheers.length)];
@@ -187,23 +202,36 @@ function celebrate(result, before) {
   combo.hidden = true;
   void combo.offsetWidth;
   combo.textContent = text;
+  combo.style.setProperty('--pop', ['#ffe08a', '#bfe9a8', '#bfe3ee', '#ffd0dc', '#e2d2f6'][Math.min(result.lines, 4)]);
+  if (result.empty || result.lines >= 3) confetti();
   combo.hidden = false;
   clearTimeout(celebrate.timer);
   celebrate.timer = setTimeout(() => { combo.hidden = true; }, 1000);
   void unit;
 }
 
+// The peeking cat's face: 'happy' after a cleared line, 'sad' when the box is full.
+let moodTimer;
+function mood(name, ms) {
+  clearTimeout(moodTimer);
+  const crate = $('crate');
+  if (name) crate.dataset.mood = name; else if (crate.dataset.mood !== 'sad') delete crate.dataset.mood;
+  if (name && ms) moodTimer = setTimeout(() => { delete crate.dataset.mood; }, ms);
+}
 function gameOver() {
   $('over-score').textContent = game.score.toLocaleString('nl-NL');
   $('over-best').textContent = game.score >= best && game.score > 0 ? 'Nieuwe beste score! 👑' : 'Beste score: ' + best.toLocaleString('nl-NL');
+  if (game.score >= best && game.score > 0) confetti(50);
   if (!$('over').open) $('over').showModal();
 }
 function restart() {
   game = R.newGame();
   persist();
   if ($('over').open) $('over').close();
+  mood(null);
+  delete $('crate').dataset.mood;
   drawBoard();
-  drawTray();
+  drawTray(true);
   drawScore(false);
 }
 
