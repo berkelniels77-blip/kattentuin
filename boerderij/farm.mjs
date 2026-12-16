@@ -2,6 +2,7 @@
 import * as R from './rules.mjs';
 import {icon, animal as animalSvg, building as buildingSvg} from './art.mjs';
 import {dutchDay} from '../economy.mjs';
+import {createView} from './view3d.mjs';
 
 const root = new URL('../', import.meta.url);
 const KEY = 'kattentuin.v1.' + root.pathname + '.farm.001';
@@ -10,7 +11,9 @@ const $ = id => document.getElementById(id);
 const label = id => R.items[id].label;
 const named = cat => cat[0].toUpperCase() + cat.slice(1);
 let state;
-let tab = sessionStorage.getItem('farm-tab') || 'akkers';
+const TABS = ['hoeve', 'akkers', 'dieren', 'maken', 'klanten', 'schuur'];
+let tab = TABS.includes(sessionStorage.getItem('farm-tab')) ? sessionStorage.getItem('farm-tab') : 'hoeve';
+let view = null;
 let sheetBuild = null;
 let toastTimer;
 
@@ -100,7 +103,7 @@ function floatText(from, text) {
     {duration: 900, easing: 'ease-out'}).onfinish = () => node.remove();
 }
 function shake(node) {
-  if (!node || calm()) return;
+  if (!node?.classList || calm()) return;
   node.classList.remove('shake');
   void node.offsetWidth;
   node.classList.add('shake');
@@ -140,7 +143,9 @@ function render() {
     node.querySelector('.badge').textContent = badges[node.dataset.tab] || '';
   }
   for (const section of document.querySelectorAll('.tab')) section.hidden = section.id !== 'tab-' + tab;
-  ({akkers: renderFields, dieren: renderPens, maken: renderShops, klanten: renderOrders, schuur: renderBarn})[tab](t);
+  document.body.classList.toggle('in-world', tab === 'hoeve');
+  if (tab === 'hoeve' && !document.hidden) view?.start(); else view?.stop();
+  ({hoeve: renderWorld, akkers: renderFields, dieren: renderPens, maken: renderShops, klanten: renderOrders, schuur: renderBarn})[tab](t);
   if (sheetBuild && $('sheet').open) $('sheet-body').replaceChildren(sheetBuild(t));
 }
 function renderTop() {
@@ -154,6 +159,44 @@ function renderTop() {
   $('barn-chip').classList.toggle('full', stock >= room * 0.9);
   $('pass-today').textContent = R.passToday(state, today()) + '/' + R.PASS_CAP;
   $('clock-shift').textContent = state.clockShift ? 'klok +' + Math.round(state.clockShift / MIN) + ' min' : '';
+}
+
+// ---------- The 3D farm ----------
+function renderWorld(t) {
+  $('world-harvest').hidden = state.plots.filter(plot => plot.crop && plot.ready <= t).length < 2;
+  $('world-plant').hidden = state.plots.filter(plot => !plot.crop).length < 2;
+  view?.redraw();
+}
+function openTab(name) {
+  tab = name;
+  sessionStorage.setItem('farm-tab', tab);
+  render();
+  scrollTo({top: 0, behavior: 'auto'});
+}
+// What a tap on the 3D farm does. `rect` is where the finger was, for the flying items.
+function tapWorld(tag, rect) {
+  const source = {getBoundingClientRect: () => rect};
+  const [kind, a, b] = tag.split(':'), t = now();
+  if (kind === 'plot') {
+    const i = Number(a), plot = state.plots[i];
+    if (!plot) return;
+    if (!plot.crop) return openSeeds(i);
+    if (plot.ready <= t) return act(R.harvest(state, i, t), source);
+    return toast(label(plot.crop) + ' groeit nog · ' + fmt(plot.ready - t));
+  }
+  if (kind === 'buyplot') return act(R.buyPlot(state), source, r => 'Nieuwe akker gekocht voor ' + r.paid + ' hoevemunten.');
+  if (kind === 'animal') return tapAnimal(a, Number(b), source);
+  if (kind === 'pen') {
+    if (!state.pens[a]) return toast(R.animals[a].label + ' komt vrij op level ' + R.animals[a].level + '.');
+    return tendPen(a, source);
+  }
+  if (kind === 'shop') {
+    if (!state.shops[a]) return toast(R.workshops[a].label + ' komt vrij op level ' + R.workshops[a].level + '.');
+    return openShop(a);
+  }
+  if (kind === 'board') return openTab('klanten');
+  if (kind === 'barn') return openTab('schuur');
+  if (kind === 'house') return toast('Hier woont de boerenkat. Miauw!');
 }
 
 function renderFields(t) {
@@ -231,33 +274,26 @@ function renderPens(t) {
     const title = el('div');
     title.append(el('h3', '', info.label),
       el('small', '', pen.length + ' van ' + R.MAX_ANIMALS + ' · ' + label(info.food) + ': ' + state.items[info.food]));
-    const tend = button('Verzorgen', 'primary small', () => act(R.tend(state, kind, now()), tend, r => {
-      const parts = [];
-      if (r.count) parts.push(r.count + '× ' + label(info.product).toLowerCase() + ' opgehaald');
-      if (r.fed) parts.push(r.fed + ' gevoerd');
-      return parts.join(', ') + '.' + (r.hint ? ' ' + r.hint : '') + (r.reason ? ' ' + r.reason : '');
-    }));
+    const tend = button('Verzorgen', 'primary small', () => tendPen(kind, tend));
     head.append(title, tend);
     const grid = el('div', 'animals');
     pen.forEach((animal, i) => {
       const node = el('button', 'animal');
       node.type = 'button';
       node.append(art(animalSvg(kind), 'animal-art'));
+      node.onclick = () => tapAnimal(kind, i, node);
       if (!animal.fed) {
         node.classList.add('hungry');
         node.append(art(icon(info.food), 'bubble'));
         node.setAttribute('aria-label', info.one + ' heeft honger: voeren met ' + label(info.food).toLowerCase());
-        node.onclick = () => act(R.feed(state, kind, i, now()), node, () => info.one + ' gevoerd.');
       } else if (animal.ready <= t) {
         node.classList.add('ready');
         node.append(art(icon(info.product), 'bubble'));
         node.setAttribute('aria-label', label(info.product) + ' ophalen');
-        node.onclick = () => act(R.collect(state, kind, i, now()), node);
       } else {
         node.classList.add('busy');
         node.append(timer(animal.ready));
         node.setAttribute('aria-label', info.one + ' is bezig');
-        node.onclick = () => toast(info.one + ' is bezig · nog ' + fmt(animal.ready - now()));
       }
       grid.append(node);
     });
@@ -272,6 +308,23 @@ function renderPens(t) {
     return card;
   });
   $('pens').replaceChildren(...nodes);
+}
+
+function tapAnimal(kind, i, source) {
+  const info = R.animals[kind], animal = state.pens[kind]?.[i];
+  if (!animal) return;
+  if (!animal.fed) return act(R.feed(state, kind, i, now()), source, () => info.one + ' gevoerd.');
+  if (animal.ready <= now()) return act(R.collect(state, kind, i, now()), source);
+  toast(info.one + ' is bezig · nog ' + fmt(animal.ready - now()));
+}
+function tendPen(kind, source) {
+  const info = R.animals[kind];
+  return act(R.tend(state, kind, now()), source, r => {
+    const parts = [];
+    if (r.count) parts.push(r.count + '× ' + label(info.product).toLowerCase() + ' opgehaald');
+    if (r.fed) parts.push(r.fed + ' gevoerd');
+    return parts.join(', ') + '.' + (r.hint ? ' ' + r.hint : '') + (r.reason ? ' ' + r.reason : '');
+  });
 }
 
 function renderShops(t) {
@@ -460,13 +513,24 @@ function showLevelUp(info) {
 for (const node of document.querySelectorAll('[data-icon]')) node.innerHTML = icon(node.dataset.icon);
 load();
 save();
-for (const node of document.querySelectorAll('.tabs button')) {
-  node.onclick = () => {
-    tab = node.dataset.tab;
-    sessionStorage.setItem('farm-tab', tab);
-    render();
-    scrollTo({top: 0, behavior: calm() ? 'auto' : 'smooth'});
-  };
+try {
+  view = createView({canvas: $('world'), getState: () => state, now, onTap: tapWorld, calm});
+} catch {
+  // Without a canvas the farm still works through the other tabs.
+  view = null;
+  document.querySelector('[data-tab="hoeve"]').hidden = true;
+  if (tab === 'hoeve') tab = 'akkers';
+}
+for (const node of document.querySelectorAll('.tabs button')) node.onclick = () => openTab(node.dataset.tab);
+$('world-harvest').onclick = () => act(R.harvestAll(state, now()), $('world-harvest'), r => r.count + ' akkers geoogst.' + (r.reason ? ' ' + r.reason : ''));
+$('world-plant').onclick = () => openSeeds('all');
+$('world-home').onclick = () => view?.home();
+$('world-turn').onclick = () => view?.turn(Math.PI / 2);
+// A short hint once per visit; it stores nothing.
+if (!sessionStorage.getItem('farm-hint3d')) {
+  $('world-hint').hidden = false;
+  setTimeout(() => { $('world-hint').hidden = true; }, 6000);
+  sessionStorage.setItem('farm-hint3d', '1');
 }
 $('barn-chip').onclick = () => document.querySelector('[data-tab="schuur"]').click();
 $('level').onclick = () => {
@@ -483,7 +547,7 @@ $('skip').onclick = () => {
 };
 $('sheet').addEventListener('close', () => { sheetBuild = null; });
 window.addEventListener('storage', event => { if (event.key === KEY) { load(); render(); } });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) view?.stop(); else render(); });
 setInterval(() => {
   if (document.hidden) return;
   const t = now();

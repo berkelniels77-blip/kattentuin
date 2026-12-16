@@ -4,9 +4,24 @@ Een eigen boerderijspel met de katten van Katten Tuin. Je zaait en oogst, verzor
 
 De hoofdgame laadt deze map niet. Je opent het spel via **Instellingen → Kattenhoeve**.
 
+## De hoeve in 3D
+Het eerste tabblad, **Hoeve**, toont je boerderij als een 3D-eiland. Het tekent zelf op een canvas, zonder bibliotheek of WebGL, zodat het offline en op elke iPhone werkt.
+- **Slepen** verschuift het beeld, **knijpen** zoomt en draait, en **tikken** doet hetzelfde als de knoppen in de andere tabbladen:
+  - een rijpe akker oogst je, op een lege akker zaai je;
+  - een dier met een voerwolkje voer je, een dier met een product haal je leeg;
+  - tik je op de wei zelf, dan verzorg je alle dieren tegelijk;
+  - een werkplaats opent de wachtrij;
+  - het bestelbord opent Klanten en de schuur opent Schuur.
+- 's Avonds en 's nachts (volgens de klok van je telefoon) wordt het donker en gaan de ramen branden.
+- Met "minder beweging" aan staat alles stil en tekent het scherm één keer per seconde.
+- De andere tabbladen blijven bestaan. Die werken ook met een schermlezer.
+
 ## Bestanden
 - `rules.mjs`: alle spelregels. Er zit geen schermcode in, zodat `tools/test-farm.mjs` alles kan controleren.
 - `farm.mjs`: het scherm, met tabbladen, vellen, timers en meldingen.
+- `scene3d.mjs`: een kleine 3D-tekenmotor (camera, vormen, licht, wat waar ligt voor een tik).
+- `world3d.mjs`: het eiland zelf: gebouwen, akkers en gewassen, dieren en wat ze nodig hebben.
+- `view3d.mjs`: het canvas, slepen, knijpen, tikken en de wolkjes boven dingen.
 - `art.mjs`: de tekeningen, in dezelfde stickerstijl als het capibarahuis.
 - `index.html`, `farm.css`: de pagina en de opmaak. De lichte en donkere modus volgen de instelling van Katten Tuin.
 

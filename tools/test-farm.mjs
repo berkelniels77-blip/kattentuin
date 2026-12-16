@@ -2,6 +2,8 @@
 // Runs in Node (CI) and in a browser page served from the repository root.
 import * as R from '../boerderij/rules.mjs';
 import {takeBonusXp} from '../economy.mjs';
+import {scene, plotSpot, spots} from '../boerderij/world3d.mjs';
+import {render, pick, camera, project} from '../boerderij/scene3d.mjs';
 
 const failures = [];
 const check = (ok, message) => { if (!ok) failures.push(message); };
@@ -146,6 +148,49 @@ check(takeBonusXp(pass, week, 'farm', 'a', 40, 1) === 14 && week.xp === 20, 'Bru
 check(takeBonusXp(pass, week, 'farm', 'b', 10, 1) === 0, 'Een nieuwe boerderij omzeilde het daglimiet.');
 check(takeBonusXp(pass, week, 'farm', 'b', 18, 2) === 8 && week.xp === 28, 'Brug telde een nieuwe dag of nieuwe boerderij niet goed.');
 check(takeBonusXp(pass, week, 'farm', undefined, 50, 2) === 0 && takeBonusXp(pass, week, 'farm', 'b', 'veel', 2) === 0, 'Brug accepteerde kapotte gegevens.');
+
+// 8. The 3D farm: everything is drawn without broken numbers, and a tap where a thing is drawn finds that thing.
+// A pretend canvas: drawing calls do nothing, so this runs in Node too.
+const pretend = new Proxy({}, {get: (target, key) => (key in target ? target[key] : () => {}), set: (target, key, value) => { target[key] = value; return true; }});
+const tagShape = /^(plot:\d+|buyplot|animal:(kip|koe|schaap):\d+|pen:(kip|koe|schaap)|shop:(voermolen|bakkerij|zuivel|weverij)|board|barn|house|decor)$/;
+const look = Object.assign(camera(), {x: 0, y: 0, zoom: 9, width: 1000, height: 1000});
+for (const [name, land] of [['nieuwe hoeve', R.create(T0, 777)], ['volle hoeve', (() => {
+  const full = R.create(T0, 778);
+  for (const id of Object.keys(R.workshops)) full.shops[id] ||= [];
+  for (const [kind, info] of Object.entries(R.animals)) full.pens[kind] ||= Array.from({length: R.MAX_ANIMALS}, (_, i) => ({fed: i % 2 === 0, ready: T0 + (i - 2) * MIN}));
+  while (full.plots.length < R.MAX_PLOTS) full.plots.push({crop: null, ready: 0});
+  full.plots.forEach((plot, i) => { const crop = Object.keys(R.crops)[i % 6]; if (i % 4) { plot.crop = crop; plot.ready = T0 + (i % 3 - 1) * 20 * MIN; } });
+  full.shops.bakkerij = [{r: 'brood', done: T0 - 1}, {r: 'brood', done: T0 + MIN}];
+  return full;
+})()]]) {
+  const world = scene(land, T0, 0, 0);
+  const faces = [...world.ground, ...world.objects.flatMap(o => o.faces)];
+  check(faces.length > 500, name + ': de 3D-hoeve heeft bijna niets getekend.');
+  check(faces.every(f => f.pts.every(p => p.every(Number.isFinite)) && f.n.every(Number.isFinite) && Math.abs(Math.hypot(...f.n) - 1) < 1e-6),
+    name + ': een 3D-vlak heeft kapotte getallen.');
+  const hits = render(pretend, look, world, () => 0);
+  const tags = new Set(hits.map(h => h.tag));
+  check([...tags].every(tag => tagShape.test(tag)), name + ': onbekend tikdoel ' + [...tags].filter(tag => !tagShape.test(tag)).join());
+  const tapAt = point => { const [x, y] = project(look, point); return pick(hits, x, y); };
+  land.plots.forEach((plot, i) => {
+    const [x, y] = plotSpot(i);
+    check(tapAt([x + 1.1, y + 1.1, 0.16]) === 'plot:' + i, name + ': tik op akker ' + (i + 1) + ' vindt ' + tapAt([x + 1.1, y + 1.1, 0.16]) + '.');
+  });
+  for (const id of Object.keys(R.workshops)) {
+    const [x, y] = spots[id];
+    check(tapAt([x, y, 1]) === 'shop:' + id, name + ': tik op ' + id + ' vindt ' + tapAt([x, y, 1]) + '.');
+  }
+  check(tapAt([spots.barn[0], spots.barn[1] - 2.6, 1]) === 'barn', name + ': tik op de schuur mist.');
+  check(tapAt([spots.board[0], spots.board[1] - 0.12, 1.5]) === 'board', name + ': tik op het bestelbord mist.');
+  for (const kind of Object.keys(R.animals)) {
+    const [x, y] = spots[kind], found = tapAt([x - 0.4, y + 0.4, 0.02]);
+    check(found === 'pen:' + kind || found?.startsWith('animal:' + kind + ':'), name + ': tik in de ' + kind + '-wei vindt ' + found + '.');
+  }
+  if (land.plots.length < R.MAX_PLOTS) {
+    const [x, y] = plotSpot(land.plots.length);
+    check(tapAt([x + 0.4, y + 0.4, 0.05]) === 'buyplot', name + ': het bord van de te koop staande akker mist.');
+  }
+}
 
 if (failures.length) {
   console.error(failures.join('\n'));

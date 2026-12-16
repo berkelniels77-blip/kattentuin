@@ -77,6 +77,9 @@ const uiArt = {
     <path d="M24 33c-7 0-10-4-10-9 6 0 9 4 10 9Zm0-2c7 0 10-4 10-9-6 0-9 4-10 9Z" fill="#8fd17e"/>`,
   field: `<path d="M24 44V22" fill="none"/>
     <path d="M24 34c-8 0-12-5-12-10 7 0 11 4 12 10Zm0-8c8 0 12-5 12-10-7 0-11 4-12 10Z" fill="#7fc27a"/>`,
+  farm: `<path d="M3 37c5-6 13-8 21-8s16 2 21 8c-5 5-13 7-21 7S8 42 3 37Z" fill="#8fcf5f"/>
+    <path d="M10 35V21l8-6 8 6v14Z" fill="#e0533f"/><path d="M15 35v-7h6v7" fill="#fff6e8"/>
+    <path d="M35 34v-7" fill="none"/><circle cx="35" cy="20" r="7.5" fill="#5fae4a"/>`,
   barn: `<path d="M7 44V20L24 8l17 12v24Z" fill="#d0604c"/><path d="M17 44V30h14v14" fill="#fbe7cf"/>
     <path d="M17 30l14 14M31 30 17 44" fill="none" stroke-width="2"/><path d="M21 16h6v6h-6Z" fill="#fbe7cf"/>`,
   orders: `<rect x="9" y="8" width="30" height="36" rx="3.5" fill="#fff6ea"/><rect x="16" y="4" width="16" height="8" rx="2.4" fill="#d98a6a"/>
