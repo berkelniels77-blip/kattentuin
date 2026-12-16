@@ -1,5 +1,5 @@
 // The 3D farm view: a canvas you drag, pinch and tap. It draws world3d.mjs through scene3d.mjs
-// and tells farm.mjs what was tapped. It only runs while the Hoeve tab is open and the page is visible.
+// and tells farm.mjs what was tapped. It only runs while the page is visible.
 import {camera, project, pan, render, pick} from './scene3d.mjs';
 import {scene, bounds, camHome} from './world3d.mjs';
 import {icon} from './art.mjs';
@@ -26,12 +26,15 @@ export function nightAt(date = new Date()) {
   return 0;
 }
 
-export function createView({canvas, getState, now, onTap, calm}) {
+// insets() says how much of the top and bottom of the screen is covered by buttons and the tip.
+export function createView({canvas, getState, now, onTap, calm, insets = () => ({top: 150, bottom: 130})}) {
   const ctx = canvas.getContext('2d');
   const cam = camera();
   const saved = JSON.parse(sessionStorage.getItem('farm-cam') || 'null');
   Object.assign(cam, {x: camHome.x, y: camHome.y}, saved && typeof saved.x === 'number' ? saved : {});
   let active = false, frame = 0, last = 0, hits = [], dirty = true, lit = null, litUntil = 0, cost = 0, frames = 0;
+  // The coach's target ({tag, at}), a tap that still rings, and a camera glide that is under way.
+  let coach = null, ring = null, glide = null;
   const pointers = new Map();
   let gesture = null;
   const redraw = () => { dirty = true; };
@@ -175,6 +178,17 @@ export function createView({canvas, getState, now, onTap, calm}) {
         if (s.count > 1) badge(x + 12, y - 28 - lift, s.count);
         return 18;
       }
+      case 'wave': {
+        if (calm()) return 0;
+        const k = (time / 2600 + s.phase) % 1, a = Math.sin(k * Math.PI);
+        const r = cam.zoom * (0.35 + k * 0.35);
+        ctx.beginPath();
+        ctx.ellipse(x, y, r, r * 0.32, 0, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.strokeStyle = `rgba(255,255,255,${0.75 * a})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        return 0;
+      }
       case 'smoke': {
         if (calm()) return 0;
         for (let i = 0; i < 3; i++) {
@@ -207,25 +221,109 @@ export function createView({canvas, getState, now, onTap, calm}) {
     frames++;
     cam.night = nightAt() * 0.8;
     const state = getState(), t = now();
+    if (glide) {
+      const k = Math.min(1, (time - glide.start) / glide.ms), e = 1 - Math.pow(1 - k, 3);
+      for (const key of ['x', 'y', 'zoom', 'yaw']) cam[key] = glide.from[key] + (glide.to[key] - glide.from[key]) * e;
+      if (k >= 1) { glide = null; remember(); }
+    }
     const world = scene(state, t, calm() ? 0 : time, cam.night);
-    world.lit = time < litUntil ? lit : null;
+    // A tapped thing glows for a moment; otherwise the coach's target glows softly, on and off.
+    world.lit = time < litUntil ? lit : coach && Math.floor(time / 700) % 2 === 0 ? coach.tag : null;
+    if (time < litUntil && !calm()) {
+      const k = 1 - (litUntil - time) / 320;
+      world.pop = {tag: lit, k: 1 + Math.sin(k * Math.PI) * 0.09};
+    }
     ctx.fillStyle = cam.night > 0.3 ? '#2c4f78' : '#59bde0';
     ctx.fillRect(0, 0, cam.width, cam.height);
+    if (!calm()) clouds(time);
     hits = render(ctx, cam, world, drawSprite);
+    if (!calm()) birds(time);
     if (cam.night > 0.05) {
       ctx.fillStyle = `rgba(20,24,60,${cam.night * 0.22})`;
       ctx.fillRect(0, 0, cam.width, cam.height);
     }
+    if (ring) drawRing(time);
+    if (coach) arrow(time);
     dirty = false;
     // An average of how long a frame takes, for the performance test.
     cost = cost * 0.9 + (performance.now() - time) * 0.1;
+  }
+  // Soft cloud shadows that drift over the island, under everything that stands on it.
+  function clouds(time) {
+    for (let i = 0; i < 3; i++) {
+      const x = ((time / 900 + i * 13) % 50) - 25, y = -12 + i * 10;
+      const [sx, sy] = project(cam, [x, y, 0]);
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, cam.zoom * (3.2 + i * 0.6), cam.zoom * 1.4, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(30,60,40,.07)';
+      ctx.fill();
+    }
+  }
+  // A pair of seagulls high over the water.
+  function birds(time) {
+    for (let i = 0; i < 2; i++) {
+      const a = time / 9000 + i * 2.6;
+      const [x, y] = project(cam, [Math.cos(a) * 21, Math.sin(a) * 17, 9 + i]);
+      const flap = Math.sin(time / 160 + i) * 4;
+      ctx.beginPath();
+      ctx.moveTo(x - 9, y - flap);
+      ctx.quadraticCurveTo(x - 4, y - 5, x, y);
+      ctx.quadraticCurveTo(x + 4, y - 5, x + 9, y - flap);
+      ctx.strokeStyle = 'rgba(255,255,255,.9)';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+  }
+  // A ring where the finger landed, so every tap answers.
+  function drawRing(time) {
+    const k = (time - ring.start) / 380;
+    if (k >= 1) { ring = null; return; }
+    ctx.beginPath();
+    ctx.arc(ring.x, ring.y, 10 + k * 26, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255,250,230,${0.9 * (1 - k)})`;
+    ctx.lineWidth = 4 * (1 - k) + 1;
+    ctx.stroke();
+  }
+  // The coach's arrow: it bounces above its target, or waits at the edge of the screen and points the way.
+  function arrow(time) {
+    const [x, y] = project(cam, coach.at), m = 34, {top, bottom} = insets();
+    const bounce = calm() ? 0 : Math.abs(Math.sin(time / 260)) * 8;
+    const onScreen = x > m && x < cam.width - m && y > top + m + 12 && y < cam.height - bottom;
+    let ax = x, ay = y - 8 - bounce, angle = Math.PI / 2;
+    if (!onScreen) {
+      ax = Math.min(cam.width - m, Math.max(m, x));
+      ay = Math.min(cam.height - bottom, Math.max(top + m + 6, y));
+      angle = Math.atan2(y - ay, x - ax);
+      ax -= Math.cos(angle) * bounce;
+      ay -= Math.sin(angle) * bounce;
+    }
+    ctx.save();
+    ctx.translate(ax, ay);
+    ctx.rotate(angle - Math.PI / 2);
+    ctx.beginPath();
+    // An arrow pointing down (+y) with its tip at 0,0.
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-15, -17);
+    ctx.lineTo(-6, -17);
+    ctx.lineTo(-6, -36);
+    ctx.lineTo(6, -36);
+    ctx.lineTo(6, -17);
+    ctx.lineTo(15, -17);
+    ctx.closePath();
+    ctx.fillStyle = '#ffcf3a';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   }
   function loop(stamp) {
     frame = 0;
     if (!active) return;
     // Every frame while you touch it, 20 a second when it only breathes, and once a second when motion is reduced
     // (still often enough to show a crop that has ripened).
-    const wait = pointers.size ? 0 : calm() ? 1000 : 48;
+    const wait = pointers.size || glide || ring ? 0 : calm() ? 1000 : 48;
     if (dirty || stamp - last >= wait) {
       last = stamp;
       draw();
@@ -253,6 +351,7 @@ export function createView({canvas, getState, now, onTap, calm}) {
     // Capture keeps the drag going outside the canvas; it can fail for a pointer that is already gone.
     try { canvas.setPointerCapture(event.pointerId); } catch {}
     pointers.set(event.pointerId, point(event));
+    glide = null;
     if (pointers.size === 1) gesture = {start: point(event), moved: 0, time: performance.now()};
     else gesture = {pinch: true, moved: 99};
     dirty = true;
@@ -284,9 +383,10 @@ export function createView({canvas, getState, now, onTap, calm}) {
     pointers.delete(event.pointerId);
     if (gesture && !gesture.pinch && event.type === 'pointerup' && gesture.moved <= 8) {
       const tag = pick(hits, at[0], at[1]);
+      ring = {x: at[0], y: at[1], start: performance.now()};
       if (tag) {
         lit = tag;
-        litUntil = performance.now() + 260;
+        litUntil = performance.now() + 320;
         const box = canvas.getBoundingClientRect();
         onTap(tag, {left: box.left + at[0] - 20, top: box.top + at[1] - 20, width: 40, height: 40});
       }
@@ -308,13 +408,29 @@ export function createView({canvas, getState, now, onTap, calm}) {
   const api = {
     start, stop, redraw,
     stats: () => ({frameMs: cost, frames}),
-    home() { Object.assign(cam, {x: camHome.x, y: camHome.y, yaw: -0.7, zoom: fitZoom(canvas.clientWidth || 375)}); remember(); dirty = true; },
-    turn(step) { cam.yaw += step; remember(); dirty = true; },
+    home() { glideTo({x: camHome.x, y: camHome.y, yaw: -0.7, zoom: fitZoom(canvas.clientWidth || 375)}); },
+    turn(step) { glideTo({yaw: cam.yaw + step}); },
+    // Glides the camera so a world point sits in the middle of the screen.
+    focus(at) { glideTo({x: at[0], y: at[1] + 1.5, zoom: Math.max(cam.zoom, 26)}); },
+    setCoach(next) {
+      const changed = JSON.stringify(next) !== JSON.stringify(coach);
+      coach = next;
+      if (changed) dirty = true;
+    },
     // For tests: where a world point lands on the screen, and what is under a screen point.
     at: p => project(cam, p),
     tagAt: (x, y) => pick(hits, x, y),
     camera: cam
   };
+  function glideTo(to) {
+    const from = {x: cam.x, y: cam.y, zoom: cam.zoom, yaw: cam.yaw};
+    to = {...from, ...to};
+    to.x = Math.min(bounds.x1, Math.max(bounds.x0, to.x));
+    to.y = Math.min(bounds.y1, Math.max(bounds.y0, to.y));
+    if (calm()) { Object.assign(cam, to); remember(); dirty = true; return; }
+    glide = {from, to, start: performance.now(), ms: 550};
+    dirty = true;
+  }
   canvas.farmView = api;
   return api;
 }

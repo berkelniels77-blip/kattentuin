@@ -5,20 +5,21 @@ Een eigen boerderijspel met de katten van Katten Tuin. Je zaait en oogst, verzor
 De hoofdgame laadt deze map niet. Je opent het spel via **Instellingen → Kattenhoeve**.
 
 ## De hoeve in 3D
-Het eerste tabblad, **Hoeve**, toont je boerderij als een 3D-eiland. Het tekent zelf op een canvas, zonder bibliotheek of WebGL, zodat het offline en op elke iPhone werkt.
-- **Slepen** verschuift het beeld, **knijpen** zoomt en draait, en **tikken** doet hetzelfde als de knoppen in de andere tabbladen:
-  - een rijpe akker oogst je, op een lege akker zaai je;
-  - een dier met een voerwolkje voer je, een dier met een product haal je leeg;
-  - tik je op de wei zelf, dan verzorg je alle dieren tegelijk;
-  - een werkplaats opent de wachtrij;
-  - het bestelbord opent Klanten en de schuur opent Schuur.
+De hele Kattenhoeve is één 3D-eiland. Het tekent zelf op een canvas, zonder bibliotheek of WebGL, zodat het offline en op elke iPhone werkt.
+- **Slepen** verschuift het beeld, **knijpen** zoomt en draait. ⌂ gaat terug naar het midden, ⟳ draait een kwartslag.
+- **Tikken** doet het werk:
+  - een lege akker opent de zaden, een rijpe akker (met glinstering) oogst je;
+  - een dier met een rood wolkje voer je, een dier met een geel wolkje haal je leeg;
+  - de wei zelf opent een vel om alle dieren te verzorgen of een dier bij te kopen;
+  - een werkplaats opent de wachtrij, het bestelbord opent de bestellingen en de schuur de voorraad.
+- **De tipbalk** bovenin zegt steeds wat je nu het best kunt doen, en een gele pijl wijst het aan op het eiland. Staat het doel buiten beeld, dan wacht de pijl aan de rand van het scherm. Tik op de tip en de camera gaat erheen. Met ✕ of in het ?-vel zet je de tips uit.
+- **?** opent de uitleg van alles.
 - 's Avonds en 's nachts (volgens de klok van je telefoon) wordt het donker en gaan de ramen branden.
-- Met "minder beweging" aan staat alles stil en tekent het scherm één keer per seconde.
-- De andere tabbladen blijven bestaan. Die werken ook met een schermlezer.
+- Met "minder beweging" aan staat alles stil (geen golfjes, wolken, meeuwen of stuiterende pijl) en tekent het scherm één keer per seconde.
 
 ## Bestanden
 - `rules.mjs`: alle spelregels. Er zit geen schermcode in, zodat `tools/test-farm.mjs` alles kan controleren.
-- `farm.mjs`: het scherm, met tabbladen, vellen, timers en meldingen.
+- `farm.mjs`: het scherm: tipbalk, knoppen onderin, vellen, timers en meldingen.
 - `scene3d.mjs`: een kleine 3D-tekenmotor (camera, vormen, licht, wat waar ligt voor een tik).
 - `world3d.mjs`: het eiland zelf: gebouwen, akkers en gewassen, dieren en wat ze nodig hebben.
 - `view3d.mjs`: het canvas, slepen, knijpen, tikken en de wolkjes boven dingen.

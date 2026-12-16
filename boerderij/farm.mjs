@@ -3,6 +3,7 @@ import * as R from './rules.mjs';
 import {icon, animal as animalSvg, building as buildingSvg} from './art.mjs';
 import {dutchDay} from '../economy.mjs';
 import {createView} from './view3d.mjs';
+import {plotSpot, spots, PLOT} from './world3d.mjs';
 
 const root = new URL('../', import.meta.url);
 const KEY = 'kattentuin.v1.' + root.pathname + '.farm.001';
@@ -11,9 +12,10 @@ const $ = id => document.getElementById(id);
 const label = id => R.items[id].label;
 const named = cat => cat[0].toUpperCase() + cat.slice(1);
 let state;
-const TABS = ['hoeve', 'akkers', 'dieren', 'maken', 'klanten', 'schuur'];
-let tab = TABS.includes(sessionStorage.getItem('farm-tab')) ? sessionStorage.getItem('farm-tab') : 'hoeve';
 let view = null;
+// The coach can be switched off in the help sheet; that choice is kept apart from the farm itself.
+const TIPS = KEY + '.tips';
+let tipsOn = localStorage.getItem(TIPS) !== 'uit';
 let sheetBuild = null;
 let toastTimer;
 
@@ -136,16 +138,7 @@ function render() {
   R.catchUp(state, t);
   if (state.made !== made) save();
   renderTop();
-  const summary = R.summary(state, t);
-  const badges = {akkers: summary.ripe, dieren: summary.animalsReady, maken: summary.shopsDone, klanten: summary.deliverable};
-  for (const node of document.querySelectorAll('.tabs button')) {
-    node.setAttribute('aria-pressed', node.dataset.tab === tab);
-    node.querySelector('.badge').textContent = badges[node.dataset.tab] || '';
-  }
-  for (const section of document.querySelectorAll('.tab')) section.hidden = section.id !== 'tab-' + tab;
-  document.body.classList.toggle('in-world', tab === 'hoeve');
-  if (tab === 'hoeve' && !document.hidden) view?.start(); else view?.stop();
-  ({hoeve: renderWorld, akkers: renderFields, dieren: renderPens, maken: renderShops, klanten: renderOrders, schuur: renderBarn})[tab](t);
+  updateWorld(t);
   if (sheetBuild && $('sheet').open) $('sheet-body').replaceChildren(sheetBuild(t));
 }
 function renderTop() {
@@ -162,17 +155,58 @@ function renderTop() {
 }
 
 // ---------- The 3D farm ----------
-function renderWorld(t) {
+function updateWorld(t) {
   $('world-harvest').hidden = state.plots.filter(plot => plot.crop && plot.ready <= t).length < 2;
   $('world-plant').hidden = state.plots.filter(plot => !plot.crop).length < 2;
+  const summary = R.summary(state, t);
+  $('badge-orders').textContent = summary.deliverable || '';
+  const step = tipsOn ? coachStep(t) : null;
+  $('coach').hidden = !step;
+  if (step) {
+    $('coach-text').textContent = step.text;
+    $('coach-text').setAttribute('aria-label', step.text + ' Tik om erheen te kijken.');
+    // A new kind of step gets a little hop, so you notice that the tip changed.
+    if ($('coach').dataset.tag !== step.tag) {
+      $('coach').dataset.tag = step.tag;
+      $('coach').classList.remove('new');
+      if (!calm()) { void $('coach').offsetWidth; $('coach').classList.add('new'); }
+    }
+  }
+  view?.setCoach(step && {tag: step.tag, at: step.at});
   view?.redraw();
 }
-function openTab(name) {
-  tab = name;
-  sessionStorage.setItem('farm-tab', tab);
-  render();
-  scrollTo({top: 0, behavior: 'auto'});
+
+// ---------- The coach: one clear next step, with an arrow on the farm ----------
+const plotPoint = i => [plotSpot(i)[0] + PLOT / 2, plotSpot(i)[1] + PLOT / 2, 0.9];
+const shopPoint = id => [spots[id][0], spots[id][1], id === 'voermolen' ? 6.6 : 4.6];
+function coachStep(t) {
+  const lower = id => label(id).toLowerCase();
+  for (const [id, jobs] of Object.entries(state.shops)) {
+    const done = jobs.filter(job => job.done <= t);
+    if (done.length) return {text: lower(done[0].r)[0].toUpperCase() + lower(done[0].r).slice(1) + ' is klaar in de ' + R.workshops[id].label.toLowerCase() + '. Tik op het gebouw om het op te halen.', tag: 'shop:' + id, at: shopPoint(id)};
+  }
+  const order = state.orders.find(o => o.lines && Object.entries(o.lines).every(([item, n]) => state.items[item] >= n));
+  if (order) return {text: named(order.customer) + ' wacht bij het bestelbord en jij hebt alles. Tik op het bord om te leveren.', tag: 'board', at: [spots.board[0], spots.board[1], 3.6]};
+  const ripe = state.plots.findIndex(plot => plot.crop && plot.ready <= t);
+  if (ripe >= 0) return {text: 'Je ' + lower(state.plots[ripe].crop) + ' is rijp! Tik op de akker om te oogsten.', tag: 'plot:' + ripe, at: plotPoint(ripe)};
+  for (const [kind, pen] of Object.entries(state.pens)) {
+    const info = R.animals[kind], penPoint = [spots[kind][0], spots[kind][1], 2.4];
+    if (pen.some(animal => animal.fed && animal.ready <= t)) return {text: 'Je ' + info.one.toLowerCase() + ' heeft ' + lower(info.product) + ' voor je. Tik op het dier met het gele wolkje.', tag: 'pen:' + kind, at: penPoint};
+    if (pen.some(animal => !animal.fed)) {
+      if (state.items[info.food] > 0) return {text: 'Een ' + info.one.toLowerCase() + ' met een rood wolkje heeft honger. Tik erop om hem ' + lower(info.food) + ' te geven.', tag: 'pen:' + kind, at: penPoint};
+      const recipe = R.recipes[info.food], mill = state.shops[recipe.shop];
+      if (mill && mill.length < R.QUEUE && recipe.level <= state.level && Object.entries(recipe.needs).every(([item, n]) => state.items[item] >= n)) {
+        return {text: 'Je dieren hebben honger, maar je hebt geen ' + lower(info.food) + '. Tik op de ' + R.workshops[recipe.shop].label.toLowerCase() + ' om het te maken.', tag: 'shop:' + recipe.shop, at: shopPoint(recipe.shop)};
+      }
+    }
+  }
+  const empty = state.plots.findIndex(plot => !plot.crop);
+  if (empty >= 0) return {text: 'Tik op een lege akker om iets te zaaien. Tarwe is het snelst klaar.', tag: 'plot:' + empty, at: plotPoint(empty)};
+  const growing = state.plots.reduce((best, plot, i) => (plot.crop && (best < 0 || plot.ready < state.plots[best].ready) ? i : best), -1);
+  if (growing >= 0) return {text: 'Je ' + lower(state.plots[growing].crop) + ' groeit. Over ' + fmt(state.plots[growing].ready - t) + ' kun je oogsten.', tag: 'plot:' + growing, at: plotPoint(growing)};
+  return null;
 }
+
 // What a tap on the 3D farm does. `rect` is where the finger was, for the flying items.
 function tapWorld(tag, rect) {
   const source = {getBoundingClientRect: () => rect};
@@ -188,51 +222,17 @@ function tapWorld(tag, rect) {
   if (kind === 'animal') return tapAnimal(a, Number(b), source);
   if (kind === 'pen') {
     if (!state.pens[a]) return toast(R.animals[a].label + ' komt vrij op level ' + R.animals[a].level + '.');
-    return tendPen(a, source);
+    return openPen(a);
   }
   if (kind === 'shop') {
     if (!state.shops[a]) return toast(R.workshops[a].label + ' komt vrij op level ' + R.workshops[a].level + '.');
     return openShop(a);
   }
-  if (kind === 'board') return openTab('klanten');
-  if (kind === 'barn') return openTab('schuur');
+  if (kind === 'board') return openOrders();
+  if (kind === 'barn') return openBarn();
   if (kind === 'house') return toast('Hier woont de boerenkat. Miauw!');
 }
 
-function renderFields(t) {
-  const nodes = state.plots.map((plot, i) => {
-    const node = el('button', 'plot');
-    node.type = 'button';
-    if (!plot.crop) {
-      node.classList.add('empty');
-      node.append(el('span', 'plot-hint', 'Zaaien'));
-      node.setAttribute('aria-label', 'Lege akker ' + (i + 1) + ': zaaien');
-      node.onclick = () => openSeeds(i);
-      return node;
-    }
-    const info = R.crops[plot.crop], left = plot.ready - t, ripe = left <= 0;
-    node.dataset.stage = ripe ? 'ripe' : left > info.minutes * MIN / 2 ? 'sprout' : 'grow';
-    node.classList.toggle('ripe', ripe);
-    node.append(art(node.dataset.stage === 'sprout' ? icon('sprout') : icon(plot.crop), 'crop'));
-    if (!ripe) node.append(timer(plot.ready));
-    node.setAttribute('aria-label', label(plot.crop) + (ripe ? ': rijp, oogsten' : ': groeit nog'));
-    node.onclick = () => (plot.ready <= now()
-      ? act(R.harvest(state, i, now()), node)
-      : toast(label(plot.crop) + ' groeit nog · ' + fmt(plot.ready - now())));
-    return node;
-  });
-  if (state.plots.length < R.MAX_PLOTS) {
-    const buy = el('button', 'plot buy');
-    buy.type = 'button';
-    buy.append(el('strong', '', '+ Akker'), priceTag(R.plotPrice(state)));
-    buy.onclick = () => act(R.buyPlot(state), buy, r => 'Nieuwe akker gekocht voor ' + r.paid + ' hoevemunten.');
-    nodes.push(buy);
-  }
-  $('plots').replaceChildren(...nodes);
-  const ripe = state.plots.filter(plot => plot.crop && plot.ready <= t).length;
-  $('harvest-all').hidden = ripe < 2;
-  $('plant-all').hidden = state.plots.filter(plot => !plot.crop).length < 2;
-}
 function openSeeds(index) {
   openSheet(index === 'all' ? 'Alle lege akkers zaaien' : 'Wat wil je zaaien?', () => {
     const list = el('div', 'seed-list');
@@ -261,21 +261,18 @@ function openSeeds(index) {
   });
 }
 
-function renderPens(t) {
-  const nodes = Object.entries(R.animals).map(([kind, info]) => {
+function openPen(kind) {
+  const info = R.animals[kind];
+  openSheet(info.label, t => {
     const pen = state.pens[kind];
-    const card = el('article', 'pen card');
-    if (!pen) {
-      card.classList.add('locked');
-      card.append(art(animalSvg(kind), 'pen-art'), el('strong', '', info.label), el('small', '', 'Komt vrij op level ' + info.level));
-      return card;
-    }
+    const card = el('div', 'pen');
     const head = el('div', 'pen-head');
     const title = el('div');
     title.append(el('h3', '', info.label),
       el('small', '', pen.length + ' van ' + R.MAX_ANIMALS + ' · ' + label(info.food) + ': ' + state.items[info.food]));
     const tend = button('Verzorgen', 'primary small', () => tendPen(kind, tend));
     head.append(title, tend);
+    const help = el('p', 'sheet-help', 'Rood wolkje: honger, tik om te voeren met ' + label(info.food).toLowerCase() + '. Geel wolkje: tik om ' + label(info.product).toLowerCase() + ' op te halen.');
     const grid = el('div', 'animals');
     pen.forEach((animal, i) => {
       const node = el('button', 'animal');
@@ -304,10 +301,9 @@ function renderPens(t) {
       buy.onclick = () => act(R.buyAnimal(state, kind), buy, r => 'Nieuwe ' + info.one.toLowerCase() + ' voor ' + r.paid + ' hoevemunten!');
       grid.append(buy);
     }
-    card.append(head, grid);
+    card.append(head, help, grid);
     return card;
   });
-  $('pens').replaceChildren(...nodes);
 }
 
 function tapAnimal(kind, i, source) {
@@ -327,31 +323,6 @@ function tendPen(kind, source) {
   });
 }
 
-function renderShops(t) {
-  const nodes = Object.entries(R.workshops).map(([id, info]) => {
-    const jobs = state.shops[id];
-    const card = el('button', 'shop card');
-    card.type = 'button';
-    card.append(art(buildingSvg(id), 'shop-art'), el('strong', '', info.label));
-    if (!jobs) {
-      card.classList.add('locked');
-      card.disabled = true;
-      card.append(el('small', '', 'Komt vrij op level ' + info.level));
-      return card;
-    }
-    const done = jobs.filter(job => job.done <= t).length;
-    const working = jobs.find(job => job.done > t);
-    const status = el('small');
-    if (working) status.append('Maakt ' + label(working.r).toLowerCase() + ' · ', timer(working.done));
-    else status.textContent = done ? 'Alles is klaar' : 'Wacht op werk';
-    card.append(status);
-    if (done) card.append(el('span', 'ready-badge', done + ' klaar'));
-    card.setAttribute('aria-label', info.label + (done ? ', ' + done + ' klaar' : ''));
-    card.onclick = () => openShop(id);
-    return card;
-  });
-  $('shops').replaceChildren(...nodes);
-}
 function openShop(id) {
   openSheet(R.workshops[id].label, t => {
     const body = el('div');
@@ -396,9 +367,10 @@ function openShop(id) {
   });
 }
 
-function renderOrders(t) {
+function openOrders() {
+  openSheet('Bestelbord', () => {
   const passLeft = R.PASS_CAP - R.passToday(state, today());
-  $('order-note').textContent = 'Game Pass-XP vandaag: ' + R.passToday(state, today()) + ' / ' + R.PASS_CAP;
+  const note = el('p', 'sheet-help', 'Lever wat klanten vragen voor hoevemunten, XP en Game Pass-XP (vandaag ' + R.passToday(state, today()) + ' van ' + R.PASS_CAP + '). Kun je iets niet maken? Gooi de bestelling weg, dan komt er een nieuwe.');
   const nodes = state.orders.map((order, slot) => {
     const card = el('article', 'order card');
     if (!order.lines) {
@@ -451,10 +423,16 @@ function renderOrders(t) {
     card.append(head, list, reward, actions);
     return card;
   });
-  $('orders').replaceChildren(...nodes);
+  const grid = el('div', 'orders');
+  grid.append(...nodes);
+  const body = el('div');
+  body.append(note, grid);
+  return body;
+  });
 }
 
-function renderBarn() {
+function openBarn() {
+  openSheet('Schuur', () => {
   const stock = R.stock(state), room = R.capacity(state);
   const meter = el('div', 'barn-meter card');
   const bar = el('div', 'meter' + (stock >= room ? ' full' : ''));
@@ -482,7 +460,39 @@ function renderBarn() {
     goods.append(tile);
   }
   const stats = el('p', 'farm-stats', state.delivered + ' bestellingen geleverd · level ' + state.level + ' · ' + state.xp + ' XP');
-  $('barn').replaceChildren(meter, owned.length ? goods : el('p', 'empty-note', 'Je schuur is leeg. Oogst iets op je akkers!'), stats);
+  const body = el('div');
+  body.append(meter, owned.length ? goods : el('p', 'empty-note', 'Je schuur is leeg. Oogst iets op je akkers!'), stats);
+  return body;
+  });
+}
+
+// ---------- Help ----------
+function openHelp() {
+  openSheet('Zo werkt je hoeve', () => {
+    const body = el('div', 'help');
+    const rows = [
+      ['field', 'Akkers', 'Tik op een lege akker om te zaaien. Glinstert een akker, dan is hij rijp: tik erop om te oogsten. Tik op een groeiende akker om te zien hoe lang het nog duurt.'],
+      ['animals', 'Dieren', 'Een rood wolkje betekent honger, een geel wolkje dat er iets klaar is. Tik op een dier, of tik op de wei om alle dieren tegelijk te verzorgen en er een dier bij te kopen.'],
+      ['make', 'Werkplaatsen', 'Tik op een gebouw om er iets te laten maken, bijvoorbeeld voer of brood. Een ring boven het dak laat zien hoe ver het is.'],
+      ['orders', 'Bestelbord', 'Klant-katten wachten bij het bord. Een groen vinkje betekent dat je een bestelling kunt leveren. Dat geeft hoevemunten, XP en Game Pass-XP.'],
+      ['barn', 'Schuur', 'Hier staat alles wat je hebt. Verkoop wat over is, of maak de schuur groter als hij vol raakt.'],
+      ['coin', 'Rondkijken', 'Sleep met één vinger om te schuiven. Knijp met twee vingers om in of uit te zoomen en om te draaien. ⌂ brengt je terug naar het midden, ⟳ draait een kwartslag.']
+    ];
+    for (const [drawing, title, text] of rows) {
+      const row = el('div', 'help-row');
+      const words = el('div');
+      words.append(el('strong', '', title), el('p', '', text));
+      row.append(art(icon(drawing), 'seed-art'), words);
+      body.append(row);
+    }
+    const toggle = button(tipsOn ? 'Tips uitzetten' : 'Tips weer aanzetten', 'ghost', () => {
+      tipsOn = !tipsOn;
+      try { localStorage.setItem(TIPS, tipsOn ? 'aan' : 'uit'); } catch {}
+      render();
+    });
+    body.append(toggle);
+    return body;
+  });
 }
 
 // ---------- Sheets and dialogs ----------
@@ -514,31 +524,35 @@ for (const node of document.querySelectorAll('[data-icon]')) node.innerHTML = ic
 load();
 save();
 try {
-  view = createView({canvas: $('world'), getState: () => state, now, onTap: tapWorld, calm});
+  view = createView({canvas: $('world'), getState: () => state, now, onTap: tapWorld, calm, insets: () => ({
+    top: ($('coach').hidden ? document.querySelector('.test-strip') || document.querySelector('.stats') : $('coach')).getBoundingClientRect().bottom,
+    bottom: innerHeight - document.querySelector('.dock').getBoundingClientRect().top + 60
+  })});
 } catch {
-  // Without a canvas the farm still works through the other tabs.
+  // Without a canvas there is nothing to show; say so instead of a blank screen.
   view = null;
-  document.querySelector('[data-tab="hoeve"]').hidden = true;
-  if (tab === 'hoeve') tab = 'akkers';
+  $('no-3d').hidden = false;
 }
-for (const node of document.querySelectorAll('.tabs button')) node.onclick = () => openTab(node.dataset.tab);
 $('world-harvest').onclick = () => act(R.harvestAll(state, now()), $('world-harvest'), r => r.count + ' akkers geoogst.' + (r.reason ? ' ' + r.reason : ''));
 $('world-plant').onclick = () => openSeeds('all');
 $('world-home').onclick = () => view?.home();
 $('world-turn').onclick = () => view?.turn(Math.PI / 2);
-// A short hint once per visit; it stores nothing.
-if (!sessionStorage.getItem('farm-hint3d')) {
-  $('world-hint').hidden = false;
-  setTimeout(() => { $('world-hint').hidden = true; }, 6000);
-  sessionStorage.setItem('farm-hint3d', '1');
-}
-$('barn-chip').onclick = () => document.querySelector('[data-tab="schuur"]').click();
+$('barn-chip').onclick = openBarn;
+$('dock-barn').onclick = openBarn;
+// Tapping the tip's text glides the camera to what it is about.
+$('coach-text').onclick = () => { const step = coachStep(now()); if (step) view?.focus(step.at); };
+$('dock-orders').onclick = openOrders;
+$('world-help').onclick = openHelp;
+$('coach-close').onclick = () => {
+  tipsOn = false;
+  try { localStorage.setItem(TIPS, 'uit'); } catch {}
+  render();
+  toast('Tips staan uit. Je zet ze weer aan met de ?-knop.');
+};
 $('level').onclick = () => {
   const high = R.levels[state.level];
   toast(high === undefined ? 'Je hoeve is op het hoogste level!' : 'Nog ' + (high - state.xp) + ' XP tot level ' + (state.level + 1) + '.');
 };
-$('harvest-all').onclick = () => act(R.harvestAll(state, now()), $('harvest-all'), r => r.count + ' akkers geoogst.' + (r.reason ? ' ' + r.reason : ''));
-$('plant-all').onclick = () => openSeeds('all');
 $('skip').onclick = () => {
   state.clockShift += 5 * MIN;
   save();
@@ -547,7 +561,7 @@ $('skip').onclick = () => {
 };
 $('sheet').addEventListener('close', () => { sheetBuild = null; });
 window.addEventListener('storage', event => { if (event.key === KEY) { load(); render(); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden) view?.stop(); else render(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) view?.stop(); else { render(); view?.start(); } });
 setInterval(() => {
   if (document.hidden) return;
   const t = now();
@@ -557,7 +571,11 @@ setInterval(() => {
     if (left <= 0) crossed = true;
     else node.textContent = fmt(left);
   }
-  if (crossed) render();
+  // New customers and ripe crops also change the coach, so the farm is checked every second.
+  const made = state.made;
+  R.catchUp(state, t);
+  if (crossed || state.made !== made) { if (state.made !== made) save(); render(); } else updateWorld(t);
 }, 1000);
 render();
-if (!state.delivered && state.xp === 0) toast('Welkom op je hoeve! Kijk bij Klanten: Miso wil al 2 tarwe.');
+view?.start();
+if (!state.delivered && state.xp === 0) toast('Welkom op je hoeve! Volg de tips bovenin, of tik op ? voor uitleg.');

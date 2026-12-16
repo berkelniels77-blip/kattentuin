@@ -69,6 +69,7 @@ function islandOutline() {
   return pts;
 }
 const OUTLINE = islandOutline();
+const WAVES = OUTLINE.filter((_, i) => i % 3 === 0).map(([x, y]) => [x * 1.1, y * 1.11, -1.06]);
 
 function ground(night) {
   const out = [];
@@ -628,6 +629,8 @@ export function scene(state, t, time, night = 0) {
     sprites.push(...live.sprites);
   }
 
+  // Little white waves that come and go along the beach.
+  if (time) WAVES.forEach((at, i) => sprites.push({kind: 'wave', at, phase: i * 1.7}));
   // Customers and the board's badge.
   sprites.push(...customerSprites(state, t, time));
   const ready = R.summary(state, t).deliverable;

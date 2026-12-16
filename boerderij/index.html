@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="./farm.css">
   <script type="module" src="./farm.mjs"></script>
 </head>
-<body>
-  <canvas id="world" class="world" role="img" aria-label="Je hoeve in 3D. Sleep om rond te kijken, knijp om te zoomen en te draaien, en tik op een akker, dier of gebouw. De tabbladen hieronder doen hetzelfde met knoppen."></canvas>
+<body class="in-world">
+  <canvas id="world" class="world" role="img" aria-label="Je hoeve in 3D. Sleep om rond te kijken, knijp om te zoomen en te draaien, en tik op een akker, dier of gebouw. De tip bovenin zegt wat je nu kunt doen."></canvas>
   <header class="top">
     <a class="back" href="../" aria-label="Terug naar Katten Tuin">←</a>
     <div class="title"><small>Katten Tuin</small><h1>Kattenhoeve</h1></div>
@@ -29,46 +29,25 @@
   <aside class="test-strip"><strong>Testversie</strong><span id="clock-shift"></span><button id="skip" type="button">+5 min</button></aside>
 
   <main>
-    <section id="tab-hoeve" class="tab">
-      <h2 class="sr-only">Hoeve</h2>
-      <div class="world-tools">
-        <button id="world-harvest" class="primary" type="button" hidden>Alles oogsten</button>
-        <button id="world-plant" class="primary" type="button" hidden>Alles zaaien</button>
-        <button id="world-turn" class="round" type="button" aria-label="Draai de hoeve">⟳</button>
-        <button id="world-home" class="round" type="button" aria-label="Terug naar het midden">⌂</button>
-      </div>
-      <p id="world-hint" class="world-hint" hidden>Sleep om rond te kijken · knijp om te zoomen</p>
-    </section>
-    <section id="tab-akkers" class="tab" hidden>
-      <div class="tab-head"><h2>Akkers</h2><div class="tab-actions"><button id="harvest-all" class="primary small" type="button" hidden>Alles oogsten</button><button id="plant-all" class="ghost small" type="button" hidden>Alles zaaien</button></div></div>
-      <div id="plots" class="plots"></div>
-    </section>
-    <section id="tab-dieren" class="tab" hidden>
-      <div class="tab-head"><h2>Dieren</h2></div>
-      <div id="pens" class="pens"></div>
-    </section>
-    <section id="tab-maken" class="tab" hidden>
-      <div class="tab-head"><h2>Werkplaatsen</h2></div>
-      <div id="shops" class="shops"></div>
-    </section>
-    <section id="tab-klanten" class="tab" hidden>
-      <div class="tab-head"><h2>Bestelbord</h2><p id="order-note" class="note"></p></div>
-      <div id="orders" class="orders"></div>
-    </section>
-    <section id="tab-schuur" class="tab" hidden>
-      <div class="tab-head"><h2>Schuur</h2></div>
-      <div id="barn"></div>
-    </section>
+    <p id="no-3d" class="no-3d card" hidden>Deze telefoon kan de hoeve niet tekenen. Probeer de app opnieuw te openen.</p>
+    <div id="coach" class="coach" role="status" aria-live="polite" hidden>
+      <span class="coach-cat" aria-hidden="true">🐾</span>
+      <button id="coach-text" class="coach-text" type="button"></button>
+      <button id="coach-close" class="coach-close" type="button" aria-label="Tips uitzetten">✕</button>
+    </div>
   </main>
 
-  <nav class="tabs" aria-label="Kattenhoeve">
-    <button type="button" data-tab="hoeve"><span class="ico" data-icon="farm"></span>Hoeve<i class="badge"></i></button>
-    <button type="button" data-tab="akkers"><span class="ico" data-icon="field"></span>Akkers<i class="badge"></i></button>
-    <button type="button" data-tab="dieren"><span class="ico" data-icon="animals"></span>Dieren<i class="badge"></i></button>
-    <button type="button" data-tab="maken"><span class="ico" data-icon="make"></span>Maken<i class="badge"></i></button>
-    <button type="button" data-tab="klanten"><span class="ico" data-icon="orders"></span>Klanten<i class="badge"></i></button>
-    <button type="button" data-tab="schuur"><span class="ico" data-icon="barn"></span>Schuur<i class="badge"></i></button>
+  <nav class="dock" aria-label="Kattenhoeve">
+    <button id="dock-orders" type="button"><span class="ico" data-icon="orders"></span>Bestellingen<i class="badge" id="badge-orders"></i></button>
+    <button id="dock-barn" type="button"><span class="ico" data-icon="barn"></span>Schuur</button>
+    <button id="world-turn" class="round" type="button" aria-label="Draai de hoeve een kwartslag">⟳</button>
+    <button id="world-home" class="round" type="button" aria-label="Terug naar het midden">⌂</button>
+    <button id="world-help" class="round help" type="button" aria-label="Uitleg: zo werkt je hoeve">?</button>
   </nav>
+  <div class="world-tools">
+    <button id="world-harvest" class="primary" type="button" hidden>Alles oogsten</button>
+    <button id="world-plant" class="primary" type="button" hidden>Alles zaaien</button>
+  </div>
 
   <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
     <header><h2 id="sheet-title"></h2><form method="dialog"><button class="close" aria-label="Sluiten">✕</button></form></header>

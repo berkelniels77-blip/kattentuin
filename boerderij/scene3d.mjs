@@ -173,7 +173,8 @@ function fillOf(f, night) {
 }
 const middle = f => f._c || (f._c = centroid(f.pts));
 
-// scene = {ground: faces, objects: [{at, faces, tag}], sprites: [{at, tag}]}, plus scene.lit: the tag to light up.
+// scene = {ground: faces, objects: [{at, faces, tag}], sprites: [{at, tag}]}, plus scene.lit: the tag to light up,
+// and scene.pop = {tag, k}: objects with that tag are drawn k times their size around their anchor (a tap "boing").
 // drawSprite(ctx, sprite, x, y) draws a sprite and returns its tap radius.
 // Returns what was drawn where, newest on top, for tapping.
 export function render(ctx, cam, scene, drawSprite) {
@@ -222,8 +223,13 @@ export function render(ctx, cam, scene, drawSprite) {
     for (const f of o.faces) if (view.facing(f.n)) (f.decal ? decals : faces).push({f, d: view.depth(middle(f))});
     faces.sort((a, b) => b.d - a.d);
     const lit = o.tag && o.tag === scene.lit;
-    for (const {f} of faces) draw(f, f.pts.map(view.point), f.tag || o.tag, lit);
-    for (const {f} of decals) draw(f, f.pts.map(view.point), f.tag || o.tag, lit);
+    let toScreen = view.point;
+    if (scene.pop && o.tag === scene.pop.tag && scene.pop.k !== 1) {
+      const [ax, ay] = view.point(o.at), k = scene.pop.k;
+      toScreen = p => { const [x, y] = view.point(p); return [ax + (x - ax) * k, ay + (y - ay) * k]; };
+    }
+    for (const {f} of faces) draw(f, f.pts.map(toScreen), f.tag || o.tag, lit);
+    for (const {f} of decals) draw(f, f.pts.map(toScreen), f.tag || o.tag, lit);
   }
   const sprites = scene.sprites.map(s => ({s, p: view.point(s.at), d: view.depth(s.at)})).sort((a, b) => b.d - a.d);
   for (const {s, p} of sprites) {
