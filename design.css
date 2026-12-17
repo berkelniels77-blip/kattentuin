@@ -751,3 +751,27 @@ body:has(#home:not([hidden])) > .pass-hud { display: none; }
 .rank-parts i { display: block; height: 100%; }
 .rank-parts i + i { box-shadow: inset 1.5px 0 0 rgb(74 48 43 / .35); }
 @media (max-width: 350px) { .rank-tabs button { font-size: .64rem; } }
+
+/* ---------- Calm home (0.06.1): one card style, quiet labels, one main action ---------- */
+.home-actions { gap: 22px; }
+.mascot { height: clamp(116px, 18dvh, 168px); }
+.hub-head { gap: 0; font-size: .74rem; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-soft); padding-inline: 4px; }
+.hub-head svg, .hub-head::after { display: none; }
+.hub-head span { padding: 0; border: 0; background: none; box-shadow: none; }
+.hub-game { gap: 8px; padding: 6px 6px 12px; background: var(--card); box-shadow: 0 3px 0 var(--ink-line); }
+[data-theme="dark"] .hub-game { background: var(--card); }
+.hub-go, .hub-new, .hub-text small { display: none !important; }
+.hub-text { padding-inline: 6px; }
+.hub-stat, .hub-stat.fresh { margin: -4px 0 0 6px; padding: 0; border: 0; background: none; color: var(--ink-soft); font-size: .74rem; font-weight: 750; }
+.home-tiles { gap: 10px; }
+.home-tiles .tile { background: var(--card); box-shadow: 0 3px 0 var(--ink-line); }
+.tile-night { --tint: #e3d8f6; color: var(--ink); text-decoration: none; }
+.bp-shine { display: none; }
+.bp-bar i { animation: none; }
+.news-link { margin-top: -6px; }
+.home-tiles .tile small { display: none; }
+.home-tiles .tile { min-height: 56px; }
+.home-tiles .tile strong { align-self: center; }
+.home-actions .play-card { padding: 0; background: none; border: 0; box-shadow: none; gap: 10px; }
+.home-tiles .tile { grid-template-rows: auto; }
+.home-tiles .tile .sticker, .home-tiles .tile .icon { grid-row: auto; }
