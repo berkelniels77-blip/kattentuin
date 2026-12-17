@@ -3,7 +3,7 @@
 import {camera, project, pan, render, pick} from './scene3d.mjs';
 import {scene, bounds, camHome} from './world3d.mjs';
 import {icon} from './art.mjs';
-import {isDoom, meteor, aurora, chosenCat} from '../season.mjs';
+import {isDoom, chosenCat} from '../season.mjs';
 const myCat = chosenCat();
 
 const ink = '#4a302b';
@@ -317,12 +317,6 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
     if (cam.night > 0.05) {
       ctx.fillStyle = isDoom() ? `rgba(4,22,14,${cam.night * 0.2})` : `rgba(20,24,60,${cam.night * 0.22})`;
       ctx.fillRect(0, 0, cam.width, cam.height);
-    }
-    if (isDoom()) {
-      // Northern lights over the island and a meteor now and then.
-      aurora(ctx, cam.width, 0, cam.height * 0.3, calm() ? 0 : time);
-      const k = (time % 6100) / 6100;
-      if (!calm() && k < 0.35) meteor(ctx, cam.width * (1.05 - k * 1.9), cam.height * (0.04 + k * 0.3), Math.min(cam.width, cam.height) * 0.012, Math.PI * 0.82, Math.min(1, (0.35 - k) * 6));
     }
     if (ring) drawRing(time);
     if (coach) arrow(time);
