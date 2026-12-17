@@ -3,7 +3,7 @@
 import {camera, project, pan, render, pick} from './scene3d.mjs';
 import {scene, bounds, camHome} from './world3d.mjs';
 import {icon} from './art.mjs';
-import {isDoom, meteor, aurora} from '../season.mjs';
+import {isDoom, meteor, aurora, incursion} from '../season.mjs';
 
 const ink = '#4a302b';
 const images = new Map();
@@ -304,6 +304,8 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
     if (isDoom()) {
       // Northern lights over the island and a meteor now and then.
       aurora(ctx, cam.width, 0, cam.height * 0.3, calm() ? 0 : time);
+      // Two worlds crashing into each other in the air above the island.
+      incursion(ctx, cam.width, cam.height, calm() ? 0 : time, 0.33);
       const k = (time % 6100) / 6100;
       if (!calm() && k < 0.35) meteor(ctx, cam.width * (1.05 - k * 1.9), cam.height * (0.04 + k * 0.3), Math.min(cam.width, cam.height) * 0.012, Math.PI * 0.82, Math.min(1, (0.35 - k) * 6));
     }

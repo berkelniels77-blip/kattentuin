@@ -934,7 +934,7 @@ function drawFx(ctx) {
 }
 // White streaks at the edges of the screen once the cat runs fast.
 function speedLines(ctx, time) {
-  const {w, h, hy} = view, strength = (world.speed - 15) / 9;
+  const {w, h, hy} = view, strength = Math.min(1.6, (world.speed - 15) / 9);
   if (calm() || state !== 'run' || strength <= 0) return;
   ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.55, strength * 0.55)})`;
   ctx.lineWidth = 2.5;

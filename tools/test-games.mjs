@@ -109,7 +109,7 @@ for (let level = 1; level <= 80; level++) {
     check(new Set(row.obstacles.map(o => o.lane)).size === row.obstacles.length, 'renner: twee dingen staan in dezelfde baan.');
     for (const f of row.fish) check(T.LANES.includes(f.lane) && f.y >= 0, 'renner: een visje hangt op een rare plek.');
     const speed = T.speedAt(i / 50);
-    check(T.gapAt(speed, hard, rnd) >= speed * 0.8, 'renner: twee rijen staan te dicht op elkaar.');
+    check(T.gapAt(speed, hard, rnd) >= speed * 0.6, 'renner: twee rijen staan te dicht op elkaar.');
   }
   check(T.hits('heg', 0, false) && !T.hits('heg', 0.8, false), 'renner: over een heg springen werkt niet.');
   check(T.hits('lijn', 0, false) && !T.hits('lijn', 0, true), 'renner: onder een waslijn bukken werkt niet.');
@@ -117,7 +117,14 @@ for (let level = 1; level <= 80; level++) {
   // A jump is high and long enough for a hedge at top speed: in the air at least 0.6 s.
   const air = 2 * T.JUMP / T.GRAVITY, peak = T.JUMP * T.JUMP / (2 * T.GRAVITY);
   check(air >= 0.6 && peak > T.KINDS.heg.height + 0.3, 'renner: een sprong is te kort of te laag.');
-  check(T.speedAt(0) > 0 && T.speedAt(10000) <= 24, 'renner: de snelheid loopt uit de hand.');
+  check(T.speedAt(0) > 0 && T.speedAt(10000) <= T.TOP_SPEED && T.TOP_SPEED <= 36, 'renner: de snelheid loopt uit de hand.');
+  // Fair at top speed: a lane switch over two lanes (13 m/s sideways) fits in the smallest gap.
+  check(2 * T.LANE_W / 13 < 0.62 * 0.6, 'renner: bij topsnelheid kun je niet op tijd van baan wisselen.');
+  // Harder than before: after a minute most rows block two or three lanes.
+  const hrnd = rand(5);
+  let busy = 0;
+  for (let i = 0; i < 2000; i++) if (T.makeRow(hrnd, 1).obstacles.length >= 2) busy++;
+  check(busy > 1400, 'renner: het spel wordt niet moeilijk genoeg (' + busy + ' van 2000 drukke rijen).');
   // Power-ups: only with powers on, always in a free lane, and every kind turns up.
   const prnd = rand(11), kinds = new Set();
   let powers = 0;

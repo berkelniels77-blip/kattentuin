@@ -20,16 +20,19 @@ export const POWERS = {
 export const POWER_KINDS = Object.keys(POWERS);
 export const POWER_CHANCE = 0.08;
 
-// Running speed in metres a second after `t` seconds: it slowly gets faster.
-export const speedAt = t => Math.min(24, 10 + t * 0.16);
-// How hard rows get, 0 to 1.
-export const hardness = t => Math.min(1, t / 90);
+// Running speed in metres a second after `t` seconds. It starts brisk and keeps speeding up
+// for about 70 seconds, like a real endless runner, to a top speed of 34.
+export const TOP_SPEED = 34;
+export const speedAt = t => Math.min(TOP_SPEED, 12 + t * 0.32);
+// How hard rows get, 0 to 1: full after one minute.
+export const hardness = t => Math.min(1, t / 60);
 
 // One row of things on the path. There is always at least one lane you can get through somehow,
 // and never three carts side by side. With `powers` on, a power-up sometimes floats in a free lane.
 export function makeRow(rnd, hard, powers = false) {
-  const count = rnd() < 0.25 + hard * 0.35 ? 2 : 1;
-  const lanes = [...LANES].sort(() => rnd() - 0.5).slice(0, count + (hard > 0.6 && rnd() < 0.25 ? 1 : 0));
+  // Later on most rows block two lanes, and often all three (then you must jump or duck).
+  const count = rnd() < 0.35 + hard * 0.45 ? 2 : 1;
+  const lanes = [...LANES].sort(() => rnd() - 0.5).slice(0, count + (hard > 0.3 && rnd() < 0.1 + hard * 0.3 ? 1 : 0));
   const obstacles = lanes.map(lane => {
     const roll = rnd();
     return {lane, kind: roll < 0.4 ? 'heg' : roll < 0.7 ? 'lijn' : 'kar'};
@@ -59,9 +62,10 @@ export const passable = row => LANES.some(lane => {
   return here.every(o => o.kind !== 'kar');
 });
 
-// Room between rows, so there is always time to react: at least 0.8 s of running.
+// Room between rows, so there is always time to react: at least 0.6 s of running
+// (switching two lanes takes about 0.25 s, a jump 0.7 s).
 export function gapAt(speed, hard, rnd) {
-  return speed * (0.8 + (1 - hard) * 0.6 + rnd() * 0.5);
+  return speed * (0.62 + (1 - hard) * 0.55 + rnd() * 0.4);
 }
 
 // Does a cat at height `y` (0 on the ground), sliding or not, hit this obstacle?
