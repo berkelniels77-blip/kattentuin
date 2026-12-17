@@ -20,6 +20,13 @@ export const POWERS = {
 export const POWER_KINDS = Object.keys(POWERS);
 export const POWER_CHANCE = 0.08;
 
+// Rolling carts: after the first stretch some carts are not parked but roll toward the cat,
+// DRIVE metres a second on top of your own speed. They start further away by exactly the distance
+// they roll, so they reach you at the spot where a parked cart would stand: just as fair.
+export const DRIVE = 9;
+export const rollingChance = hard => hard < 0.3 ? 0 : 0.15 + hard * 0.3;
+export const rollFrom = (ahead, speed) => ahead + DRIVE * ahead / speed;
+
 // Running speed in metres a second after `t` seconds. It starts brisk and keeps speeding up
 // for about 70 seconds, like a real endless runner, to a top speed of 34.
 export const TOP_SPEED = 34;
@@ -38,6 +45,7 @@ export function makeRow(rnd, hard, powers = false) {
     return {lane, kind: roll < 0.4 ? 'heg' : roll < 0.7 ? 'lijn' : 'kar'};
   });
   if (obstacles.length === 3 && obstacles.every(o => o.kind === 'kar')) obstacles[Math.floor(rnd() * 3)].kind = 'heg';
+  for (const o of obstacles) if (o.kind === 'kar' && rnd() < rollingChance(hard)) o.rolling = true;
   // Fish: a line of five in a lane, or a little arc over a hedge.
   const fish = [];
   const free = LANES.filter(lane => !obstacles.some(o => o.lane === lane));

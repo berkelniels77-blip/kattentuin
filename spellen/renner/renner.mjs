@@ -20,6 +20,8 @@ function fresh() {
     rnd: rand(seed), t: 0, dist: 0, fish: 0, speed: R.speedAt(0),
     cat: {lane: 0, x: 0, y: 0, vy: 0, slide: 0, phase: 0},
     things: [], scenery: [], fx: [], nextRow: 34, nextScene: 0, crash: 0, why: '', dust: 0,
+    // Per lane: up to where (in metres run) a rolling cart still has to roll, so nothing else stands there.
+    rollPath: {},
     // Power-ups (seconds left), real fish caught, the fish streak, milestones, a big word on screen,
     // the 3-2-1 before the start, a moment of safety after the bubble pops, and where the sky cycle starts.
     powers: {}, caught: 0, combo: 0, lastFish: -9, nextMile: 250, banner: null, count: 0, safe: 0, trail: 0,
@@ -48,10 +50,19 @@ const roofPaint = ['#d0604c', '#7a5a9e', '#4f8f9c', '#c9783c'];
 function spawn() {
   const hard = R.hardness(world.t);
   while (world.nextRow < world.dist + 90) {
-    const row = R.makeRow(world.rnd, hard, world.t > 3);
-    for (const o of row.obstacles) world.things.push({type: o.kind, lane: o.lane, z: world.nextRow - world.dist});
-    for (const f of row.fish) world.things.push({type: 'vis', lane: f.lane, z: world.nextRow - world.dist + f.dz, y: f.y});
-    if (row.power) world.things.push({type: 'power', kind: row.power.kind, lane: row.power.lane, z: world.nextRow - world.dist + row.power.dz, y: row.power.y});
+    const row = R.makeRow(world.rnd, hard, world.t > 3), ahead = world.nextRow - world.dist;
+    const clear = (lane, dz = 0) => !(world.rollPath[lane] > world.nextRow + dz);
+    for (const o of row.obstacles) {
+      if (!clear(o.lane)) continue;
+      if (o.rolling) {
+        // A rolling cart starts further away and rolls toward the cat; its lane stays empty behind it.
+        const z = R.rollFrom(ahead, world.speed);
+        world.things.push({type: 'kar', lane: o.lane, z, rolling: true});
+        world.rollPath[o.lane] = world.dist + z + R.KINDS.kar.depth + 3;
+      } else world.things.push({type: o.kind, lane: o.lane, z: ahead});
+    }
+    for (const f of row.fish) if (clear(f.lane, f.dz)) world.things.push({type: 'vis', lane: f.lane, z: ahead + f.dz, y: f.y});
+    if (row.power && clear(row.power.lane, row.power.dz)) world.things.push({type: 'power', kind: row.power.kind, lane: row.power.lane, z: ahead + row.power.dz, y: row.power.y});
     world.nextRow += R.gapAt(world.speed, hard, world.rnd);
   }
   while (world.nextScene < world.dist + 90) {
@@ -459,7 +470,8 @@ function drawThing(ctx, o) {
     const d = R.KINDS.kar.depth;
     // Two shafts pointing at the cat.
     for (const side of [-1, 1]) box(ctx, x + side * 0.32 - 0.04, x + side * 0.32 + 0.04, 0.55, 0.63, z - 0.75, z, '#8b5a3c', lw);
-    box(ctx, x - half, x + half, 0.38, 1.32, z, z + d, '#c58b52', lw);
+    // A rolling cart is painted red, so you see at once that it comes at you.
+    box(ctx, x - half, x + half, 0.38, 1.32, z, z + d, o.rolling ? '#d0604c' : '#c58b52', lw);
     // Planks on the front.
     ctx.strokeStyle = 'rgba(74,48,43,.55)';
     ctx.lineWidth = Math.max(1, lw * 0.7);
@@ -476,6 +488,16 @@ function drawThing(ctx, o) {
       ctx.beginPath(); ctx.ellipse(p[0], p[1], r * 0.36, r * 0.68, 0, 0, Math.PI * 2);
       ctx.strokeStyle = '#c58b52'; ctx.lineWidth = Math.max(1, lw * 0.8); ctx.stroke();
       ctx.beginPath(); ctx.arc(p[0], p[1], r * 0.16, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
+      // A rolling cart's wheels turn.
+      if (o.rolling) {
+        const a = calm() ? 0.6 : world.t * (world.speed + R.DRIVE) / 0.3;
+        ctx.beginPath();
+        for (const turn of [a, a + Math.PI / 2]) {
+          const dx = Math.cos(turn) * r * 0.36, dy = Math.sin(turn) * r * 0.68;
+          ctx.moveTo(p[0] - dx, p[1] - dy); ctx.lineTo(p[0] + dx, p[1] + dy);
+        }
+        ctx.strokeStyle = '#c58b52'; ctx.lineWidth = Math.max(1, lw * 0.8); ctx.stroke();
+      }
     }
     // A pile of pumpkins, the back ones first.
     for (const [dx, dz, r] of [[0.3, 2.2, 0.3], [-0.32, 2.05, 0.32], [0, 1.55, 0.36], [0.33, 0.95, 0.3], [-0.33, 0.7, 0.33]]) {
@@ -490,6 +512,22 @@ function drawThing(ctx, o) {
       ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fill();
       ctx.fillStyle = '#5c8a4e';
       ctx.fillRect(p[0] - rr * 0.1, p[1] - rr * 1.12, rr * 0.2, rr * 0.3);
+    }
+    // A rolling cart carries a swinging lantern on a pole at the front, so you see it coming.
+    if (o.rolling) {
+      const swing = calm() ? 0 : Math.sin(world.t * 9 + o.lane) * 0.08;
+      const foot = proj(x, 1.32, z + 0.25), lamp = proj(x + swing, 2.75, z + 0.25);
+      if (foot && lamp) {
+        ctx.beginPath(); ctx.moveTo(foot[0], foot[1]); ctx.lineTo(lamp[0], lamp[1] - 0.1 * lamp[2]);
+        ctx.strokeStyle = '#4a302b'; ctx.lineWidth = Math.max(1.5, 0.07 * lamp[2]); ctx.stroke();
+        const s = lamp[2], pulse = calm() ? 1 : 0.85 + Math.sin(world.t * 12) * 0.15;
+        const glow = ctx.createRadialGradient(lamp[0], lamp[1], 0, lamp[0], lamp[1], s * 1.2 * pulse);
+        glow.addColorStop(0, 'rgba(255,236,150,.9)'); glow.addColorStop(1, 'rgba(255,200,80,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(lamp[0], lamp[1], s * 1.2 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(lamp[0] - s * 0.15, lamp[1] - s * 0.19, s * 0.3, s * 0.38, s * 0.06);
+        ctx.fillStyle = '#ffe58e'; ctx.fill(); ctx.lineWidth = Math.max(1, lw * 0.8); ctx.strokeStyle = ink; ctx.stroke();
+      }
     }
   } else if (o.type === 'vis') {
     const bob = calm() ? 0 : Math.sin(world.t * 6 + o.z) * 0.06;
@@ -1024,7 +1062,7 @@ function update(dt) {
   world.speed = R.speedAt(world.t);
   const step = world.speed * dt;
   world.dist += step;
-  for (const o of world.things) o.z -= step;
+  for (const o of world.things) o.z -= step + (o.rolling && !o.knock ? R.DRIVE * dt : 0);
   for (const s of world.scenery) s.z -= step;
   world.things = world.things.filter(o => o.z > -6 && !o.taken && !(o.knock && o.knock.life > 1.1));
   world.scenery = world.scenery.filter(s => s.z > -8);

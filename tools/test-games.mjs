@@ -125,6 +125,19 @@ for (let level = 1; level <= 80; level++) {
   let busy = 0;
   for (let i = 0; i < 2000; i++) if (T.makeRow(hrnd, 1).obstacles.length >= 2) busy++;
   check(busy > 1400, 'renner: het spel wordt niet moeilijk genoeg (' + busy + ' van 2000 drukke rijen).');
+  // Rolling carts: only carts roll, never in the first stretch, and later on often enough.
+  let carts = 0, rolling = 0;
+  for (let i = 0; i < 3000; i++) {
+    for (const o of T.makeRow(hrnd, 1).obstacles) { if (o.kind === 'kar') carts++; if (o.rolling) { rolling++; check(o.kind === 'kar', 'renner: iets anders dan een kar rijdt.'); } }
+    check(T.makeRow(hrnd, 0.2).obstacles.every(o => !o.rolling), 'renner: een kar rijdt al aan het begin.');
+  }
+  check(rolling > carts * 0.3 && rolling < carts * 0.6, 'renner: rijdende karren komen te vaak of te weinig (' + rolling + ' van ' + carts + ').');
+  // A rolling cart reaches the cat exactly where a parked one would stand.
+  for (const [ahead, speed] of [[90, 18], [60, 34], [30, 25]]) {
+    let cart = T.rollFrom(ahead, speed), cat = 0;
+    while (cat + 1e-9 < cart) { cat += speed * 0.001; cart -= T.DRIVE * 0.001; }
+    check(Math.abs(cat - ahead) < 0.1, 'renner: een rijdende kar komt op de verkeerde plek aan.');
+  }
   // Power-ups: only with powers on, always in a free lane, and every kind turns up.
   const prnd = rand(11), kinds = new Set();
   let powers = 0;
