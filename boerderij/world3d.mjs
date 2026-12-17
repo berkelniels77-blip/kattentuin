@@ -28,7 +28,7 @@ export function plotSpot(i) {
 // that runs from the top to the bottom of a phone screen at the starting camera.
 export const spots = {
   barn: [-9.6, 4.7],
-  house: [-11.0, 10.4],
+  house: [15.2, 4.4],
   board: [5.2, -9.6],
   voermolen: [-1.46, 4.8],
   bakkerij: [-2.4, 9.4],
@@ -103,9 +103,9 @@ function ground(night) {
     }
     out.push(ellipse(pts[0][0], pts[0][1], w, w, 0.013, C.path, 10, {line: false}));
   };
-  path([[-12.6, 1.6], [14.0, 1.6]], 0.85);
+  path([[-12.6, 1.6], [15.8, 1.6]], 0.85);
   path([[0.0, 1.6], [0.0, -11.2], [8.6, -11.2]], 0.75);
-  path([[-11.0, 8.7], [-4.6, 8.7], [-4.6, 1.6]], 0.55);
+  path([[-2.4, 7.0], [-4.6, 7.0], [-4.6, 1.6]], 0.55);
   path([[-1.46, 1.6], [-1.46, 3.3]], 0.6);
   path([[4.5, 1.6], [4.5, 5.0]], 0.6);
   path([[10.5, 1.6], [10.5, 4.3]], 0.6);
@@ -589,14 +589,14 @@ function stillParts(state, t, night) {
   // Decor trees around the edge, bushes, flowers and rocks.
   const decor = [
     ['pine', -16.3, 6.0, 1.05], ['tree', -7.0, 12.9, 1.0], ['pine', -3.6, 13.4, 0.9], ['tree', 1.0, 12.6, 0.95],
-    ['pine', 4.0, 11.6, 0.85], ['tree', 9.0, 10.8, 1.0], ['pine', 13.6, 9.6, 0.95], ['tree', 16.4, 4.0, 0.85],
+    ['pine', 4.0, 11.6, 0.85], ['tree', 9.0, 10.8, 1.0], ['pine', 13.6, 9.6, 0.95], ['tree', -12.2, 10.6, 1.0],
     ['tree', 16.2, -8.4, 0.8], ['tree', 9.5, -13.2, 0.7], ['tree', 1.0, -13.6, 0.7], ['pine', -4.4, -12.8, 0.8],
-    ['tree', -10.0, -12.6, 0.85], ['tree', -15.2, -11.0, 0.7], ['pine', -6.4, 9.6, 0.7]
+    ['tree', -10.0, -12.6, 0.85], ['tree', -15.2, -11.0, 0.7], ['pine', -6.4, 9.6, 0.7], ['pine', -9.2, 11.6, 0.9]
   ];
   // Doemsdag: the iron keep stands where the first pine grows.
   decor.forEach(([kind, x, y, s], i) => { if (!(i === 0 && isDoom())) add(kind === 'tree' ? tree(x, y, s, i + 3) : pine(x, y, s), 'decor'); });
   for (const [x, y, c] of [[-16.2, 9.2, null], [2.4, -12.8, '#f59fc0'], [16.0, 0.2, null], [-5.2, 12.0, '#ffd84a'], [3.2, 9.8, '#ffffff'], [-11.2, -11.6, '#b58ad8']]) add(bush(x, y, C.leaf, c), 'decor');
-  for (const [x, y, s] of [[15.6, 8.6, 1], [13.2, 3.0, 0.8], [-1.8, -12.9, 0.8]]) add(rock(x, y, s), 'decor');
+  for (const [x, y, s] of [[15.6, 8.6, 1], [16.9, 2.0, 0.8], [-1.8, -12.9, 0.8]]) add(rock(x, y, s), 'decor');
   for (const [x, y, seed] of [[-7.8, -12.4, 1], [-4.6, -1.4, 2], [7.2, 9.6, 3]]) add(flowers(x, y, seed), 'decor');
   add(hayBale(-8.2, -1.1), 'decor');
 
