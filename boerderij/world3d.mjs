@@ -199,6 +199,41 @@ function fenceRun(points, height = 0.75) {
   return out;
 }
 
+// ---------- Doemsdag ----------
+// An iron keep on the west shore (where a pine stands in other weeks), with green banners and
+// glowing green windows, and iron fire baskets with green fire (the flames are sprites in view3d.mjs).
+export const KEEP = [-16.4, 6.2];
+const KEEP_SIZE = 0.8;
+export const BRAZIERS = [[-7.6, 2.6], [3.4, -8.0]];
+const IRON = '#5f6b74', IRON_DARK = '#3b454c', CLOAK = '#2f8a52', GLOW = {glow: true};
+function keepModel() {
+  const [x, y] = KEEP, k = KEEP_SIZE, faces = [];
+  // Walls with battlements.
+  const half = 2.2 * k, wall = 2.2 * k;
+  faces.push(...box(x - half, y - half, 0, x + half, y + half, wall, IRON, IRON_DARK));
+  const merlon = 0.35 * k, step = (half * 2 - merlon) / 3;
+  for (let i = 0; i < 4; i++) for (const [ax, ay] of [[-half + i * step, -half], [-half + i * step, half - merlon], [-half, -half + i * step], [half - merlon, -half + i * step]]) {
+    faces.push(...box(x + ax, y + ay, wall, x + ax + merlon, y + ay + merlon, wall + 0.45 * k, IRON, IRON_DARK));
+  }
+  // The gate, glowing windows and green banners on the side that faces the farm (east).
+  const front = x + half + 0.01;
+  faces.push(face([[front, y - 0.55 * k, 0], [front, y + 0.55 * k, 0], [front, y + 0.55 * k, 1.3 * k], [front, y - 0.55 * k, 1.3 * k]], '#1d262c', [x, y, 1], GLOW));
+  for (const wy of [-1.4, 1.4]) faces.push(face([[front, y + (wy - 0.22) * k, 1.25 * k], [front, y + (wy + 0.22) * k, 1.25 * k], [front, y + (wy + 0.22) * k, 1.75 * k], [front, y + (wy - 0.22) * k, 1.75 * k]], '#7cf06a', [x, y, 1], GLOW));
+  for (const by of [-0.95, 0.95]) faces.push(face([[front + 0.02, y + (by - 0.3) * k, 2.1 * k], [front + 0.02, y + (by + 0.3) * k, 2.1 * k], [front + 0.02, y + (by + 0.3) * k, 0.95 * k], [front + 0.02, y + by * k, 0.7 * k], [front + 0.02, y + (by - 0.3) * k, 0.95 * k]], CLOAK, [x, y, 1]));
+  // The tall tower with a dark spire and one green window.
+  const tx = x - 0.4 * k, ty = y + 0.4 * k;
+  faces.push(...cylinder(tx, ty, wall, 6.2 * k, 1.2 * k, 8, IRON, IRON_DARK));
+  faces.push(...cone(tx, ty, 6.2 * k, 8.4 * k, 1.45 * k, 8, '#2f3a40'));
+  faces.push(face([[tx + 1.21 * k, ty - 0.25 * k, 4.6 * k], [tx + 1.21 * k, ty + 0.25 * k, 4.6 * k], [tx + 1.21 * k, ty + 0.25 * k, 5.3 * k], [tx + 1.21 * k, ty - 0.25 * k, 5.3 * k]], '#7cf06a', [tx, ty, 5 * k], GLOW));
+  return {at: [x, y, 1.5], shadow: shadow(x, y, half * 1.3, half * 1.3), faces};
+}
+function brazierModel(x, y) {
+  return {at: [x, y, 0.6], shadow: shadow(x, y, 0.45, 0.4), faces: [
+    ...cylinder(x, y, 0, 0.75, 0.09, 5, IRON_DARK),
+    ...cylinder(x, y, 0.75, 1.05, 0.42, 7, IRON, '#1d262c')
+  ]};
+}
+
 function dock() {
   // A wooden jetty on the east shore with a little rowboat.
   const faces = [...box(16.6, -3.0, -0.15, 21.0, -1.8, 0.0, C.wood, C.woodDark)];
@@ -558,7 +593,8 @@ function stillParts(state, t, night) {
     ['tree', 16.2, -8.4, 0.8], ['tree', 9.5, -13.2, 0.7], ['tree', 1.0, -13.6, 0.7], ['pine', -4.4, -12.8, 0.8],
     ['tree', -10.0, -12.6, 0.85], ['tree', -15.2, -11.0, 0.7], ['pine', -6.4, 9.6, 0.7]
   ];
-  decor.forEach(([kind, x, y, s], i) => add(kind === 'tree' ? tree(x, y, s, i + 3) : pine(x, y, s), 'decor'));
+  // Doemsdag: the iron keep stands where the first pine grows.
+  decor.forEach(([kind, x, y, s], i) => { if (!(i === 0 && isDoom())) add(kind === 'tree' ? tree(x, y, s, i + 3) : pine(x, y, s), 'decor'); });
   for (const [x, y, c] of [[-16.2, 9.2, null], [2.4, -12.8, '#f59fc0'], [16.0, 0.2, null], [-5.2, 12.0, '#ffd84a'], [3.2, 9.8, '#ffffff'], [-11.2, -11.6, '#b58ad8']]) add(bush(x, y, C.leaf, c), 'decor');
   for (const [x, y, s] of [[15.6, 8.6, 1], [13.2, 3.0, 0.8], [-1.8, -12.9, 0.8]]) add(rock(x, y, s), 'decor');
   for (const [x, y, seed] of [[-7.8, -12.4, 1], [-4.6, -1.4, 2], [7.2, 9.6, 3]]) add(flowers(x, y, seed), 'decor');
@@ -570,6 +606,10 @@ function stillParts(state, t, night) {
   // A low fence along the south side of the fields.
   for (const piece of fenceRun([[-16.2, -2.4], [-16.2, -10.4], [-0.6, -10.4]], 0.6)) add(piece, 'decor');
   add(dock(), 'decor');
+  if (isDoom()) {
+    add(keepModel(), 'decor');
+    for (const [x, y] of BRAZIERS) add(brazierModel(x, y), 'decor');
+  }
 
   // Fields: the plots you own, then one plot for sale.
   state.plots.forEach((plot, i) => objects.push(...plotModel(i, plot, t)));
@@ -668,6 +708,11 @@ export function scene(state, t, time, night = 0) {
   });
   // Customers and the board's badge.
   sprites.push(...customerSprites(state, t, time));
+  // Doemsdag: green fire in the iron baskets and a green beacon on top of the keep.
+  if (isDoom()) {
+    BRAZIERS.forEach(([x, y], i) => sprites.push({kind: 'greenfire', at: [x, y, 1.1], phase: i}));
+    sprites.push({kind: 'greenfire', at: [KEEP[0] - 0.4 * KEEP_SIZE, KEEP[1] + 0.4 * KEEP_SIZE, 8.5 * KEEP_SIZE], phase: 7, big: true});
+  }
   // Your own cat (the one you chose in Katten Tuin) strolls up and down the path by the fields.
   const stroll = Math.sin(time / 2600);
   sprites.push({kind: 'me', at: [-4.2 + stroll * 1.1, -2.2, Math.abs(Math.sin(time / 260)) * 0.06], flip: Math.cos(time / 2600) < 0});

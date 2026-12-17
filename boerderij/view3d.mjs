@@ -207,6 +207,24 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
         ctx.stroke();
         return 0;
       }
+      case 'greenfire': {
+        // Green flames that flicker, with a soft glow around them.
+        const size = (s.big ? 1.4 : 1) * Math.max(9, cam.zoom * 0.5), t = calm() ? 0 : time / 140 + s.phase * 3;
+        const glow = ctx.createRadialGradient(x, y - size * 0.4, 0, x, y - size * 0.4, size * 1.8);
+        glow.addColorStop(0, 'rgba(124,240,106,.45)'); glow.addColorStop(1, 'rgba(124,240,106,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(x, y - size * 0.4, size * 1.8, 0, Math.PI * 2); ctx.fill();
+        for (const [k, color] of [[1, '#2f8a52'], [0.72, '#7cf06a'], [0.4, '#e6ffd0']]) {
+          const h = size * 1.5 * k * (0.9 + Math.sin(t + k * 4) * 0.12), wv = size * 0.55 * k, lean = Math.sin(t * 0.7 + k) * size * 0.12;
+          ctx.beginPath();
+          ctx.moveTo(x - wv, y);
+          ctx.quadraticCurveTo(x - wv * 1.05, y - h * 0.55, x + lean, y - h);
+          ctx.quadraticCurveTo(x + wv * 1.05, y - h * 0.55, x + wv, y);
+          ctx.closePath();
+          ctx.fillStyle = color; ctx.fill();
+        }
+        return 0;
+      }
       case 'smoke': {
         if (calm()) return 0;
         for (let i = 0; i < 3; i++) {

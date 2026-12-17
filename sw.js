@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'kattentuin:' + scope + ':';
-const cacheName = prefix + 'v48-rustige-hoeve';
+const cacheName = prefix + 'v49-ijzeren-burcht';
 const absolute = path => new URL(path, scope).href;
 const entry = absolute('./index.html');
 const assets = new Set([
