@@ -77,8 +77,8 @@ function ground(night) {
   // Water far beyond the island, and a light ring of shallow water and sand around it.
   // Doemsdag: dark emerald water with a glowing green edge.
   const doom = isDoom();
-  out.push(flat([[-80, -80], [80, -80], [80, 80], [-80, 80]], -1.1, doom ? '#1f5e4b' : C.water, {line: false}));
-  out.push(flat(OUTLINE.map(([x, y]) => [x * 1.13, y * 1.15]), -1.08, doom ? '#4fae7a' : C.waterLight, {line: false}));
+  out.push(flat([[-80, -80], [80, -80], [80, 80], [-80, 80]], -1.1, doom ? '#3f8f7a' : C.water, {line: false}));
+  out.push(flat(OUTLINE.map(([x, y]) => [x * 1.13, y * 1.15]), -1.08, doom ? '#8fd6b0' : C.waterLight, {line: false}));
   out.push(flat(OUTLINE.map(([x, y]) => [x * 1.05, y * 1.06]), -0.85, C.sand, {line: false}));
   // The cliff: one face per outline edge, from the beach up to the grass.
   const low = -0.85;
@@ -616,28 +616,25 @@ const BOAT = boatModel();
 const FLUTTER = [[-7.8, -12.4], [-4.6, -1.4], [7.2, 9.6], [-16.2, 9.2], [3.2, 9.8], [-3.5, -6.5], [-12.5, -5.5]];
 const WINGS = ['#f3a2b4', '#f6d65a', '#a387c4', '#7cc6e0', '#fffbf4', '#f4a94a', '#8cc07a'];
 
-// Doemsdag: glowing green whirlpools in the sea, just off the coast all around the island.
-// Each turns slowly (dir 1 or -1); the lightning in view3d.mjs strikes them one by one.
-export const POOLS = [0.03, 0.2, 0.36, 0.53, 0.7, 0.86].map((f, i) => {
+// Doemsdag: a few softly glowing whirlpools in the sea, just off the coast. Each turns slowly (dir 1 or -1).
+const POOLS = [0.08, 0.42, 0.75].map((f, i) => {
   const [x, y] = OUTLINE[Math.floor(f * OUTLINE.length)];
   return [x * 1.42, y * 1.42, i % 2 ? -1 : 1];
 });
 function whirlpools(time) {
   const out = [], glow = {line: false, glow: true}, z = -1.095;
   for (const [x, y, dir] of POOLS) {
-    out.push(ellipse(x, y, 3.8, 3.8, z, 'rgba(124,240,106,.14)', 20, glow));
-    out.push(ellipse(x, y, 2.8, 2.8, z, 'rgba(60,170,100,.4)', 20, glow));
-    out.push(ellipse(x, y, 1.6, 1.6, z, '#0e3626', 18, glow));
-    out.push(ellipse(x, y, 0.65, 0.65, z, '#03120b', 12, glow));
+    out.push(ellipse(x, y, 2.8, 2.8, z, 'rgba(160,240,140,.12)', 20, glow));
+    out.push(ellipse(x, y, 1.6, 1.6, z, 'rgba(40,110,80,.35)', 18, glow));
     const spin = dir * time / 1500;
     for (let arm = 0; arm < 4; arm++) {
       const inner = [], outer = [];
       for (let k = 0; k <= 14; k++) {
-        const t = k / 14, a = spin + arm * Math.PI / 2 + dir * t * 3.2, r = 3.2 * (1 - t * 0.82), w = 0.17 * (1 - t * 0.6);
+        const t = k / 14, a = spin + arm * Math.PI / 2 + dir * t * 3.2, r = 2.4 * (1 - t * 0.82), w = 0.09 * (1 - t * 0.6);
         inner.push([x + Math.cos(a) * (r - w), y + Math.sin(a) * (r - w)]);
         outer.push([x + Math.cos(a) * (r + w), y + Math.sin(a) * (r + w)]);
       }
-      out.push(flat([...inner, ...outer.reverse()], z, arm % 2 ? 'rgba(196,251,132,.75)' : 'rgba(140,235,180,.5)', glow));
+      out.push(flat([...inner, ...outer.reverse()], z, arm % 2 ? 'rgba(210,250,190,.4)' : 'rgba(170,235,200,.28)', glow));
     }
   }
   return out;
@@ -697,6 +694,9 @@ export function scene(state, t, time, night = 0) {
   });
   // Customers and the board's badge.
   sprites.push(...customerSprites(state, t, time));
+  // Your own cat (the one you chose in Katten Tuin) strolls up and down in front of the farmhouse.
+  const stroll = Math.sin(time / 2600);
+  sprites.push({kind: 'me', at: [spots.house[0] + 2.6 + stroll * 1.1, spots.house[1] - 3.2, Math.abs(Math.sin(time / 260)) * 0.06], flip: Math.cos(time / 2600) < 0});
   const ready = R.summary(state, t).deliverable;
   if (ready) sprites.push({kind: 'badge', count: ready, at: [spots.board[0] + 1.5, spots.board[1], 3.2], tag: 'board'});
   if (R.stock(state) >= R.capacity(state) * 0.9) sprites.push({kind: 'full', at: [spots.barn[0], spots.barn[1], 6.6], tag: 'barn'});

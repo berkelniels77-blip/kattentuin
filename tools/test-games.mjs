@@ -125,6 +125,16 @@ for (let level = 1; level <= 80; level++) {
   let busy = 0;
   for (let i = 0; i < 2000; i++) if (T.makeRow(hrnd, 1).obstacles.length >= 2) busy++;
   check(busy > 1400, 'renner: het spel wordt niet moeilijk genoeg (' + busy + ' van 2000 drukke rijen).');
+  // Stretches: every kind comes by in one lap, they follow on without gaps, and the start is plain garden.
+  check(T.zoneAt(0).kind === 'tuin' && T.zoneAt(T.ZONE_START - 1).kind === 'tuin', 'renner: de start is geen gewone tuin.');
+  const kindsSeen = new Set();
+  for (let m = T.ZONE_START; m < T.ZONE_START + 3000; m += 0.5) {
+    const zone = T.zoneAt(m);
+    kindsSeen.add(zone.kind);
+    check(zone.from <= m && m < zone.to && zone.to - zone.from >= 40, 'renner: een stuk pad klopt niet bij ' + m + ' m.');
+    check(T.zoneAt(zone.to).from === zone.to, 'renner: tussen twee stukken pad zit een gat.');
+  }
+  check(['tuin', 'tunnel', 'brug', 'kas'].every(kind => kindsSeen.has(kind)), 'renner: niet elk stuk pad komt voor.');
   // Rolling carts: only carts roll, never in the first stretch, and later on often enough.
   let carts = 0, rolling = 0;
   for (let i = 0; i < 3000; i++) {

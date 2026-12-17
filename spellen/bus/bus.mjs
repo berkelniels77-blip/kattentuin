@@ -1,8 +1,10 @@
 // Kattenbus: the screen. Rules live in rules.mjs; this file draws the lot, the stops and the line of cats.
 import * as R from './rules.mjs';
-import {store, buzz, calm, dark, toast, fitCanvas, confetti, season, isDoom, meteor, aurora} from '../kit.mjs';
+import {store, buzz, calm, dark, toast, fitCanvas, confetti, season, isDoom, meteor, aurora, chosenCat} from '../kit.mjs';
 import {logQuest} from '../../questlog.mjs';
 import {sfx} from '../sfx.mjs';
+// Your chosen cat is the conductor, next to the progress bar.
+document.getElementById('me').src = chosenCat().art;
 
 const $ = id => document.getElementById(id);
 const save = store('bus.001');

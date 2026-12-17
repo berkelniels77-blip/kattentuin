@@ -505,6 +505,12 @@ function inventory() {
   return {owned, paid, selected:owned.includes(saved.selected) ? saved.selected : 'miso'};
 }
 function selectedSkin() { return inventory().selected; }
+// The side games show your chosen cat too: they read its picture from this key (see season.mjs).
+function publishCat() {
+  const id = selectedSkin(), pass = weekly.skinArt(id);
+  const art = pass ? 'assets/' + pass : wheelCats.some(cat => cat.id === id) ? 'skin-' + id + '.svg' : 'assets/skin-' + id + '.svg';
+  try { localStorage.setItem(prefix + 'cat', JSON.stringify({id, art})); } catch {}
+}
 function coins(wardrobe = inventory()) {
   const stored = savedKeys();
   const earned = [...levels.filter(item=>item.campaign),...classicLevels,...worldLevels].reduce((total, item) => {
@@ -567,6 +573,7 @@ async function chooseSkin(skin) {
       byId('shop-status').textContent = 'Opslaan lukte niet. Probeer het nog eens.';
     }
     renderShop();
+    publishCat();
     if (level) cells.forEach((_, index) => renderCell(index));
   };
   await transact(change);
@@ -890,4 +897,5 @@ try {
   byId('load-error').hidden = false;
   console.error(error);
 }
+try { publishCat(); } catch {}
 

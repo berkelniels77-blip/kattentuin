@@ -1,7 +1,9 @@
 // Blokkendoos: the screen. Rules live in rules.mjs; this file draws the box and handles dragging.
 import * as R from './rules.mjs';
-import {store, buzz, calm, toast, confetti} from '../kit.mjs';
+import {store, buzz, calm, toast, confetti, wearCat} from '../kit.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
+// The cat peeking over the box is the cat you chose in Katten Tuin.
+wearCat(document.getElementById('crate'));
 
 const $ = id => document.getElementById(id);
 const save = store('blokken.001');

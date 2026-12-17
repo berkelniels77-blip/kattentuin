@@ -1,9 +1,10 @@
 // The 3D farm view: a canvas you drag, pinch and tap. It draws world3d.mjs through scene3d.mjs
 // and tells farm.mjs what was tapped. It only runs while the page is visible.
 import {camera, project, pan, render, pick} from './scene3d.mjs';
-import {scene, bounds, camHome, POOLS} from './world3d.mjs';
+import {scene, bounds, camHome} from './world3d.mjs';
 import {icon} from './art.mjs';
-import {isDoom, meteor, aurora} from '../season.mjs';
+import {isDoom, meteor, aurora, chosenCat} from '../season.mjs';
+const myCat = chosenCat();
 
 const ink = '#4a302b';
 const images = new Map();
@@ -244,6 +245,22 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
         ctx.fillStyle = `rgba(255,246,160,${0.5 + k * 0.5})`; ctx.fill();
         return 0;
       }
+      case 'me': {
+        const img = image('me', myCat.art, redraw);
+        const w = catSize() * 1.15;
+        ctx.beginPath();
+        ctx.ellipse(x, y - 2, w * 0.32, w * 0.1, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(45,74,28,.22)';
+        ctx.fill();
+        if (img) {
+          ctx.save();
+          ctx.translate(x, 0);
+          if (s.flip) ctx.scale(-1, 1);
+          ctx.drawImage(img, -w / 2, y - w, w, w);
+          ctx.restore();
+        }
+        return 0;
+      }
       case 'cat': {
         const img = image('skin-' + s.skin, new URL('../assets/skin-' + s.skin + '.svg', import.meta.url).href, redraw);
         const w = catSize();
@@ -263,8 +280,8 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
     size();
     const time = performance.now();
     frames++;
-    // Doemsdag: always a magic night, so the windows glow and the fireflies come out.
-    cam.night = isDoom() ? Math.max(0.6, nightAt() * 0.8) : nightAt() * 0.8;
+    // Doemsdag: a soft evening, so the windows glow a little.
+    cam.night = isDoom() ? Math.max(0.35, nightAt() * 0.8) : nightAt() * 0.8;
     const state = getState(), t = now();
     if (glide) {
       const k = Math.min(1, (time - glide.start) / glide.ms), e = 1 - Math.pow(1 - k, 3);
@@ -304,8 +321,6 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
     if (isDoom()) {
       // Northern lights over the island and a meteor now and then.
       aurora(ctx, cam.width, 0, cam.height * 0.3, calm() ? 0 : time);
-      doomSpray(time);
-      doomStorm(time);
       const k = (time % 6100) / 6100;
       if (!calm() && k < 0.35) meteor(ctx, cam.width * (1.05 - k * 1.9), cam.height * (0.04 + k * 0.3), Math.min(cam.width, cam.height) * 0.012, Math.PI * 0.82, Math.min(1, (0.35 - k) * 6));
     }
@@ -316,65 +331,6 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
     cost = cost * 0.9 + (performance.now() - time) * 0.1;
   }
   // Soft cloud shadows that drift over the island, under everything that stands on it.
-  // ---------- Doemsdag ----------
-  // Storm clouds hang along the top, and now and then green lightning strikes one of the whirlpools
-  // in the sea (world3d.mjs draws those).
-  const noise = n => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v); };
-  const STRIKE_EVERY = 4300;
-  // The strike goes to one of the whirlpools you can see (between the buttons at the top and the bottom).
-  const strikeAt = time => {
-    const n = Math.floor(time / STRIKE_EVERY), {top, bottom} = insets();
-    const seen = POOLS.map(([gx, gy]) => project(cam, [gx, gy, -1.1]))
-      .filter(([x, y]) => x > 10 && x < cam.width - 10 && y > top * 0.6 && y < cam.height - bottom * 0.7);
-    return [n, (time % STRIKE_EVERY) / STRIKE_EVERY, seen.length ? seen[n % seen.length] : [0, -1]];
-  };
-  // Where the lightning hits: a ring of green spray spreading over the water.
-  function doomSpray(time) {
-    if (calm()) return;
-    const [, k, [sx, sy]] = strikeAt(time);
-    if (k > 0.3 || sy < 0) return;
-    const a = 1 - k / 0.3;
-    ctx.strokeStyle = `rgba(196,251,132,${a * 0.85})`; ctx.lineWidth = 2 + a * 3;
-    ctx.beginPath(); ctx.ellipse(sx, sy, cam.zoom * (0.8 + (1 - a) * 4), cam.zoom * (0.45 + (1 - a) * 2.3), 0, 0, Math.PI * 2); ctx.stroke();
-  }
-  function doomStorm(time) {
-    const w = cam.width, h = cam.height, u = Math.min(w, h), still = calm();
-    const [n, k, [tx, ty]] = strikeAt(time), flash = still || k > 0.14 ? 0 : 1 - k / 0.14;
-    // The bolt, jagged and forked, from the clouds to the whirlpool.
-    if (flash > 0 && ty > 0) {
-      ctx.fillStyle = `rgba(190,255,170,${flash * 0.14})`;
-      ctx.fillRect(0, 0, w, h);
-      const top = [tx + (noise(n) - 0.5) * u * 0.25, 0], points = [top];
-      for (let i = 1; i < 7; i++) {
-        const f = i / 7;
-        points.push([top[0] + (tx - top[0]) * f + (noise(n * 7 + i) - 0.5) * u * 0.09, ty * f]);
-      }
-      points.push([tx, ty]);
-      const [fx, fy] = points[3], fork = [fx + u * 0.08 * (noise(n + 3) > 0.5 ? 1 : -1), fy + ty * 0.2];
-      for (const [width, color] of [[u * 0.03, `rgba(124,240,106,${flash * 0.3})`], [u * 0.012, `rgba(196,251,132,${flash * 0.8})`], [Math.max(1.5, u * 0.004), `rgba(255,255,240,${flash})`]]) {
-        ctx.beginPath();
-        points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-        ctx.moveTo(fx, fy); ctx.lineTo(fork[0], fork[1]);
-        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-        ctx.stroke();
-      }
-    }
-    // Storm clouds along the top, lit green from below when the lightning strikes.
-    const drift = still ? 0 : time / 90;
-    for (let layer = 0; layer < 2; layer++) {
-      const r = u * (0.13 - layer * 0.035), y = -r * 0.3 + layer * r * 0.6, step = r * 1.1;
-      const shift = (drift * (layer ? 1.6 : 1)) % step;
-      for (let i = -1; i * step - shift < w + step; i++) {
-        const x = i * step - shift, wob = noise(i + Math.floor(drift * (layer ? 1.6 : 1) / step) + layer * 50) * r * 0.3;
-        const cloud = ctx.createRadialGradient(x, y + wob, r * 0.2, x, y + wob, r);
-        cloud.addColorStop(0, layer ? '#26352d' : '#18221d');
-        cloud.addColorStop(0.82, flash ? `rgba(110,220,120,${0.45 + flash * 0.5})` : layer ? '#2f4a3a' : '#1f2b25');
-        cloud.addColorStop(1, 'rgba(32,44,38,0)');
-        ctx.fillStyle = cloud;
-        ctx.beginPath(); ctx.arc(x, y + wob, r, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-  }
   function clouds(time) {
     for (let i = 0; i < 3; i++) {
       const x = ((time / 900 + i * 13) % 50) - 25, y = -12 + i * 10;

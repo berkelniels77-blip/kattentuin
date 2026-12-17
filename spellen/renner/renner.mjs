@@ -1,9 +1,11 @@
 // Tuinrenner: the screen. A small perspective painter on a canvas: the path, the garden on both sides,
 // obstacles, fish and the cat seen from behind. Rules live in rules.mjs.
 import * as R from './rules.mjs';
-import {store, buzz, calm, dark, rand, fitCanvas, confetti, season, isDoom, meteor, aurora} from '../kit.mjs';
+import {store, buzz, calm, dark, rand, fitCanvas, confetti, season, isDoom, meteor, aurora, chosenCat} from '../kit.mjs';
 import {sfx} from '../sfx.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
+// The cat you chose in Katten Tuin runs here, in its own fur colours.
+const myCat = chosenCat();
 
 const $ = id => document.getElementById(id);
 const save = store('renner.001');
@@ -66,6 +68,9 @@ function spawn() {
     world.nextRow += R.gapAt(world.speed, hard, world.rnd);
   }
   while (world.nextScene < world.dist + 90) {
+    // No houses or trees inside a tunnel, on a bridge or in the greenhouse (and a little room around them).
+    const here = R.zoneAt(world.nextScene), near = R.zoneAt(world.nextScene + 6);
+    if (here.kind !== 'tuin' || near.kind !== 'tuin') { world.nextScene += 7 + world.rnd() * 4; continue; }
     for (const side of [-1, 1]) {
       const kind = sceneryKinds[Math.floor(world.rnd() * sceneryKinds.length)];
       world.scenery.push({kind, side, z: world.nextScene - world.dist + world.rnd() * 3, x: side * (R.LANE_W * 1.5 + (kind === 'huis' || kind === 'molen' ? 3.1 : 2.2) + world.rnd() * 2.2),
@@ -430,6 +435,150 @@ function drawFence(ctx, side, z) {
   poly(ctx, [proj(x - 0.07, 0.86, z), proj(x + 0.07, 0.86, z), proj(x, 1.0, z)], white, lw);
 }
 
+// ---------- Stretches: tunnel, bridge, greenhouse ----------
+// A tunnel and a greenhouse are drawn as slices from far to near, sorted in with everything else,
+// so things inside them and the cat stay in front of the walls. The profile is the cross section.
+const ZW = R.LANE_W * 1.5 + 0.7;
+const PROFILE = [[-ZW, 0], [-ZW, 3.4], [-ZW * 0.55, 5], [ZW * 0.55, 5], [ZW, 3.4], [ZW, 0]];
+const SLICE = 2;
+// The stretches that are (partly) in view, nearest first.
+function zonesInView() {
+  const out = [];
+  let m = world.dist + NEAR;
+  while (m < world.dist + 95) {
+    const zone = R.zoneAt(m);
+    if (zone.kind !== 'tuin') out.push(zone);
+    m = zone.to + 0.01;
+  }
+  return out;
+}
+const inZone = (z, kinds) => kinds.includes(R.zoneAt(world.dist + z).kind);
+// Before the sorted things: the floor of a tunnel and the river under a bridge.
+function drawZoneGround(ctx, sky, time) {
+  const half = R.LANE_W * 1.5 + 0.3;
+  for (const zone of zonesInView()) {
+    const z0 = Math.max(zone.from - world.dist, NEAR + 0.05), z1 = Math.min(zone.to - world.dist, 95);
+    if (z1 <= z0) continue;
+    if (zone.kind === 'tunnel') {
+      poly(ctx, [proj(-ZW, 0, z0), proj(ZW, 0, z0), proj(ZW, 0, z1), proj(-ZW, 0, z1)], tint(sky, '#6b6158', '#6b5a4c', '#2c2824'), 0);
+      poly(ctx, [proj(-half, 0, z0), proj(half, 0, z0), proj(half, 0, z1), proj(-half, 0, z1)], 'rgba(20,14,10,.35)', 0);
+    } else if (zone.kind === 'brug') {
+      // Water on both sides, with ripples that slide past, and the wooden beam along each edge.
+      for (const side of [-1, 1]) {
+        const inner = side * (half + 0.32), outer = side * 60;
+        poly(ctx, [proj(inner, -0.05, z0), proj(outer, -0.05, z0), proj(outer, -0.05, z1), proj(inner, -0.05, z1)], tint(sky, '#59bde0', '#e0a77a', '#1e3a5a'), 0);
+        for (let i = 0; i < 6; i++) {
+          const z = z0 + ((i * 9.3 - world.dist * 0.6) % (z1 - z0) + (z1 - z0)) % (z1 - z0), x = side * (half + 1.5 + (i * 2.7) % 9);
+          const p = proj(x, -0.05, z);
+          if (!p) continue;
+          ctx.beginPath(); ctx.ellipse(p[0], p[1], 0.7 * p[2], 0.07 * p[2], 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fill();
+        }
+        box(ctx, side < 0 ? inner - 0.25 : inner, side < 0 ? inner : inner + 0.25, -0.3, 0.12, z0, z1, '#8e5b33', lineAt(z0));
+      }
+      // Planks across the path.
+      ctx.strokeStyle = 'rgba(110,70,40,.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let z = Math.ceil((z0 + world.dist) / 0.9) * 0.9 - world.dist; z < z1; z += 0.9) {
+        const a = proj(-half, 0, z), b = proj(half, 0, z);
+        if (a && b) { ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+      }
+      ctx.stroke();
+    }
+  }
+}
+// Sorted items for the walls and the entrance of tunnels and greenhouses.
+function zoneItems(all) {
+  for (const zone of zonesInView()) {
+    if (zone.kind === 'brug') continue;
+    const start = zone.from - world.dist, end = Math.min(zone.to - world.dist, 95);
+    for (let z = Math.max(start, NEAR + 0.05); z < end; z += SLICE) all.push({z, slice: zone, z1: Math.min(z + SLICE, end)});
+    if (start > NEAR + 0.05 && start < 95) all.push({z: start - 0.02, portal: zone});
+  }
+}
+const STONE = ['#9a8b7c', '#857768', '#6f6357', '#857768', '#9a8b7c'];
+function drawSlice(ctx, zone, za, zb, sky, time) {
+  const kas = zone.kind === 'kas', ground = world.dist + za;
+  const fade = 1 - Math.min(0.4, za / 140);
+  for (let i = 0; i < PROFILE.length - 1; i++) {
+    const [ax, ay] = PROFILE[i], [bx, by] = PROFILE[i + 1];
+    const quad = [proj(ax, ay, za), proj(bx, by, za), proj(bx, by, zb), proj(ax, ay, zb)];
+    poly(ctx, quad, kas ? 'rgba(205,238,250,.22)' : tint(sky, shade(STONE[i], fade), shade(STONE[i], fade * 0.95), shade(STONE[i], fade * 0.45)), 0);
+  }
+  // Every few metres a rib: stone bands in the tunnel, white frames in the greenhouse.
+  const rib = kas ? 2 : 6;
+  if (((ground % rib) + rib) % rib < SLICE) {
+    const pts = PROFILE.map(([x, y]) => proj(x, y, za));
+    if (pts.every(Boolean)) {
+      ctx.beginPath();
+      pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+      ctx.strokeStyle = kas ? 'rgba(255,255,255,.85)' : shade('#5e5247', fade);
+      ctx.lineWidth = Math.max(1, (kas ? 0.09 : 0.3) * pts[0][2]);
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+    // Lamps on the tunnel walls; tomato plants along the greenhouse walls.
+    if (!kas && ((ground % 12) + 12) % 12 < SLICE) {
+      for (const side of [-1, 1]) {
+        const p = proj(side * (ZW - 0.05), 2.7, za);
+        if (!p) continue;
+        const r = 0.9 * p[2];
+        const glow = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+        glow.addColorStop(0, 'rgba(255,226,140,.85)'); glow.addColorStop(1, 'rgba(255,200,90,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(p[0], p[1], 0.13 * p[2], 0, Math.PI * 2);
+        ctx.fillStyle = '#fff1b8'; ctx.fill();
+      }
+    }
+  }
+  if (kas && ((ground % 4) + 4) % 4 < SLICE) {
+    for (const side of [-1, 1]) {
+      const x = side * (ZW - 0.55), z = za + 0.6;
+      box(ctx, x - 0.3, x + 0.3, 0, 0.4, z, z + 0.5, '#c9783c', lineAt(z));
+      blob(ctx, [[x, 0.9, z + 0.25, 0.38], [x - side * 0.15, 1.35, z + 0.25, 0.3], [x + side * 0.05, 1.7, z + 0.25, 0.22]], '#5c9a4c');
+      for (const [dx, dy] of [[0.18, 1.0], [-0.12, 1.45], [0.1, 1.75]]) {
+        const p = proj(x + dx * side, dy, z + 0.05);
+        if (!p) continue;
+        ctx.beginPath(); ctx.arc(p[0], p[1], 0.1 * p[2], 0, Math.PI * 2);
+        ctx.fillStyle = '#e8495a'; ctx.fill();
+      }
+    }
+  }
+}
+// The way in: a grassy hill with a stone arch for the tunnel, a white frame for the greenhouse.
+function drawPortal(ctx, zone, z, sky) {
+  const hole = PROFILE.map(([x, y]) => proj(x, y, z));
+  if (!hole.every(Boolean)) return;
+  const lw = lineAt(z);
+  const path = (pts, close = true) => { pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); if (close) ctx.closePath(); };
+  if (zone.kind === 'tunnel') {
+    const hill = [];
+    for (let i = 0; i <= 24; i++) {
+      const u = i / 24 * 2 - 1, x = u * 34, y = Math.max(0, 9.5 * Math.cos(u * Math.PI / 2) ** 0.8 + Math.sin(u * 9) * 0.35);
+      hill.push(proj(x, i === 0 || i === 24 ? 0 : y, z));
+    }
+    if (!hill.every(Boolean)) return;
+    ctx.beginPath(); path(hill); path(hole);
+    ctx.fillStyle = tint(sky, '#7cc06a', '#9fae5c', '#2f4a33'); ctx.fill('evenodd');
+    ctx.lineWidth = lw; ctx.strokeStyle = ink; ctx.stroke();
+    // A few bushes on top of the hill.
+    for (const [x, y] of [[-12, 7.4], [-5, 8.9], [9, 8.2], [16, 6.2]]) blob(ctx, [[x, y + 0.5, z + 0.3, 0.9], [x + 0.8, y + 0.3, z + 0.3, 0.7]], tint(sky, '#5c9a4c', '#7a8a40', '#22402a'));
+    // The stone arch around the opening.
+    const ring = PROFILE.map(([x, y]) => proj(x * 1.18, y === 0 ? 0 : y * 1.1 + 0.4, z));
+    if (!ring.every(Boolean)) return;
+    ctx.beginPath(); path(ring); path(hole);
+    ctx.fillStyle = tint(sky, '#b3a493', '#b59a80', '#4a433c'); ctx.fill('evenodd');
+    ctx.stroke();
+  } else {
+    ctx.beginPath(); path(hole, false);
+    ctx.strokeStyle = '#fffbf4'; ctx.lineWidth = Math.max(2, 0.16 * hole[0][2]); ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.lineWidth = lw; ctx.strokeStyle = ink;
+    ctx.beginPath(); path(hole, false); ctx.stroke();
+  }
+}
+
 // ---------- Obstacles and fish ----------
 const shirt = [[-0.22, 0], [0.22, 0], [0.34, -0.13], [0.25, -0.22], [0.18, -0.15], [0.18, -0.56], [-0.18, -0.56], [-0.18, -0.15], [-0.25, -0.22], [-0.34, -0.13]];
 const sock = [[-0.07, 0], [0.08, 0], [0.08, -0.33], [0.2, -0.4], [0.18, -0.5], [-0.07, -0.47]];
@@ -757,7 +906,7 @@ function drawCat(ctx, time) {
   ctx.scale(k / Math.sqrt(stretch), k * stretch);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
-  const fur = '#f4a94a', stripe = '#d9813c', pad = '#f3a2b4';
+  const {fur, stripe} = myCat, pad = '#f3a2b4';
   const line = (width, color = ink) => { ctx.lineWidth = width; ctx.strokeStyle = color; };
   // Back feet: the pink soles show when a foot kicks up.
   if (!sliding) for (const side of [-1, 1]) {
@@ -997,11 +1146,13 @@ function draw(time) {
   if (state === 'crash' && !calm()) ctx.translate(Math.sin(time / 25) * 5 * (1 - world.crash / 0.9), 0);
   drawSky(ctx, sky, time);
   drawGround(ctx, sky);
+  drawZoneGround(ctx, sky, time);
   // Far to near: scenery, fence posts and things, with the cat in between at z = 0.
   const all = [];
   for (const s of world.scenery) all.push({z: s.z, s});
   for (const o of world.things) all.push({z: o.z, o});
-  for (let z = -(world.dist % POST) - POST * 2; z < 56; z += POST) for (const side of [-1, 1]) all.push({z: z - 0.8, fence: side, at: z});
+  for (let z = -(world.dist % POST) - POST * 2; z < 56; z += POST) if (!inZone(z, ['tunnel', 'kas'])) for (const side of [-1, 1]) all.push({z: z - 0.8, fence: side, at: z});
+  zoneItems(all);
   all.sort((a, b) => b.z - a.z);
   let catDrawn = false;
   for (const item of all) {
@@ -1009,6 +1160,8 @@ function draw(time) {
     // Far things fade in instead of popping up.
     ctx.globalAlpha = Math.max(0, Math.min(1, (92 - item.z) / 30));
     if (item.s) drawScenery(ctx, item.s, night);
+    else if (item.slice) drawSlice(ctx, item.slice, item.z, item.z1, sky, time);
+    else if (item.portal) drawPortal(ctx, item.portal, item.z + 0.02, sky);
     else if (item.o?.knock) drawKnocked(ctx, item.o);
     else if (item.o) drawThing(ctx, item.o);
     else drawFence(ctx, item.fence, item.at);

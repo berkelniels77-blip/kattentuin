@@ -94,6 +94,45 @@ export function aurora(ctx, w, top, height, time) {
   ctx.restore();
 }
 
+// ---------- Your chosen cat ----------
+// The main app writes the chosen cat's picture to localStorage (publishCat in app.js). The side games
+// show that cat: as a picture, or drawn in its fur colours. Miso keeps the orange of the drawings.
+const CATS = {
+  miso: {fur: '#f4a94a', stripe: '#d9813c'},
+  pixel: {fur: '#5b5664', stripe: '#eee7de'},
+  mochi: {fur: '#fff8ec', stripe: '#d7b8a6'},
+  luna: {fur: '#c9bef0', stripe: '#8c78bd'},
+  kaneel: {fur: '#f1a067', stripe: '#a65e3f'},
+  mint: {fur: '#bde4c9', stripe: '#65aa92'},
+  parel: {fur: '#fff0dd', stripe: '#d4aca1'},
+  nova: {fur: '#998bc8', stripe: '#68609b'},
+  aurora: {fur: '#d1d1fa', stripe: '#7f78bf'},
+  saffier: {fur: '#80bfd6', stripe: '#295686'},
+  doemsnor: {fur: '#8c969e', stripe: '#55626b'},
+  donderstaart: {fur: '#a7b2c2', stripe: '#6f7f92'},
+  pompoenpoot: {fur: '#ffc26a', stripe: '#e8783c'},
+  schildwacht: {fur: '#f2b465', stripe: '#c97a33'},
+  spreukpoot: {fur: '#4a4253', stripe: '#2a1a24'},
+  vonkpoot: {fur: '#b9b3bd', stripe: '#c86f3c'}
+};
+const catKey = () => 'kattentuin.v1.' + new URL('./', import.meta.url).pathname + '.cat';
+export function chosenCat() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(catKey())); } catch {}
+  const art = typeof saved?.art === 'string' && /^(assets\/)?skin-[\w-]+\.svg$/.test(saved.art) ? saved.art : 'assets/skin-miso.svg';
+  const name = art.replace(/^.*skin-|\.svg$/g, '');
+  return {id: saved?.id || 'miso', name, art: new URL(art, import.meta.url).href, ...(CATS[name] || CATS.miso)};
+}
+// Recolours the orange drawn cats inside `root` (inline SVG) to the chosen cat's fur.
+export function wearCat(root) {
+  if (!root?.querySelectorAll) return;
+  const cat = chosenCat();
+  if (cat.name === 'miso') return;
+  for (const [attr, from, to] of [['fill', '#f4a94a', cat.fur], ['stroke', '#f4a94a', cat.fur], ['fill', '#d9813c', cat.stripe], ['stroke', '#d9813c', cat.stripe]]) {
+    for (const el of root.querySelectorAll(`[${attr}="${from}"]`)) el.setAttribute(attr, to);
+  }
+}
+
 export async function applySeason(root = document.documentElement) {
   try { paint(JSON.parse(localStorage.getItem(cacheKey)), root); } catch {}
   try {
