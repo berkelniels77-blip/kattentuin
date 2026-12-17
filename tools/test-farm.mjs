@@ -4,6 +4,9 @@ import * as R from '../boerderij/rules.mjs';
 import {takeBonusXp} from '../economy.mjs';
 import {scene, plotSpot, spots} from '../boerderij/world3d.mjs';
 import {render, pick, camera, project} from '../boerderij/scene3d.mjs';
+import {parts as glParts, live as glLive, movingMeshes, seaMesh} from '../boerderij/world-gl.mjs';
+import {STRIDE, boundsOf} from '../boerderij/mesh.mjs';
+import {cameraView, rayAt, toScreen, pick3d, lightFor} from '../boerderij/view-gl.mjs';
 
 const failures = [];
 const check = (ok, message) => { if (!ok) failures.push(message); };
@@ -189,6 +192,79 @@ for (const [name, land] of [['nieuwe hoeve', R.create(T0, 777)], ['volle hoeve',
   if (land.plots.length < R.MAX_PLOTS) {
     const [x, y] = plotSpot(land.plots.length);
     check(tapAt([x + 0.4, y + 0.4, 0.05]) === 'buyplot', name + ': het bord van de te koop staande akker mist.');
+  }
+}
+
+// 10. The WebGL farm: every mesh has sound numbers, and a ray through a thing on the screen finds that thing.
+const badMesh = (data, sea = false) => {
+  if (!data.length || data.length % (STRIDE * 3)) return 'geen hele driehoeken';
+  for (let i = 0; i < data.length; i += STRIDE) {
+    const v = Array.from(data.slice(i, i + STRIDE));
+    if (!v.every(Number.isFinite)) return 'kapot getal';
+    if (Math.abs(Math.hypot(v[3], v[4], v[5]) - 1) > 1e-3) return 'richting (normaal) is niet 1 lang';
+    if (v.slice(6, 9).some(c => c < 0 || c > 1)) return 'kleur buiten 0..1';
+    if (!sea && (v[9] < 0 || ![0, 1, 2, 3].includes(v[10]))) return 'wind of gloed klopt niet';
+  }
+  return null;
+};
+check(!badMesh(seaMesh(), true), 'WebGL: de zee heeft kapotte getallen.');
+for (const [id, data] of Object.entries(movingMeshes())) check(!badMesh(data), 'WebGL: ' + id + ': ' + badMesh(data) + '.');
+for (const [night, dusk, doom] of [[0, 0, false], [0, 1, false], [0.8, 0, false], [0.35, 0, true]]) {
+  const light = lightFor(night, dusk, doom);
+  check(Object.values(light).every(v => v.every(Number.isFinite)) && Math.abs(Math.hypot(...light.sun) - 1) < 1e-9, 'WebGL: licht met kapotte getallen.');
+}
+for (const [name, land] of [['nieuwe hoeve', R.create(T0, 777)], ['volle hoeve', (() => {
+  const full = R.create(T0, 779);
+  for (const id of Object.keys(R.workshops)) full.shops[id] ||= [];
+  for (const kind of Object.keys(R.animals)) full.pens[kind] ||= Array.from({length: R.MAX_ANIMALS}, (_, i) => ({fed: i % 2 === 0, ready: T0 + (i - 2) * MIN}));
+  while (full.plots.length < R.MAX_PLOTS - 1) full.plots.push({crop: null, ready: 0});
+  full.plots.forEach((plot, i) => { const crop = Object.keys(R.crops)[i % 6]; if (i % 4) { plot.crop = crop; plot.ready = T0 + (i % 3 - 1) * 20 * MIN; } });
+  full.shops.voermolen = [{r: 'kippenvoer', done: T0 + MIN}];
+  return full;
+})()]]) {
+  const built = glParts(land, T0).map(part => {
+    const data = part.build(), problem = badMesh(data);
+    check(!problem, 'WebGL ' + name + ': ' + part.id + ': ' + problem + '.');
+    check(part.tag === null || tagShape.test(part.tag), 'WebGL ' + name + ': onbekend tikdoel ' + part.tag + '.');
+    return {...part, data, box: boundsOf(data)};
+  });
+  const triangles = built.reduce((sum, part) => sum + part.data.length / STRIDE / 3, 0);
+  check(triangles > 20000 && triangles < 200000, 'WebGL ' + name + ': ' + Math.round(triangles) + ' driehoeken (verwacht 20.000 tot 200.000).');
+  const world = glLive(land, T0, 12345, 0);
+  check(world.instances.every(inst => inst.model.every(Number.isFinite) && tagShape.test(inst.tag)), 'WebGL ' + name + ': een dier of boot heeft kapotte getallen.');
+  check([...world.sprites, ...world.cards].every(s => s.at.every(Number.isFinite)), 'WebGL ' + name + ': een bordje staat op een kapotte plek.');
+  // Look straight at each thing (from high up, like zoomed out) and shoot a ray through it.
+  const cam = {x: 0, y: 0, zoom: 13, yaw: -0.7, width: 400, height: 800};
+  const tapGL = (point, animals = false) => {
+    Object.assign(cam, {x: point[0], y: point[1]});
+    const view = cameraView(cam), [sx, sy] = toScreen(view, point), ray = rayAt(view, sx, sy);
+    const back = [point[0] - ray.o[0], point[1] - ray.o[1], point[2] - ray.o[2]], along = back[0] * ray.d[0] + back[1] * ray.d[1] + back[2] * ray.d[2];
+    check(Math.hypot(back[0] - ray.d[0] * along, back[1] - ray.d[1] * along, back[2] - ray.d[2] * along) < 1e-3, 'WebGL: scherm en wereld lopen uit elkaar.');
+    return pick3d(ray, built, animals ? world.instances : []).tag;
+  };
+  land.plots.forEach((plot, i) => {
+    const [x, y] = plotSpot(i), found = tapGL([x + 1.1, y + 1.1, 0.3]);
+    check(found === 'plot:' + i, 'WebGL ' + name + ': tik op akker ' + (i + 1) + ' vindt ' + found + '.');
+  });
+  for (const id of Object.keys(R.workshops)) {
+    const [x, y] = spots[id], found = tapGL([x, y, 1]);
+    check(found === 'shop:' + id, 'WebGL ' + name + ': tik op ' + id + ' vindt ' + found + '.');
+  }
+  for (const [tag, point] of [['barn', [spots.barn[0], spots.barn[1] - 2.6, 1]], ['house', [spots.house[0] + 1.2, spots.house[1], 3.85]], ['board', [spots.board[0], spots.board[1] - 0.12, 1.5]]]) {
+    const found = tapGL(point);
+    check(found === tag, 'WebGL ' + name + ': tik op ' + tag + ' vindt ' + found + '.');
+  }
+  for (const kind of Object.keys(R.animals)) {
+    const [x, y] = spots[kind], found = tapGL([x - 0.4, y + 0.4, 0.02]);
+    check(found === 'pen:' + kind, 'WebGL ' + name + ': tik in de ' + kind + '-wei vindt ' + found + '.');
+  }
+  for (const inst of world.instances.filter(n => n.tag.startsWith('animal:'))) {
+    const found = tapGL(inst.pick.at, true);
+    check(found === inst.tag, 'WebGL ' + name + ': tik op ' + inst.tag + ' vindt ' + found + '.');
+  }
+  if (land.plots.length < R.MAX_PLOTS) {
+    const [x, y] = plotSpot(land.plots.length), found = tapGL([x + 0.4, y + 0.4, 0.05]);
+    check(found === 'buyplot', 'WebGL ' + name + ': het bord van de te koop staande akker vindt ' + found + '.');
   }
 }
 

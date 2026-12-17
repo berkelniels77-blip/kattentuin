@@ -16,17 +16,16 @@
   <script type="module" src="./farm.mjs"></script>
 </head>
 <body class="in-world">
-  <canvas id="world" class="world" role="img" aria-label="Je hoeve in 3D. Sleep om rond te kijken, knijp om te zoomen en te draaien, en tik op een akker, dier of gebouw. De tip bovenin zegt wat je nu kunt doen."></canvas>
+  <canvas id="world" class="world" role="img" aria-label="Je hoeve in 3D. Sleep om rond te kijken, knijp om te zoomen en te draaien, en tik op een akker, dier of gebouw. Veeg over rijpe akkers om te oogsten en over dieren om ze te verzorgen. De tip bovenin zegt wat je nu kunt doen."></canvas>
   <header class="top">
     <a class="back" href="../" aria-label="Terug naar Katten Tuin">←</a>
-    <div class="title"><small>Katten Tuin</small><h1>Kattenhoeve</h1></div>
+    <div class="title sr-only"><small>Katten Tuin</small><h1>Kattenhoeve</h1></div>
     <button id="level" class="chip level" type="button"><span>Lv <b id="level-num">1</b></span><span class="xpbar"><i id="xp-fill"></i></span></button>
+    <div class="stats">
+      <span class="chip"><span class="ico" data-icon="coin"></span><b id="coins">0</b><span class="sr-only">hoevemunten</span></span>
+      <span class="chip" title="Battlepass-XP vandaag"><span class="ico" data-icon="pass"></span><b id="pass-today">0/20</b><span class="sr-only">Battlepass-XP vandaag</span></span>
+    </div>
   </header>
-  <div class="stats">
-    <span class="chip"><span class="ico" data-icon="coin"></span><b id="coins">0</b><span class="sr-only">hoevemunten</span></span>
-    <button id="barn-chip" class="chip" type="button" aria-label="Schuur"><span class="ico" data-icon="barn"></span><b id="barn-fill">0/50</b></button>
-    <span class="chip" title="Battlepass-XP vandaag"><span class="ico" data-icon="pass"></span><b id="pass-today">0/20</b><span class="sr-only">Battlepass-XP vandaag</span></span>
-  </div>
 
   <main>
     <p id="no-3d" class="no-3d card" hidden>Deze telefoon kan de hoeve niet tekenen. Probeer de app opnieuw te openen.</p>
@@ -39,11 +38,15 @@
 
   <nav class="dock" aria-label="Kattenhoeve">
     <button id="dock-orders" type="button"><span class="ico" data-icon="orders"></span>Bestellingen<i class="badge" id="badge-orders"></i></button>
-    <button id="dock-barn" type="button"><span class="ico" data-icon="barn"></span>Schuur</button>
+    <button id="dock-barn" type="button"><span class="ico" data-icon="barn"></span><span>Schuur <b id="barn-fill">0/50</b></span></button>
     <button id="world-turn" class="round" type="button" aria-label="Draai de hoeve een kwartslag">⟳</button>
     <button id="world-home" class="round" type="button" aria-label="Terug naar het midden">⌂</button>
     <button id="world-help" class="round help" type="button" aria-label="Uitleg: zo werkt je hoeve">?</button>
   </nav>
+  <div id="tray" class="tray" role="dialog" aria-label="Zaaien" hidden>
+    <p class="tray-hint">Sleep een zaadje over lege akkers</p>
+    <div id="tray-seeds" class="tray-seeds"></div>
+  </div>
   <div class="world-tools">
     <button id="world-harvest" class="primary" type="button" hidden>Alles oogsten</button>
     <button id="world-plant" class="primary" type="button" hidden>Alles zaaien</button>

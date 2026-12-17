@@ -40,7 +40,7 @@ export const spots = {
   pond: [-14.6, 0.2]
 };
 // Pen sizes: half width and half depth of the fenced yard. The gate is in the north fence, by the road.
-const penSize = {kip: [2.7, 2.4], koe: [3.6, 3.2], schaap: [3.0, 2.4]};
+export const penSize = {kip: [2.7, 2.4], koe: [3.6, 3.2], schaap: [3.0, 2.4]};
 export const camHome = {x: -2, y: -2};
 export const bounds = {x0: -17, x1: 17, y0: -14, y1: 13};
 
@@ -69,7 +69,7 @@ function islandOutline() {
   }
   return pts;
 }
-const OUTLINE = islandOutline();
+export const OUTLINE = islandOutline();
 const WAVES = OUTLINE.filter((_, i) => i % 3 === 0).map(([x, y]) => [x * 1.1, y * 1.11, -1.06]);
 
 function ground(night) {
@@ -203,7 +203,7 @@ function fenceRun(points, height = 0.75) {
 // An iron keep on the west shore (where a pine stands in other weeks), with green banners and
 // glowing green windows, and iron fire baskets with green fire (the flames are sprites in view3d.mjs).
 export const KEEP = [-16.4, 6.2];
-const KEEP_SIZE = 0.8;
+export const KEEP_SIZE = 0.8;
 export const BRAZIERS = [[-7.6, 2.6], [3.4, -8.0]];
 const IRON = '#5f6b74', IRON_DARK = '#3b454c', CLOAK = '#2f8a52', GLOW = {glow: true};
 function keepModel() {
@@ -430,7 +430,7 @@ function plant(crop, x, y, grow, sway) {
   }
   return faces;
 }
-const stageOf = (plot, t) => {
+export const stageOf = (plot, t) => {
   if (!plot.crop) return 0;
   const left = plot.ready - t;
   return left <= 0 ? 1 : left > R.crops[plot.crop].minutes * MIN / 2 ? 0.35 : 0.7;

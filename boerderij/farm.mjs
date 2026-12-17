@@ -4,10 +4,13 @@ import {icon, animal as animalSvg, building as buildingSvg} from './art.mjs';
 import {dutchDay} from '../economy.mjs';
 import {logQuest, logBest} from '../questlog.mjs';
 import {createView} from './view3d.mjs';
+import {createGLView} from './view-gl.mjs';
 import {plotSpot, spots, PLOT} from './world3d.mjs';
 import {sfx} from '../spellen/sfx.mjs';
-import {applySeason} from '../season.mjs';
+import {applySeason, chosenCat} from '../season.mjs';
 applySeason();
+// The cat you chose in Katten Tuin lives on the farm too: it gives the tips and walks along.
+const myCat = chosenCat();
 
 const root = new URL('../', import.meta.url);
 const KEY = 'kattentuin.v1.' + root.pathname + '.farm.001';
@@ -148,18 +151,19 @@ function shake(node) {
   node.classList.add('shake');
 }
 
-// Applies a rule result: save, redraw, effects, level up.
-function act(result, source, success) {
+// Applies a rule result: save, redraw, effects, level up. `quiet` leaves the message to the caller (swipes).
+function act(result, source, success, quiet = false) {
   const from = source?.getBoundingClientRect?.();
   if (!result.ok) {
-    toast(result.reason);
-    shake(source);
+    if (!quiet) {
+      toast(result.reason);
+      shake(source);
+    }
     return result;
   }
   save();
   countQuests(result);
-  const message = success ? success(result) : result.reason;
-  toast(message);
+  if (!quiet) toast(success ? success(result) : result.reason);
   const got = result.got || (result.item ? {[result.item]: result.amount} : {});
   // A sound and a burst of stars for everything that works out.
   if (result.customer) sfx.coin();
@@ -168,7 +172,7 @@ function act(result, source, success) {
   else sfx.tap();
   if (result.xp) setTimeout(() => sfx.sparkle(), 170);
   sparks(from);
-  Object.keys(got).slice(0, 3).forEach((item, i) => setTimeout(() => fly(item, from, 'barn-chip'), i * 90));
+  Object.keys(got).slice(0, 3).forEach((item, i) => setTimeout(() => fly(item, from, 'dock-barn'), i * 90));
   if (result.coins && !result.item) fly('coin', from, 'coins');
   if (result.xp) floatText(from, '+' + result.xp + ' XP');
   render();
@@ -207,7 +211,7 @@ function renderTop() {
   $('level').setAttribute('aria-label', 'Level ' + state.level + (high === undefined ? ', hoogste level' : ', nog ' + (high - state.xp) + ' XP tot level ' + (state.level + 1)));
   const stock = R.stock(state), room = R.capacity(state);
   $('barn-fill').textContent = stock + '/' + room;
-  $('barn-chip').classList.toggle('full', stock >= room * 0.9);
+  $('dock-barn').classList.toggle('full', stock >= room * 0.9);
   $('pass-today').textContent = R.passToday(state, today()) + '/' + R.PASS_CAP;
 }
 
@@ -271,12 +275,19 @@ function tapWorld(tag, rect) {
   if (kind === 'plot') {
     const i = Number(a), plot = state.plots[i];
     if (!plot) return;
-    if (!plot.crop) return openSeeds(i);
+    if (!plot.crop) return view?.groundTag ? openTray(i, rect) : openSeeds(i);
     if (plot.ready <= t) return act(R.harvest(state, i, t), source);
+    // A little sign above the field says how long it still needs.
+    if (view?.flash?.(tag, label(plot.crop) + ' · ' + fmt(plot.ready - t))) return sfx.tap();
     return toast(label(plot.crop) + ' groeit nog · ' + fmt(plot.ready - t));
   }
   if (kind === 'buyplot') return act(R.buyPlot(state), source, r => 'Nieuwe akker gekocht voor ' + r.paid + ' hoevemunten.');
-  if (kind === 'animal') return tapAnimal(a, Number(b), source);
+  if (kind === 'animal') {
+    const animal = state.pens[a]?.[Number(b)];
+    if (animal?.fed && animal.ready > t && view?.flash?.(tag, R.animals[a].one + ' · ' + fmt(animal.ready - t))) return sfx.tap();
+    return tapAnimal(a, Number(b), source);
+  }
+  if (kind === 'me') { sfx.meow(); sparks(rect, 'heart', 6); return toast(myCat.name.charAt(0).toUpperCase() + myCat.name.slice(1) + ' spint tevreden.'); }
   if (kind === 'pen') {
     if (!state.pens[a]) return toast(R.animals[a].label + ' komt vrij op level ' + R.animals[a].level + '.');
     return openPen(a);
@@ -289,6 +300,142 @@ function tapWorld(tag, rect) {
   if (kind === 'barn') return openBarn();
   if (kind === 'house') { sfx.meow(); return toast('Hier woont de boerenkat. Miauw!'); }
   if (kind === 'boat') { sfx.meow(1.25); sparks(rect, 'heart', 5); return toast('Ahoi! De zeilkat vaart rondjes om je eiland.'); }
+}
+
+// ---------- Swipes: everything your finger passes over gets done, with one message at the end ----------
+function canSwipe(tag) {
+  const [kind, a, b] = tag.split(':'), t = now();
+  if (kind === 'plot') {
+    const plot = state.plots[Number(a)];
+    return !!plot?.crop && plot.ready <= t;
+  }
+  if (kind === 'animal') {
+    const animal = state.pens[a]?.[Number(b)];
+    return !!animal && (animal.fed ? animal.ready <= t : state.items[R.animals[a].food] > 0);
+  }
+  return false;
+}
+let swiped = null;
+function swipeWorld(tag, rect) {
+  const [kind, a, b] = tag.split(':'), t = now(), source = {getBoundingClientRect: () => rect};
+  swiped ||= {harvested: 0, collected: 0, fed: 0, got: {}, reason: '', sounds: 0};
+  let result;
+  if (kind === 'plot') {
+    result = act(R.harvest(state, Number(a), t), source, null, true);
+    if (result.ok) swiped.harvested++;
+  } else if (kind === 'animal') {
+    const animal = state.pens[a]?.[Number(b)];
+    if (!animal) return;
+    const feeding = !animal.fed;
+    result = act(feeding ? R.feed(state, a, Number(b), t) : R.collect(state, a, Number(b), t), source, null, true);
+    if (result.ok) {
+      if (feeding) { swiped.fed++; sparks(rect, 'heart', 4); } else swiped.collected++;
+      // Not every animal at once: a few voices sound happier than a choir.
+      if (swiped.sounds++ < 3) setTimeout(() => sfx[voices[a]](), 90);
+    }
+  } else return;
+  if (result.ok && result.item) swiped.got[result.item] = (swiped.got[result.item] || 0) + result.amount;
+  if (!result.ok) swiped.reason = result.reason;
+}
+function swipeDone() {
+  const done = swiped;
+  swiped = null;
+  if (!done) return;
+  const parts = [];
+  if (done.harvested) parts.push(done.harvested + (done.harvested === 1 ? ' akker' : ' akkers') + ' geoogst');
+  if (done.collected) parts.push(done.collected + '× opgehaald');
+  if (done.fed) parts.push(done.fed + ' gevoerd');
+  const got = Object.entries(done.got).map(([item, n]) => '+' + n + ' ' + label(item).toLowerCase()).join(', ');
+  const text = parts.join(', ') + (got ? ' · ' + got : '');
+  toast(text ? text + '.' + (done.reason ? ' ' + done.reason : '') : done.reason);
+}
+
+// ---------- The seed tray: drag a seed over empty fields, or tap a seed for the field you chose ----------
+function openTray(index, rect) {
+  const tray = $('tray'), seeds = $('tray-seeds');
+  seeds.replaceChildren();
+  // Every seed you can sow, and the next one that comes, so the tray stays small.
+  const next = Object.values(R.crops).map(info => info.level).filter(level => level > state.level).sort((a, b) => a - b)[0];
+  for (const [id, info] of Object.entries(R.crops)) {
+    const locked = info.level > state.level;
+    if (locked && info.level !== next) continue;
+    const seed = el('button', 'tray-seed' + (locked ? ' locked' : ''));
+    seed.type = 'button';
+    seed.disabled = locked;
+    const have = state.items[id];
+    seed.append(art(icon(locked ? 'lock' : id), 'tray-art'));
+    if (locked) seed.append(el('small', '', 'Lv ' + info.level));
+    else if (have > 0) seed.append(el('small', '', '×' + have));
+    else if (id === 'tarwe' && state.coins < R.seedPrice(id)) seed.append(el('small', '', 'gratis'));
+    else seed.append(priceTag(R.seedPrice(id)));
+    seed.setAttribute('aria-label', label(id) + (locked ? ', komt vrij op level ' + info.level : ', klaar in ' + growText(info.minutes)));
+    if (!locked) dragSeed(seed, id, index);
+    seeds.append(seed);
+  }
+  tray.hidden = false;
+  // Next to the field: above your finger when there is room, otherwise below it.
+  const box = tray.getBoundingClientRect();
+  const x = Math.min(innerWidth - box.width - 8, Math.max(8, rect.left + rect.width / 2 - box.width / 2));
+  const above = rect.top - box.height - 18;
+  const y = above > 110 ? above : Math.min(innerHeight - box.height - 96, rect.top + rect.height + 18);
+  tray.style.left = x + 'px';
+  tray.style.top = Math.max(8, y) + 'px';
+  if (!calm()) tray.animate([{transform: 'scale(.85)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 180, easing: 'cubic-bezier(.2,.8,.3,1.2)'});
+}
+function closeTray() { $('tray').hidden = true; }
+function dragSeed(button, crop, index) {
+  let planted = 0, paid = 0, reason = '';
+  const plantAt = (i, at) => {
+    const result = act(R.plant(state, i, crop, now()), {getBoundingClientRect: () => at}, null, true);
+    if (!result.ok) { reason = result.reason; return; }
+    planted++;
+    paid += result.paid;
+  };
+  const finish = () => {
+    closeTray();
+    if (planted) toast(planted + '× ' + label(crop).toLowerCase() + ' gezaaid' + (paid ? ' (zaad: ' + paid + ' hoevemunten)' : '') + '.' + (reason ? ' ' + reason : ''));
+    else if (reason) toast(reason);
+    planted = paid = 0;
+    reason = '';
+  };
+  // Keyboards press the button; fingers can also drag it.
+  button.addEventListener('click', event => {
+    if (event.detail !== 0) return;
+    plantAt(index, button.getBoundingClientRect());
+    finish();
+  });
+  button.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    try { button.setPointerCapture(event.pointerId); } catch {}
+    const start = [event.clientX, event.clientY];
+    let ghost = null;
+    const move = e => {
+      if (!ghost && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 8) return;
+      if (!ghost) {
+        ghost = art(icon(crop), 'seed-ghost');
+        document.body.append(ghost);
+        $('tray').classList.add('dragging');
+      }
+      // The seed floats just above your finger, so you can see the field under it.
+      ghost.style.transform = `translate(${e.clientX - 26}px, ${e.clientY - 64}px)`;
+      const box = $('world').getBoundingClientRect();
+      const tag = view?.groundTag?.(e.clientX - box.left, e.clientY - box.top);
+      const i = tag?.startsWith('plot:') ? Number(tag.slice(5)) : -1;
+      if (i >= 0 && !state.plots[i].crop) plantAt(i, {left: e.clientX - 20, top: e.clientY - 20, width: 40, height: 40});
+    };
+    const up = e => {
+      button.removeEventListener('pointermove', move);
+      button.removeEventListener('pointerup', up);
+      button.removeEventListener('pointercancel', up);
+      $('tray').classList.remove('dragging');
+      if (ghost) ghost.remove();
+      else if (e.type === 'pointerup') plantAt(index, button.getBoundingClientRect());
+      finish();
+    };
+    button.addEventListener('pointermove', move);
+    button.addEventListener('pointerup', up);
+    button.addEventListener('pointercancel', up);
+  });
 }
 
 function openSeeds(index) {
@@ -542,12 +689,12 @@ function openHelp() {
   openSheet('Zo werkt je hoeve', () => {
     const body = el('div', 'help');
     const rows = [
-      ['field', 'Akkers', 'Tik op een lege akker om te zaaien. Glinstert een akker, dan is hij rijp: tik erop om te oogsten. Tik op een groeiende akker om te zien hoe lang het nog duurt.'],
-      ['animals', 'Dieren', 'Een rood wolkje betekent honger, een geel wolkje dat er iets klaar is. Tik op een dier, of tik op de wei om alle dieren tegelijk te verzorgen en er een dier bij te kopen.'],
+      ['field', 'Akkers', 'Tik op een lege akker: er komt een bakje met zaad. Sleep een zaadje over alle lege akkers, of tik erop. Glinstert een akker, dan is hij rijp: veeg met je vinger over de rijpe akkers om ze allemaal te oogsten.'],
+      ['animals', 'Dieren', 'Een rood wolkje betekent honger, een geel wolkje dat er iets klaar is. Veeg over de dieren om ze te voeren of op te halen, tik op één dier, of tik op de wei om alles tegelijk te doen en er een dier bij te kopen.'],
       ['make', 'Werkplaatsen', 'Tik op een gebouw om er iets te laten maken, bijvoorbeeld voer of brood. Een ring boven het dak laat zien hoe ver het is.'],
       ['orders', 'Bestelbord', 'Klant-katten wachten bij het bord. Een groen vinkje betekent dat je een bestelling kunt leveren. Dat geeft hoevemunten, XP en Battlepass-XP. Leveren telt ook mee voor de Battlepass-opdrachten.'],
       ['barn', 'Schuur', 'Hier staat alles wat je hebt. Verkoop wat over is, of maak de schuur groter als hij vol raakt.'],
-      ['coin', 'Rondkijken', 'Sleep met één vinger om te schuiven. Knijp met twee vingers om in of uit te zoomen en om te draaien. ⌂ brengt je terug naar het midden, ⟳ draait een kwartslag.']
+      ['coin', 'Rondkijken', 'Sleep met één vinger om te schuiven. Knijp met twee vingers om in of uit te zoomen en om te draaien. ⌂ brengt je terug naar het midden, ⟳ draait een kwartslag. Je eigen kat loopt mee naar waar je bezig bent.']
     ];
     for (const [drawing, title, text] of rows) {
       const row = el('div', 'help-row');
@@ -596,21 +743,39 @@ function showLevelUp(info) {
 for (const node of document.querySelectorAll('[data-icon]')) node.innerHTML = icon(node.dataset.icon);
 load();
 save();
-try {
-  view = createView({canvas: $('world'), getState: () => state, now, onTap: tapWorld, calm, insets: () => ({
-    top: ($('coach').hidden ? document.querySelector('.stats') : $('coach')).getBoundingClientRect().bottom,
+const viewOptions = {
+  getState: () => state, now, onTap: tapWorld, calm, canSwipe, onSwipe: swipeWorld, onSwipeEnd: swipeDone,
+  insets: () => ({
+    top: ($('coach').hidden ? document.querySelector('.top') : $('coach')).getBoundingClientRect().bottom,
     bottom: innerHeight - document.querySelector('.dock').getBoundingClientRect().top + 60
-  })});
-} catch {
-  // Without a canvas there is nothing to show; say so instead of a blank screen.
-  view = null;
-  $('no-3d').hidden = false;
+  }),
+  // If WebGL stops working halfway, the flat view takes over.
+  onFail: () => { view = flatView(); render(); view?.start(); }
+};
+// A canvas that has tried WebGL cannot draw flat any more, so the flat view gets a fresh one.
+function flatView() {
+  const old = $('world'), fresh = old.cloneNode(false);
+  old.replaceWith(fresh);
+  try { return createView({canvas: fresh, ...viewOptions}); } catch {
+    // Without a canvas there is nothing to show; say so instead of a blank screen.
+    $('no-3d').hidden = false;
+    return null;
+  }
 }
+try { view = createGLView({canvas: $('world'), ...viewOptions}); } catch (error) { console.warn('Kattenhoeve 3D:', error); view = null; }
+if (!view) view = flatView();
+// The tip comes from your own cat.
+const coachFace = new Image();
+coachFace.alt = '';
+coachFace.src = myCat.art;
+document.querySelector('.coach-cat').replaceChildren(coachFace);
+// The seed tray closes when you touch anything else.
+document.addEventListener('pointerdown', event => { if (!$('tray').hidden && !$('tray').contains(event.target)) closeTray(); }, true);
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeTray(); });
 $('world-harvest').onclick = () => act(R.harvestAll(state, now()), $('world-harvest'), r => r.count + ' akkers geoogst.' + (r.reason ? ' ' + r.reason : ''));
 $('world-plant').onclick = () => openSeeds('all');
 $('world-home').onclick = () => view?.home();
 $('world-turn').onclick = () => view?.turn(Math.PI / 2);
-$('barn-chip').onclick = openBarn;
 $('dock-barn').onclick = openBarn;
 // Tapping the tip's text glides the camera to what it is about.
 $('coach-text').onclick = () => { const step = coachStep(now()); if (step) view?.focus(step.at); };

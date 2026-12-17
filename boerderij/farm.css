@@ -52,10 +52,10 @@ h1, h2, h3, p { margin: 0; }
 .ico svg, .crop svg, .animal-art svg, .bubble svg, .seed-art svg, .shop-art svg, .slot-art svg, .unlock-art svg, .item-art svg, .line-art svg, .pen-art svg { width: 100%; height: 100%; display: block; overflow: visible; }
 :focus-visible { outline: 3px solid #5b4277; outline-offset: 2px; }
 
-/* ---------- Top ---------- */
-.top { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; margin-top: 4px; }
+/* ---------- Top: one compact bar with level, coins and pass ---------- */
+.top { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
 .back {
-  display: grid; place-items: center; width: 44px; height: 44px;
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none;
   border-radius: 50%; background: var(--card); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--lip);
   color: var(--ink); text-decoration: none; font-size: 1.3rem; font-weight: 900;
 }
@@ -74,7 +74,7 @@ h1, h2, h3, p { margin: 0; }
 .level b { font-size: 1.05rem; }
 .xpbar { width: 54px; height: 8px; border-radius: 8px; background: var(--card-2); overflow: hidden; box-shadow: inset 0 0 0 1.5px var(--line); }
 .xpbar i { display: block; height: 100%; width: 0; background: #8cc07a; border-radius: inherit; transition: width .5s ease; }
-.stats { display: flex; gap: 8px; justify-content: center; margin: 12px 0 8px; flex-wrap: wrap; }
+.stats { display: flex; gap: 6px; justify-content: flex-end; margin: 0 0 0 auto; flex-wrap: nowrap; }
 
 /* ---------- Shared ---------- */
 .note { font-size: .74rem; font-weight: 800; color: var(--ink-soft); }
@@ -202,6 +202,8 @@ dialog { color: var(--ink); }
 
 /* ---------- The 3D farm and what floats on it ---------- */
 .world { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; background: #59bde0; }
+/* Signs and bubbles on top of the 3D picture; taps go through to the farm. */
+.world.world-overlay { background: none; pointer-events: none; }
 body.in-world { overflow: hidden; background: #59bde0; }
 .top, .stats, main { position: relative; z-index: 2; }
 .title h1 { color: #fff6e8; }
@@ -219,7 +221,8 @@ main > * { pointer-events: auto; }
 }
 .coach[hidden] { display: none; }
 .coach-text { padding: 0; border: 0; background: none; text-align: left; font: inherit; color: var(--ink); line-height: 1.3; }
-.coach-cat { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #ffe08a; border: 2px solid var(--edge); font-size: .9rem; }
+.coach-cat { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #ffe08a; border: 2px solid var(--edge); font-size: .9rem; overflow: hidden; }
+.coach-cat img { width: 118%; height: 118%; object-fit: contain; margin-top: 4px; }
 .coach-close { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--card-2); font-size: .8rem; font-weight: 900; color: var(--ink-soft); }
 .coach.new { animation: coach-in .35s cubic-bezier(.2, .8, .3, 1.2); }
 @keyframes coach-in { from { transform: translateY(-6px) scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
@@ -236,6 +239,8 @@ main > * { pointer-events: auto; }
 }
 .dock > button:not(.round) .ico { width: 28px; height: 28px; }
 .dock .round { flex: none; }
+.dock b { font-variant-numeric: tabular-nums; }
+.dock > button.full { border-color: var(--bad); color: var(--bad); background: #ffe1df; }
 .dock .round.help { background: #ffe08a; }
 .badge { position: absolute; top: -6px; right: -4px; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 99px; background: #e8495a; color: #fff; font-style: normal; font-size: .7rem; line-height: 17px; border: 2px solid var(--card); }
 .badge:empty { display: none; }
@@ -250,6 +255,29 @@ main > * { pointer-events: auto; }
   box-shadow: 0 3px 0 var(--edge); font-size: 1.25rem; font-weight: 900; line-height: 1;
 }
 body.in-world .toast { bottom: calc(146px + env(safe-area-inset-bottom)); }
+
+/* The seed tray: drag a seed over empty fields. */
+.tray {
+  position: fixed; z-index: 12; display: grid; gap: 6px; padding: 8px 10px 10px; touch-action: none;
+  background: var(--card); border: 2px solid var(--edge); border-radius: 22px; box-shadow: 0 4px 0 var(--edge);
+  transition: opacity .15s;
+}
+.tray[hidden] { display: none; }
+.tray.dragging { opacity: .3; }
+.tray-hint { font-size: .68rem; font-weight: 900; color: var(--ink-soft); text-align: center; }
+.tray-seeds { display: grid; grid-template-columns: repeat(3, 60px); gap: 6px; }
+.tray-seed {
+  display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 64px; padding: 4px 2px;
+  border: 2px solid var(--line); border-radius: 16px; background: var(--card-2); box-shadow: 0 3px 0 var(--lip);
+  font-size: .7rem; font-weight: 900; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.tray-seed small { font-size: .68rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.tray-seed .price { font-size: .68rem; }
+.tray-seed .price .ico { width: 14px; height: 14px; }
+.tray-art { width: 38px; height: 38px; }
+.tray-art svg, .seed-ghost svg { width: 100%; height: 100%; display: block; }
+.tray-seed.locked { opacity: .5; }
+.seed-ghost { position: fixed; left: 0; top: 0; z-index: 40; width: 52px; height: 52px; pointer-events: none; filter: drop-shadow(0 4px 0 rgb(42 28 30 / .3)); }
 
 /* Help sheet and short explanations inside sheets. */
 .sheet-help { margin: 0 0 12px; padding: 9px 12px; border-radius: 14px; background: var(--card-2); font-size: .8rem; font-weight: 750; line-height: 1.35; color: var(--ink-soft); }
@@ -293,6 +321,8 @@ body.in-world .toast { bottom: calc(146px + env(safe-area-inset-bottom)); }
 @media (max-width: 359px) {
   .orders { grid-template-columns: 1fr; }
   .stats .chip { padding-right: 9px; }
+  .xpbar { width: 34px; }
+  .back { width: 38px; height: 38px; }
 }
 @media (min-width: 700px) {
   main, .stats, .top { max-width: 640px; margin-inline: auto; }

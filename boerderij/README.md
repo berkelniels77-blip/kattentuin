@@ -5,10 +5,15 @@ Een eigen boerderijspel met de katten van Katten Tuin. Je zaait en oogst, verzor
 De hoofdgame laadt deze map niet. Je opent het spel via de rij spellen op het hoofdmenu.
 
 ## De hoeve in 3D
-De hele Kattenhoeve is één 3D-eiland. Het tekent zelf op een canvas, zonder bibliotheek of WebGL, zodat het offline en op elke iPhone werkt.
+De hele Kattenhoeve is één 3D-eiland, getekend met WebGL: zacht licht en echte schaduwen, wuivende gewassen, een zee met golfjes en ronde modellen. Er is geen bibliotheek nodig, dus het werkt offline.
+Heeft een toestel geen WebGL, of gaat er iets mis tijdens het tekenen, dan schakelt de hoeve vanzelf over op de eenvoudige tekening van vroeger (`view3d.mjs`). Het spel blijft dan hetzelfde.
 - **Slepen** verschuift het beeld, **knijpen** zoomt en draait. ⌂ gaat terug naar het midden, ⟳ draait een kwartslag.
-- **Tikken** doet het werk:
-  - een lege akker opent de zaden, een rijpe akker (met glinstering) oogst je;
+- **Vegen** gaat snel: begin op een rijpe akker en veeg over de andere rijpe akkers om ze allemaal te oogsten. Begin je op een dier, dan voer je of haal je leeg wat je onderweg raakt.
+- **Zaaien**: tik op een lege akker. Er verschijnt een bakje met zaadjes. Sleep een zaadje over lege akkers, of tik erop om alleen deze akker te zaaien.
+- **Bordjes**: tik op een groeiende akker of een bezig dier en er verschijnt kort een bordje met de resttijd.
+- **Je eigen kat** (die je in Katten Tuin kiest) loopt mee naar waar je werkt. Tik erop en hij spint.
+- **Tikken** doet de rest:
+  - een rijpe akker (met glinstering) oogst je ook met één tik;
   - een dier met een rood wolkje voer je, een dier met een geel wolkje haal je leeg;
   - de wei zelf opent een vel om alle dieren te verzorgen of een dier bij te kopen;
   - een werkplaats opent de wachtrij, het bestelbord opent de bestellingen en de schuur de voorraad.
@@ -20,9 +25,11 @@ De hele Kattenhoeve is één 3D-eiland. Het tekent zelf op een canvas, zonder bi
 ## Bestanden
 - `rules.mjs`: alle spelregels. Er zit geen schermcode in, zodat `tools/test-farm.mjs` alles kan controleren.
 - `farm.mjs`: het scherm: tipbalk, knoppen onderin, vellen, timers en meldingen.
-- `scene3d.mjs`: een kleine 3D-tekenmotor (camera, vormen, licht, wat waar ligt voor een tik).
-- `world3d.mjs`: het eiland zelf: gebouwen, akkers en gewassen, dieren en wat ze nodig hebben.
-- `view3d.mjs`: het canvas, slepen, knijpen, tikken en de wolkjes boven dingen.
+- `mesh.mjs`: bouwt 3D-vormen (blokken, bollen, cilinders, draaivormen), rekent met matrices en vindt wat een tik raakt.
+- `gl3d.mjs`: de WebGL-tekenaar: licht, schaduwkaart, zee, wind, nevel en de plaatjes van katten.
+- `world-gl.mjs`: alle 3D-modellen van het eiland: gebouwen, akkers en gewassen, dieren, bomen, het pad en de zee.
+- `view-gl.mjs`: het WebGL-scherm: camera, slepen, knijpen, vegen, tikken, je eigen kat en de wolkjes en bordjes boven dingen.
+- `scene3d.mjs`, `world3d.mjs`, `view3d.mjs`: de eenvoudige tekening voor toestellen zonder WebGL. `world3d.mjs` bepaalt ook waar alles op het eiland ligt.
 - `art.mjs`: de tekeningen, in dezelfde stickerstijl als het capibarahuis.
 - `index.html`, `farm.css`: de pagina en de opmaak. De lichte en donkere modus volgen de instelling van Katten Tuin.
 
