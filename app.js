@@ -572,7 +572,7 @@ async function chooseSkin(skin) {
   await transact(change);
 }
 function applyTheme(dark) {
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = dark || document.documentElement.dataset.seasonMood === 'doom' ? 'dark' : 'light';
   document.querySelector('meta[name="theme-color"]').content = dark ? '#1d1822' : '#f6efe4';
   byId('theme-toggle').setAttribute('aria-pressed', dark);
   byId('theme-toggle').textContent = dark ? '☀' : '☾';

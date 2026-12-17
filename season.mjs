@@ -17,6 +17,16 @@ export function paint(season, root = document.documentElement) {
   const set = (name, value) => root.style.setProperty(name, value);
   root.dataset.season = season.name || '';
   root.dataset.seasonMood = season.mood || '';
+  // A dark story week (Doemsdag) is dark everywhere: the pages take its dark look.
+  if (season.mood === 'doom') root.dataset.theme = 'dark';
+  // The hero of the week stands in for the mascot on the home screen.
+  const mascot = root.querySelector?.('.mascot');
+  if (mascot) {
+    if (!mascot.dataset.home) mascot.dataset.home = mascot.getAttribute('src');
+    const art = season.skin ? new URL('./assets/' + season.skin, import.meta.url).href : mascot.dataset.home;
+    if (mascot.getAttribute('src') !== art) mascot.src = art;
+    mascot.classList.toggle('season-hero', !!season.skin);
+  }
   set('--season-accent', season.accent);
   set('--season-bg', season.background);
   set('--season-end', season.end);
@@ -35,7 +45,30 @@ export function paint(season, root = document.documentElement) {
 
 export function current(config, now = Date.now()) {
   const theme = themeFor(config, weekStart(dutchDay(now)));
-  return {name: theme.name, mood: theme.mood || '', ...theme.colors};
+  return {name: theme.name, mood: theme.mood || '', skin: theme.skin?.art || '', ...theme.colors};
+}
+
+// Lays the week's color over a finished canvas frame, so the drawn games match the theme.
+export function wash(ctx) {
+  const root = document.documentElement, mood = root.dataset.seasonMood;
+  const bg = getComputedStyle(root).getPropertyValue('--season-bg').trim();
+  if (!root.dataset.season || !valid(bg)) return;
+  const {width, height} = ctx.canvas;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = mood === 'doom' ? '#93b89c' : bg;
+  ctx.globalAlpha = mood === 'doom' ? 1 : .55;
+  ctx.fillRect(0, 0, width, height);
+  if (mood === 'doom') {
+    ctx.globalCompositeOperation = 'source-over';
+    const glow = ctx.createRadialGradient(width / 2, height * .45, Math.min(width, height) * .2, width / 2, height * .5, Math.max(width, height) * .75);
+    glow.addColorStop(0, 'rgba(124,240,106,0)');
+    glow.addColorStop(1, 'rgba(6,12,8,.5)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+  }
+  ctx.restore();
 }
 
 export async function applySeason(root = document.documentElement) {

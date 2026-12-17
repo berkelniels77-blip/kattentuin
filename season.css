@@ -44,3 +44,99 @@
 /* Blokkendoos: the cushion under the blocks in the week's colors. */
 :root[data-season] .tray { background: repeating-linear-gradient(45deg, var(--season-end) 0 10px, color-mix(in srgb, var(--season-end) 55%, #fff) 10px 20px); }
 :root[data-season][data-theme="dark"] .tray { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--season-accent) 40%, #2a2330) 0 10px, color-mix(in srgb, var(--season-accent) 28%, #2a2330) 10px 20px); }
+
+/* ================= Doemsdag and other "doom" weeks: iron plates and neon green =================
+   The whole app takes the look of the Doemsdag pass screen: dark brushed iron, rivets,
+   neon green light. Always dark, also when light mode is chosen (the toggle hides). */
+:root[data-season-mood="doom"] {
+  --paper: #121a16; --card: #1f2b25; --card-2: #2b3a32;
+  --ink: #e6f5df; --ink-soft: #9fb3a5; --line: #38483f; --lip: #0c120f;
+  --edge: #0c120f; --ink-line: #0c120f; --hair: rgb(12 18 15 / .5);
+  --sun: #7cf06a; --sun-lip: #2f8f45; --leaf: #7cf06a; --orange: #7cf06a; --violet: #2b3a32;
+  --white: var(--card); --soft: var(--card-2);
+  --grass: #1c2c22; --grass-2: #24382b; --sky: #1c2a24;
+  --bg-top: #22302a; --bg-bottom: #0d1310;
+  --doom-glow: rgb(124 240 106 / .4);
+  color-scheme: dark; color: var(--ink);
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgb(124 240 106 / .22), transparent 60%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .03) 0 2px, transparent 2px 7px),
+    linear-gradient(180deg, #2a3630, #0d1310) fixed;
+}
+:root[data-season-mood="doom"] body {
+  background:
+    radial-gradient(120% 50% at 50% -5%, rgb(124 240 106 / .2), transparent 60%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .03) 0 2px, transparent 2px 7px),
+    linear-gradient(180deg, var(--bg-top), var(--bg-bottom)) fixed;
+}
+:root[data-season-mood="doom"] #theme-toggle { display: none; }
+
+/* Neon buttons. */
+:root[data-season-mood="doom"] .primary,
+:root[data-season-mood="doom"] .big,
+:root[data-season-mood="doom"] .big.orange,
+:root[data-season-mood="doom"] #play,
+:root[data-season-mood="doom"][data-world] #play,
+:root[data-season-mood="doom"][data-platform="android"] #play {
+  background: linear-gradient(180deg, #c4fb84 0, #7cf06a 45%, #3fbf5f 100%); color: #0f1f12; text-shadow: 0 1px 0 rgb(255 255 255 / .35);
+  border: 2px solid #0c120f; box-shadow: 0 4px 0 #0c120f, 0 0 18px var(--doom-glow);
+}
+:root[data-season-mood="doom"] .big.violet, :root[data-season-mood="doom"] .ghost {
+  background: linear-gradient(160deg, #34413a, #222c27); color: var(--ink); text-shadow: none; box-shadow: 0 4px 0 #0c120f;
+}
+
+/* Iron plates with rivets for cards, the round buttons and dialogs. */
+:root[data-season-mood="doom"] :is(.round, .chip, .score-pill, .back, .bp-banner, .tile .sticker, .hub-art, .card-dialog, dialog, .tray, .top .round) {
+  border-color: #0c120f;
+}
+:root[data-season-mood="doom"] :is(.round, .score-pill, .chip, .back) {
+  background: linear-gradient(160deg, #3a4640, #1c2621); color: #d8f7cc; box-shadow: 0 3px 0 #0c120f;
+}
+:root[data-season-mood="doom"] :is(.round, .back) img { filter: invert(1) sepia(1) saturate(4) hue-rotate(55deg) brightness(1.1); }
+:root[data-season-mood="doom"] .bp-banner {
+  background:
+    radial-gradient(circle 2px at 9px 9px, #8d9a93 98%, transparent) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle 2px at calc(100% - 9px) 9px, #8d9a93 98%, transparent) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle 2px at 9px calc(100% - 9px), #8d9a93 98%, transparent) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle 2px at calc(100% - 9px) calc(100% - 9px), #8d9a93 98%, transparent) 0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .035) 0 2px, transparent 2px 7px),
+    linear-gradient(150deg, #3a4640, #1c2621 70%);
+  box-shadow: 0 4px 0 #0c120f, 0 0 16px rgb(124 240 106 / .18);
+}
+:root[data-season-mood="doom"] .bp-word { color: #7cf06a; }
+:root[data-season-mood="doom"] .bp-theme { color: #e6f5df; text-transform: uppercase; letter-spacing: .05em; }
+:root[data-season-mood="doom"] .bp-bar { background: #0d130f; }
+:root[data-season-mood="doom"] .bp-bar i, :root[data-season-mood="doom"] .bp-banner[data-mood] .bp-bar i { background: linear-gradient(90deg, #b6f56a, #3fbf5f) !important; box-shadow: 0 0 8px var(--doom-glow); }
+:root[data-season-mood="doom"] .hub-art { box-shadow: 0 4px 0 #0c120f, 0 0 0 2px #46574d, 0 0 18px rgb(124 240 106 / .16); filter: saturate(.75) hue-rotate(-8deg) brightness(.92); }
+:root[data-season-mood="doom"] .tile .sticker { background: linear-gradient(160deg, #3a4640, #1c2621) !important; box-shadow: 0 3px 0 #0c120f, inset 0 0 0 2px #46574d; filter: drop-shadow(0 0 6px rgb(124 240 106 / .25)); }
+:root[data-season-mood="doom"] :is(.hub-text, .hub-stat, .home-tiles .tile strong) { text-shadow: 0 1px 0 #0c120f; }
+
+/* The title glows; the hero of the week stands on the home screen. */
+:root[data-season-mood="doom"] .cover h1 {
+  color: #d8f7cc; -webkit-text-stroke-color: #0c120f; letter-spacing: .02em; text-transform: uppercase;
+  text-shadow: 0 4px 0 #0c120f, 0 0 18px rgb(124 240 106 / .55);
+}
+:root[data-season-mood="doom"] .cover h1 span { color: #7cf06a; }
+.mascot.season-hero { width: auto; height: clamp(120px, 19dvh, 170px); filter: drop-shadow(0 0 16px rgb(124 240 106 / .45)) drop-shadow(0 6px 0 #0c120f); animation: season-loom 4.5s ease-in-out infinite; }
+@keyframes season-loom { 50% { translate: 0 -5px; } }
+@media (prefers-reduced-motion: reduce) { .mascot.season-hero { animation: none; } }
+
+/* Puzzle: iron frame and glow around the board. */
+:root[data-season-mood="doom"] .board { box-shadow: 0 0 0 3px #46574d, 0 6px 0 #0c120f, 0 0 22px rgb(124 240 106 / .25); }
+:root[data-season-mood="doom"] .stat, :root[data-season-mood="doom"] .rule-strip li { color: var(--ink); }
+
+/* Blokkendoos: the crate becomes an iron vault. */
+:root[data-season-mood="doom"] .board.board, :root[data-season-mood="doom"][data-theme="dark"] .board {
+  background:
+    radial-gradient(circle 2.4px at 10px 10px, #8d9a93 98%, transparent) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle 2.4px at calc(100% - 10px) 10px, #8d9a93 98%, transparent) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle 2.4px at 10px calc(100% - 10px), #8d9a93 98%, transparent) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle 2.4px at calc(100% - 10px) calc(100% - 10px), #8d9a93 98%, transparent) 0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .035) 0 2px, transparent 2px 7px),
+    linear-gradient(150deg, #3a4640, #1c2621 70%);
+  box-shadow: 0 7px 0 #0c120f, inset 0 0 0 3px #46574d, 0 0 22px rgb(124 240 106 / .2);
+}
+:root[data-season-mood="doom"] .tray { background: repeating-linear-gradient(45deg, #1c2621 0 10px, #24302a 10px 20px); box-shadow: 0 4px 0 #0c120f, inset 0 0 0 2px #46574d; }
+:root[data-season-mood="doom"] .peek { filter: hue-rotate(60deg) saturate(.8); }
+:root[data-season-mood="doom"] :is(h1, h2, .card-dialog h2) { text-shadow: 0 0 12px rgb(124 240 106 / .25); }
+:root[data-season-mood="doom"] #play { background: linear-gradient(180deg, #c4fb84 0, #7cf06a 45%, #3fbf5f 100%) !important; color: #0f1f12 !important; }

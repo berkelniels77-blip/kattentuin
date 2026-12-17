@@ -1,7 +1,7 @@
 // Tuinrenner: the screen. A small perspective painter on a canvas: the path, the garden on both sides,
 // obstacles, fish and the cat seen from behind. Rules live in rules.mjs.
 import * as R from './rules.mjs';
-import {store, buzz, calm, dark, rand, fitCanvas, confetti, season} from '../kit.mjs';
+import {store, buzz, calm, dark, rand, fitCanvas, confetti, season, wash} from '../kit.mjs';
 import {sfx} from '../sfx.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
 
@@ -927,6 +927,7 @@ function draw(time) {
   if (sky.night > 0.02) { ctx.fillStyle = `rgba(20,24,60,${0.16 * sky.night})`; ctx.fillRect(0, 0, w, h); }
   if (sky.gold > 0.02) { ctx.fillStyle = `rgba(255,140,70,${0.08 * sky.gold})`; ctx.fillRect(0, 0, w, h); }
   ctx.restore();
+  wash(ctx);
   drawBanner(ctx);
 }
 // A thing the bubble shield bumped away: it tumbles off to the side and fades.

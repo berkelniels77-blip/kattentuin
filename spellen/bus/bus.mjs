@@ -1,6 +1,6 @@
 // Kattenbus: the screen. Rules live in rules.mjs; this file draws the lot, the stops and the line of cats.
 import * as R from './rules.mjs';
-import {store, buzz, calm, dark, toast, fitCanvas, confetti, season} from '../kit.mjs';
+import {store, buzz, calm, dark, toast, fitCanvas, confetti, season, wash} from '../kit.mjs';
 import {logQuest} from '../../questlog.mjs';
 import {sfx} from '../sfx.mjs';
 
@@ -389,6 +389,7 @@ function draw(time) {
     if (k >= 1) a.done?.();
     return k < 1;
   });
+  wash(ctx);
   drawFx(ctx, time);
   levelTitle(ctx, time);
 }

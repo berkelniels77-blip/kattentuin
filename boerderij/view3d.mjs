@@ -3,6 +3,7 @@
 import {camera, project, pan, render, pick} from './scene3d.mjs';
 import {scene, bounds, camHome} from './world3d.mjs';
 import {icon} from './art.mjs';
+import {wash} from '../season.mjs';
 
 const ink = '#4a302b';
 const images = new Map();
@@ -287,6 +288,7 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
     if (!calm()) clouds(time);
     hits = render(ctx, cam, world, drawSprite);
     if (!calm()) birds(time);
+    wash(ctx);
     if (dusk > 0.02) {
       ctx.fillStyle = `rgba(255,150,80,${dusk * 0.11})`;
       ctx.fillRect(0, 0, cam.width, cam.height);
