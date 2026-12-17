@@ -1,0 +1,46 @@
+/* The look of the week. season.mjs sets --season-* from this week's Battlepass theme and
+   data-season on <html>; this file, loaded last on every page, lets the whole app follow it.
+   Without data-season (themes not loaded yet, very old cache) every page keeps its own colors. */
+
+:root[data-season] {
+  --sun: var(--season-accent);
+  --sun-lip: var(--season-deep);
+  --leaf: var(--season-accent);
+  --orange: var(--season-accent);
+  --paper: color-mix(in srgb, var(--season-bg) 70%, #fffbf4);
+  --card-2: color-mix(in srgb, var(--season-bg) 45%, #fffbf4);
+  --bg-top: var(--season-bg);
+  --bg-bottom: var(--season-end);
+  --grass: color-mix(in srgb, var(--season-end) 55%, #d6e8bd);
+  --grass-2: color-mix(in srgb, var(--season-end) 70%, #c2dca2);
+}
+:root[data-season][data-theme="dark"] {
+  --paper: var(--season-night);
+  --card-2: color-mix(in srgb, var(--season-accent) 14%, #352c3c);
+  --bg-top: color-mix(in srgb, var(--season-accent) 22%, #1d1822);
+  --bg-bottom: color-mix(in srgb, var(--season-accent) 10%, #141017);
+  --grass: color-mix(in srgb, var(--season-accent) 26%, #1f2a1d);
+  --grass-2: color-mix(in srgb, var(--season-accent) 34%, #24321f);
+}
+
+/* Main buttons: the accent of the week, white letters. */
+:root[data-season] .primary,
+:root[data-season] .big.orange,
+:root[data-season] #play {
+  background: linear-gradient(180deg, var(--season-soft) 0, var(--season-accent) 60%, var(--season-deep) 100%);
+  color: #fff; text-shadow: 0 1px 0 rgb(0 0 0 / .28);
+  border-color: var(--ink-line, var(--edge));
+}
+
+/* Main app: no worlds any more, the week's colors fill the page. */
+:root[data-season] { background: linear-gradient(180deg, var(--season-bg), var(--season-end)) fixed; }
+:root[data-season][data-theme="dark"] { background: linear-gradient(180deg, var(--season-night), #141017) fixed; }
+:root[data-season] body::before { background-image: none !important; }
+.world-line, #world-badge { display: none !important; }
+:root[data-season] .bp-badge path:first-child { fill: var(--season-soft); }
+/* Android draws flat colors (see release.css); same idea, in the week's accent. */
+:root[data-season][data-platform="android"] #play,
+:root[data-season][data-platform="android"][data-world] #play { background: var(--season-accent); color: #fff; }
+/* Blokkendoos: the cushion under the blocks in the week's colors. */
+:root[data-season] .tray { background: repeating-linear-gradient(45deg, var(--season-end) 0 10px, color-mix(in srgb, var(--season-end) 55%, #fff) 10px 20px); }
+:root[data-season][data-theme="dark"] .tray { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--season-accent) 40%, #2a2330) 0 10px, color-mix(in srgb, var(--season-accent) 28%, #2a2330) 10px 20px); }

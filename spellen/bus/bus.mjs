@@ -1,6 +1,6 @@
 // Kattenbus: the screen. Rules live in rules.mjs; this file draws the lot, the stops and the line of cats.
 import * as R from './rules.mjs';
-import {store, buzz, calm, dark, toast, fitCanvas, confetti} from '../kit.mjs';
+import {store, buzz, calm, dark, toast, fitCanvas, confetti, season} from '../kit.mjs';
 import {logQuest} from '../../questlog.mjs';
 import {sfx} from '../sfx.mjs';
 
@@ -216,7 +216,7 @@ function awning(ctx, x, y, w, hgt) {
   ctx.save();
   roundRect(ctx, x, y, w, hgt, [12, 12, 0, 0]);
   ctx.clip();
-  for (let i = 0; i < n; i++) { ctx.fillStyle = i % 2 ? '#fffbf4' : '#e8495a'; ctx.fillRect(x + i * stripe, y, stripe + 0.5, hgt); }
+  for (let i = 0; i < n; i++) { ctx.fillStyle = i % 2 ? '#fffbf4' : (season()?.accent || '#e8495a'); ctx.fillRect(x + i * stripe, y, stripe + 0.5, hgt); }
   ctx.fillStyle = 'rgba(255,255,255,.25)';
   ctx.fillRect(x, y, w, hgt * 0.3);
   ctx.restore();
@@ -225,7 +225,7 @@ function awning(ctx, x, y, w, hgt) {
   for (let i = 0; i < n; i++) {
     ctx.beginPath();
     ctx.arc(x + i * stripe + stripe / 2, y + hgt, stripe / 2, 0, Math.PI);
-    ctx.fillStyle = i % 2 ? '#fffbf4' : '#e8495a';
+    ctx.fillStyle = i % 2 ? '#fffbf4' : (season()?.accent || '#e8495a');
     ctx.fill();
     ctx.stroke();
   }

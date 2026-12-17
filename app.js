@@ -5,6 +5,8 @@ import { maxLives, replay, runScore } from './game.js';
 import { initWeekly } from './weekly.mjs';
 import { speedPoints, speedWindow } from './economy.mjs';
 import * as worldUi from './world-ui.mjs';
+import {applySeason} from './season.mjs';
+applySeason();
 import {applyRankingAcknowledgement, buildRankingChanges} from './ranking-sync.mjs';
 
 const byId = id => document.getElementById(id);

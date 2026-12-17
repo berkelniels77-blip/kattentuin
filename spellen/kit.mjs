@@ -1,7 +1,11 @@
 // Small helpers shared by the side games: their own storage, dark mode, toast, haptics and a seeded random.
 // Each game keeps its own key; nothing here touches the coins, levels or Battlepass of Katten Tuin.
 // The games only add to the Battlepass quest tally in ../questlog.mjs.
+import {applySeason} from '../season.mjs';
+
 const root = new URL('../', import.meta.url);
+// Every side game wears this week's Battlepass colors (not in the Node tests).
+if (typeof document !== 'undefined') applySeason();
 const prefix = 'kattentuin.v1.' + root.pathname;
 
 export function store(name) {
@@ -23,6 +27,17 @@ export function store(name) {
 // The same dark-mode setting as Katten Tuin.
 export function applyTheme() {
   try { if (JSON.parse(localStorage.getItem(prefix + '.dark-mode'))) document.documentElement.dataset.theme = 'dark'; } catch {}
+}
+
+// This week's Battlepass colors for drawing on a canvas (null until the theme is known).
+let seasonCache = null;
+if (typeof MutationObserver !== 'undefined') new MutationObserver(() => { seasonCache = null; }).observe(document.documentElement, {attributes: true, attributeFilter: ['style', 'data-season']});
+export function season() {
+  if (seasonCache !== null) return seasonCache || null;
+  const css = getComputedStyle(document.documentElement), get = name => css.getPropertyValue(name).trim();
+  const accent = get('--season-accent');
+  seasonCache = /^#[0-9a-f]{6}$/i.test(accent) ? {accent, bg: get('--season-bg'), end: get('--season-end'), deep: get('--season-deep'), soft: get('--season-soft')} : false;
+  return seasonCache || null;
 }
 
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -6,6 +6,8 @@ import {logQuest, logBest} from '../questlog.mjs';
 import {createView} from './view3d.mjs';
 import {plotSpot, spots, PLOT} from './world3d.mjs';
 import {sfx} from '../spellen/sfx.mjs';
+import {applySeason} from '../season.mjs';
+applySeason();
 
 const root = new URL('../', import.meta.url);
 const KEY = 'kattentuin.v1.' + root.pathname + '.farm.001';

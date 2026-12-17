@@ -1,7 +1,7 @@
 // Tuinrenner: the screen. A small perspective painter on a canvas: the path, the garden on both sides,
 // obstacles, fish and the cat seen from behind. Rules live in rules.mjs.
 import * as R from './rules.mjs';
-import {store, buzz, calm, dark, rand, fitCanvas, confetti} from '../kit.mjs';
+import {store, buzz, calm, dark, rand, fitCanvas, confetti, season} from '../kit.mjs';
 import {sfx} from '../sfx.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
 
@@ -229,9 +229,13 @@ function drawSky(ctx, sky, time) {
   const {w, h, hy} = view;
   const u = Math.min(w, h);
   const grad = ctx.createLinearGradient(0, 0, 0, hy);
-  grad.addColorStop(0, tint(sky, '#74c4e8', '#8d8fd6', '#1b2448'));
-  grad.addColorStop(0.55, tint(sky, '#a9dcee', '#f4a3a0', '#2f3466'));
-  grad.addColorStop(1, tint(sky, '#e8f7f3', '#ffd59a', '#4f4f80'));
+  // The sky carries this week's Battlepass colors, by day and (darker) by night.
+  const s = season(), w8 = s ? 0.38 : 0;
+  const top = mixHex('#74c4e8', s?.accent || '#74c4e8', w8), mid = mixHex('#a9dcee', s?.end || '#a9dcee', w8 + 0.1);
+  const low = mixHex('#e8f7f3', s?.bg || '#e8f7f3', w8 + 0.2), nightTop = mixHex('#1b2448', s?.deep || '#1b2448', w8);
+  grad.addColorStop(0, tint(sky, top, '#8d8fd6', nightTop));
+  grad.addColorStop(0.55, tint(sky, mid, '#f4a3a0', '#2f3466'));
+  grad.addColorStop(1, tint(sky, low, '#ffd59a', '#4f4f80'));
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, hy + 2);
   const still = calm();
