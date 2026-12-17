@@ -3,7 +3,7 @@
 import {camera, project, pan, render, pick} from './scene3d.mjs';
 import {scene, bounds, camHome} from './world3d.mjs';
 import {icon} from './art.mjs';
-import {wash} from '../season.mjs';
+import {isDoom, meteor, aurora} from '../season.mjs';
 
 const ink = '#4a302b';
 const images = new Map();
@@ -263,7 +263,8 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
     size();
     const time = performance.now();
     frames++;
-    cam.night = nightAt() * 0.8;
+    // Doemsdag: always a magic night, so the windows glow and the fireflies come out.
+    cam.night = isDoom() ? Math.max(0.6, nightAt() * 0.8) : nightAt() * 0.8;
     const state = getState(), t = now();
     if (glide) {
       const k = Math.min(1, (time - glide.start) / glide.ms), e = 1 - Math.pow(1 - k, 3);
@@ -280,22 +281,31 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
     // The sea: lighter far away, deeper close by; warm at sunset, dark blue at night.
     const dusk = duskAt(), dark = Math.min(1, cam.night / 0.8);
     const sea = ctx.createLinearGradient(0, 0, 0, cam.height);
-    sea.addColorStop(0, mix(mix('#7fd3ee', '#f2b893', dusk * 0.7), '#2f5580', dark));
-    sea.addColorStop(1, mix(mix('#3fa2d4', '#5a8cc4', dusk * 0.5), '#1b3456', dark));
+    if (isDoom()) {
+      sea.addColorStop(0, '#2a6b58'); sea.addColorStop(.5, '#174438'); sea.addColorStop(1, '#0b231d');
+    } else {
+      sea.addColorStop(0, mix(mix('#7fd3ee', '#f2b893', dusk * 0.7), '#2f5580', dark));
+      sea.addColorStop(1, mix(mix('#3fa2d4', '#5a8cc4', dusk * 0.5), '#1b3456', dark));
+    }
     ctx.fillStyle = sea;
     ctx.fillRect(0, 0, cam.width, cam.height);
     if (!calm()) glints(time, dark);
     if (!calm()) clouds(time);
     hits = render(ctx, cam, world, drawSprite);
     if (!calm()) birds(time);
-    wash(ctx);
-    if (dusk > 0.02) {
+    if (dusk > 0.02 && !isDoom()) {
       ctx.fillStyle = `rgba(255,150,80,${dusk * 0.11})`;
       ctx.fillRect(0, 0, cam.width, cam.height);
     }
     if (cam.night > 0.05) {
-      ctx.fillStyle = `rgba(20,24,60,${cam.night * 0.22})`;
+      ctx.fillStyle = isDoom() ? `rgba(4,22,14,${cam.night * 0.2})` : `rgba(20,24,60,${cam.night * 0.22})`;
       ctx.fillRect(0, 0, cam.width, cam.height);
+    }
+    if (isDoom()) {
+      // Northern lights over the island and a meteor now and then.
+      aurora(ctx, cam.width, 0, cam.height * 0.3, calm() ? 0 : time);
+      const k = (time % 6100) / 6100;
+      if (!calm() && k < 0.35) meteor(ctx, cam.width * (1.05 - k * 1.9), cam.height * (0.04 + k * 0.3), Math.min(cam.width, cam.height) * 0.012, Math.PI * 0.82, Math.min(1, (0.35 - k) * 6));
     }
     if (ring) drawRing(time);
     if (coach) arrow(time);
@@ -316,7 +326,7 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
   }
   // Sunlight (or moonlight) twinkling on the waves.
   function glints(time, dark) {
-    ctx.fillStyle = dark > 0.5 ? 'rgba(220,230,255,.8)' : 'rgba(255,255,255,.9)';
+    ctx.fillStyle = isDoom() ? 'rgba(160,255,140,.75)' : dark > 0.5 ? 'rgba(220,230,255,.8)' : 'rgba(255,255,255,.9)';
     for (const [gx, gy, i] of GLINTS) {
       const k = Math.sin(time / 520 + i * 1.7);
       if (k < 0.55) continue;

@@ -1,7 +1,7 @@
 // Tuinrenner: the screen. A small perspective painter on a canvas: the path, the garden on both sides,
 // obstacles, fish and the cat seen from behind. Rules live in rules.mjs.
 import * as R from './rules.mjs';
-import {store, buzz, calm, dark, rand, fitCanvas, confetti, season, wash} from '../kit.mjs';
+import {store, buzz, calm, dark, rand, fitCanvas, confetti, season, isDoom, meteor, aurora} from '../kit.mjs';
 import {sfx} from '../sfx.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
 
@@ -225,7 +225,61 @@ function balloon(ctx, time, sky) {
   ctx.fill();
   ctx.restore();
 }
+// Doemsdag: a storm night with northern lights, a big green moon, meteors and lightning.
+function doomSky(ctx, sky, time) {
+  const {w, hy} = view, u = Math.min(w, view.h), still = calm();
+  const grad = ctx.createLinearGradient(0, 0, 0, hy);
+  grad.addColorStop(0, '#07100b'); grad.addColorStop(.55, '#163022'); grad.addColorStop(1, '#3d7a4e');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, hy + 2);
+  aurora(ctx, w, hy * .02, hy * .45, still ? 0 : time);
+  for (const [sx, sy, i] of stars) {
+    ctx.globalAlpha = still ? .8 : .4 + .6 * Math.abs(Math.sin(time / 650 + i));
+    ctx.fillStyle = i % 4 ? '#d8f7cc' : '#9df07f';
+    ctx.beginPath(); ctx.arc(sx * w, sy * hy * .8, .8 + (i % 3) * .55, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // The doom moon: big, green, glowing.
+  const mx = w * .76, my = hy * .34, r = u * .09;
+  const halo = ctx.createRadialGradient(mx, my, r * .8, mx, my, r * 3.2);
+  halo.addColorStop(0, 'rgba(124,240,106,.42)'); halo.addColorStop(1, 'rgba(124,240,106,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(mx, my, r * 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2);
+  ctx.fillStyle = '#c9f7a8'; ctx.fill();
+  ctx.lineWidth = 2.6; ctx.strokeStyle = ink; ctx.stroke();
+  ctx.fillStyle = '#9fd88a';
+  for (const [dx, dy, rr] of [[-.3, -.25, .22], [.28, .12, .16], [-.08, .42, .12], [.35, -.38, .09]]) { ctx.beginPath(); ctx.arc(mx + dx * r, my + dy * r, rr * r, 0, Math.PI * 2); ctx.fill(); }
+  // Meteors: two at a time, each on its own clock.
+  if (!still) for (let m = 0; m < 2; m++) {
+    const period = 3400 + m * 1500, k = ((time + m * 1900) % period) / period;
+    if (k > .55) continue;
+    const t = k / .55, seed = Math.floor((time + m * 1900) / period) * 0.618 % 1;
+    const x = w * (.25 + .7 * seed) - t * w * .45, y = hy * (.05 + .1 * m) + t * hy * .5;
+    meteor(ctx, x, y, u * (.014 + m * .004), Math.PI * .82, Math.min(1, (1 - t) * 3));
+  }
+  // Storm clouds.
+  const drift = still ? 0 : time / 1000 * .012;
+  for (const [cx, cy, s] of clouds) cloud(ctx, (((cx + drift * s) % 1.3) - .15) * w, cy * hy, s * u * .05, '#2b3a32', '#1c2621');
+  // Lightning now and then: a bolt and a flash.
+  const flash = (time % 7300) / 7300;
+  if (!still && flash < .03) {
+    const bx = w * (.2 + .6 * ((Math.floor(time / 7300) * .37) % 1));
+    ctx.fillStyle = `rgba(216,247,204,${.22 * (1 - flash / .03)})`;
+    ctx.fillRect(0, 0, w, hy + 2);
+    ctx.strokeStyle = '#e9ffd9'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.shadowColor = '#7cf06a'; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.moveTo(bx, hy * .12);
+    for (let i = 1; i <= 5; i++) ctx.lineTo(bx + (i % 2 ? -1 : 1) * u * .03, hy * (.12 + i * .14));
+    ctx.stroke(); ctx.shadowBlur = 0;
+  }
+  balloon(ctx, time, sky);
+  hills(ctx, hy + 2, hy * .26, 1.6, -view.camX * 6, '#1d3326', null);
+  hills(ctx, hy + 2, hy * .14, 2.7, -view.camX * 12 + w * .3, '#23402d', '#2f5a3d');
+}
+
 function drawSky(ctx, sky, time) {
+  if (isDoom()) return doomSky(ctx, sky, time);
   const {w, h, hy} = view;
   const u = Math.min(w, h);
   const grad = ctx.createLinearGradient(0, 0, 0, hy);
@@ -899,7 +953,8 @@ function speedLines(ctx, time) {
 function draw(time) {
   const {ctx, w, h} = fitCanvas(canvas);
   view = frame(w, h);
-  const sky = R.skyAt(world.dist + world.skyShift), night = sky.night > 0.5;
+  // Doemsdag is always a storm night; other weeks follow the day cycle.
+  const sky = isDoom() ? {night: .85, gold: 0} : R.skyAt(world.dist + world.skyShift), night = sky.night > 0.5;
   ctx.save();
   if (state === 'crash' && !calm()) ctx.translate(Math.sin(time / 25) * 5 * (1 - world.crash / 0.9), 0);
   drawSky(ctx, sky, time);
@@ -924,10 +979,9 @@ function draw(time) {
   if (!catDrawn) drawCat(ctx, time);
   drawFx(ctx);
   speedLines(ctx, time);
-  if (sky.night > 0.02) { ctx.fillStyle = `rgba(20,24,60,${0.16 * sky.night})`; ctx.fillRect(0, 0, w, h); }
+  if (sky.night > 0.02) { ctx.fillStyle = isDoom() ? `rgba(6,26,14,${0.14 * sky.night})` : `rgba(20,24,60,${0.16 * sky.night})`; ctx.fillRect(0, 0, w, h); }
   if (sky.gold > 0.02) { ctx.fillStyle = `rgba(255,140,70,${0.08 * sky.gold})`; ctx.fillRect(0, 0, w, h); }
   ctx.restore();
-  wash(ctx);
   drawBanner(ctx);
 }
 // A thing the bubble shield bumped away: it tumbles off to the side and fades.

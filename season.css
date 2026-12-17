@@ -35,7 +35,6 @@
 /* Main app: no worlds any more, the week's colors fill the page. */
 :root[data-season] { background: linear-gradient(180deg, var(--season-bg), var(--season-end)) fixed; }
 :root[data-season][data-theme="dark"] { background: linear-gradient(180deg, var(--season-night), #141017) fixed; }
-:root[data-season] body::before { background-image: none !important; }
 .world-line, #world-badge { display: none !important; }
 :root[data-season] .bp-badge path:first-child { fill: var(--season-soft); }
 /* Android draws flat colors (see release.css); same idea, in the week's accent. */
@@ -137,6 +136,20 @@
   box-shadow: 0 7px 0 #0c120f, inset 0 0 0 3px #46574d, 0 0 22px rgb(124 240 106 / .2);
 }
 :root[data-season-mood="doom"] .tray { background: repeating-linear-gradient(45deg, #1c2621 0 10px, #24302a 10px 20px); box-shadow: 0 4px 0 #0c120f, inset 0 0 0 2px #46574d; }
-:root[data-season-mood="doom"] .peek { filter: hue-rotate(60deg) saturate(.8); }
 :root[data-season-mood="doom"] :is(h1, h2, .card-dialog h2) { text-shadow: 0 0 12px rgb(124 240 106 / .25); }
 :root[data-season-mood="doom"] #play { background: linear-gradient(180deg, #c4fb84 0, #7cf06a 45%, #3fbf5f 100%) !important; color: #0f1f12 !important; }
+
+/* Side games in a doom week: northern lights and stars drift behind the game, drawn, not filtered. */
+:root[data-season-mood="doom"] body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: 46vh; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1.4px 1.4px at 12% 18%, #d8f7cc 98%, transparent), radial-gradient(1.2px 1.2px at 32% 8%, #9df07f 98%, transparent),
+    radial-gradient(1.6px 1.6px at 58% 22%, #d8f7cc 98%, transparent), radial-gradient(1.2px 1.2px at 78% 12%, #d8f7cc 98%, transparent),
+    radial-gradient(1.4px 1.4px at 90% 30%, #9df07f 98%, transparent), radial-gradient(1.2px 1.2px at 44% 34%, #d8f7cc 98%, transparent),
+    radial-gradient(60% 40% at 30% 30%, rgb(124 240 106 / .22), transparent 70%),
+    radial-gradient(50% 35% at 75% 20%, rgb(90 220 180 / .18), transparent 70%);
+  animation: doom-aurora 9s ease-in-out infinite alternate;
+}
+@keyframes doom-aurora { to { transform: translateX(-4%) scaleY(1.08); opacity: .75; } }
+@media (prefers-reduced-motion: reduce) { :root[data-season-mood="doom"] body::before { animation: none; } }
+:root[data-season-mood="doom"] .peek { filter: drop-shadow(0 0 10px rgb(124 240 106 / .45)); }

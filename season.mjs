@@ -48,25 +48,48 @@ export function current(config, now = Date.now()) {
   return {name: theme.name, mood: theme.mood || '', skin: theme.skin?.art || '', ...theme.colors};
 }
 
-// Lays the week's color over a finished canvas frame, so the drawn games match the theme.
-export function wash(ctx) {
-  const root = document.documentElement, mood = root.dataset.seasonMood;
-  const bg = getComputedStyle(root).getPropertyValue('--season-bg').trim();
-  if (!root.dataset.season || !valid(bg)) return;
-  const {width, height} = ctx.canvas;
+export const isDoom = () => typeof document !== 'undefined' && document.documentElement.dataset.seasonMood === 'doom';
+
+// Drawn pieces of a Doemsdag sky, shared by the games that paint on a canvas.
+// A meteor: a glowing rock with a green-gold tail. k runs 0..1 over its flight.
+export function meteor(ctx, x, y, size, angle, alpha = 1) {
   ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalCompositeOperation = 'multiply';
-  ctx.fillStyle = mood === 'doom' ? '#93b89c' : bg;
-  ctx.globalAlpha = mood === 'doom' ? 1 : .55;
-  ctx.fillRect(0, 0, width, height);
-  if (mood === 'doom') {
-    ctx.globalCompositeOperation = 'source-over';
-    const glow = ctx.createRadialGradient(width / 2, height * .45, Math.min(width, height) * .2, width / 2, height * .5, Math.max(width, height) * .75);
-    glow.addColorStop(0, 'rgba(124,240,106,0)');
-    glow.addColorStop(1, 'rgba(6,12,8,.5)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, height);
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.globalAlpha *= alpha;
+  const tail = ctx.createLinearGradient(0, 0, -size * 9, 0);
+  tail.addColorStop(0, 'rgba(255,226,140,.95)');
+  tail.addColorStop(.35, 'rgba(124,240,106,.55)');
+  tail.addColorStop(1, 'rgba(124,240,106,0)');
+  ctx.fillStyle = tail;
+  ctx.beginPath();
+  ctx.moveTo(0, -size * .8); ctx.lineTo(-size * 9, 0); ctx.lineTo(0, size * .8); ctx.closePath();
+  ctx.fill();
+  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 2.6);
+  glow.addColorStop(0, 'rgba(196,251,132,.6)'); glow.addColorStop(1, 'rgba(196,251,132,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(0, 0, size * 2.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f6c34f'; ctx.strokeStyle = '#2a1d17'; ctx.lineWidth = Math.max(1.5, size * .28);
+  ctx.beginPath(); ctx.arc(0, 0, size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#d98a3a';
+  ctx.beginPath(); ctx.arc(size * .25, -size * .2, size * .32, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// Northern lights in the week's green: soft ribbons that wave slowly across the top of the screen.
+export function aurora(ctx, w, top, height, time) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  for (let k = 0; k < 3; k++) {
+    ctx.strokeStyle = `rgba(${k === 1 ? '90,220,180' : '124,240,106'},${.16 - k * .035})`;
+    ctx.lineWidth = height * (.34 - k * .07);
+    ctx.beginPath();
+    for (let x = -20; x <= w + 20; x += 14) {
+      const y = top + height * (.35 + k * .22) + Math.sin(x / w * Math.PI * 2.2 + time / (2600 + k * 700) + k * 1.7) * height * .22;
+      x === -20 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
   }
   ctx.restore();
 }

@@ -1,6 +1,6 @@
 // Kattenbus: the screen. Rules live in rules.mjs; this file draws the lot, the stops and the line of cats.
 import * as R from './rules.mjs';
-import {store, buzz, calm, dark, toast, fitCanvas, confetti, season, wash} from '../kit.mjs';
+import {store, buzz, calm, dark, toast, fitCanvas, confetti, season, isDoom, meteor, aurora} from '../kit.mjs';
 import {logQuest} from '../../questlog.mjs';
 import {sfx} from '../sfx.mjs';
 
@@ -216,7 +216,7 @@ function awning(ctx, x, y, w, hgt) {
   ctx.save();
   roundRect(ctx, x, y, w, hgt, [12, 12, 0, 0]);
   ctx.clip();
-  for (let i = 0; i < n; i++) { ctx.fillStyle = i % 2 ? '#fffbf4' : (season()?.accent || '#e8495a'); ctx.fillRect(x + i * stripe, y, stripe + 0.5, hgt); }
+  for (let i = 0; i < n; i++) { ctx.fillStyle = i % 2 ? (isDoom() ? '#1c2621' : '#fffbf4') : (isDoom() ? '#7cf06a' : season()?.accent || '#e8495a'); ctx.fillRect(x + i * stripe, y, stripe + 0.5, hgt); }
   ctx.fillStyle = 'rgba(255,255,255,.25)';
   ctx.fillRect(x, y, w, hgt * 0.3);
   ctx.restore();
@@ -225,7 +225,7 @@ function awning(ctx, x, y, w, hgt) {
   for (let i = 0; i < n; i++) {
     ctx.beginPath();
     ctx.arc(x + i * stripe + stripe / 2, y + hgt, stripe / 2, 0, Math.PI);
-    ctx.fillStyle = i % 2 ? '#fffbf4' : (season()?.accent || '#e8495a');
+    ctx.fillStyle = i % 2 ? (isDoom() ? '#1c2621' : '#fffbf4') : (isDoom() ? '#7cf06a' : season()?.accent || '#e8495a');
     ctx.fill();
     ctx.stroke();
   }
@@ -239,14 +239,20 @@ const grit = Array.from({length: 70}, (_, i) => [((i * 61) % 97) / 97, ((i * 37)
 function draw(time) {
   const {ctx, w, h} = fitCanvas(canvas);
   layout = measure(w, h);
-  const night = dark();
+  const night = dark(), D = isDoom();
   ctx.clearRect(0, 0, w, h);
+  // Doemsdag: northern lights and a meteor high over the lot.
+  if (D) {
+    aurora(ctx, w, 0, Math.min(140, h * .2), calm() ? 0 : time);
+    const k = (time % 5200) / 5200;
+    if (!calm() && k < .4) meteor(ctx, w * (.95 - k * 1.6), h * (.02 + k * .25), 5, Math.PI * .82, Math.min(1, (.4 - k) * 6));
+  }
   queueShift = Math.max(0, queueShift - 0.18);
 
   // The waiting area: a pavement with ropes that make the line snake toward the stops.
   const first = queueSpot(0), top = queueSpot(first.perRow * 2).y - first.r * 1.7, bottom = first.y + first.r * 1.35;
   roundRect(ctx, layout.pad, top, w - layout.pad * 2, bottom - top, 18);
-  ctx.fillStyle = night ? '#3a3226' : '#f1dcb4';
+  ctx.fillStyle = D ? '#22302a' : night ? '#3a3226' : '#f1dcb4';
   ctx.fill();
   ctx.lineWidth = 2;
   ctx.strokeStyle = ink;
@@ -307,7 +313,7 @@ function draw(time) {
 
   // The stops: a tiled pavement under a striped awning, with five numbered bays.
   roundRect(ctx, layout.pad, layout.stopsTop, w - layout.pad * 2, layout.stopH, [0, 0, 16, 16]);
-  ctx.fillStyle = night ? '#352c3c' : '#f6ecdf';
+  ctx.fillStyle = D ? '#26332c' : night ? '#352c3c' : '#f6ecdf';
   ctx.fill();
   ctx.save();
   ctx.clip();
@@ -354,19 +360,36 @@ function draw(time) {
   // The lot: a kerb, asphalt with grit and painted parking lines.
   const {lot, s} = layout;
   roundRect(ctx, lot.x - 8, lot.y - 8, lot.w + 16, lot.h + 16, 20);
-  ctx.fillStyle = night ? '#4a4152' : '#efe2cf';
-  ctx.fill();
+  if (D) {
+    // An iron frame with hazard stripes and rivets, glowing green.
+    ctx.save();
+    ctx.shadowColor = 'rgba(124,240,106,.45)'; ctx.shadowBlur = 18;
+    ctx.fillStyle = '#3a4640'; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = '#f6c34f';
+    ctx.fillRect(lot.x - 8, lot.y - 8, lot.w + 16, lot.h + 16);
+    ctx.fillStyle = '#1a1f1c';
+    for (let x = lot.x - lot.h - 16; x < lot.x + lot.w + 16; x += 16) {
+      ctx.beginPath(); ctx.moveTo(x, lot.y + lot.h + 8); ctx.lineTo(x + 8, lot.y + lot.h + 8); ctx.lineTo(x + 8 + lot.h + 16, lot.y - 8); ctx.lineTo(x + lot.h + 16, lot.y - 8); ctx.fill();
+    }
+    ctx.restore();
+  } else {
+    ctx.fillStyle = night ? '#4a4152' : '#efe2cf';
+    ctx.fill();
+  }
   ctx.lineWidth = 2;
   ctx.strokeStyle = ink;
   ctx.stroke();
   roundRect(ctx, lot.x - 2, lot.y - 2, lot.w + 4, lot.h + 4, 14);
-  ctx.fillStyle = night ? '#2a2530' : '#6f6876';
+  ctx.fillStyle = D ? '#141c18' : night ? '#2a2530' : '#6f6876';
   ctx.fill();
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,.07)';
   for (const [gx, gy, gr] of grit) { ctx.beginPath(); ctx.arc(lot.x + gx * lot.w, lot.y + gy * lot.h, gr, 0, Math.PI * 2); ctx.fill(); }
-  ctx.strokeStyle = night ? 'rgba(255,251,244,.16)' : 'rgba(255,251,244,.4)';
+  ctx.strokeStyle = D ? 'rgba(124,240,106,.38)' : night ? 'rgba(255,251,244,.16)' : 'rgba(255,251,244,.4)';
   ctx.lineWidth = 2;
   ctx.setLineDash([s * 0.34, s * 0.16]);
   ctx.lineDashOffset = -s * 0.08;
@@ -389,7 +412,11 @@ function draw(time) {
     if (k >= 1) a.done?.();
     return k < 1;
   });
-  wash(ctx);
+  if (D) {
+    // Rivets in the four corners of the frame.
+    ctx.fillStyle = '#8d9a93';
+    for (const [rx, ry] of [[lot.x - 2, lot.y - 2], [lot.x + lot.w + 2, lot.y - 2], [lot.x - 2, lot.y + lot.h + 2], [lot.x + lot.w + 2, lot.y + lot.h + 2]]) { ctx.beginPath(); ctx.arc(rx, ry, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 1.2; ctx.stroke(); }
+  }
   drawFx(ctx, time);
   levelTitle(ctx, time);
 }
