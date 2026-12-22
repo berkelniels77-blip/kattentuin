@@ -157,7 +157,14 @@ export function lookAt(x, y, time = 1700) {
   clearTimeout(rest);
   rest = setTimeout(() => { spot = null; for (const host of cats) look(host); }, time);
 }
-if (typeof document !== 'undefined') for (const name of ['pointerdown', 'pointermove']) addEventListener(name, event => { if (event.isPrimary) lookAt(event.clientX, event.clientY); }, {passive: true, capture: true});
+if (typeof document !== 'undefined') {
+  for (const name of ['pointerdown', 'pointermove']) addEventListener(name, event => { if (event.isPrimary) lookAt(event.clientX, event.clientY); }, {passive: true, capture: true});
+  // Every cat likes to be stroked. The ones on the home screen, behind the board and on a window's edge do that in their own way.
+  addEventListener('pointerdown', event => {
+    const cat = event.target.closest?.('.cat-live');
+    if (cat && !calm() && !cat.closest('button, .board-cat, .peeker')) { hop(cat, 7); mood(cat, 'glad', 1200); }
+  }, {passive: true});
+}
 
 // ---------- By itself ----------
 let timer = 0;

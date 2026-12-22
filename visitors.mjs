@@ -95,7 +95,7 @@ export function createVisitors({game, board, fx, wake, box, feedback, mumble, bo
       } else await wait(between(1900, 3200));
       if (Math.random() < .5 && myCat() && mine() && !left) hop(myCat(), 14);
       await wait(700);
-      if (mine()) leave();
+      leave();
     },
     // Runs along the bottom, stops, sniffs and is off.
     async scurry(mine) {
@@ -118,12 +118,14 @@ export function createVisitors({game, board, fx, wake, box, feedback, mumble, bo
       let off = false;
       const node = enter(...cast.crawl[time()], () => { if (off) return; off = true; feedback('flap'); const at = box(node); go(node, [[at.x, at.bottom], [at.x + 40 * way, at.bottom - 60], [at.x + 170 * way, -40]], 700, {easing: 'ease-in'}).then(() => gone(node)); });
       node.classList.add('runs');
+      // Chased away it flies off by itself; when something else has started it just goes.
+      const stop = () => { if (!off && !mine()) gone(node); return off || !mine(); };
       await go(node, [[x(-.12), y], [x(.4), y]], 3600, {easing: 'linear'});
-      if (off || !mine()) return;
+      if (stop()) return;
       if (myCat() && myCat().offsetParent) { shake(myCat()); mumble('Kriebel!', 1200); await wait(500); }
-      if (off || !mine()) return;
+      if (stop()) return;
       await go(node, [[x(.4), y], [x(.97), y]], 3400, {easing: 'linear'});
-      if (off || !mine()) return;
+      if (stop()) return;
       await go(node, [[x(.97), y], [x(1.1), y + 34, 70 ], [x(1.16), innerHeight + 40, 90]], 1300, {easing: 'ease-in'});
       gone(node);
     },
@@ -275,6 +277,6 @@ export function createVisitors({game, board, fx, wake, box, feedback, mumble, bo
       plan(between(7000, 11000));
     },
     // For trying things out: one visitor, right now.
-    call(name) { const ticket = ++run; previous = name; return events[name](() => ticket === run).then(() => plan()); }
+    call(name) { clearTimeout(timer); const ticket = ++run; previous = name; return events[name](() => ticket === run).then(() => plan()); }
   };
 }

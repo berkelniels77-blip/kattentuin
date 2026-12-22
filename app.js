@@ -738,8 +738,8 @@ for (const garden of document.querySelectorAll('[data-garden]')) followScene(gar
 const news = byId('news-dialog');
 byId('news-open').onclick = () => { byId('help-dialog').close(); news.showModal(); };
 news.addEventListener('close', () => {
-  write('seen-news-010', true);
-  if (news.returnValue === 'house') byId('capy-open').click();
+  write('seen-news-011', true);
+  if (news.returnValue === 'play' && !byId('home').hidden) byId('play').click();
   news.returnValue = '';
 });
 
@@ -990,7 +990,13 @@ async function setupUpdates() {
   checkOffline();
   // Ask the phone not to clean up the game and the progress. Firefox would show a question, so there only in the installed app.
   if (matchMedia('(display-mode: standalone)').matches || !navigator.userAgent.includes('Firefox')) navigator.storage?.persist?.().catch(() => {});
-  byId('update-apply').onclick = () => registration?.waiting?.postMessage('activate');
+  // It takes a second or two before the new version has taken over and the page starts again.
+  byId('update-apply').onclick = event => {
+    if (!registration?.waiting) return;
+    event.currentTarget.disabled = true;
+    event.currentTarget.textContent = 'Bijwerken…';
+    registration.waiting.postMessage('activate');
+  };
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       showUpdate();
@@ -1045,7 +1051,7 @@ try {
   }
   byId('play').disabled = false;
   showHome(false);
-  if (!read('seen-news-010', false)) news.showModal();
+  if (!read('seen-news-011', false)) news.showModal();
   capy.nudge();
   if (!travel.visit()) visitWheel();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));

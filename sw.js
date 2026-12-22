@@ -50,7 +50,9 @@ self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => Promise.all([...assets].map(url => store(cache, url, 4)))));
 });
 self.addEventListener('message', event => {
-  if (event.data === 'activate') event.waitUntil(self.skipWaiting());
+  // The tap on Update makes Chrome ask for the page's icon once more. If that wakes the old version just when it has to
+  // stop, the new one waits half a minute. So the icon goes first.
+  if (event.data === 'activate') event.waitUntil(new Promise(done => setTimeout(done, 800)).then(() => self.skipWaiting()));
   // The game asks whether everything is on the device. Files the phone cleaned up are fetched again.
   if (event.data === 'offline') event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
