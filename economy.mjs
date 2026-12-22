@@ -101,6 +101,8 @@ export function event(state,config,day,kind,xp=0) {
   visit(state,day);
   const week = activeWeek(state,config,day);
   week.events[kind] = (week.events[kind] || 0) + 1;
+  const today = (week.days ||= {})[isoDay(day)] ||= {};
+  today[kind] = (today[kind] || 0) + 1;
   week.xp += xp;
   return week;
 }
@@ -157,10 +159,12 @@ export function claimTier(state,weekId,tierId) {
   grant(state,week,tier.reward);
   return tier;
 }
+// A daily challenge (with a day) counts only what happened on that day; other quests count the whole week.
+export const questEvents = (week,quest) => quest.day ? week?.days?.[quest.day] : week?.events;
 // `extra` holds the week's game quests (battle-quests.mjs); they are not stored in the theme.
 export function claimQuest(week,id,extra=[]) {
   const quest = [...(week?.theme.quests || []),...extra].find(item=>item.id===id);
-  if (!quest || Object.hasOwn(week.questClaims,id) || (week.events[quest.event] || 0)<quest.target) return null;
+  if (!quest || Object.hasOwn(week.questClaims,id) || (questEvents(week,quest)?.[quest.event] || 0)<quest.target) return null;
   week.questClaims[id] = true;
   week.xp += quest.xp;
   return quest;

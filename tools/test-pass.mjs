@@ -1,8 +1,8 @@
 // Battlepass checks: theme file, upgrade of a week that was already started, skins along the track,
 // and the quests for every game.
 // Runs in Node (CI) and in a browser page served from the repository root.
-import {giveGift,activeWeek,claimQuest,createState,themeFor,validateThemes} from '../economy.mjs';
-import {allQuests,applyQuestLog,gameQuests,questStart,questState} from '../battle-quests.mjs';
+import {event,giveGift,activeWeek,claimQuest,createState,themeFor,validateThemes} from '../economy.mjs';
+import {allQuests,applyQuestLog,dailyQuests,settleDays,gameQuests,questStart,questState} from '../battle-quests.mjs';
 import {claimMilestone,requiredXp,stageClaimStatus,stageCount,stagePrize} from '../pass-track.mjs';
 import {itemForStage} from '../pass-items.mjs';
 
@@ -82,6 +82,27 @@ if (kerst) {
   // The present: once, and an earned skin stays as it was.
   check(giveGift(state) && state.passSkins.doemsnor?.art === 'skin-doemsnor.svg', 'Keizer Doemsnor werd niet cadeau gegeven.');
   check(!giveGift(state), 'Het cadeau werd twee keer gegeven.');
+}
+
+// 4c. Daily challenges: five a day, counted per day, and enough XP for level 40.
+{
+  const day = '2026-12-22', next = '2026-12-23', id = '2026-12-21', list = dailyQuests(day);
+  check(!dailyQuests('2026-12-20').length && list.length === 5, 'Verwacht 5 challenges per dag vanaf de kerstweek.');
+  check(JSON.stringify(list.map(q => q.event + q.target)) !== JSON.stringify(dailyQuests(next).map(q => q.event + q.target)), 'Twee dagen op rij zijn gelijk.');
+  for (let i = 0; i < 24; i++) check(dailyQuests(new Date(Date.parse(day) + i * 86400000).toISOString().slice(0, 10))
+    .every(q => q.label.length <= 70 && !/punten$|run$/.test(q.event)), 'Een challenge is ongeldig.');
+  const state = createState(), week = activeWeek(state, config, dayOf(id)), counts = {};
+  for (const quest of list) if (quest.event !== 'puzzle') counts[quest.event] = quest.target;
+  applyQuestLog(week, id, {week: id, counts, days: {[day]: counts, '2027-02-01': counts}});
+  check(!week.days['2027-02-01'], 'Een dag buiten de week telde mee.');
+  check(list.filter(q => questState(week, q) === 'ready').length === 4, 'De spellen tellen niet mee voor vandaag.');
+  check(dailyQuests(next).every(q => questState(week, q) === 'open'), 'Voortgang van gisteren telde mee voor vandaag.');
+  for (let i = 0; i < 8; i++) event(state, config, dayOf(day), 'puzzle');
+  check(claimQuest(week, list[0].id, list) && week.xp === 40 && !claimQuest(week, list[0].id, list), 'De puzzelchallenge werkt niet precies één keer.');
+  check(settleDays(week, day) === 0 && settleDays(week, next) === 160 && settleDays(week, next) === 0, 'Niet-geclaimde challenges zijn niet één keer uitbetaald.');
+  const weekly = allQuests(week, id).reduce((sum, q) => sum + q.xp, 0), daily = list.reduce((sum, q) => sum + q.xp, 0);
+  check(weekly + 5 * daily >= requiredXp(stageCount), 'Vijf volle dagen plus de weekopdrachten is te weinig voor level 40.');
+  console.log('XP: week ' + weekly + ' + 5 dagen ' + 5 * daily + ' / nodig ' + requiredXp(stageCount));
 }
 
 // 5. Older passes are unchanged.

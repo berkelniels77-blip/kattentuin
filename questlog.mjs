@@ -21,6 +21,9 @@ function update(change) {
     const old = readLog();
     const log = old?.week === week ? old : {week, counts: {}};
     change(log.counts);
+    // The same tally per Dutch day, for the daily challenges.
+    const day = isoDay(dutchDay(Date.now()));
+    change((log.days ||= {})[day] ||= {});
     localStorage.setItem(key, JSON.stringify(log));
   } catch {}
 }

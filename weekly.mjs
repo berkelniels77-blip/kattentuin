@@ -1,9 +1,9 @@
-import {giveGift,activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,isoDay,itemLabels,nextMidnight,
+import {giveGift,questEvents,activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,isoDay,itemLabels,nextMidnight,
   recordWeekPuzzle,takeBonusXp,validateThemes,visit,weekStart} from './economy.mjs';
 import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
 import {speedProfile} from './world-ui.mjs';
 import {doomClock} from './pass-doom.mjs';
-import {allQuests,applyQuestLog,gameQuests,questGroups,questState} from './battle-quests.mjs';
+import {allQuests,applyQuestLog,dailyQuests,gameQuests,settleDays,questGroups,questState} from './battle-quests.mjs';
 import {readLog} from './questlog.mjs';
 
 const key='weekly.004';
@@ -25,6 +25,9 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
   const data=()=>stored() || createState();
   let config, pickedWeek, pickedStage, displayedWeek, displayedLevel, lastPaint, lastPassData, toastTimer;
 
+  const today=()=>isoDay(dutchDay(Date.now()));
+  // Quests outside the theme that can be claimed now: this week's game quests and today's challenges.
+  const extraQuests=weekId=>[...gameQuests(weekId),...(isoDay(weekStart(dutchDay(Date.now())))===weekId?dailyQuests(today()):[])];
   function enter(current) {
     const day=dutchDay(Date.now());
     if (current.daily.lastActive===undefined) {
@@ -42,6 +45,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     takeBonusXp(current,active,'farm',farm?.id,farm?.pass?.total,day);
     // Battlepass quests from the side games. Only reads their tally; never writes it.
     applyQuestLog(active,isoDay(current.latestWeek),readLog());
+    settleDays(active,isoDay(day));
     const spinDay=read('wheel',{}).spinDay;
     const spinWeek=Number.isInteger(spinDay) && spinDay<=day ? current.weeks[isoDay(weekStart(spinDay))] : null;
     if (spinWeek) {
@@ -102,7 +106,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     const weeks=Object.keys(current.weeks).sort().reverse();
     if (!current.weeks[pickedWeek]) pickedWeek=latest;
     const week=current.weeks[pickedWeek], level=currentPassLevel(week), theme=week.theme;
-    const snapshot=JSON.stringify([weeks,pickedWeek,week]);
+    const snapshot=JSON.stringify([weeks,pickedWeek,week,today()]);
     if (lastPassData===snapshot) return;
     lastPassData=snapshot;
     const skin=week.track?.skin || trackSkin(week);
@@ -209,7 +213,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     return icon;
   }
   function renderQuests(week,weekId,active) {
-    const quests=allQuests(week,weekId), status=new Map(quests.map(quest=>[quest,questState(week,quest)]));
+    const quests=allQuests(week,weekId,active?today():undefined), status=new Map(quests.map(quest=>[quest,questState(week,quest)]));
     const ready=quests.filter(quest=>status.get(quest)==='ready');
     const done=quests.filter(quest=>status.get(quest)==='claimed').length;
     const left=quests.filter(quest=>status.get(quest)!=='claimed').reduce((sum,quest)=>sum+quest.xp,0);
@@ -219,7 +223,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     all.textContent='Claim alles · +'+amount(ready.reduce((sum,quest)=>sum+quest.xp,0))+' XP';
     all.onclick=async()=>{
       all.disabled=true;
-      try { await change(state=>ready.map(quest=>claimQuest(state.weeks[weekId],quest.id,gameQuests(weekId)))); }
+      try { await change(state=>ready.map(quest=>claimQuest(state.weeks[weekId],quest.id,extraQuests(weekId)))); }
       finally { all.disabled=false; }
     };
     $('quests').replaceChildren(...questGroups.map(group=>{
@@ -230,6 +234,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
       const head=text('div','','quest-head');
       const finished=items.filter(quest=>status.get(quest)==='claimed').length;
       head.append(groupIcon(group.id),text('strong',group.name),text('span',finished+'/'+items.length,'quest-count'));
+      if (group.id==='dag') head.append(text('span','Morgen 5 nieuwe','quest-new'));
       if (group.href && active) {
         const play=text('a','Speel','quest-play');
         play.href=group.href;
@@ -238,7 +243,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
       box.append(head,...items.map(quest=>{
         const state=status.get(quest);
         const row=text('div','','weekly-goal quest-row '+state);
-        const complete=Math.min(quest.target,week.events[quest.event] || 0);
+        const complete=Math.min(quest.target,questEvents(week,quest)?.[quest.event] || 0);
         const bar=text('span','','quest-bar');
         const fill=text('i');
         fill.style.width=Math.round(complete/quest.target*100)+'%';
@@ -252,7 +257,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
         if (state==='claimed') claim.setAttribute('aria-label','Geclaimd');
         claim.onclick=async()=>{
           claim.disabled=true;
-          try { await change(current=>claimQuest(current.weeks[weekId],quest.id,gameQuests(weekId))); }
+          try { await change(current=>claimQuest(current.weeks[weekId],quest.id,extraQuests(weekId))); }
           finally { if (claim.isConnected) claim.disabled=state!=='ready'; }
         };
         row.append(info,claim);
@@ -294,7 +299,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
       delete picture.dataset.art;
       $('bp-prize-label').textContent='Level '+Math.min(stageCount,level+1);
     }
-    const quests=allQuests(week,weekId), states=quests.map(quest=>questState(week,quest));
+    const quests=allQuests(week,weekId,today()), states=quests.map(quest=>questState(week,quest));
     const tiers=Array.from({length:stageCount},(_,i)=>i+1).filter(stage=>stageClaimStatus(current,week,stage)==='ready').length;
     const ready=tiers+states.filter(state=>state==='ready').length;
     $('bp-quests').textContent=states.filter(state=>state==='claimed').length+'/'+quests.length;
