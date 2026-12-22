@@ -327,6 +327,16 @@
 .skin-art img { width: 82%; height: 82%; }
 .skin[aria-pressed="true"] .skin-art { box-shadow: 0 0 0 3px var(--accent); }
 .skin.unowned .skin-art { background: var(--tint); }
+/* Rarity (rarity.mjs): grey, green, blue, purple, orange, the same in every theme. */
+[data-rarity="gewoon"] { --rarity: #c3ccd3; }
+[data-rarity="ongewoon"] { --rarity: #98d47c; }
+[data-rarity="zeldzaam"] { --rarity: #7cc3f0; }
+[data-rarity="episch"] { --rarity: #c899f0; }
+[data-rarity="legendarisch"] { --rarity: #f8a653; }
+.rarity { margin-top: 6px; padding: 3px 13px 4px; border-radius: 14px; background: var(--rarity); color: var(--edge); font-size: .9375rem; font-weight: 700; }
+.skin[data-rarity] .skin-art { background: var(--rarity); }
+.skin[data-rarity][aria-pressed="true"] .skin-art { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--accent); }
+.stop-art[data-rarity] { box-shadow: inset 0 0 0 4px var(--rarity); }
 .skin-label { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: .8125rem; }
 .skin-label img { width: 16px; height: 16px; }
 .skin.unowned .skin-label { color: var(--ink-soft); }

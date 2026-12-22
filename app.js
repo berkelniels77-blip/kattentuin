@@ -5,6 +5,7 @@ import { maxLives, replay, runScore } from './game.js';
 import { initWeekly } from './weekly.mjs';
 import { speedPoints, speedWindow } from './economy.mjs';
 import * as worldUi from './world-ui.mjs';
+import {rarityOf} from './rarity.mjs';
 import {applySeason, tintBar} from './season.mjs';
 import {followScene} from './scene.mjs';
 applySeason();
@@ -548,6 +549,8 @@ function renderShop() {
   refreshWallet();
   const wardrobe = inventory(), balance = coins(wardrobe), all = allSkins();
   const has = skin => wardrobe.owned.includes(skin.id), list = all.filter(skin => has(skin) === mine);
+  // Your collection starts with the rarest; the shop stays in the order of the prices.
+  if (mine) list.sort((a, b) => rarityOf(b.id).rank - rarityOf(a.id).rank);
   // A cat you just bought leaves the list but stays on the stage. With nothing left to buy the shop shows your own cat.
   const shown = all.find(skin => skin.id === shownSkin) || (mine ? null : list[0]) || all.find(skin => skin.id === wardrobe.selected) || all[0];
   byId('shop-title').textContent = mine ? 'Mijn katten' : 'Katjeswinkel';
@@ -565,6 +568,8 @@ function renderShop() {
     if (!first) preview.classList.add('fresh');
   }
   byId('shop-name').textContent = shown.name;
+  byId('shop-rarity').textContent = rarityOf(shown.id).label;
+  byId('shop-rarity').dataset.rarity = rarityOf(shown.id).key;
   byId('shop-text').textContent = list.length ? shown.description : 'Je hebt alle katten uit de winkel.';
   const action = byId('shop-action'), active = wardrobe.selected === shown.id, short = (shown.price ?? 0) - balance;
   action.textContent = active ? 'Dit is je kat' : has(shown) ? 'Kies ' + shown.name : shown.wheel ? 'Naar het prijzenrad'
@@ -578,6 +583,7 @@ function renderShop() {
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'skin' + (has(skin) ? '' : ' unowned') + (wardrobe.selected === skin.id ? ' worn' : '');
+    tile.dataset.rarity = rarityOf(skin.id).key;
     tile.setAttribute('aria-pressed', skin === shown);
     const art = document.createElement('span'), label = document.createElement('span');
     art.className = 'skin-art';
@@ -590,7 +596,7 @@ function renderShop() {
     if (has(skin)) label.textContent = skin.name;
     else if (skin.wheel) label.textContent = 'Rad';
     else label.append(image('coin.svg'), scoreText(skin.price));
-    tile.setAttribute('aria-label', skin.name + (wardrobe.selected === skin.id ? ', jouw kat' : has(skin) ? ', in bezit' : skin.wheel ? ', te winnen met het prijzenrad' : ', ' + skin.price + ' muntjes'));
+    tile.setAttribute('aria-label', skin.name + ', ' + rarityOf(skin.id).label.toLowerCase() + (wardrobe.selected === skin.id ? ', jouw kat' : has(skin) ? ', in bezit' : skin.wheel ? ', te winnen met het prijzenrad' : ', ' + skin.price + ' muntjes'));
     tile.append(art, label);
     tile.onclick = () => { shownSkin = skin.id; renderShop(); };
     return tile;

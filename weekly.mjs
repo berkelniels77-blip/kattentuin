@@ -1,3 +1,4 @@
+import {rarityOf} from './rarity.mjs';
 import {giveGift,questEvents,activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,isoDay,itemLabels,nextMidnight,
   recordWeekPuzzle,takeBonusXp,validateThemes,visit,weekStart} from './economy.mjs';
 import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
@@ -169,6 +170,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
         const image=text('img');
         image.src='./assets/'+prizeSkin.art;
         image.alt='';
+        art.dataset.rarity=rarityOf(prizeSkin.id).key;
         art.append(image);
       } else art.append(prizeArt(prize));
       button.append(art,text('span',status==='ready'?'Haal op':name,'stop-name'));
@@ -190,7 +192,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
       pickedStage=stage;
       for (const button of list.querySelectorAll('button')) button.setAttribute('aria-pressed',Number(button.dataset.stage)===stage);
       const prize=stageReward(week,stage), prizeSkin=stage===stageCount?skin:prize?.skin, xp=requiredXp(stage);
-      const status=stageClaimStatus(current,week,stage), name=prizeSkin?.name || prize?.label || 'Level '+stage;
+      const status=stageClaimStatus(current,week,stage), name=prizeSkin?prizeSkin.name+' ('+rarityOf(prizeSkin.id).label.toLowerCase()+')':prize?.label || 'Level '+stage;
       $('stage-info').textContent=status==='claimed'?name+' is van jou. '+whereIs(prize,prizeSkin):
         stage<=level?name+' is gehaald.':active?name+': nog '+amount(xp-week.xp)+' XP':name+' was te halen op level '+stage+'.';
     }
