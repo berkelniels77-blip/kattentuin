@@ -770,6 +770,9 @@ function drawScenery(ctx, s, night, sky) {
     ball(ctx, ...hub, 0.14, '#7a5236');
   } else if (s.kind === 'boog') {
     // An arch over the whole path: roses in summer, fir and lights at Christmas.
+    // It fades once the cat is through: the camera flies right through the leaves.
+    ctx.globalAlpha *= Math.max(0, Math.min(1, (z + 2.2) / 1.8));
+    if (z <= -2.2) return;
     const half = R.LANE_W * 1.5 + 0.55, top = 3.2;
     for (const side of [-1, 1]) box(ctx, side * half - 0.1, side * half + 0.1, 0, top, z, z + 0.2, tint(sky, '#ffffff', '#fff1e6', '#b4c4e4'));
     const leaves = [];
@@ -1050,12 +1053,12 @@ function burst(color, count = 14, speed = 3.2) {
 }
 // A big word in the middle of the screen: "Rennen!", "500 m!", "Magneet!".
 function banner(text, color = '#ffd873') { world.banner = {text, color, life: 0}; }
-function drawWord(ctx, text, color, t, size) {
-  const {w, h} = view;
+function drawWord(ctx, text, color, t, size, y = view.h * 0.36) {
+  const {w} = view;
   const pop = calm() ? 1 : t < 0.15 ? 0.55 + t / 0.15 * 0.6 : t < 0.28 ? 1.15 - (t - 0.15) * 1.15 : 1;
   ctx.save();
   ctx.globalAlpha = t > 0.72 ? Math.max(0, (1 - t) / 0.28) : 1;
-  ctx.translate(w / 2, h * 0.36 - (calm() ? 0 : t * 16));
+  ctx.translate(w / 2, y - (calm() ? 0 : t * 16));
   ctx.scale(pop, pop);
   // Light letters on a dark label: readable on snow, grass and night.
   ctx.font = font(size);
@@ -1079,7 +1082,9 @@ function drawBanner(ctx) {
   const b = world.banner;
   if (!b) return;
   if (b.life >= 1.1) { world.banner = null; return; }
-  drawWord(ctx, b.text, b.color, b.life / 1.1, u * 0.085);
+  // In the sky, just above the horizon, so it never hides what is coming at you.
+  const size = u * 0.075;
+  drawWord(ctx, b.text, b.color, b.life / 1.1, size, view.hy - size * 0.7);
 }
 function stepFx(dt, step) {
   for (const f of world.fx) {
@@ -1165,7 +1170,7 @@ function draw(time) {
   speedLines(ctx, time);
   if (sky.night > 0.02) { ctx.fillStyle = isDoom() ? `rgba(6,26,14,${0.14 * sky.night})` : `rgba(20,24,60,${0.16 * sky.night})`; ctx.fillRect(0, 0, w, h); }
   if (sky.gold > 0.02) { ctx.fillStyle = `rgba(255,140,70,${0.08 * sky.gold})`; ctx.fillRect(0, 0, w, h); }
-  if (winter()) snowfall(ctx, time);
+  if (winter() && !inZone(0, ['tunnel', 'kas'])) snowfall(ctx, time);
   ctx.restore();
   drawBanner(ctx);
 }

@@ -6,7 +6,7 @@ import {icon} from './art.mjs';
 import {isDoom, chosenCat} from '../season.mjs';
 const myCat = chosenCat();
 
-const ink = '#4a302b';
+const ink = '#35242f';
 const images = new Map();
 function image(key, src, onload) {
   let img = images.get(key);
@@ -81,20 +81,16 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
 
   // ---------- Sprites ----------
   function bubble(x, y, item, tone, count) {
-    const r = 17, cy = y - r - 4;
+    const r = 19, cy = y - r - 4;
     ctx.beginPath();
     ctx.moveTo(x - 6, cy + r - 2);
     ctx.lineTo(x, y);
     ctx.lineTo(x + 6, cy + r - 2);
     ctx.fillStyle = tone;
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 2;
     ctx.fill();
-    ctx.stroke();
     ctx.beginPath();
     ctx.arc(x, cy, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
     const img = image(item, iconSrc(item), redraw);
     if (img) ctx.drawImage(img, x - 13, cy - 13, 26, 26);
     if (count > 1) badge(x + 14, cy - 13, count);
@@ -102,33 +98,27 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
   }
   function badge(x, y, count) {
     ctx.beginPath();
-    ctx.arc(x, y, 9, 0, Math.PI * 2);
-    ctx.fillStyle = '#e8495a';
+    ctx.arc(x, y, 10, 0, Math.PI * 2);
+    ctx.fillStyle = ink;
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#fffbf4';
-    ctx.stroke();
     ctx.fillStyle = '#fff';
-    ctx.font = '900 11px ui-rounded, system-ui, sans-serif';
+    ctx.font = '800 13px Gabarito, ui-rounded, system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(count), x, y + 0.5);
   }
-  function pill(x, y, text, img, fill = '#fffbf4') {
-    ctx.font = '900 12px ui-rounded, system-ui, sans-serif';
-    const w = ctx.measureText(text).width + (img ? 26 : 16), h = 24, x0 = x - w / 2, y0 = y - h;
+  function pill(x, y, text, img, fill = '#fff') {
+    ctx.font = '800 14px Gabarito, ui-rounded, system-ui, sans-serif';
+    const w = ctx.measureText(text).width + (img ? 33 : 22), h = 30, x0 = x - w / 2, y0 = y - h;
     ctx.beginPath();
-    ctx.roundRect(x0, y0, w, h, 12);
+    ctx.roundRect(x0, y0, w, h, 15);
     ctx.fillStyle = fill;
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = ink;
-    ctx.stroke();
-    if (img) ctx.drawImage(img, x0 + 4, y0 + 3, 18, 18);
+    if (img) ctx.drawImage(img, x0 + 6, y0 + 5, 20, 20);
     ctx.fillStyle = ink;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, x0 + (img ? 23 : 8), y0 + h / 2 + 0.5);
+    ctx.fillText(text, x0 + (img ? 28 : 11), y0 + h / 2 + 0.5);
     return h / 2 + 2;
   }
   const catSize = () => Math.max(30, Math.min(54, cam.zoom * 1.35));
@@ -137,21 +127,18 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
     switch (s.kind) {
       case 'bubble': {
         const lift = calm() ? 0 : Math.sin(time / 380 + x) * 2.5;
-        return bubble(x, y + lift, s.item, s.hungry ? '#ffe1df' : '#fff3b8', s.count);
+        return bubble(x, y + lift, s.item, s.hungry ? '#ffd9d5' : '#f9c04a', s.count);
       }
       case 'progress': {
         const r = 13, cy = y - r - 4;
         ctx.beginPath();
         ctx.arc(x, cy, r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,251,244,.92)';
+        ctx.fillStyle = 'rgba(255,255,255,.94)';
         ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = ink;
-        ctx.stroke();
         ctx.beginPath();
         ctx.arc(x, cy, r - 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - Math.max(0, Math.min(1, s.left))));
         ctx.lineWidth = 4;
-        ctx.strokeStyle = '#8cc07a';
+        ctx.strokeStyle = '#2c7d55';
         ctx.stroke();
         const img = image(s.item, iconSrc(s.item), redraw);
         if (img) ctx.drawImage(img, x - 8, cy - 8, 16, 16);
@@ -177,22 +164,17 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
         return 0;
       }
       case 'price': return pill(x, y, String(s.amount), image('coin', iconSrc('coin'), redraw));
-      case 'lock': return pill(x, y, 'Level ' + s.level, image('lock', iconSrc('lock'), redraw), '#f3e8da');
-      case 'full': return pill(x, y, 'Schuur vol!', null, '#ffe1df');
+      case 'lock': return pill(x, y, 'Level ' + s.level, image('lock', iconSrc('lock'), redraw), 'rgba(255,255,255,.82)');
+      case 'full': return pill(x, y, 'Schuur vol!', null, '#ffd9d5');
       case 'badge': {
         const lift = calm() ? 0 : Math.abs(Math.sin(time / 300)) * 4;
         ctx.beginPath();
         ctx.arc(x, y - 16 - lift, 14, 0, Math.PI * 2);
-        ctx.fillStyle = '#8cc07a';
+        ctx.fillStyle = '#2c7d55';
         ctx.fill();
-        ctx.lineWidth = 2.4;
-        ctx.strokeStyle = ink;
-        ctx.stroke();
-        ctx.fillStyle = '#10200f';
-        ctx.font = '900 15px ui-rounded, system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('✓', x, y - 15.5 - lift);
+        ctx.beginPath();
+        ctx.moveTo(x - 6, y - 16 - lift); ctx.lineTo(x - 1.5, y - 11.5 - lift); ctx.lineTo(x + 6.5, y - 21 - lift);
+        ctx.lineWidth = 3.6; ctx.strokeStyle = '#fff'; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke();
         if (s.count > 1) badge(x + 12, y - 28 - lift, s.count);
         return 18;
       }
@@ -419,9 +401,8 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
     ctx.lineTo(6, -17);
     ctx.lineTo(15, -17);
     ctx.closePath();
-    ctx.fillStyle = '#ffcf3a';
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 3;
+    ctx.fillStyle = ctx.strokeStyle = '#f9c04a';
+    ctx.lineWidth = 5;
     ctx.lineJoin = 'round';
     ctx.fill();
     ctx.stroke();
