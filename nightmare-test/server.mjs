@@ -64,7 +64,8 @@ export async function handleNightmareRequest(req,res){
       '/nightmare-test/index.html':'nightmare-test/index.html','/nightmare-test/app.mjs':'nightmare-test/app.mjs',
       '/nightmare-test/rules.mjs':'nightmare-test/rules.mjs','/nightmare-test/style.css':'nightmare-test/style.css',
       '/nightmare-test/campaign.json':'campaign.json','/nightmare-test/solver.mjs':'solver.mjs',
-      '/campaign.json':'campaign.json','/solver.mjs':'solver.mjs'};
+      '/campaign.json':'campaign.json','/solver.mjs':'solver.mjs',
+      ...Object.fromEntries(['basis.css','spellen/spel.css','fonts/gabarito.woff2','assets/cat.svg','assets/skin-miso.svg'].map(file=>['/'+file,file]))};
     if(!Object.hasOwn(files,url.pathname))return send(res,404,{error:'Niet gevonden'});
     const file=path.join(root,files[url.pathname]);
     const bytes=await readFile(file);res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes);

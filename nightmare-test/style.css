@@ -1,54 +1,167 @@
-:root{font-family:ui-rounded,system-ui,sans-serif;color:#513a4c;background:#f9eee6;color-scheme:light}*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(circle at 15% 0,#ffe5b8,transparent 34%),radial-gradient(circle at 90% 35%,#dfd5ff,transparent 40%),#f9eee6}button{font:inherit;border:0;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.5}.shell{max-width:620px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 14px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.top small,.play-head small{font-weight:900;letter-spacing:.12em;color:#a05b84;font-size:.66rem}.top h1{font-size:clamp(1.65rem,8vw,2.6rem);letter-spacing:-.05em;margin:2px 0}.test-badge{background:#714d7b;color:#fff;padding:7px 9px;border-radius:99px;font-size:.62rem;font-weight:900}.intro{margin:6px 0 15px;color:#765c70}.tabs{display:flex;gap:5px;margin-bottom:14px}.tabs button{flex:1;min-width:0;padding:10px 4px;border-radius:15px;background:#fff9f2;color:#634766;font-size:.8rem;font-weight:850}.tabs button.active{background:#8b62a0;color:white;box-shadow:0 3px 0 #633d77}.card{background:#fffaf6;border:2px solid #f5dfd6;border-radius:23px;padding:17px;box-shadow:0 8px 24px #8d5a7430}.card h2{margin:0 0 5px}.card p{margin:5px 0 12px}.daily{text-align:center}.wheel-wrap{position:relative;width:min(72vw,310px);aspect-ratio:1;margin:18px auto}.wheel{width:100%;height:100%;border:9px solid #fff;border-radius:50%;box-shadow:0 7px 0 #b782a4,0 15px 30px #74557b43;transition:transform 4s cubic-bezier(.13,.75,.14,1);position:relative;overflow:hidden}.wheel span{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:rotate(var(--angle)) translateY(-115px) rotate(calc(-1 * var(--angle)));font-size:1.1rem}.pointer{position:absolute;left:50%;top:-12px;transform:translateX(-50%);color:#60436f;font-size:26px}.primary,.secondary{width:100%;min-height:48px;border-radius:18px;font-weight:900;background:#f6a64d;color:#4d302c;box-shadow:0 4px 0 #d9873c}.secondary{background:#c4b8f5;box-shadow:0 4px 0 #9b8bd1}.reward{background:#f5e2ab;border-radius:12px;padding:9px;font-weight:800}.calendar{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:15px}.calendar span{background:#efe7f8;padding:6px;border-radius:8px;font-size:.72rem}.difficulty{display:flex;gap:6px;margin:15px 0}.difficulty button,.debug-actions button,.controls button,.play-head button,#simulate-pass{background:#ead8f1;color:#513a61;padding:9px;border-radius:11px;font-weight:800}.difficulty button{flex:1}.difficulty .active{background:#805e96;color:#fff}.mode-list{display:grid;gap:8px}.mode-list button{text-align:left;background:#f7ebf5;border:1px solid #e7cfeb;border-radius:14px;padding:11px;color:inherit}.mode-list strong{display:block}.mode-list small{display:block;color:#775d7d;margin-top:3px}.debug-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.debug-actions button{min-height:43px}#weights{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;font-size:.8rem}#weights span{padding:6px;background:#f4ecf5;border-radius:8px}.play-head{display:flex;align-items:center;justify-content:space-between;gap:5px}.play-head h2{font-size:1.1rem;margin:0}.play-head button{font-size:.75rem}.meters{margin:12px auto;text-align:center;font-weight:800}.timebar{height:10px;border-radius:99px;background:#ead6dc;overflow:hidden}.timebar i{display:block;height:100%;background:#65b89f;width:100%;transition:width .1s linear}#boards{display:grid;gap:13px}.board{width:min(100%,540px);aspect-ratio:1;margin:auto;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;padding:6px;background:#fff;border-radius:16px;box-shadow:0 4px 0 #e5d6dc;touch-action:none}.board.double{width:min(100%,350px)}.cell{position:relative;padding:0;border-radius:5px;background:var(--tile);color:#392c43;display:grid;place-items:center;font-size:clamp(.8rem,4vw,1.6rem);font-weight:900;user-select:none}.cell.cross{color:#804e62}.cell.wrong{color:#d5364f}.cell.hidden-color{background:#e9e1e9}.cell.fog{background:#766a88;color:transparent}.cell.fog::after{content:'✦';color:#c9b5d6;position:absolute}.cell.wall{background:#68586b}.cell.selected{outline:3px solid #eea54e;z-index:1}.cell.hint{box-shadow:inset 0 0 0 3px #f7d04d}.controls{display:flex;justify-content:center;gap:7px;margin:14px 0}.controls button{min-height:40px}#play-status{text-align:center;min-height:2em;font-weight:800}.gesture{text-align:center;color:#806f80;font-size:.76rem;line-height:1.35}.pane[hidden],button[hidden]{display:none!important}@media(max-height:750px){.board{width:min(100%,calc(100dvh - 300px))}.board.double{width:min(100%,calc((100dvh - 360px)/2))}}
-:root{overflow-x:hidden}
-[data-theme="dark"]{color-scheme:dark;color:#f6eaf7;background:#211b29}
-[data-theme="dark"] body{background:radial-gradient(circle at 15% 0,#563b5b,transparent 34%),#211b29}
-[data-theme="dark"] .card,[data-theme="dark"] .tabs button,[data-theme="dark"] .board{background:#352a40;color:#f6eaf7;border-color:#68516d}
-[data-theme="dark"] .mode-list button,[data-theme="dark"] .reward,[data-theme="dark"] .calendar span{background:#513a5c;color:#f6eaf7}
-[data-theme="dark"] .intro,[data-theme="dark"] .gesture,[data-theme="dark"] .mode-list small{color:#d6c3d8}
-body{overflow-x:hidden}
-.shell{min-width:0}
-.tabs{min-width:0}
-.tabs button{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
-.card,.reward,.intro{overflow-wrap:anywhere}
-:root .return-link{display:inline-block;margin:0 0 12px;color:#694b83;font-weight:850;text-decoration:none}
-.wheel span { transform: translate(-50%, -50%); display: grid; place-items: center; }
+/* Nightmare: the buttons and windows of the rest of Kattentuin (../basis.css, ../spellen/spel.css),
+   but here it is always night, whatever the week or the dark-mode setting says. */
+:root {
+  --accent: #7b63e6; --accent-deep: #5440b4; --on-accent: #fff;
+  --paper: #1d1642; --card: #2b2358; --tint: #352c69; --float: rgb(53 44 105 / .8);
+  --ink: #f7f3ff; --ink-soft: #bdb3e2; --line: rgb(255 255 255 / .13);
+  --good: #7ed0a2; --bad: #ff8f9c; --veil: rgb(9 6 26 / .72);
+  --moon: #f7d774;
+  color-scheme: dark; background: #150f34;
+}
+html, body { height: auto; }
+body { min-height: 100dvh; overflow: visible; background: none; }
+.sky {
+  position: fixed; z-index: -1; inset: 0;
+  background:
+    radial-gradient(circle at 11% 13%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 24% 31%, #cfc4ff 0 .8px, transparent 1.4px),
+    radial-gradient(circle at 7% 47%, #fff 0 .8px, transparent 1.4px),
+    radial-gradient(circle at 38% 8%, #fff 0 .7px, transparent 1.3px),
+    radial-gradient(circle at 63% 17%, #cfc4ff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 88% 11%, #fff 0 .9px, transparent 1.5px),
+    radial-gradient(circle at 93% 34%, #fff 0 1.1px, transparent 1.7px),
+    radial-gradient(circle at 81% 52%, #cfc4ff 0 .8px, transparent 1.4px),
+    radial-gradient(circle at 15% 71%, #fff 0 .9px, transparent 1.5px),
+    radial-gradient(circle at 96% 78%, #fff 0 .8px, transparent 1.4px),
+    radial-gradient(circle at 52% 90%, #cfc4ff 0 .8px, transparent 1.4px),
+    linear-gradient(#150f34, #241b50 55%, #3a2e74);
+}
+.top, .tabs, main { width: 100%; max-width: 480px; margin-inline: auto; }
+.top .round { background: var(--float); }
+.test-badge { justify-self: end; color: var(--ink-soft); font-size: .875rem; }
+.tabs { margin-top: 12px; background: var(--card); }
+.tabs button.active { background: #4a3f8c; color: var(--ink); box-shadow: none; }
+.primary { box-shadow: inset 0 -5px 0 var(--accent-deep); }
+main { flex: 1; display: flex; flex-direction: column; }
+.pane { flex: 1; }
+
+/* ---------- Today: the night wheel ---------- */
+#daily { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.wheel-wrap { position: relative; width: min(82vw, 330px, 43dvh); margin: 26px 0 22px; pointer-events: none; }
+/* Moonlight behind the wheel. */
+.wheel-wrap::before { content: ""; position: absolute; inset: -26%; border-radius: 50%; background: radial-gradient(closest-side, rgb(247 215 116 / .3), rgb(247 215 116 / 0)); }
+.wheel { position: relative; display: block; width: 100%; border-radius: 50%; transition: transform 4s cubic-bezier(.13, .75, .14, 1); }
+.wheel .slice { fill: #3a3074; }
+.wheel .slice:nth-child(even) { fill: #483d8b; }
+.wheel .slice.on { fill: var(--moon); }
+.wheel svg, .mode-icon { fill: none; stroke: #d9d0ff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wheel svg.on { stroke: #2c2454; }
+.pointer { position: absolute; z-index: 2; top: -14px; left: 50%; width: 30px; translate: -50% 0; fill: var(--ink); }
+.moon { position: absolute; z-index: 2; top: 50%; left: 50%; width: 38%; translate: -50% -50%; filter: drop-shadow(0 0 0 #241b50); }
+.moon .awake, .moon.up .asleep { display: none; }
+.moon.up .awake { display: block; }
+.moon.up { animation: hop .6s cubic-bezier(.3, .7, .3, 1); }
+@keyframes hop { 40% { transform: translateY(-9px) rotate(-4deg); } }
+#daily h2 { font-size: 1.75rem; }
+#daily > p { max-width: 330px; margin-top: 6px; color: var(--ink-soft); font-size: 1.0625rem; }
+#daily .primary { margin-top: 18px; }
+#daily > .reward { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: none; margin-top: 14px; color: var(--ink); font-size: 1rem; font-weight: 600; }
+.reward svg { flex: none; width: 22px; height: 22px; fill: var(--gold); stroke: var(--gold); stroke-width: 2.4; stroke-linejoin: round; }
+/* This week: a moon for every night you won. */
+.week { display: grid; grid-template-columns: repeat(7, 1fr); width: 100%; margin: auto 0 0; padding: 22px 0 4px; list-style: none; }
+.week li { display: grid; justify-items: center; gap: 7px; color: var(--ink-soft); font-size: .875rem; }
+.week li::before { content: ""; width: 26px; height: 26px; border-radius: 50%; background: rgb(255 255 255 / .15); }
+.week .won::before { background: var(--moon); }
+.week .today { color: var(--ink); font-weight: 800; }
+.week .today:not(.won)::before { box-shadow: 0 0 0 2px var(--moon); }
+
+/* ---------- Practice ---------- */
+.mode-list { display: grid; margin-top: 10px; }
+.mode-list button { display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 76px; padding: 12px 0; text-align: left; }
+.mode-list button + button { border-top: 1px solid var(--line); }
+.mode-icon { width: 46px; height: 46px; padding: 11px; border-radius: 16px; background: #483d8b; }
+.mode-list strong { display: block; font-size: 1.125rem; }
+.mode-list small { display: block; color: var(--ink-soft); font-size: .9375rem; }
+
+/* ---------- Playing ---------- */
+body[data-view="playing"] > :is(.top, .tabs) { display: none; }
+#playing .top { grid-template-columns: 48px minmax(0, 1fr) 48px; }
+#playing { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+#play-help { max-width: 360px; color: var(--ink-soft); }
+/* One little head for every cat you have to find; the clock in the countdown. */
+.meters { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-height: 26px; }
+.meters .head { flex: 0 1 24px; min-width: 0; fill: #4a3f8c; transition: fill .3s, transform .35s cubic-bezier(.2, .8, .3, 1.6); }
+.meters .head.found { fill: var(--moon); transform: translateY(-3px); }
+.timebar { flex: 1; height: 10px; border-radius: 10px; background: var(--tint); overflow: hidden; }
+.timebar i { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--good); transition: width .1s linear; }
+.clock { min-width: 62px; font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.meters.hurry { color: var(--bad); }
+.meters.hurry .timebar i { background: var(--bad); }
+
+#boards { flex: 1 1 auto; display: grid; align-content: center; justify-items: center; gap: 14px; width: 100%; padding: 4px 0; }
+/* Like the garden by day: every colour is a bed with a path around it. */
 .board {
-  grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr));
+  --path: clamp(1.25px, .5vw, 2.5px); --round: clamp(6px, 2.4vw, 14px);
+  display: grid; width: min(100%, calc(100dvh - 330px)); min-width: min(100%, 260px); aspect-ratio: 1;
+  grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); touch-action: none;
 }
-.cell { min-width: 0; min-height: 0; overflow: hidden; line-height: 1; }
-.placed-cat{width:86%;height:86%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #4a304a66)}
-.cell.fog.marked::after { content: none; }
-.cell.fog.marked { color: white; }
-.cell.fog.wrong { color: #ffb0b9; }
-.cell.linked { background: #504061; opacity: 1; }
-.controls button[aria-pressed="true"] { background: #714d7b; color: white; }
-.board.maze { gap: 0; }
-.maze .cell { border: 1px solid #fff4; border-radius: 0; }
-.maze .cell.wall-top { border-top-color: #58415c; border-top-width: 2px; }
-.maze .cell.wall-right { border-right-color: #58415c; border-right-width: 2px; }
-.maze .cell.wall-bottom { border-bottom-color: #58415c; border-bottom-width: 2px; }
-.maze .cell.wall-left { border-left-color: #58415c; border-left-width: 2px; }
-.maze .cell.maze-home { box-shadow: inset 0 0 0 2px #386754; }
-.maze-cat,.maze-target {
-  display: grid;
-  place-items: center;
-  width: 72%;
-  aspect-ratio: 1;
-  background: var(--cat-color);
-  color: #3d2c43;
-  font-size: clamp(.52rem, 2.4vw, 1rem);
-  font-weight: 900;
+.board.double { width: min(100%, calc((100dvh - 306px) / 2)); min-width: 180px; }
+.cell {
+  --t: 0px; --r: 0px; --b: 0px; --l: 0px; --fill: color-mix(in srgb, var(--tile) 86%, #1d1642);
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; color: #35242f; font-weight: 800; line-height: 1;
 }
-.maze-cat {
-  filter: drop-shadow(0 1px 0 #3d2c43);
-  clip-path: polygon(0 0, 30% 22%, 70% 22%, 100% 0, 96% 71%, 80% 94%, 50% 100%, 20% 94%, 4% 71%);
-  box-shadow: inset 0 0 0 2px #513a4c;
+.cell::before {
+  content: ""; position: absolute; inset: var(--t) var(--r) var(--b) var(--l); background: var(--fill) center / 58% no-repeat;
+  box-shadow: inset -1px -1px 0 rgb(255 255 255 / .17), inset 1px 1px 0 rgb(255 255 255 / .17);
 }
-.maze-target { border: 2px dashed #513a4c; border-radius: 50%; }
-.maze-target.occupied {
-  position: absolute;
-  inset: 0 0 auto auto;
-  width: 40%;
-  border-width: 1px;
-  font-size: clamp(.45rem, 1.8vw, .68rem);
+.cell.et { --t: var(--path); }
+.cell.er { --r: var(--path); }
+.cell.eb { --b: var(--path); }
+.cell.el { --l: var(--path); }
+.cell.et.el::before { border-top-left-radius: var(--round); }
+.cell.et.er::before { border-top-right-radius: var(--round); }
+.cell.eb.el::before { border-bottom-left-radius: var(--round); }
+.cell.eb.er::before { border-bottom-right-radius: var(--round); }
+/* Hidden squares never show where their colour ends. */
+.cell.hidden-color { --fill: #4a3f8c; color: #cfc4ff; }
+.cell.fog { --fill: #3f3579; color: #cfc4ff; }
+.cell.fog:not(.marked)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 17a4 4 0 0 1-.2-8 5.6 5.6 0 0 1 10.8 1.3A3.4 3.4 0 0 1 17.4 17Z' fill='%236f63b5'/%3E%3C/svg%3E"); }
+/* Blocked by a cat on the other board: hatched, just like a forbidden square in the puzzles. */
+.cell.linked::before { background-image: repeating-linear-gradient(-45deg, rgb(29 22 66 / .5) 0 2px, transparent 2px 8px); background-size: auto; }
+.cell.hint::before { box-shadow: inset 0 0 0 4px var(--gold); }
+.placed-cat { position: relative; width: 86%; height: 86%; object-fit: contain; pointer-events: none; }
+.placed-cat.new { animation: sit .2s cubic-bezier(.2, .8, .3, 1.5); }
+@keyframes sit { from { transform: scale(.7); } }
+.mark { position: relative; width: 40%; height: 40%; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; opacity: .6; }
+.wrong .mark { width: 54%; height: 54%; color: #b3202c; stroke-width: 4.4; opacity: 1; }
+:is(.fog, .hidden-color).wrong .mark { color: #ff8f9c; }
+.board.won .placed-cat, .board.won .maze-cat { animation: hop .7s calc(var(--hop, 0) * 90ms) cubic-bezier(.3, .7, .3, 1) both; }
+
+/* The maze: one calm floor, so only the walls, the cats and their circles stand out. */
+.board.maze { overflow: hidden; border: 3px solid #a99be8; border-radius: 18px; background: #2f2663; }
+.maze .cell { --fill: transparent; }
+.maze .cell::before { box-shadow: none; }
+.maze .cell::after { content: ""; position: absolute; inset: -1.5px; border: 0 solid #a99be8; pointer-events: none; }
+.maze .wall-top::after { border-top-width: 3px; }
+.maze .wall-right::after { border-right-width: 3px; }
+.maze .wall-bottom::after { border-bottom-width: 3px; }
+.maze .wall-left::after { border-left-width: 3px; }
+.maze-cat, .maze-target { position: relative; display: block; width: 80%; height: 80%; }
+.maze-cat path { fill: var(--cat-color); stroke: var(--edge); stroke-width: 2.6; stroke-linejoin: round; }
+.maze-target circle { fill: none; stroke: var(--cat-color); stroke-width: 3; stroke-dasharray: 5 4; }
+.maze-cat text { fill: #35242f; font-size: 17px; font-weight: 800; text-anchor: middle; }
+.maze-target text { fill: var(--cat-color); font-size: 20px; font-weight: 800; text-anchor: middle; }
+.maze-target.occupied { position: absolute; top: 0; right: 0; width: 50%; height: 50%; }
+.maze-target.occupied circle { fill: #2f2663; stroke-width: 4; stroke-dasharray: none; }
+.maze-target.occupied text { font-size: 28px; }
+.maze .selected { z-index: 1; }
+.maze .selected::before { inset: 4px; border-radius: 28%; background: rgb(247 215 116 / .3); box-shadow: 0 0 0 2.5px var(--moon); }
+.maze .maze-home::before { inset: 4px; border-radius: 28%; background: rgb(126 208 162 / .28); }
+
+#play-status { min-height: 1.4em; max-width: 360px; font-weight: 600; text-wrap: balance; }
+.controls { display: flex; justify-content: center; gap: 10px; width: 100%; min-height: 48px; }
+.controls .ghost { width: auto; min-width: 150px; background: rgb(255 255 255 / .15); }
+.controls .ghost:disabled { opacity: .5; }
+.controls .ghost[aria-pressed="true"] { background: var(--moon); color: #2c2454; }
+#result-cat { width: 112px; height: 112px; margin-bottom: 8px; object-fit: contain; }
+
+/* ---------- Test menu (only on the development server) ---------- */
+#debug { display: grid; align-content: start; gap: 12px; padding-top: 16px; }
+#debug p { color: var(--ink-soft); }
+.debug-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.debug-actions .ghost { font-size: 1rem; }
+#weights { display: grid; gap: 4px; }
+@media (max-height: 700px) {
+  .wheel-wrap { width: min(66vw, 38dvh); margin: 20px 0 14px; }
+  #daily .primary { margin-top: 12px; }
 }

@@ -51,6 +51,8 @@ export function current(config, now = Date.now()) {
 }
 
 export const isDoom = () => typeof document !== 'undefined' && document.documentElement.dataset.seasonMood === 'doom';
+// Is it the Christmas week? Then there is snow, in the garden, the runner and on the farm.
+export const isWinter = () => typeof document !== 'undefined' && document.documentElement.dataset.seasonMood === 'kerst';
 
 // Drawn pieces of a Doemsdag sky, shared by the games that paint on a canvas.
 // A meteor: a glowing rock with a green-gold tail. k runs 0..1 over its flight.

@@ -24,11 +24,11 @@ main > * { pointer-events: auto; }
 .coach-cat { display: grid; place-items: center; width: 42px; height: 42px; }
 .coach-cat img { width: 42px; height: 42px; object-fit: contain; }
 .coach-text { font-weight: 600; line-height: 1.28; text-align: left; }
-.coach-close { width: 36px; height: 44px; color: var(--ink-soft); font-size: 1rem; font-weight: 800; }
+.coach-close { display: grid; place-items: center; width: 36px; height: 44px; color: var(--ink-soft); }
 .coach.new { animation: coach-in .35s cubic-bezier(.2, .8, .3, 1.2); }
 @keyframes coach-in { from { transform: translateY(-8px) scale(.97); opacity: .3; } }
 
-/* Orders and barn at the bottom; looking around and help at the side. */
+/* Orders and barn at the bottom; turning and going back to the middle at the side. */
 .dock { position: fixed; z-index: 10; right: 16px; bottom: max(14px, env(safe-area-inset-bottom)); left: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 440px; margin-inline: auto; }
 .dock button { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 60px; padding: 6px 12px; border-radius: 22px; background: var(--card); font-weight: 700; line-height: 1.1; transition: transform .12s; }
 .dock button:active { transform: scale(.97); }

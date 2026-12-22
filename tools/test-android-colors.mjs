@@ -5,7 +5,7 @@ import {androidDarkTile, mixSrgb} from '../world-ui.mjs';
 
 const root = new URL('../', import.meta.url);
 const html = await readFile(new URL('index.html', root), 'utf8');
-const css = await readFile(new URL('release.css', root), 'utf8');
+const css = await readFile(new URL('basis.css', root), 'utf8');
 const detector = html.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1];
 assert.ok(detector, 'platformdetectie ontbreekt');
 

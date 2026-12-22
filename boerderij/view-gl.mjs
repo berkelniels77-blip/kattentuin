@@ -9,7 +9,7 @@ import {parts as farmParts, live, movingMeshes, seaMesh} from './world-gl.mjs';
 import {bounds, camHome, plotSpot, PLOT, spots, penSize} from './world3d.mjs';
 import {nightAt, duskAt} from './view3d.mjs';
 import {icon} from './art.mjs';
-import {isDoom, chosenCat} from '../season.mjs';
+import {isDoom, isWinter, chosenCat} from '../season.mjs';
 
 const ink = '#35242f';
 const FOV = 32 * Math.PI / 180;
@@ -28,10 +28,14 @@ const LIGHT = {
 };
 // Doemsdag: the sea turns green-grey; the rest is a calm evening.
 const DOOM_SEA = {deep: [0.07, 0.3, 0.27], shallow: [0.24, 0.55, 0.45], skyTint: [0.4, 0.62, 0.55]};
-export function lightFor(night, dusk, doom) {
+// The Christmas week: cold, clear water and a pale sky. Snow per part of the farm: [on green, on everything else].
+const WINTER_SEA = {deep: [0.2, 0.47, 0.68], shallow: [0.62, 0.86, 0.94], skyTint: [0.9, 0.95, 1], fog: [0.85, 0.92, 0.98]};
+const SNOW = {island: [1, 0], decor: [1, 0.9], house: [1, 0.95], barn: [1, 0.95], board: [1, 0.95], shop: [1, 0.95], pen: [1, 0.9], buyplot: [1, 0]};
+export function lightFor(night, dusk, doom, winter) {
   const out = {};
   for (const key of Object.keys(LIGHT.day)) out[key] = mix3(mix3(LIGHT.day[key], LIGHT.dusk[key], dusk), LIGHT.night[key], night);
   if (doom) for (const key of Object.keys(DOOM_SEA)) out[key] = mix3(DOOM_SEA[key], LIGHT.night[key], Math.max(0, night - 0.35));
+  if (winter) for (const key of Object.keys(WINTER_SEA)) out[key] = mix3(mix3(WINTER_SEA[key], LIGHT.dusk[key], dusk * 0.7), LIGHT.night[key], night);
   out.sun = norm(mix3(SUN_DAY, SUN_LOW, dusk));
   return out;
 }
@@ -275,7 +279,7 @@ export function createGLView({canvas, getState, now, onTap, calm, insets = () =>
     syncParts(state, t, 24);
     F = cameraView(cam);
     stepCat(dt);
-    const L = lightFor(night, dusk, doom);
+    const winter = isWinter(), L = lightFor(night, dusk, doom, winter);
     if (!lastSun || dot(lastSun, L.sun) < 0.99995) { lastSun = L.sun; shadowDirty = true; }
     const world = live(state, t, anim, night);
     instances = world.instances;
@@ -287,7 +291,7 @@ export function createGLView({canvas, getState, now, onTap, calm, insets = () =>
         if (u >= 1) part.born = 0;
         else k = Math.max(k, Math.sin(u * Math.PI) * 0.12 * (1 - u * 0.4));
       }
-      opaque.push({mesh: part.mesh, model: k && part.anchor ? bounce(part.anchor, k) : null, mark: markOf(part.tag, time)});
+      opaque.push({mesh: part.mesh, model: k && part.anchor ? bounce(part.anchor, k) : null, mark: markOf(part.tag, time), snow: winter ? SNOW[part.id.split(':')[0]] : null});
       if (part.id !== 'island') casters.push({mesh: part.mesh});
     }
     for (const inst of instances) {
@@ -353,7 +357,9 @@ export function createGLView({canvas, getState, now, onTap, calm, insets = () =>
     ctx.font = '800 14px Gabarito, ui-rounded, system-ui, sans-serif';
     const w = ctx.measureText(text).width + (img ? 33 : 22), h = 30;
     // A sign whose point is on screen stays readable: it slides in from the edge.
-    if (x > 0 && x < cam.width) x = Math.min(cam.width - 6 - w / 2, Math.max(6 + w / 2, x));
+    // At the bottom right it stops before the two camera buttons.
+    const edge = y > cam.height - 212 && y < cam.height - 56 ? 70 : 6;
+    if (x > 0 && x < cam.width) x = Math.min(cam.width - edge - w / 2, Math.max(6 + w / 2, x));
     const x0 = x - w / 2, y0 = y - h;
     ctx.beginPath();
     ctx.roundRect(x0, y0, w, h, 15);
@@ -505,10 +511,24 @@ export function createGLView({canvas, getState, now, onTap, calm, insets = () =>
       const hit = sprite(s, x, y, F.focal / w, time);
       if (hit && s.tag) hits.push({...hit, tag: s.tag});
     }
+    if (isWinter()) snowfall(time);
     if (!calm()) birds(time);
     drawTrail(time);
     if (ring) drawRing(time);
     if (coach) arrow(time);
+  }
+  // Snow in front of the farm, thin enough to keep every field and sign readable.
+  const flakes = Array.from({length: 42}, (_, i) => [((i * 61) % 97) / 97, ((i * 37) % 89) / 89, 1 + (i % 4) * 0.6]);
+  function snowfall(time) {
+    const t = calm() ? 0 : time / 1000;
+    ctx.fillStyle = '#fff';
+    for (const [fx, fy, r] of flakes) {
+      ctx.globalAlpha = 0.4 + r * 0.17;
+      ctx.beginPath();
+      ctx.arc(((fx + Math.sin(t * 0.5 + fy * 9) * 0.02 + 1) % 1) * cam.width, ((fy + t * (0.02 + r * 0.018)) % 1) * cam.height, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
   // A pair of seagulls high over the water.
   function birds(time) {

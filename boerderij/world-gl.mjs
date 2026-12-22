@@ -4,7 +4,7 @@
 import * as R from './rules.mjs';
 import {builder, M4, mix, rand, hash} from './mesh.mjs';
 import {spots, plotSpot, PLOT, penSize, OUTLINE, KEEP, KEEP_SIZE, BRAZIERS, stageOf} from './world3d.mjs';
-import {isDoom} from '../season.mjs';
+import {isDoom, isWinter} from '../season.mjs';
 
 const MIN = 60000;
 const TAU = Math.PI * 2;
@@ -260,6 +260,29 @@ function pine(b, x, y, s) {
   b.cone(x, y, 2.15 * s, 3.7 * s, 0.58 * s, 14, '#5fae4a');
   b.vary(0).wind(0);
 }
+// The Christmas tree of the farm: a tall fir with lights that glow and a star on top.
+const FIR = [-2.7, -0.4, 1.2], BULBS = ['#e8434f', '#ffd05a', '#58b4e0', '#ff8fb0'];
+function christmasTree(b) {
+  const [x, y, s] = FIR;
+  pine(b, x, y, s);
+  b.glow(2);
+  let k = 0;
+  for (const [z0, z1, r0, count] of [[0.55, 2.15, 1.15, 9], [1.35, 2.95, 0.88, 7], [2.15, 3.7, 0.58, 5]]) for (const [f, extra] of [[0.12, 0], [0.5, 0.5]]) {
+    const n = Math.max(3, Math.round(count * (1 - f * 0.7)));
+    for (let i = 0; i < n; i++) {
+      const a = (i + extra) / n * TAU + z0, r = r0 * (1 - f) * s;
+      b.color(BULBS[k++ % 4]).sphere(x + Math.cos(a) * r, y + Math.sin(a) * r, (z0 + (z1 - z0) * f) * s, 0.09, 7, 5);
+    }
+  }
+  // Two flat stars, crossed, so it is a star from every side.
+  const top = 3.82 * s, points = Array.from({length: 10}, (_, i) => { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.15 : 0.34; return [Math.cos(a) * r, Math.sin(a) * r]; });
+  for (const turn of [0, Math.PI / 2]) for (let i = 0; i < 10; i++) {
+    const [ax, az] = points[i], [bx, bz] = points[(i + 1) % 10], c = Math.cos(turn), n = Math.sin(turn);
+    b.poly([[x, y, top], [x + ax * c, y + ax * n, top + az], [x + bx * c, y + bx * n, top + bz]], [n, -c, 0], '#ffd05a');
+  }
+  b.glow(0);
+  for (const [dx, dy, r, c] of [[1.1, -0.75, 0.24, '#e8434f'], [0.62, -1.25, 0.2, '#4fb37a'], [-0.7, -1.15, 0.26, '#58b4e0']]) crate(b, x + dx, y + dy, 0, r, dx, c);
+}
 function bush(b, x, y, flowers, seed) {
   b.wind(0.08, 0).vary(0.08);
   b.color('#58a744').blob(x, y, 0.3, 0.58, seed, 0.15, 12, 8, 0.78);
@@ -336,7 +359,7 @@ function scarecrow(b, x, y) {
   b.color('#f4a94a').cone(x, y - 0.24, 1.8, 1.8, 0.03, 4);
   b.cylinder(x, y, 2.0, 2.04, 0.36, 0.36, 14, '#d9b04a').cylinder(x, y, 2.04, 2.3, 0.2, 0.16, 12, '#d9b04a', '#c99f3a');
 }
-function decor(b, doom) {
+function decor(b, doom, winter) {
   TREES.forEach(([kind, x, y, s], i) => {
     if (i === 0 && doom) return;
     if (kind === 'tree') tree(b, x, y, s, i + 3); else pine(b, x, y, s);
@@ -362,7 +385,7 @@ function decor(b, doom) {
   crate(b, -13.6, 3.3, 0, 0.3, 0.2, '#f08a3c');
   crate(b, -13.7, 4.1, 0, 0.27, -0.1, '#e8495a');
   barrel(b, -13.5, 5.2);
-  scarecrow(b, -1.3, -1.3);
+  if (winter) christmasTree(b); else scarecrow(b, -1.3, -1.3);
   // A wooden fence along the south and west side of the fields.
   fence(b, [[-16.2, -2.4], [-16.2, -10.5], [-0.5, -10.5]], {h: 0.62, colour: C.wood, side: C.woodDark, post: 0.07});
   for (const [x, y] of [[-7.6, 2.75], [3.0, 2.75], [9.0, 2.75], [-3.1, -10.9], [6.6, -11.9]]) lampPost(b, x, y);
@@ -852,10 +875,10 @@ export function movingMeshes() {
 // ---------- The still parts of the farm ----------
 // Each part has an id, a key that changes when it should be built again, a tag for taps and an anchor point.
 export function parts(state, t) {
-  const doom = isDoom(), list = [];
+  const doom = isDoom(), winter = isWinter(), list = [];
   const make = fn => () => { const b = builder(); fn(b); return b.data; };
   list.push({id: 'island', key: 'eiland', tag: null, build: make(b => { island(b); paths(b); pond(b); })});
-  list.push({id: 'decor', key: 'decor' + doom, tag: 'decor', build: make(b => decor(b, doom))});
+  list.push({id: 'decor', key: 'decor' + doom + winter, tag: 'decor', build: make(b => decor(b, doom, winter))});
   list.push({id: 'house', key: 'huis', tag: 'house', anchor: [spots.house[0], spots.house[1], 2.2], build: make(b => house(b, ...spots.house))});
   list.push({id: 'barn', key: 'schuur', tag: 'barn', anchor: [spots.barn[0], spots.barn[1], 2.6], build: make(b => barn(b, ...spots.barn))});
   list.push({id: 'board', key: 'bord', tag: 'board', anchor: [spots.board[0], spots.board[1], 1.4], build: make(b => board(b, ...spots.board))});
@@ -944,8 +967,8 @@ export function live(state, t, time, night = 0) {
     const dx = Math.cos(a) * (1.05 - k * 0.3), dy = Math.sin(a) * (0.62 - k * 0.15);
     instances.push({mesh: 'duck', model: M4.place(px + 0.2 + dx, py + 0.1 + dy, 0.02 + Math.sin(time / 500 + k) * 0.01, a + Math.PI / 2, 1.3), tag: 'decor'});
   }
-  // Butterflies by day and fireflies at night; smoke from the farmhouse chimney.
-  FLUTTER.forEach(([cx, cy], i) => {
+  // Butterflies by day and fireflies at night (not in the snow); smoke from the farmhouse chimney.
+  if (!isWinter()) FLUTTER.forEach(([cx, cy], i) => {
     const a = time / (1900 + i * 260) + i * 2.3;
     sprites.push({kind: night > 0.3 ? 'firefly' : 'butterfly', phase: i, color: WINGS[i % WINGS.length],
       at: [cx + Math.cos(a) * 1.7, cy + Math.sin(a * 1.3) * 1.3, 1.2 + Math.sin(a * 2.3) * 0.45]});

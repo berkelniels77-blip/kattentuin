@@ -48,6 +48,7 @@ uniform float uNight;
 uniform float uTime;
 uniform vec4 uMark;
 uniform vec4 uFogArea;
+uniform vec2 uSnow;
 varying vec3 vCol;
 varying vec3 vNor;
 varying vec3 vWorld;
@@ -80,6 +81,17 @@ void main() {
     float g = sin(vWorld.x * 2.3 + sin(vWorld.y * 1.7)) * sin(vWorld.y * 2.9 + sin(vWorld.x * 1.3));
     float g2 = sin(vWorld.x * 0.55 + 1.3) * sin(vWorld.y * 0.47 - 0.4);
     base *= 0.97 + g * 0.035 + g2 * 0.06;
+  }
+  // Snow lies on what faces the sky: uSnow.x is how much on green (grass, leaves), uSnow.y on everything else.
+  if (uSnow.x + uSnow.y > 0.0 && (vGlow < 0.5 || vGlow > 2.5)) {
+    float green = clamp((vCol.g - max(vCol.r, vCol.b)) * 9.0, 0.0, 1.0);
+    // Paths, yards and floors are swept clean, so you always see where everything is.
+    float cover = smoothstep(0.18, 0.62, n.z) * max(uSnow.x * green, uSnow.y * smoothstep(0.12, 0.3, vWorld.z));
+    // On a tree it lies in soft bands, so the green still shows between them.
+    float slope = 1.0 - smoothstep(0.7, 0.96, n.z);
+    cover *= 1.0 - green * slope * (0.3 + 0.3 * sin(vWorld.z * 7.0 + sin(vWorld.x * 2.6 + vWorld.y * 2.1) * 1.6));
+    float drift = sin(vWorld.x * 0.5 + 1.3) * sin(vWorld.y * 0.43 - 0.4);
+    base = mix(base, vec3(0.87, 0.92, 0.98) * (0.98 + drift * 0.03), cover);
   }
   vec3 col = base * (sky + uSunCol * sun);
   float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
@@ -333,7 +345,7 @@ export function createRenderer(canvas, {antialias = true} = {}) {
   const v3 = (u, v) => gl.uniform3f(u, v[0], v[1], v[2]);
 
   // One picture. f = {view, eye, right, up, time, light: {matrix, sun, sunCol, sky, ground, glass, night},
-  // fog, fogArea, casters, shadowDirty, opaque: [{mesh, model, mark}], water: {mesh, deep, shallow, foam, skyTint},
+  // fog, fogArea, casters, shadowDirty, opaque: [{mesh, model, mark, snow}], water: {mesh, deep, shallow, foam, skyTint},
   // blobs: [{x, y, z, rx, ry, angle, alpha}], cards: [{texture, at, w, h, flip, tint}]}.
   function frame(f) {
     if (lost || gl.isContextLost()) return false;
@@ -384,6 +396,8 @@ export function createRenderer(canvas, {antialias = true} = {}) {
       gl.uniformMatrix4fv(P.u.uModel, false, d.model || I);
       const m = d.mark || [0, 0, 0, 0];
       gl.uniform4f(P.u.uMark, m[0], m[1], m[2], m[3]);
+      const s = d.snow || [0, 0];
+      gl.uniform2f(P.u.uSnow, s[0], s[1]);
       bindMesh(d.mesh);
       gl.drawArrays(gl.TRIANGLES, 0, d.mesh.count);
     }

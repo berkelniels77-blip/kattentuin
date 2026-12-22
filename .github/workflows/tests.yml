@@ -30,5 +30,7 @@ jobs:
         run: node tools/test-farm.mjs
       - name: "Side games: Blokkendoos, Kattenbus (every level can be won) and Tuinrenner"
         run: node tools/test-games.mjs
+      - name: The update list of the app is complete (service worker)
+        run: node tools/test-sw.mjs
       - name: JSON catalogs parse
         run: node -e "for (const f of ['campaign.json','levels.json','world-catalog.json','themes.json','manifest.webmanifest']) JSON.parse(require('fs').readFileSync(f,'utf8'))"

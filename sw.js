@@ -1,22 +1,30 @@
 const scope = self.registration.scope;
 const prefix = 'kattentuin:' + scope + ':';
-const cacheName = prefix + 'v51-kerstpass';
+const cacheName = prefix + 'v52-rustig';
 const absolute = path => new URL(path, scope).href;
 const entry = absolute('./index.html');
 const assets = new Set([
-  './index.html', './style.css', './expansion.css', './capy.js', './wheel.js', './skin-aurora.svg', './skin-saffier.svg', './capy-portrait.webp', './effects.js', './app.js', './hub.mjs', './battle-quests.mjs', './questlog.mjs', './ranking-sync.mjs', './game.js', './levels.json', './manifest.webmanifest',
-  './assets/cat.svg', './assets/cross.svg', './assets/coin.svg', './assets/skin-miso.svg', './assets/skin-pixel.svg', './assets/skin-mochi.svg', './assets/skin-luna.svg', './assets/skin-nova.svg', './assets/skin-parel.svg', './assets/skin-mint.svg', './assets/skin-kaneel.svg', './assets/mascot.webp', './assets/fish.png', './assets/trophy-fill.svg', './assets/star-fill.svg', './assets/gear-fill.svg', './assets/arrow-left.svg', './assets/palette-fill.svg', './assets/grid-3x3-gap-fill.svg', './assets/arrows-angle-expand.svg', './assets/x-lg.svg', './assets/icon-180.png',
-  './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable.png',
-  './release.css','./capy-house.css','./design.css','./weekly.mjs','./capy-house.mjs','./capy-art.mjs','./economy.mjs','./pass-items.mjs','./pass-doom.mjs',
-  './pass-track.mjs','./worlds.mjs','./world-ui.mjs','./palettes.mjs','./solver.mjs','./world-catalog.json','./campaign.json','./themes.json',
-  './nightmare-test/index.html','./nightmare-test/style.css','./nightmare-test/app.mjs','./nightmare-test/rules.mjs',
-  './boerderij/index.html','./boerderij/farm.css','./boerderij/farm.mjs','./boerderij/rules.mjs','./boerderij/art.mjs','./boerderij/scene3d.mjs','./boerderij/world3d.mjs','./boerderij/view3d.mjs','./boerderij/mesh.mjs','./boerderij/gl3d.mjs','./boerderij/world-gl.mjs','./boerderij/view-gl.mjs',
-  './spellen/spel.css','./spellen/kit.mjs','./spellen/blokken/index.html','./spellen/blokken/blokken.css','./spellen/blokken/blokken.mjs','./spellen/blokken/rules.mjs',
-  './spellen/bus/index.html','./spellen/bus/bus.css','./spellen/bus/bus.mjs','./spellen/bus/rules.mjs','./spellen/renner/index.html','./spellen/renner/renner.css','./spellen/renner/renner.mjs','./spellen/renner/rules.mjs','./spellen/sfx.mjs','./season.mjs','./season.css',
-  './assets/world-01.svg', './assets/world-02.svg', './assets/world-03.svg', './assets/world-04.svg', './assets/world-05.svg', './assets/world-06.svg', './assets/world-07.svg', './assets/world-08.svg', './assets/world-09.svg', './assets/world-10.svg', './assets/world-11.svg', './assets/world-12.svg', './assets/world-13.svg',
-  './assets/mascot-home.webp','./assets/capy-accessories.svg','./assets/skin-pompoenpoot.svg',
-  './assets/skin-vonkpoot.svg','./assets/skin-schildwacht.svg','./assets/skin-donderstaart.svg','./assets/skin-spreukpoot.svg','./assets/skin-doemsnor.svg',
-  './assets/skin-belletje.svg','./assets/skin-peperkoek.svg','./assets/skin-sneeuwpop.svg','./assets/skin-rinkel.svg','./assets/skin-notenkraker.svg','./assets/skin-kerstengel.svg','./assets/skin-pegel.svg','./assets/skin-roetsnor.svg','./assets/skin-kerstman.svg'
+  // Every file here must exist: one missing file and the whole update is refused (tools/test-sw.mjs checks it).
+  './index.html', './manifest.webmanifest', './basis.css', './tuin.css', './capy-house.css', './fonts/gabarito.woff2',
+  './app.js', './game.js', './effects.js', './wheel.js', './hub.mjs', './scene.mjs', './season.mjs', './ranking-sync.mjs',
+  './weekly.mjs', './economy.mjs', './pass-items.mjs', './pass-doom.mjs', './pass-track.mjs', './battle-quests.mjs', './questlog.mjs',
+  './capy.js', './capy-house.mjs', './capy-art.mjs', './world-ui.mjs', './palettes.mjs', './solver.mjs',
+  './campaign.json', './levels.json', './world-catalog.json', './themes.json',
+  // The side games
+  './spellen/spel.css', './spellen/kit.mjs', './spellen/sfx.mjs',
+  './spellen/blokken/index.html', './spellen/blokken/blokken.css', './spellen/blokken/blokken.mjs', './spellen/blokken/rules.mjs',
+  './spellen/bus/index.html', './spellen/bus/bus.css', './spellen/bus/bus.mjs', './spellen/bus/rules.mjs',
+  './spellen/renner/index.html', './spellen/renner/renner.css', './spellen/renner/renner.mjs', './spellen/renner/rules.mjs',
+  './boerderij/index.html', './boerderij/farm.css', './boerderij/farm.mjs', './boerderij/rules.mjs', './boerderij/art.mjs', './boerderij/scene3d.mjs',
+  './boerderij/world3d.mjs', './boerderij/view3d.mjs', './boerderij/mesh.mjs', './boerderij/gl3d.mjs', './boerderij/world-gl.mjs', './boerderij/view-gl.mjs',
+  './nightmare-test/index.html', './nightmare-test/style.css', './nightmare-test/app.mjs', './nightmare-test/rules.mjs',
+  // Drawings: signs, app icons and every cat
+  './assets/cat.svg', './assets/cross.svg', './assets/coin.svg', './assets/ster.svg', './assets/bliksem.svg', './assets/fish.png', './assets/mascot.webp', './capy-portrait.webp', './assets/capy-accessories.svg',
+  './assets/spel-tuin.svg', './assets/spel-hoeve.svg', './assets/spel-blokken.svg', './assets/spel-renner.svg', './assets/spel-bus.svg', './assets/spel-nacht.svg',
+  './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable.png',
+  './assets/skin-miso.svg', './assets/skin-pixel.svg', './assets/skin-mochi.svg', './assets/skin-luna.svg', './assets/skin-nova.svg', './assets/skin-parel.svg', './assets/skin-mint.svg', './assets/skin-kaneel.svg', './skin-aurora.svg', './skin-saffier.svg',
+  './assets/skin-pompoenpoot.svg', './assets/skin-vonkpoot.svg', './assets/skin-schildwacht.svg', './assets/skin-donderstaart.svg', './assets/skin-spreukpoot.svg', './assets/skin-doemsnor.svg',
+  './assets/skin-belletje.svg', './assets/skin-peperkoek.svg', './assets/skin-sneeuwpop.svg', './assets/skin-rinkel.svg', './assets/skin-notenkraker.svg', './assets/skin-kerstengel.svg', './assets/skin-pegel.svg', './assets/skin-roetsnor.svg', './assets/skin-kerstman.svg'
 ].map(absolute));
 
 self.addEventListener('install', event => {
@@ -47,7 +55,3 @@ self.addEventListener('fetch', event => {
     return await cache.match(key) ?? fetch(event.request);
   })());
 });
-
-
-
-

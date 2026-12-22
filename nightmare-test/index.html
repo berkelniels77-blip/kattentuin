@@ -1,9 +1,105 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f9eee6"><title>Daily Nightmare · test</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script></head><body>
-<main class="shell"><header class="top"><div><small>🐱 KATTEN TUIN · ONTWIKKELTEST</small><h1>Daily Nightmare</h1></div><span class="test-badge">TESTMODUS</span></header><a class="return-link" href="/">← Terug naar de testversie</a>
-<p class="intro">Tien eigenzinnige puzzels. Hier verandert je echte spelvoortgang niet.</p>
-<nav class="tabs"><button data-tab="daily" class="active">🌙 Daily Nightmare</button><button data-tab="practice">🧩 Oefenmodus</button><button data-tab="debug">⚙️ Testmenu</button></nav>
-<section id="daily" class="pane"><div class="card daily"><h2>Het nachtrad</h2><p id="day-label"></p><div class="wheel-wrap"><div id="wheel" class="wheel"></div><span class="pointer">▼</span></div><button id="spin" class="primary">Draai voor vandaag</button><h3 id="daily-title">Vandaag wacht op jou</h3><p id="daily-help">Draai het rad om de uitdaging te ontdekken.</p><p class="reward">🎁 Bij winst: +2 Battlepass-levels (alleen simulatie)</p><button id="daily-play" class="secondary" hidden>Start de uitdaging</button><div id="calendar" class="calendar"></div></div></section>
-<section id="practice" class="pane" hidden><div class="card"><h2>Oefenen</h2><p>Kies een spelmodus. Oefenen kan zo vaak je wilt.</p><div class="difficulty"><button data-difficulty="beginner">Beginner</button><button data-difficulty="normal" class="active">Normaal</button><button data-difficulty="advanced">Gevorderd</button></div><div id="mode-list" class="mode-list"></div></div></section>
-<section id="debug" class="pane" hidden><div class="card"><h2>Testmenu</h2><p>Alle simulaties blijven buiten de echte game.</p><div class="debug-actions"><button id="simulate-spin">Simuleer draai</button><button id="simulate-day">Volgende testdag</button><button id="simulate-week">Volgende testweek</button><button id="regenerate-test">Nieuwe oefenpuzzels</button><button id="reset-test">Wis lokale oefenstand</button></div><p id="simulation-status"></p><h3>Kansgewichten</h3><div id="weights"></div><h3>Battlepass-proef</h3><p id="pass-test">0 van 40 niveaus · 0 beloningen</p><button id="simulate-pass">Simuleer +2 niveaus</button><h3>Puzzelcontrole</h3><p id="puzzle-audit">De geselecteerde borden worden gecontroleerd bij het starten.</p></div></section>
-<section id="playing" class="pane" hidden><div class="play-head"><button id="back">← Terug</button><div><small id="play-tag"></small><h2 id="play-title"></h2></div><button id="restart">↺ Opnieuw</button></div><p id="play-help"></p><div id="meters" class="meters"></div><div id="boards"></div><div class="controls"><button id="peek" hidden>👁 Bekijk kleuren</button><button id="scan" hidden>🔦 Scan</button><button id="hint" hidden>💡 Hint</button></div><p id="play-status" role="status"></p><p class="gesture">Eén tik = kruisje · dubbeltik = katje · veeg = kruisjes. In het doolhof tik je eerst een kat en dan het buurvak.</p></section>
-</main></body></html>
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#150f34">
+  <title>Nightmare · test</title>
+  <link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../basis.css">
+  <link rel="stylesheet" href="../spellen/spel.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <header id="menu-top" class="top">
+    <a class="round return-link" href="/" aria-label="Terug naar Kattentuin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
+    <h1>Nightmare</h1>
+    <span class="test-badge">Testmodus</span>
+  </header>
+  <nav id="menu-tabs" class="tabs" aria-label="Nightmare">
+    <button type="button" data-tab="daily" class="active">Vandaag</button>
+    <button type="button" data-tab="practice">Oefenen</button>
+    <button type="button" data-tab="debug">Testmenu</button>
+  </nav>
+
+  <main>
+    <section id="daily" class="pane" aria-label="Vandaag">
+      <div class="wheel-wrap">
+        <svg id="wheel" class="wheel" viewBox="-100 -100 200 200" role="img" aria-label="Het nachtrad met tien uitdagingen"></svg>
+        <svg class="pointer" viewBox="0 0 24 20" aria-hidden="true"><path d="M10.3 17.5 3 5.3A2 2 0 0 1 4.7 2.3h14.6A2 2 0 0 1 21 5.3l-7.3 12.2a2 2 0 0 1-3.4 0Z"/></svg>
+        <!-- The moon is a sleeping cat; it wakes up once the wheel has chosen. -->
+        <svg id="moon" class="moon" viewBox="12 11 40 42" aria-hidden="true">
+          <path d="M17 18.5c.1-3 2.4-4 4.6-2.3l6.4 4.9q4-1.1 8 0l6.4-4.9c2.2-1.7 4.5-.7 4.6 2.3l.6 12c1.6 11-6.6 18.5-15.6 18.5s-17.2-7.5-15.6-18.5Z" fill="#f7d774"/>
+          <path class="asleep" d="M22.5 33.5q3.3 4 7 .6m5 0q3.7 3.4 7-.6" fill="none" stroke="#2c2454" stroke-width="2.6" stroke-linecap="round"/>
+          <g class="awake" fill="#2c2454"><circle cx="26" cy="33.5" r="2.5"/><circle cx="38" cy="33.5" r="2.5"/></g>
+          <path d="M30 39.5h4l-2 2.2Z" fill="#2c2454"/>
+        </svg>
+      </div>
+      <h2 id="daily-title">Wat wordt het vannacht?</h2>
+      <p id="daily-help">Het nachtrad kiest elke dag één uitdaging.</p>
+      <button id="spin" class="primary" type="button">Draai het rad</button>
+      <button id="daily-play" class="primary" type="button" hidden>Speel</button>
+      <p class="reward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.4 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.9-5.2 2.9 1-5.9-4.3-4.1 5.9-.8Z"/></svg><span id="reward-text">Win en je Battlepass stijgt 2 levels.</span></p>
+      <ol id="calendar" class="week" aria-label="Deze week"></ol>
+    </section>
+
+    <section id="practice" class="pane" aria-label="Oefenen" hidden>
+      <div class="tabs" role="group" aria-label="Hoe moeilijk?">
+        <button type="button" data-difficulty="beginner">Makkelijk</button>
+        <button type="button" data-difficulty="normal" class="active">Normaal</button>
+        <button type="button" data-difficulty="advanced">Moeilijk</button>
+      </div>
+      <div id="mode-list" class="mode-list"></div>
+    </section>
+
+    <section id="debug" class="pane" aria-label="Testmenu" hidden>
+      <p>Alles wat je hier doet blijft buiten het echte spel.</p>
+      <div class="debug-actions">
+        <button id="simulate-spin" class="ghost" type="button">Simuleer draai</button>
+        <button id="simulate-day" class="ghost" type="button">Volgende testdag</button>
+        <button id="simulate-week" class="ghost" type="button">Volgende testweek</button>
+        <button id="regenerate-test" class="ghost" type="button">Nieuwe oefenpuzzels</button>
+        <button id="reset-test" class="ghost" type="button">Wis oefenstand</button>
+        <button id="simulate-pass" class="ghost" type="button">Simuleer +2 niveaus</button>
+      </div>
+      <p id="simulation-status" role="status"></p>
+      <h3>Kansen op het rad</h3>
+      <div id="weights"></div>
+      <h3>Battlepass-proef</h3>
+      <p id="pass-test"></p>
+      <h3>Puzzelcontrole</h3>
+      <p id="puzzle-audit">De borden worden gecontroleerd bij het starten.</p>
+    </section>
+
+    <section id="playing" class="pane" aria-labelledby="play-title" hidden>
+      <header class="top">
+        <button id="back" class="round" type="button" aria-label="Stoppen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+        <h1 id="play-title"></h1>
+        <div class="top-end"><button id="restart" class="round" type="button" aria-label="Opnieuw beginnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7.5 7.5 0 1 1-2.6-5.7L19 8.5"/><path d="M19 4.5v4h-4"/></svg></button></div>
+      </header>
+      <p id="play-help"></p>
+      <div id="meters" class="meters"></div>
+      <div id="boards"></div>
+      <p id="play-status" role="status"></p>
+      <div class="controls">
+        <button id="peek" class="ghost" type="button" hidden></button>
+        <button id="scan" class="ghost" type="button" hidden></button>
+        <button id="hint" class="ghost" type="button" hidden>Hint</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="result" class="card-dialog" aria-labelledby="result-title">
+    <img id="result-cat" alt="">
+    <h2 id="result-title"></h2>
+    <p id="result-text"></p>
+    <div class="actions">
+      <button id="result-main" class="primary" type="button"></button>
+      <button id="result-other" class="ghost" type="button"></button>
+    </div>
+  </dialog>
+</body>
+</html>

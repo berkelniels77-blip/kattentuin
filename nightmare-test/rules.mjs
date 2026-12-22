@@ -1,15 +1,15 @@
 export const modes=[
-  ['blind','🙈','Blind Meowdoku','Onthoud de kleuren. Je mag het bord beperkt opnieuw bekijken.'],
-  ['double','🧩','Double Board','Los twee borden op. Iedere kat blokkeert een vak op het andere bord.'],
-  ['shifting','🎨','Shifting Colors','De gebiedsindeling wisselt na iedere kat. Beide indelingen zijn geldig.'],
-  ['fog','🌫️','Fog of War','Kies Scan en tik op een vak om dat vak en zijn directe buren te onthullen.'],
-  ['rotate','🔄','Rotating Board','Na iedere kat draait het hele bord een kwartslag.'],
-  ['mirror','🪞','Mirror Mode','Na iedere kat, ook een fout, spiegelt het bord.'],
-  ['memory','🧠','Memory Lock','Steeds meer kleuren verdwijnen na geplaatste katten.'],
-  ['chaos','⚡','Chaos Challenge','Spiegelen en mist tegelijk. Scan gericht.'],
-  ['countdown','⏱️','Countdown Chaos','Speel tegen de klok. Goed geeft tijd, fout kost tijd.'],
-  ['maze','🐱','Maze Meowdoku','Breng elke gekleurde kat door de gangen naar de doelcirkel met dezelfde kleur en hetzelfde nummer.']
-].map(([id,icon,name,help])=>({id,icon,name,help}));
+  ['blind','Blind Meowdoku','Onthoud de kleuren. Je mag maar een paar keer opnieuw kijken.'],
+  ['double','Double Board','Los twee borden op. Elke kat maakt een vak dicht op het andere bord.'],
+  ['shifting','Shifting Colors','Na elke kat veranderen de kleuren van vorm. De oplossing blijft hetzelfde.'],
+  ['fog','Fog of War','Een deel ligt in de mist. Scan een vak om het en zijn buren te zien.'],
+  ['rotate','Rotating Board','Na elke kat draait het bord een kwartslag.'],
+  ['mirror','Mirror Mode','Na elke kat spiegelt het bord, ook als hij fout staat.'],
+  ['memory','Memory Lock','Met elke kat verdwijnen er meer kleuren. Onthoud ze goed.'],
+  ['chaos','Chaos Challenge','Het bord beweegt en ligt voor een deel in de mist. Scan gericht.'],
+  ['countdown','Countdown Chaos','Speel tegen de klok. Goed geeft 4 seconden, fout kost er 10.'],
+  ['maze','Maze Meowdoku','Loop met elke kat door de gangen naar de cirkel met zijn nummer.']
+].map(([id,name,help])=>({id,name,help}));
 
 const formatter=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'});
 export const dutchDay=date=>formatter.format(date);

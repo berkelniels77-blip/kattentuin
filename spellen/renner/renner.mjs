@@ -1,7 +1,7 @@
 // Tuinrenner: the screen. A small perspective painter on a canvas: the path, the garden on both sides,
 // obstacles, fish and the cat seen from behind. Rules live in rules.mjs.
 import * as R from './rules.mjs';
-import {store, buzz, calm, dark, rand, fitCanvas, confetti, season, isDoom, meteor, aurora, chosenCat} from '../kit.mjs';
+import {store, buzz, calm, dark, rand, fitCanvas, confetti, season, isDoom, isWinter as winter, meteor, aurora, chosenCat} from '../kit.mjs';
 import {sfx} from '../sfx.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
 // The cat you chose in Katten Tuin runs here, in its own fur colours.
@@ -85,7 +85,6 @@ function spawn() {
 
 // ---------- Drawing helpers ----------
 // Only the cat has an ink outline. The garden is painted in plain shapes: a lighter top, a darker side.
-const winter = () => document.documentElement.dataset.seasonMood === 'kerst';
 const font = size => `800 ${Math.round(size)}px Gabarito, ui-rounded, system-ui, sans-serif`;
 const bulbs = ['#e8434f', '#ffd05a', '#4fb37a', '#58b4e0'];
 function poly(ctx, pts, fill) {

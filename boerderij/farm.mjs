@@ -212,7 +212,6 @@ function renderTop() {
   const stock = R.stock(state), room = R.capacity(state);
   $('barn-fill').textContent = stock + '/' + room;
   $('dock-barn').classList.toggle('full', stock >= room * 0.9);
-  $('pass-today').textContent = R.passToday(state, today()) + '/' + R.PASS_CAP;
 }
 
 // ---------- The 3D farm ----------
