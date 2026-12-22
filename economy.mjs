@@ -80,6 +80,14 @@ export function visit(state,day) {
   daily.lastActive = day;
   return true;
 }
+// One-time present for everyone: last week's final skin. Owners keep the one they earned.
+export const gift = {id:'doemsnor',name:'Keizer Doemsnor',art:'skin-doemsnor.svg'};
+export function giveGift(state) {
+  if (state.gifts?.[gift.id]) return false;
+  (state.gifts ||= {})[gift.id] = true;
+  (state.passSkins ||= {})[gift.id] ||= {...gift};
+  return true;
+}
 export function grant(state,week,reward) {
   state.coins += reward.coins || 0;
   week.xp += reward.xp || 0;
@@ -209,7 +217,7 @@ export function validateThemes(config) {
       !unique(theme.passItems.map(item=>item.id)) || !unique(theme.passItems.map(item=>item.stage)))) {
       throw Error('Gebruik unieke item-ID’s en levels van 1 t/m 39. Kies een type en, voor meubels en speelgoed, een kamer.');
     }
-    if (theme.mood!==undefined && theme.mood!=='doom') throw Error('Onbekende passstijl.');
+    if (theme.mood!==undefined && !['doom','kerst'].includes(theme.mood)) throw Error('Onbekende passstijl.');
     if (theme.image && (typeof theme.image!=='string' || !/^(?:custom\/)?[a-z0-9-]+\.(webp|svg|png|jpg|jpeg)$/.test(theme.image))) throw Error('Gebruik een lokale afbeelding, bijvoorbeeld mascot.webp of custom/mijn-thema.webp.');
     if (!Array.isArray(theme.tiers) || !theme.tiers.length || theme.tiers.length>12 ||
       !theme.tiers.every((tier,i)=>safeId(tier?.id) && safeInt(tier.xp,10000) &&

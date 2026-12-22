@@ -111,7 +111,7 @@ export function initCapyPresentation($,listItems) {
     const signature=extras.map(item=>item.id).join(',');
     if (decor.dataset.items===signature) return;
     decor.dataset.items=signature;
-    decor.replaceChildren(...extras.slice(0,4).map(item=>{
+    decor.replaceChildren(...extras.slice(-4).map(item=>{
       const chip=html('span','ch-souvenir',item.icon);
       chip.title=item.label;
       return chip;

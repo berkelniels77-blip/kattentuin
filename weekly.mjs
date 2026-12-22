@@ -1,4 +1,4 @@
-import {activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,isoDay,itemLabels,nextMidnight,
+import {giveGift,activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,isoDay,itemLabels,nextMidnight,
   recordWeekPuzzle,takeBonusXp,validateThemes,visit,weekStart} from './economy.mjs';
 import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
 import {speedProfile} from './world-ui.mjs';
@@ -35,6 +35,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
       }
     }
     visit(current,day);
+    giveGift(current);
     const active=activeWeek(current,config,day);
     // Pass XP from the Kattenhoeve. Only reads the farm save; never writes it.
     const farm=read('farm.001',null);
@@ -115,7 +116,8 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     $('theme-description').textContent=theme.description;
     $('theme-note').textContent=skin?'Level 40 · '+skin.name:'40 levels · XP uit alle spellen';
     pass.dataset.mood=theme.mood || '';
-    doomClock($('pass-doom-clock'),theme.mood==='doom' && pickedWeek===latest);
+    $('pass-doom-clock').querySelector('span').textContent=theme.mood==='kerst'?'Kerstpass stopt over':'Doemsdag over';
+    doomClock($('pass-doom-clock'),!!theme.mood && pickedWeek===latest);
     const hero=$('pass-hero');
     for (const [name,color] of Object.entries(theme.colors)) hero.style.setProperty('--theme-'+name,color);
     const picture=$('theme-image');

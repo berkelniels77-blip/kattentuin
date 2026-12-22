@@ -5,18 +5,68 @@
       "name": "Herfsttuin",
       "description": "Verzamel beloningen tussen de herfstblaadjes.",
       "note": "Gratis testpass. XP telt per Nederlandse week.",
-      "colors": {"accent":"#a94d43","background":"#f8dfc1","end":"#f2b3ac"},
-      "image":"mascot.webp",
-      "tiers":[
-        {"id":"leaves","xp":25,"label":"Blaadjeszak","reward":{"coins":15}},
-        {"id":"bow","xp":65,"label":"Lavendelstrik","reward":{"item":"bow"}},
-        {"id":"harvest","xp":110,"label":"Herfstoogst","reward":{"coins":45}},
-        {"id":"star","xp":170,"label":"Herfstster","reward":{"item":"autumn-star"}}
+      "colors": {
+        "accent": "#a94d43",
+        "background": "#f8dfc1",
+        "end": "#f2b3ac"
+      },
+      "image": "mascot.webp",
+      "tiers": [
+        {
+          "id": "leaves",
+          "xp": 25,
+          "label": "Blaadjeszak",
+          "reward": {
+            "coins": 15
+          }
+        },
+        {
+          "id": "bow",
+          "xp": 65,
+          "label": "Lavendelstrik",
+          "reward": {
+            "item": "bow"
+          }
+        },
+        {
+          "id": "harvest",
+          "xp": 110,
+          "label": "Herfstoogst",
+          "reward": {
+            "coins": 45
+          }
+        },
+        {
+          "id": "star",
+          "xp": 170,
+          "label": "Herfstster",
+          "reward": {
+            "item": "autumn-star"
+          }
+        }
       ],
-      "quests":[
-        {"id":"puzzle2","event":"puzzle","target":2,"xp":35,"label":"Los 2 puzzels op"},
-        {"id":"care3","event":"care","target":3,"xp":25,"label":"Verzorg je capibara 3 keer"},
-        {"id":"daily2","event":"daily","target":2,"xp":30,"label":"Claim op 2 dagen een beloning"}
+      "quests": [
+        {
+          "id": "puzzle2",
+          "event": "puzzle",
+          "target": 2,
+          "xp": 35,
+          "label": "Los 2 puzzels op"
+        },
+        {
+          "id": "care3",
+          "event": "care",
+          "target": 3,
+          "xp": 25,
+          "label": "Verzorg je capibara 3 keer"
+        },
+        {
+          "id": "daily2",
+          "event": "daily",
+          "target": 2,
+          "xp": 30,
+          "label": "Claim op 2 dagen een beloning"
+        }
       ]
     },
     {
@@ -24,18 +74,68 @@
       "name": "Sterrennacht",
       "description": "Laat de tuin oplichten met maanlicht en sterren.",
       "note": "Dit thema is vooraf gepland.",
-      "colors": {"accent":"#5d4689","background":"#e4ddff","end":"#bcb4ee"},
-      "image":"capy-portrait.webp",
-      "tiers":[
-        {"id":"moon","xp":20,"label":"Maanschat","reward":{"coins":18}},
-        {"id":"crown","xp":55,"label":"Kroontje","reward":{"item":"crown"}},
-        {"id":"night","xp":100,"label":"Sterrenmuntjes","reward":{"coins":52}},
-        {"id":"badge","xp":160,"label":"Maaninsigne","reward":{"item":"moon-badge"}}
+      "colors": {
+        "accent": "#5d4689",
+        "background": "#e4ddff",
+        "end": "#bcb4ee"
+      },
+      "image": "capy-portrait.webp",
+      "tiers": [
+        {
+          "id": "moon",
+          "xp": 20,
+          "label": "Maanschat",
+          "reward": {
+            "coins": 18
+          }
+        },
+        {
+          "id": "crown",
+          "xp": 55,
+          "label": "Kroontje",
+          "reward": {
+            "item": "crown"
+          }
+        },
+        {
+          "id": "night",
+          "xp": 100,
+          "label": "Sterrenmuntjes",
+          "reward": {
+            "coins": 52
+          }
+        },
+        {
+          "id": "badge",
+          "xp": 160,
+          "label": "Maaninsigne",
+          "reward": {
+            "item": "moon-badge"
+          }
+        }
       ],
-      "quests":[
-        {"id":"wheel2","event":"spin","target":2,"xp":30,"label":"Draai 2 dagen aan het rad"},
-        {"id":"puzzle3","event":"puzzle","target":3,"xp":45,"label":"Los 3 puzzels op"},
-        {"id":"care2","event":"care","target":2,"xp":20,"label":"Verzorg je capibara 2 keer"}
+      "quests": [
+        {
+          "id": "wheel2",
+          "event": "spin",
+          "target": 2,
+          "xp": 30,
+          "label": "Draai 2 dagen aan het rad"
+        },
+        {
+          "id": "puzzle3",
+          "event": "puzzle",
+          "target": 3,
+          "xp": 45,
+          "label": "Los 3 puzzels op"
+        },
+        {
+          "id": "care2",
+          "event": "care",
+          "target": 2,
+          "xp": 20,
+          "label": "Verzorg je capibara 2 keer"
+        }
       ]
     },
     {
@@ -44,31 +144,387 @@
       "description": "Keizer Doemsnor wil met zijn ijzeren masker de tuin veroveren. Verzamel vier heldenkatten en versla hem op level 40.",
       "note": "Ijzeren eindbaas op level 40.",
       "mood": "doom",
-      "colors": {"accent":"#3f8f5f","background":"#dfe8dc","end":"#9fc2a8"},
-      "skin": {"id":"doemsnor","name":"Keizer Doemsnor","art":"skin-doemsnor.svg"},
+      "colors": {
+        "accent": "#3f8f5f",
+        "background": "#dfe8dc",
+        "end": "#9fc2a8"
+      },
+      "skin": {
+        "id": "doemsnor",
+        "name": "Keizer Doemsnor",
+        "art": "skin-doemsnor.svg"
+      },
       "passItems": [
-        {"id":"doemsdagklok","stage":4,"label":"Doemsdagklok","icon":"🕰️","type":"Meubel","room":"living"},
-        {"id":"vonkpoot","stage":8,"label":"Vonkpoot","icon":"⚡","type":"Skin"},
-        {"id":"smaragdcape","stage":12,"label":"Smaragdcape","icon":"🧥","type":"Accessoire"},
-        {"id":"schildwacht","stage":16,"label":"Schildwacht","icon":"🛡️","type":"Skin"},
-        {"id":"noodvoorraad","stage":20,"label":"Noodvoorraadkist","icon":"🥫","type":"Meubel","room":"kitchen"},
-        {"id":"donderstaart","stage":24,"label":"Donderstaart","icon":"🌩️","type":"Skin"},
-        {"id":"meteorietbal","stage":28,"label":"Meteorietbal","icon":"☄️","type":"Speelgoed","room":"living"},
-        {"id":"spreukpoot","stage":32,"label":"Spreukpoot","icon":"🔮","type":"Skin"},
-        {"id":"portaalspiegel","stage":35,"label":"Portaalspiegel","icon":"🌀","type":"Meubel","room":"bedroom"},
-        {"id":"ijzeren-kroon","stage":38,"label":"IJzeren kroon","icon":"⚙️","type":"Accessoire"}
+        {
+          "id": "doemsdagklok",
+          "stage": 4,
+          "label": "Doemsdagklok",
+          "icon": "🕰️",
+          "type": "Meubel",
+          "room": "living"
+        },
+        {
+          "id": "vonkpoot",
+          "stage": 8,
+          "label": "Vonkpoot",
+          "icon": "⚡",
+          "type": "Skin"
+        },
+        {
+          "id": "smaragdcape",
+          "stage": 12,
+          "label": "Smaragdcape",
+          "icon": "🧥",
+          "type": "Accessoire"
+        },
+        {
+          "id": "schildwacht",
+          "stage": 16,
+          "label": "Schildwacht",
+          "icon": "🛡️",
+          "type": "Skin"
+        },
+        {
+          "id": "noodvoorraad",
+          "stage": 20,
+          "label": "Noodvoorraadkist",
+          "icon": "🥫",
+          "type": "Meubel",
+          "room": "kitchen"
+        },
+        {
+          "id": "donderstaart",
+          "stage": 24,
+          "label": "Donderstaart",
+          "icon": "🌩️",
+          "type": "Skin"
+        },
+        {
+          "id": "meteorietbal",
+          "stage": 28,
+          "label": "Meteorietbal",
+          "icon": "☄️",
+          "type": "Speelgoed",
+          "room": "living"
+        },
+        {
+          "id": "spreukpoot",
+          "stage": 32,
+          "label": "Spreukpoot",
+          "icon": "🔮",
+          "type": "Skin"
+        },
+        {
+          "id": "portaalspiegel",
+          "stage": 35,
+          "label": "Portaalspiegel",
+          "icon": "🌀",
+          "type": "Meubel",
+          "room": "bedroom"
+        },
+        {
+          "id": "ijzeren-kroon",
+          "stage": 38,
+          "label": "IJzeren kroon",
+          "icon": "⚙️",
+          "type": "Accessoire"
+        }
       ],
-      "tiers":[
-        {"id":"spark","xp":20,"label":"Vonkenmuntjes","reward":{"coins":20}},
-        {"id":"shield","xp":60,"label":"Kroontje","reward":{"item":"crown"}},
-        {"id":"storm","xp":110,"label":"Stormmuntjes","reward":{"coins":55}},
-        {"id":"iron","xp":170,"label":"Bessenmix","reward":{"item":"berry"}}
+      "tiers": [
+        {
+          "id": "spark",
+          "xp": 20,
+          "label": "Vonkenmuntjes",
+          "reward": {
+            "coins": 20
+          }
+        },
+        {
+          "id": "shield",
+          "xp": 60,
+          "label": "Kroontje",
+          "reward": {
+            "item": "crown"
+          }
+        },
+        {
+          "id": "storm",
+          "xp": 110,
+          "label": "Stormmuntjes",
+          "reward": {
+            "coins": 55
+          }
+        },
+        {
+          "id": "iron",
+          "xp": 170,
+          "label": "Bessenmix",
+          "reward": {
+            "item": "berry"
+          }
+        }
       ],
-      "quests":[
-        {"id":"resist5","event":"puzzle","target":5,"xp":45,"label":"Los 5 puzzels op voordat de klok slaat"},
-        {"id":"bunker3","event":"care","target":3,"xp":25,"label":"Breng je capibara 3 keer in veiligheid"},
-        {"id":"rollcall3","event":"daily","target":3,"xp":30,"label":"Meld je op 3 dagen bij het verzet"},
-        {"id":"fate2","event":"spin","target":2,"xp":30,"label":"Draai 2 dagen aan het rad van het lot"}
+      "quests": [
+        {
+          "id": "resist5",
+          "event": "puzzle",
+          "target": 5,
+          "xp": 45,
+          "label": "Los 5 puzzels op voordat de klok slaat"
+        },
+        {
+          "id": "bunker3",
+          "event": "care",
+          "target": 3,
+          "xp": 25,
+          "label": "Breng je capibara 3 keer in veiligheid"
+        },
+        {
+          "id": "rollcall3",
+          "event": "daily",
+          "target": 3,
+          "xp": 30,
+          "label": "Meld je op 3 dagen bij het verzet"
+        },
+        {
+          "id": "fate2",
+          "event": "spin",
+          "target": 2,
+          "xp": 30,
+          "label": "Draai 2 dagen aan het rad van het lot"
+        }
+      ]
+    },
+    {
+      "start": "2026-12-21",
+      "name": "Kerstnacht",
+      "description": "Roetsnor heeft de schoorsteen verstopt! Verzamel acht kerstkatten, maak de weg vrij en haal de Kerstman binnen op level 40.",
+      "note": "De Kerstman op level 40.",
+      "mood": "kerst",
+      "colors": {
+        "accent": "#c8323c",
+        "background": "#cfe3ec",
+        "end": "#e4efe6"
+      },
+      "skin": {
+        "id": "kerstman",
+        "name": "De Kerstman",
+        "art": "skin-kerstman.svg"
+      },
+      "passItems": [
+        {
+          "id": "kerstmuts",
+          "stage": 2,
+          "label": "Kerstmuts",
+          "icon": "🎅",
+          "type": "Accessoire"
+        },
+        {
+          "id": "belletje",
+          "stage": 3,
+          "label": "Elf Belletje",
+          "icon": "🧝",
+          "type": "Skin"
+        },
+        {
+          "id": "kerstboom",
+          "stage": 5,
+          "label": "Kerstboom",
+          "icon": "🎄",
+          "type": "Meubel",
+          "room": "living"
+        },
+        {
+          "id": "kerstbal",
+          "stage": 6,
+          "label": "Kerstbal",
+          "icon": "🔴",
+          "type": "Speelgoed",
+          "room": "bedroom"
+        },
+        {
+          "id": "peperkoek",
+          "stage": 8,
+          "label": "Peperkoekkat",
+          "icon": "🍪",
+          "type": "Skin"
+        },
+        {
+          "id": "kerstkrans",
+          "stage": 10,
+          "label": "Kerstkrans",
+          "icon": "🌿",
+          "type": "Meubel",
+          "room": "kitchen"
+        },
+        {
+          "id": "sneeuwpop",
+          "stage": 13,
+          "label": "Sneeuwpopkat",
+          "icon": "⛄",
+          "type": "Skin"
+        },
+        {
+          "id": "warme-sjaal",
+          "stage": 15,
+          "label": "Warme sjaal",
+          "icon": "🧣",
+          "type": "Accessoire"
+        },
+        {
+          "id": "open-haard",
+          "stage": 16,
+          "label": "Open haard",
+          "icon": "🔥",
+          "type": "Meubel",
+          "room": "living"
+        },
+        {
+          "id": "rinkel",
+          "stage": 18,
+          "label": "Rendier Rinkel",
+          "icon": "🦌",
+          "type": "Skin"
+        },
+        {
+          "id": "treintje",
+          "stage": 20,
+          "label": "Houten treintje",
+          "icon": "🚂",
+          "type": "Speelgoed",
+          "room": "living"
+        },
+        {
+          "id": "notenkraker",
+          "stage": 23,
+          "label": "Notenkraker",
+          "icon": "🥜",
+          "type": "Skin"
+        },
+        {
+          "id": "sneeuwbol",
+          "stage": 25,
+          "label": "Sneeuwbol",
+          "icon": "🔮",
+          "type": "Speelgoed",
+          "room": "bath"
+        },
+        {
+          "id": "sterrenlamp",
+          "stage": 26,
+          "label": "Sterrenlamp",
+          "icon": "🌟",
+          "type": "Meubel",
+          "room": "bedroom"
+        },
+        {
+          "id": "kerstengel",
+          "stage": 28,
+          "label": "Kerstengel",
+          "icon": "👼",
+          "type": "Skin"
+        },
+        {
+          "id": "rendiergewei",
+          "stage": 30,
+          "label": "Rendiergewei",
+          "icon": "🦌",
+          "type": "Accessoire"
+        },
+        {
+          "id": "pegel",
+          "stage": 32,
+          "label": "Pinguïn Pegel",
+          "icon": "🐧",
+          "type": "Skin"
+        },
+        {
+          "id": "cadeauberg",
+          "stage": 34,
+          "label": "Cadeauberg",
+          "icon": "🎁",
+          "type": "Meubel",
+          "room": "kitchen"
+        },
+        {
+          "id": "roetsnor",
+          "stage": 36,
+          "label": "Roetsnor",
+          "icon": "🧹",
+          "type": "Skin"
+        },
+        {
+          "id": "arrenslee",
+          "stage": 38,
+          "label": "Arrenslee",
+          "icon": "🛷",
+          "type": "Meubel",
+          "room": "bath"
+        }
+      ],
+      "tiers": [
+        {
+          "id": "snow",
+          "xp": 20,
+          "label": "Sneeuwmuntjes",
+          "reward": {
+            "coins": 25
+          }
+        },
+        {
+          "id": "ribbon",
+          "xp": 60,
+          "label": "Cadeaustrik",
+          "reward": {
+            "item": "bow"
+          }
+        },
+        {
+          "id": "gold",
+          "xp": 110,
+          "label": "Gouden muntjes",
+          "reward": {
+            "coins": 60
+          }
+        },
+        {
+          "id": "feast",
+          "xp": 170,
+          "label": "Kerstdiner",
+          "reward": {
+            "item": "berry"
+          }
+        }
+      ],
+      "quests": [
+        {
+          "id": "xmas-puzzle5",
+          "event": "puzzle",
+          "target": 5,
+          "xp": 45,
+          "label": "Los 5 puzzels op voor de Kerstman"
+        },
+        {
+          "id": "xmas-care3",
+          "event": "care",
+          "target": 3,
+          "xp": 25,
+          "label": "Houd je capibara 3 keer lekker warm"
+        },
+        {
+          "id": "xmas-daily3",
+          "event": "daily",
+          "target": 3,
+          "xp": 30,
+          "label": "Open op 3 dagen je dagcadeau"
+        },
+        {
+          "id": "xmas-spin2",
+          "event": "spin",
+          "target": 2,
+          "xp": 30,
+          "label": "Draai 2 dagen aan het kerstrad"
+        }
       ]
     }
   ]

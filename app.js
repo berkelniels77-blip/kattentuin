@@ -614,7 +614,7 @@ const updateSleep = initCapybara({read, write, coins, refreshWallet, transact, f
 const visitWheel = initWheel({read, write, transact, refreshWallet, chooseSkin, selectedSkin, feedback, onSpin:weekly.spin});
 const news = byId('news-dialog');
 byId('news-open').onclick = () => news.showModal();
-news.addEventListener('close', () => write('seen-news-006', true));
+news.addEventListener('close', () => write('seen-news-007', true));
 
 const rankingUrl = location.origin === 'https://berkelniels77-blip.github.io'
   ? 'https://kattentuin-klassement.kattentuin-berkelniels77.workers.dev/api/leaderboard'
@@ -888,7 +888,7 @@ try {
   }
   byId('play').disabled = false;
   showHome(false);
-  if (!read('seen-news-006', false)) news.showModal();
+  if (!read('seen-news-007', false)) news.showModal();
   updateSleep();
   visitWheel();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));

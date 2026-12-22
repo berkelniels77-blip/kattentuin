@@ -1,7 +1,7 @@
 // Battlepass checks: theme file, upgrade of a week that was already started, skins along the track,
 // and the quests for every game.
 // Runs in Node (CI) and in a browser page served from the repository root.
-import {activeWeek,claimQuest,createState,themeFor,validateThemes} from '../economy.mjs';
+import {giveGift,activeWeek,claimQuest,createState,themeFor,validateThemes} from '../economy.mjs';
 import {allQuests,applyQuestLog,gameQuests,questStart,questState} from '../battle-quests.mjs';
 import {claimMilestone,requiredXp,stageClaimStatus,stageCount,stagePrize} from '../pass-track.mjs';
 import {itemForStage} from '../pass-items.mjs';
@@ -40,6 +40,7 @@ if (doom) {
 
   // 3. Weeks without a planned theme keep the same rotation as before.
   for (let i = 1; i <= 6; i++) {
+    if (config.themes.some(theme => dayOf(theme.start) === monday + 7 * i)) continue;
     check(themeFor(config, monday + 7 * i).name === themeFor(plainConfig, monday + 7 * i).name, 'Rotatie van week +' + i + ' is veranderd.');
     check(!themeFor(config, monday + 7 * i).skin, 'Een standaardweek kreeg een skin.');
   }
@@ -63,6 +64,24 @@ if (doom) {
   const finale = claimMilestone(state, week, stageCount);
   check(finale?.skin?.id === doom.skin.id && week.track.skin?.id === doom.skin.id, 'Level 40 gaf niet ' + doom.skin.name + '.');
   check(stagePrize(week, 8).skin, 'Level 8 geeft geen skin.');
+}
+
+// 4b. Kerstnacht: replaces a week that already started (also with claimed quests and tiers), every prize can be claimed.
+const kerst = config.themes.find(theme => theme.mood === 'kerst');
+check(kerst, 'Er is geen kerstthema.');
+if (kerst) {
+  const monday = dayOf(kerst.start), state = createState();
+  state.weeks[kerst.start] = {theme: themeFor(plainConfig, monday), xp: 80, claims: {spark: true}, questClaims: {puzzle2: true}, events: {puzzle: 4}};
+  state.latestWeek = monday;
+  const week = activeWeek(state, config, monday + 1);
+  check(week.theme.name === kerst.name && week.xp === 80 && week.claims.spark && week.questClaims.puzzle2, 'De begonnen week werd niet netjes de kerstpass.');
+  week.xp = requiredXp(stageCount);
+  for (const item of kerst.passItems) check(claimMilestone(state, week, item.stage), 'Kerstlevel ' + item.stage + ' kon niet geclaimd worden.');
+  check(claimMilestone(state, week, stageCount)?.skin?.id === 'kerstman', 'Level 40 gaf niet de Kerstman.');
+  check(Object.keys(state.passSkins).length === 9 && Object.keys(state.passItems).length === 12, 'Verwacht 9 kerstkatten en 12 spullen.');
+  // The present: once, and an earned skin stays as it was.
+  check(giveGift(state) && state.passSkins.doemsnor?.art === 'skin-doemsnor.svg', 'Keizer Doemsnor werd niet cadeau gegeven.');
+  check(!giveGift(state), 'Het cadeau werd twee keer gegeven.');
 }
 
 // 5. Older passes are unchanged.

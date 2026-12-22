@@ -113,6 +113,15 @@ const CATS = {
   pompoenpoot: {fur: '#ffc26a', stripe: '#e8783c'},
   schildwacht: {fur: '#f2b465', stripe: '#c97a33'},
   spreukpoot: {fur: '#4a4253', stripe: '#2a1a24'},
+  belletje: {fur: '#ffd9b0', stripe: '#3aa866'},
+  peperkoek: {fur: '#c98246', stripe: '#fff3e0'},
+  sneeuwpop: {fur: '#fbfeff', stripe: '#b9dcec'},
+  rinkel: {fur: '#a87148', stripe: '#ecd0a8'},
+  notenkraker: {fur: '#f7d3ae', stripe: '#27427a'},
+  kerstengel: {fur: '#fff4e4', stripe: '#f3cf72'},
+  pegel: {fur: '#3c4a6c', stripe: '#7fd0e6'},
+  roetsnor: {fur: '#45404e', stripe: '#6f5238'},
+  kerstman: {fur: '#ffdcbc', stripe: '#d8404a'},
   vonkpoot: {fur: '#b9b3bd', stripe: '#c86f3c'}
 };
 const catKey = () => 'kattentuin.v1.' + new URL('./', import.meta.url).pathname + '.cat';

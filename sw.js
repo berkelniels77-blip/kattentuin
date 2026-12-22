@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'kattentuin:' + scope + ':';
-const cacheName = prefix + 'v50-hoeve-echt-3d';
+const cacheName = prefix + 'v51-kerstpass';
 const absolute = path => new URL(path, scope).href;
 const entry = absolute('./index.html');
 const assets = new Set([
@@ -15,7 +15,8 @@ const assets = new Set([
   './spellen/bus/index.html','./spellen/bus/bus.css','./spellen/bus/bus.mjs','./spellen/bus/rules.mjs','./spellen/renner/index.html','./spellen/renner/renner.css','./spellen/renner/renner.mjs','./spellen/renner/rules.mjs','./spellen/sfx.mjs','./season.mjs','./season.css',
   './assets/world-01.svg', './assets/world-02.svg', './assets/world-03.svg', './assets/world-04.svg', './assets/world-05.svg', './assets/world-06.svg', './assets/world-07.svg', './assets/world-08.svg', './assets/world-09.svg', './assets/world-10.svg', './assets/world-11.svg', './assets/world-12.svg', './assets/world-13.svg',
   './assets/mascot-home.webp','./assets/capy-accessories.svg','./assets/skin-pompoenpoot.svg',
-  './assets/skin-vonkpoot.svg','./assets/skin-schildwacht.svg','./assets/skin-donderstaart.svg','./assets/skin-spreukpoot.svg','./assets/skin-doemsnor.svg'
+  './assets/skin-vonkpoot.svg','./assets/skin-schildwacht.svg','./assets/skin-donderstaart.svg','./assets/skin-spreukpoot.svg','./assets/skin-doemsnor.svg',
+  './assets/skin-belletje.svg','./assets/skin-peperkoek.svg','./assets/skin-sneeuwpop.svg','./assets/skin-rinkel.svg','./assets/skin-notenkraker.svg','./assets/skin-kerstengel.svg','./assets/skin-pegel.svg','./assets/skin-roetsnor.svg','./assets/skin-kerstman.svg'
 ].map(absolute));
 
 self.addEventListener('install', event => {
