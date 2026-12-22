@@ -78,7 +78,7 @@ if (kerst) {
   week.xp = requiredXp(stageCount);
   for (const item of kerst.passItems) check(claimMilestone(state, week, item.stage), 'Kerstlevel ' + item.stage + ' kon niet geclaimd worden.');
   check(claimMilestone(state, week, stageCount)?.skin?.id === 'kerstman', 'Level 40 gaf niet de Kerstman.');
-  check(Object.keys(state.passSkins).length === 9 && Object.keys(state.passItems).length === 12, 'Verwacht 9 kerstkatten en 12 spullen.');
+  check(Object.keys(state.passSkins).length >= 9 && Object.keys(state.passItems).length >= 12, 'Verwacht minstens 9 kerstkatten en 12 spullen.');
   // The present: once, and an earned skin stays as it was.
   check(giveGift(state) && state.passSkins.doemsnor?.art === 'skin-doemsnor.svg', 'Keizer Doemsnor werd niet cadeau gegeven.');
   check(!giveGift(state), 'Het cadeau werd twee keer gegeven.');

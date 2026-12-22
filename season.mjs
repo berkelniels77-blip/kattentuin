@@ -118,6 +118,7 @@ const CATS = {
   schildwacht: {fur: '#f2b465', stripe: '#c97a33'},
   spreukpoot: {fur: '#4a4253', stripe: '#2a1a24'},
   belletje: {fur: '#ffd9b0', stripe: '#3aa866'},
+  warrel: {fur: '#a88be0', stripe: '#7f62bd'},
   peperkoek: {fur: '#c98246', stripe: '#fff3e0'},
   sneeuwpop: {fur: '#fbfeff', stripe: '#b9dcec'},
   rinkel: {fur: '#a87148', stripe: '#ecd0a8'},

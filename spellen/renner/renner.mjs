@@ -842,6 +842,7 @@ const pointed = (cloth, band, tip) => (ctx, hy, line) => {
 const hats = {
   belletje: pointed('#3aa866', '#d8404a', '#f6c34f'),
   kerstman: pointed('#d8404a', '#fff', '#fff'),
+  warrel: pointed('#d8404a', '#fff', '#fff'),
   sneeuwpop(ctx, hy, line) {
     shape(ctx, line, `M-.18 ${hy - .22}V${hy - .56}Q0 ${hy - .6} .18 ${hy - .56}V${hy - .22}Z`, '#40384a');
     shape(ctx, line, `M-.18 ${hy - .23}V${hy - .33}Q0 ${hy - .37} .18 ${hy - .33}V${hy - .23}Z`, '#3aa866', 0);
