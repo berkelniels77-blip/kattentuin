@@ -270,8 +270,11 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
   }
   $('capy-open').onclick = () => openCapy('room');
   $('shop-capy').onclick = () => {
+    // From your own cats to the wardrobe, from the shop to the shop of the house.
+    const wardrobe = $('shop-dialog').dataset.view === 'mine';
     $('shop-dialog').close();
-    openCapy('shop');
+    openCapy(wardrobe ? 'room' : 'shop');
+    if (wardrobe) edit();
   };
   $('capy-edit').onclick = edit;
   function openShop(category) {

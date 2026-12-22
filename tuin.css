@@ -66,8 +66,8 @@
 .ring.up { animation: ring-up .8s cubic-bezier(.2, .8, .3, 1.4); }
 @keyframes ring-up { 35% { transform: scale(1.18); } }
 
-.dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-.dock button { position: relative; display: grid; justify-items: center; gap: 3px; min-height: 52px; padding: 4px 2px; border-radius: 16px; color: var(--ink-soft); font-size: .875rem; font-weight: 700; line-height: 1.1; }
+.dock { display: flex; justify-content: space-between; }
+.dock button { position: relative; display: grid; justify-items: center; min-width: 48px; gap: 3px; min-height: 52px; padding: 4px 2px; border-radius: 16px; color: var(--ink-soft); font-size: .875rem; font-weight: 700; line-height: 1.1; }
 .dock svg { width: 28px; height: 28px; fill: var(--ink); transition: transform .14s ease; }
 .dock button:active svg { transform: scale(.88); }
 /* A gold dot: there is something for you here today. */
@@ -319,6 +319,7 @@
 .shop-stage img.fresh { animation: hop .6s cubic-bezier(.3, .7, .3, 1); transform-origin: 50% 100%; }
 .shop-stage h3 { margin-top: 8px; font-size: 1.5rem; }
 .shop-stage p { min-height: 1.45em; margin: 2px 0 14px; color: var(--ink-soft); }
+#shop-dialog[data-view="mine"] > header .coins { display: none; }
 .shop-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; padding: 18px 0; border-top: 1px solid var(--line); }
 .skin { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 5px; min-width: 0; font-size: .875rem; font-weight: 700; line-height: 1.15; }
 .skin-art { display: grid; place-items: center; width: 100%; max-width: 84px; aspect-ratio: 1; border-radius: 26%; background: var(--card); transition: transform .14s ease; }
@@ -326,7 +327,6 @@
 .skin-art img { width: 82%; height: 82%; }
 .skin[aria-pressed="true"] .skin-art { box-shadow: 0 0 0 3px var(--accent); }
 .skin.unowned .skin-art { background: var(--tint); }
-.skin.unowned .skin-art img { opacity: .62; }
 .skin-label { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: .8125rem; }
 .skin-label img { width: 16px; height: 16px; }
 .skin.unowned .skin-label { color: var(--ink-soft); }

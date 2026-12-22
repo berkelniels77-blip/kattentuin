@@ -215,7 +215,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     else holder.textContent=prize?.icon || '✦';
     return holder;
   }
-  const whereIs=(prize,skin)=>skin?'Je kiest hem in de Katjeswinkel.':prize?.type==='Accessoire'?'Je capibara kan het dragen.':'Het staat in je capibarahuis.';
+  const whereIs=(prize,skin)=>skin?'Je kiest hem bij Katten.':prize?.type==='Accessoire'?'Je capibara kan het dragen.':'Het staat in je capibarahuis.';
 
   // Challenges, grouped per game.
   const artFor={tuin:'tuin',hoeve:'hoeve',blokken:'blokken',renner:'renner',bus:'bus'};
