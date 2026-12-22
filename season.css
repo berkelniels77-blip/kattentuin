@@ -156,6 +156,7 @@
 
 /* Daily challenges stand out above the weekly quests. */
 .quest-group[data-group="dag"] { border-color: var(--season-accent, #f59b3d); }
+.quest-title { margin: 16px 0 0; font-size: 1.05rem; }
 .quest-new { margin-left: auto; font-size: .72rem; font-weight: 800; opacity: .7; }
 /* ================= Kerst: snow, red, green and gold. Follows light and dark mode. ================= */
 .news-gift { display: flex; align-items: center; gap: 12px; margin: 12px 16px; padding: 10px 14px; border: 2px dashed #c8323c; border-radius: 16px; }

@@ -42,19 +42,33 @@ const pools = {
     {key: 'bussen', event: 'bus-bussen', target: 15, xp: 25, label: 'Laat 15 volle bussen vertrekken'}
   ]
 };
-// Daily challenges: one hard goal per game, every day. All of them on five days plus the weekly quests
+// From the Christmas week on the weekly quests are long hauls: the whole week's play, for more XP.
+// Earlier weeks keep their old goals, so the archive does not change.
+const hardStart = '2026-12-21';
+const hard = {
+  oogst: [250, 'Oogst 250 gewassen op je akkers'], lever: [25, 'Lever 25 bestellingen bij het bord'],
+  dier: [60, 'Haal 60 eieren, melk of wol op'], maak: [40, 'Maak 40 producten in de werkplaatsen'],
+  rijen: [200, 'Maak 200 rijen vol'], punten: [2000, 'Haal 2.000 punten in één potje'],
+  dubbel: [35, 'Ruim 35 keer twee rijen tegelijk op'], potjes: [15, 'Speel 15 potjes tot de doos vol is'],
+  vis: [600, 'Vang 600 vissen'], run: [1000, 'Ren 1.000 meter in één run'],
+  meters: [15000, 'Ren in totaal 15.000 meter'], runs: [30, 'Doe 30 runs door de tuin'],
+  levels: [25, 'Speel 25 levels uit'], katten: [600, 'Breng 600 katten naar de bus'], bussen: [100, 'Laat 100 volle bussen vertrekken']
+};
+const hardXp = 60;
+
+// Daily challenges: one short but hard goal per game, every day. All of them on five days plus the weekly quests
 // is enough for level 40 (tools/test-pass.mjs checks that). Only running totals, no "in one game" records.
 export const dailyStart = '2026-12-21';
-export const dailyXp = 40;
+export const dailyXp = 30;
 const dailyPools = [
-  [{event: 'puzzle', target: 6, label: 'Katten Tuin: los 6 puzzels op'}, {event: 'puzzle', target: 8, label: 'Katten Tuin: los 8 puzzels op'},
-    {event: 'puzzle', target: 7, label: 'Katten Tuin: los 7 puzzels op'}],
-  [{event: 'hoeve-oogst', target: 60, label: 'Kattenhoeve: oogst 60 gewassen'}, {event: 'hoeve-lever', target: 6, label: 'Kattenhoeve: lever 6 bestellingen'},
-    {event: 'hoeve-dier', target: 15, label: 'Kattenhoeve: haal 15 eieren, melk of wol op'}, {event: 'hoeve-maak', target: 12, label: 'Kattenhoeve: maak 12 producten'}],
-  [{event: 'blokken-rijen', target: 40, label: 'Blokkendoos: maak 40 rijen vol'}, {event: 'blokken-dubbel', target: 8, label: 'Blokkendoos: ruim 8 keer twee rijen tegelijk op'}],
-  [{event: 'renner-vis', target: 120, label: 'Tuinrenner: vang 120 vissen'}, {event: 'renner-meters', target: 4000, label: 'Tuinrenner: ren samen 4.000 meter'}],
-  [{event: 'bus-levels', target: 7, label: 'Kattenbus: speel 7 levels uit'}, {event: 'bus-katten', target: 180, label: 'Kattenbus: breng 180 katten naar de bus'},
-    {event: 'bus-bussen', target: 30, label: 'Kattenbus: laat 30 volle bussen vertrekken'}]
+  [{event: 'puzzle', target: 4, label: 'Katten Tuin: los 4 puzzels op'}, {event: 'puzzle', target: 5, label: 'Katten Tuin: los 5 puzzels op'},
+    {event: 'puzzle', target: 6, label: 'Katten Tuin: los 6 puzzels op'}],
+  [{event: 'hoeve-oogst', target: 40, label: 'Kattenhoeve: oogst 40 gewassen'}, {event: 'hoeve-lever', target: 4, label: 'Kattenhoeve: lever 4 bestellingen'},
+    {event: 'hoeve-dier', target: 10, label: 'Kattenhoeve: haal 10 eieren, melk of wol op'}, {event: 'hoeve-maak', target: 7, label: 'Kattenhoeve: maak 7 producten'}],
+  [{event: 'blokken-rijen', target: 25, label: 'Blokkendoos: maak 25 rijen vol'}, {event: 'blokken-dubbel', target: 5, label: 'Blokkendoos: ruim 5 keer twee rijen tegelijk op'}],
+  [{event: 'renner-vis', target: 80, label: 'Tuinrenner: vang 80 vissen'}, {event: 'renner-meters', target: 2500, label: 'Tuinrenner: ren samen 2.500 meter'}],
+  [{event: 'bus-levels', target: 4, label: 'Kattenbus: speel 4 levels uit'}, {event: 'bus-katten', target: 110, label: 'Kattenbus: breng 110 katten naar de bus'},
+    {event: 'bus-bussen', target: 18, label: 'Kattenbus: laat 18 volle bussen vertrekken'}]
 ];
 const isDay = day => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day);
 export function dailyQuests(day) {
@@ -86,6 +100,7 @@ export function gameQuests(weekId) {
     const first = (index + offset) % pool.length;
     for (const step of [0, 1]) {
       const {key, ...quest} = pool[(first + step) % pool.length];
+      if (weekId >= hardStart) Object.assign(quest, {target: hard[key][0], label: hard[key][1], xp: hardXp});
       list.push({id: 'g-' + group + '-' + key, group, ...quest});
     }
   });

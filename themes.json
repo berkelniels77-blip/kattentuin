@@ -498,32 +498,32 @@
       ],
       "quests": [
         {
-          "id": "xmas-puzzle5",
+          "id": "xmas-puzzle30",
           "event": "puzzle",
-          "target": 5,
-          "xp": 45,
-          "label": "Los 5 puzzels op voor de Kerstman"
+          "target": 30,
+          "xp": 90,
+          "label": "Los deze week 30 puzzels op voor de Kerstman"
         },
         {
-          "id": "xmas-care3",
+          "id": "xmas-care15",
           "event": "care",
-          "target": 3,
-          "xp": 25,
-          "label": "Houd je capibara 3 keer lekker warm"
+          "target": 15,
+          "xp": 40,
+          "label": "Houd je capibara 15 keer lekker warm"
         },
         {
-          "id": "xmas-daily3",
+          "id": "xmas-daily5",
           "event": "daily",
-          "target": 3,
-          "xp": 30,
-          "label": "Open op 3 dagen je dagcadeau"
+          "target": 5,
+          "xp": 50,
+          "label": "Open op 5 dagen je dagcadeau"
         },
         {
-          "id": "xmas-spin2",
+          "id": "xmas-spin5",
           "event": "spin",
-          "target": 2,
-          "xp": 30,
-          "label": "Draai 2 dagen aan het kerstrad"
+          "target": 5,
+          "xp": 50,
+          "label": "Draai 5 dagen aan het kerstrad"
         }
       ]
     }

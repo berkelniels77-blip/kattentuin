@@ -226,9 +226,11 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
       try { await change(state=>ready.map(quest=>claimQuest(state.weeks[weekId],quest.id,extraQuests(weekId)))); }
       finally { all.disabled=false; }
     };
-    $('quests').replaceChildren(...questGroups.map(group=>{
+    const daily=quests.some(quest=>quest.group==='dag');
+    $('quests').replaceChildren(...questGroups.flatMap(group=>{
       const items=quests.filter(quest=>quest.group===group.id);
-      if (!items.length) return null;
+      if (!items.length) return [];
+      const heading=!daily?'':group.id==='dag'?'Dagelijkse challenges':group.id==='tuin'?'Wekelijkse challenges':'';
       const box=text('section','','quest-group');
       box.dataset.group=group.id;
       const head=text('div','','quest-head');
@@ -263,8 +265,8 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
         row.append(info,claim);
         return row;
       }));
-      return box;
-    }).filter(Boolean));
+      return heading?[text('h3',heading,'quest-title'),box]:[box];
+    }));
   }
 
   // The big Battlepass card on the home screen.

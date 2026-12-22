@@ -98,8 +98,12 @@ if (kerst) {
   check(list.filter(q => questState(week, q) === 'ready').length === 4, 'De spellen tellen niet mee voor vandaag.');
   check(dailyQuests(next).every(q => questState(week, q) === 'open'), 'Voortgang van gisteren telde mee voor vandaag.');
   for (let i = 0; i < 8; i++) event(state, config, dayOf(day), 'puzzle');
-  check(claimQuest(week, list[0].id, list) && week.xp === 40 && !claimQuest(week, list[0].id, list), 'De puzzelchallenge werkt niet precies één keer.');
-  check(settleDays(week, day) === 0 && settleDays(week, next) === 160 && settleDays(week, next) === 0, 'Niet-geclaimde challenges zijn niet één keer uitbetaald.');
+  check(claimQuest(week, list[0].id, list) && week.xp === 30 && !claimQuest(week, list[0].id, list), 'De puzzelchallenge werkt niet precies één keer.');
+  check(settleDays(week, day) === 0 && settleDays(week, next) === 120 && settleDays(week, next) === 0, 'Niet-geclaimde challenges zijn niet één keer uitbetaald.');
+  for (const id2 of ['2026-12-21', '2026-12-28', '2027-01-04']) for (const quest of gameQuests(id2)) for (let i = 0; i < 7; i++)
+    for (const small of dailyQuests(new Date(Date.parse(id2) + i * 86400000).toISOString().slice(0, 10)))
+      if (small.event === quest.event) check(quest.target >= 5 * small.target && quest.xp > small.xp, quest.label + ': weekdoel is niet veel zwaarder dan het dagdoel.');
+  check(gameQuests('2026-12-14').every(quest => quest.target <= 2000 && quest.xp < 60 || quest.group === 'bonus'), 'De Doemsdag-week kreeg andere doelen.');
   const weekly = allQuests(week, id).reduce((sum, q) => sum + q.xp, 0), daily = list.reduce((sum, q) => sum + q.xp, 0);
   check(weekly + 5 * daily >= requiredXp(stageCount), 'Vijf volle dagen plus de weekopdrachten is te weinig voor level 40.');
   console.log('XP: week ' + weekly + ' + 5 dagen ' + 5 * daily + ' / nodig ' + requiredXp(stageCount));
