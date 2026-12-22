@@ -90,7 +90,9 @@ function drawClues(level,cells,clues) {
     taken.push(place);
     return place;
   };
-  let outlines=0;
+  // Two outlines that share squares get two colours, dark and white, so you see where each one ends.
+  const outlines=[];
+  const outline=(line,light,attributes)=>line.append(...(light?['clue-edge','clue-line']:['clue-line']).map(name=>shape('rect',{...attributes,class:name})));
   drawn=clues.flatMap(clue=>{
     const picture=pictureOf(clue);
     if (picture==='hatched') { for (const index of clue.cells) cells[index].classList.add('puzzle-forbidden'); return []; }
@@ -101,17 +103,20 @@ function drawClues(level,cells,clues) {
     } else if (picture==='around') {
       tag.append(shape('circle',{class:'around',r:.31}),shape('text',{class:'around-text',y:.14,'font-size':.42},String(clue.count)));
     } else {
-      const inset=.07+(outlines++%3)*.06, points=clue.cells.map(spot);
+      const inset=.07+(outlines.length%3)*.06, points=clue.cells.map(spot);
+      const light=outlines.some(other=>!other.light && other.cells.some(index=>clue.cells.includes(index)));
+      outlines.push({cells:clue.cells,light});
+      for (const part of [line,tag]) part.classList.toggle('light',light);
       let place;
       if (clue.kind==='diagonal') {
         // A long rounded shape through the middle of its squares.
         const [first,last]=[points[0],points.at(-1)], length=Math.hypot(last[0]-first[0],last[1]-first[1]), ux=(last[0]-first[0])/length, uy=(last[1]-first[1])/length, half=.36, end=.42;
         const cx=(first[0]+last[0])/2, cy=(first[1]+last[1])/2, long=length/2+end;
-        line.append(shape('rect',{class:'clue-line',x:-long,y:-half,width:long*2,height:half*2,rx:half,transform:`translate(${cx} ${cy}) rotate(${Math.atan2(uy,ux)*180/Math.PI})`}));
+        outline(line,light,{x:-long,y:-half,width:long*2,height:half*2,rx:half,transform:`translate(${cx} ${cy}) rotate(${Math.atan2(uy,ux)*180/Math.PI})`});
         place=free([[first[0]-ux*end,first[1]-uy*end],[last[0]+ux*end,last[1]+uy*end]]);
       } else {
         const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]), x0=Math.min(...xs)-.5+inset, x1=Math.max(...xs)+.5-inset, y0=Math.min(...ys)-.5+inset, y1=Math.max(...ys)+.5-inset;
-        line.append(shape('rect',{class:'clue-line',x:x0,y:y0,width:x1-x0,height:y1-y0,rx:.26}));
+        outline(line,light,{x:x0,y:y0,width:x1-x0,height:y1-y0,rx:.26});
         const k=.09;
         place=free([[x0+k,y0+k],[x1-k,y0+k],[x0+k,y1-k],[x1-k,y1-k]]);
       }
