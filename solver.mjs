@@ -1,11 +1,12 @@
+// The special rules, in the words of the player. How they look on the board: world-ui.mjs.
 export const mechanics = {
-  forbidden: {icon:'×', label:'Verboden vakjes', description:'In een gearceerd vakje met een rood kruisje mag geen kat staan.'},
-  diagonal: {icon:'╱', label:'Diagonale regel', description:'De vakjes met dezelfde diagonaalmarkering bevatten samen precies het aangegeven aantal katten.'},
-  number: {icon:'#', label:'Getalaanwijzing', description:'Het getal telt katten in de maximaal acht omliggende vakjes. Het middelste vakje telt niet mee.'},
-  link: {icon:'↔', label:'Gekoppelde vakjes', description:'Van de twee vakjes met hetzelfde linkteken bevat precies één vakje een kat.'},
-  zone: {icon:'◇', label:'Speciale zone', description:'De gemarkeerde zone bevat precies het aangegeven aantal katten, los van de gekleurde gebieden.'},
-  hidden: {icon:'◈', label:'Verborgen zone', description:'Na drie zetten verschijnt een extra zone met een eigen aantal katten. De gekleurde gebieden blijven vanaf het begin geldig.'},
-  expert: {icon:'Ⅱ', label:'Twee katten', description:'Plaats twee katten per rij, kolom en gekleurd gebied. Katten mogen elkaar nergens raken.'}
+  forbidden: {label:'Gearceerde vakjes', description:'In een gearceerd vakje mag geen kat staan.'},
+  zone: {label:'Omlijnd gebied', description:'In de omlijning zit precies het aantal katten dat erbij staat. De kleuren maken daarbij niet uit.'},
+  diagonal: {label:'Schuine omlijning', description:'In de schuine omlijning zit precies het aantal katten dat erbij staat.'},
+  number: {label:'Getal in een rondje', description:'Zoveel katten zitten er in de vakjes eromheen, ook schuin. Het vakje zelf telt niet mee.'},
+  link: {label:'Verbonden vakjes', description:'In precies één van de twee vakjes zit een kat.'},
+  hidden: {label:'Verborgen gebied', description:'Na drie zetten verschijnt er een omlijning met een eigen aantal katten.'},
+  expert: {label:'Twee katten', description:'Zet twee katten in elke rij, elke kolom en elke kleur. Ze raken elkaar nergens.'}
 };
 
 export function nearby(index, n) {

@@ -100,7 +100,7 @@
 .lives { display: flex; gap: 4px; }
 .lives img { width: 32px; height: 32px; object-fit: contain; transition: opacity .25s, filter .25s, transform .25s; }
 .lives .spent { opacity: .25; filter: grayscale(1); transform: scale(.8) rotate(-14deg); }
-#puzzle-speed { display: flex; align-items: center; gap: 10px; flex: 0 1 190px; font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#puzzle-speed { display: flex; align-items: center; gap: 10px; flex: 0 1 190px; min-width: 0; font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #puzzle-speed svg { flex: none; width: 20px; height: 20px; fill: var(--gold-deep); }
 #puzzle-speed.over svg { opacity: .4; }
 #puzzle-speed-label { order: 2; min-width: 34px; text-align: right; }
@@ -114,7 +114,11 @@
 
 .puzzle { flex: 1 1 auto; display: grid; place-items: center; min-height: min(78vw, 250px); container-type: size; }
 .puzzle-fit { display: grid; justify-items: center; width: 100%; }
-@supports (width: 1cqh) { .puzzle-fit { width: min(100cqw, calc(100cqh - 92px)); } }
+@supports (width: 1cqh) {
+  .puzzle-fit { width: min(100cqw, calc(100cqh - 92px)); }
+  /* Room for the pictures of the special rules under the board. */
+  .puzzle-fit:has(.puzzle-rules:not([hidden])) { width: min(100cqw, calc(100cqh - 138px)); }
+}
 /* One little head per colour; it wakes up once that colour has its cat. */
 .region-strip { display: flex; justify-content: center; gap: 5px; padding-bottom: 9px; }
 .region-strip span { --fill: var(--tile); width: clamp(15px, 5vw, 24px); aspect-ratio: 1; background: var(--fill); mask: url("./assets/cat.svg") center / contain no-repeat; -webkit-mask: url("./assets/cat.svg") center / contain no-repeat; opacity: .42; transition: opacity .3s, transform .35s cubic-bezier(.2, .8, .3, 1.6); }
@@ -123,7 +127,7 @@
 /* The board is a garden seen from above: every colour is a bed, with a path of --path wide around it. */
 .board {
   --path: clamp(1.25px, .5vw, 2.5px); --round: clamp(6px, 2.4vw, 14px);
-  display: grid; width: 100%; aspect-ratio: 1; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr));
+  position: relative; display: grid; width: 100%; aspect-ratio: 1; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr));
   user-select: none; -webkit-user-select: none; touch-action: none;
 }
 .cell {
@@ -158,18 +162,33 @@
 /* Solved: the cats jump for joy one after another. */
 .board.won .cell img:not(.cross) { animation: hop .7s calc(var(--hop, 0) * 90ms + .1s) cubic-bezier(.3, .7, .3, 1) both; }
 
-/* Special rules. A forbidden square is hatched; a number stands in the middle until something is placed. */
-.cell.puzzle-forbidden::before { background-image: repeating-linear-gradient(-45deg, rgb(53 36 47 / .24) 0 2px, transparent 2px 8px); }
-.cell[data-clue]::after {
-  content: attr(data-clue); position: absolute; z-index: 1; top: calc(var(--t) + 3px); left: calc(var(--l) + 3px); padding: 1px 5px; border-radius: 7px;
-  background: rgb(255 255 255 / .92); color: var(--edge); font-size: clamp(.5rem, 2vw, .75rem); font-weight: 800; line-height: 1.3; pointer-events: none;
-}
-.cell.puzzle-forbidden::after { color: #9b1f3b; }
-.cell.puzzle-number:not(:has(img))::after {
-  inset: 50% auto auto 50%; translate: -50% -50%; display: grid; place-items: center; width: 1.8em; height: 1.8em; padding: 0; border-radius: 50%;
-  font-size: clamp(.8rem, 3.6vw, 1.15rem); line-height: 1;
-}
-.puzzle-rules { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 6px; color: var(--ink-soft); font-size: .875rem; text-align: center; }
+/* Special rules (drawn by world-ui.mjs): hatched, outlined, counted around, or joined. */
+.cell.puzzle-forbidden::before { background-image: repeating-linear-gradient(-45deg, rgb(53 36 47 / .42) 0 2px, transparent 2px 7px); }
+.clue-lines, .clue-tags { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.clue-tags { z-index: 2; }
+.clue { transition: opacity .3s; animation: fade-in .4s ease-out; }
+.clue.full { opacity: .34; }
+.clue-line, .clue-ring { fill: none; stroke: var(--edge); stroke-width: 2.4px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.clue-ring { fill: rgb(255 255 255 / .3); }
+.tag { fill: var(--edge); }
+.tag-text, .around-text { font-weight: 800; text-anchor: middle; }
+.tag-text { fill: #fff; }
+.around { fill: #fff; }
+.around-text { fill: var(--edge); }
+.board.won :is(.clue-lines, .clue-tags) { opacity: 0; transition: opacity .3s; }
+/* Which pictures are in this level, and what they mean. */
+.puzzle-rules { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; width: 100%; min-height: 44px; margin-top: 2px; padding: 6px 0; color: var(--ink-soft); font-size: .9375rem; text-align: center; }
+.puzzle-rules span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+@media (max-width: 380px) { .puzzle-rules { column-gap: 14px; margin-inline: -8px; width: calc(100% + 16px); font-size: .875rem; } .puzzle-rules .key { width: 21px; height: 21px; } }
+.key { flex: none; width: 24px; height: 24px; overflow: visible; }
+.key-bed { fill: var(--tint); }
+.key-hatch { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; opacity: .55; }
+.key :is(.clue-line, .clue-ring) { stroke: var(--ink); stroke-width: 2.2px; }
+.key .tag { fill: var(--ink); }
+.key .tag-text { fill: var(--paper); }
+.key .around { fill: var(--ink); }
+.key .around-text { fill: var(--paper); }
+.key-head { fill: var(--ink); }
 .feedback { min-height: 2.7em; padding-top: 12px; font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--ink-soft); text-align: center; text-wrap: balance; }
 .feedback.won { color: var(--ink); font-size: 1.5rem; font-weight: 800; }
 .game-actions { display: grid; justify-items: center; gap: 12px; width: 100%; max-width: 420px; margin-inline: auto; }
@@ -343,7 +362,10 @@
 .news-dialog .more ul { font-size: .9375rem; }
 #update { width: min(340px, calc(100% - 40px)); margin: auto; padding: 26px 22px 22px; border-radius: 30px; text-align: center; }
 #update p { margin: 8px 0 18px; color: var(--ink-soft); }
-dialog.rules ul { display: grid; gap: 12px; margin: 12px 0 20px; padding: 0 0 0 20px; }
+dialog.rules ul { display: grid; gap: 18px; margin: 16px 0 22px; padding: 0; list-style: none; }
+dialog.rules li { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 16px; }
+dialog.rules strong { display: block; font-size: 1.0625rem; }
+dialog.rules .key { width: 38px; height: 38px; }
 
 /* ---------- Klassement ---------- */
 .rank-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }

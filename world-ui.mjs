@@ -15,95 +15,152 @@ function speedProfile(level) {
   if (!profiles.has(level.id)) profiles.set(level.id,{...level,logic:logicProfile({...level,quota:1,clues:[]})});
   return profiles.get(level.id);
 }
-
-
-
-function clearClues() {
-  rulesSignature=undefined;
-  delete id('board').dataset.clueReveal;
-  id('puzzle-rules').hidden=true;
-  id('rule-explain').hidden=true;
+// ---------- Special rules, drawn on the board ----------
+// Every special rule is a group of squares with a fixed number of cats, so four pictures say it all:
+// hatched = no cat; an outline with a number = that many cats inside; a number in a circle = that many cats
+// around it; two squares joined by a line = a cat in exactly one of them.
+const SVG='http://www.w3.org/2000/svg';
+function shape(tag,attributes={},...children) {
+  const node=document.createElementNS(SVG,tag);
+  for (const [name,value] of Object.entries(attributes)) node.setAttribute(name,value);
+  node.append(...children);
+  return node;
 }
-
-const strong=text=>Object.assign(document.createElement('strong'),{textContent:text});
-function explain(level) {
-  const kinds=new Set([...(level.clues || []).map(clue=>clue.kind),...(level.quota===2?['expert']:[])]);
-  const dialog=document.createElement('dialog');dialog.className='rules';
-  const heading=document.createElement('h2');heading.textContent='Speciale regels';
+const pictureOf=clue=>clue.count===0 && clue.kind!=='number' ? 'hatched' : clue.kind==='number' ? 'around' : clue.kind==='link' ? 'link' : 'outline';
+const pictures={
+  hatched:{text:'geen kat', draw:()=>[shape('rect',{class:'key-bed',x:1,y:1,width:22,height:22,rx:6}),shape('path',{class:'key-hatch',d:'M4 12 12 4M4 20 20 4M12 20 20 12'})]},
+  outline:{text:'zoveel katten erin', draw:()=>[shape('rect',{class:'clue-line',x:4,y:4,width:18,height:18,rx:6}),shape('circle',{class:'tag',cx:6,cy:6,r:6}),shape('text',{class:'tag-text',x:6,y:9.2,'font-size':9},'2')]},
+  around:{text:'zoveel katten eromheen', draw:()=>[shape('circle',{class:'around',cx:12,cy:12,r:11}),shape('text',{class:'around-text',x:12,y:17,'font-size':14},'2')]},
+  // Only in the explanation: two cats' heads.
+  two:{text:'', draw:()=>[0,1].map(i=>shape('path',{class:'key-head',transform:`translate(${i?5.2:-6.3} ${i?3.5:-3.2}) scale(.38)`,d:'M17 18.5c.1-3 2.4-4 4.6-2.3l6.4 4.9q4-1.1 8 0l6.4-4.9c2.2-1.7 4.5-.7 4.6 2.3l.6 12c1.6 11-6.6 18.5-15.6 18.5s-17.2-7.5-15.6-18.5Z'}))},
+  link:{text:'in één van de twee', draw:()=>[shape('path',{class:'clue-line',d:'M8 16 16 8'}),shape('circle',{class:'clue-ring',cx:5.5,cy:18.5,r:3.7}),shape('circle',{class:'clue-ring',cx:18.5,cy:5.5,r:3.7})]}
+};
+const key=name=>shape('svg',{class:'key',viewBox:'0 0 24 24','aria-hidden':'true'},...pictures[name].draw());
+// The picture that goes with a rule in the explanation.
+const pictureFor={forbidden:'hatched',zone:'outline',diagonal:'outline',hidden:'outline',number:'around',link:'link',expert:'two'};
+function ruleList(kinds) {
   const list=document.createElement('ul');
-  for(const kind of kinds){const item=document.createElement('li');item.append(strong(mechanics[kind].label+'. '),mechanics[kind].description);list.append(item);}
-  const close=document.createElement('button');close.className='big';close.textContent='Verder spelen';close.onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>dialog.remove());dialog.append(heading,list,close);document.body.append(dialog);dialog.showModal();
-}
-
-export function introduce(level,read,write) {
-  const kinds=new Set([...(level.clues || []).map(clue=>clue.kind),...(level.quota===2?['expert']:[])]);
-  const seen=read('world.rules',[]);
-  const fresh=[...kinds].filter(kind=>!seen.includes(kind));
-  if (!fresh.length) return;
-  const dialog=document.createElement('dialog');
-  dialog.className='rules';
-  const heading=document.createElement('h2');
-  heading.textContent='Nieuw in dit level';
-  const list=document.createElement('ul');
-  for (const kind of fresh) {
-    const item=document.createElement('li');
-    item.append(strong(mechanics[kind].label+'. '),mechanics[kind].description);
+  for (const kind of kinds) {
+    const item=document.createElement('li'), words=document.createElement('p'), name=document.createElement('strong');
+    name.textContent=mechanics[kind].label;
+    words.append(name,mechanics[kind].description);
+    item.append(key(pictureFor[kind]),words);
     list.append(item);
   }
-  const close=document.createElement('button');
+  return list;
+}
+function ruleDialog(title,kinds,label) {
+  const dialog=document.createElement('dialog');
+  dialog.className='rules';
+  const heading=document.createElement('h2'), close=document.createElement('button');
+  heading.textContent=title;
   close.className='big';
-  close.textContent='Begrepen';
+  close.textContent=label;
   close.onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>{
-    write('world.rules',[...new Set([...seen,...fresh])]);
-    dialog.remove();
-  });
-  dialog.append(heading,list,close);
+  dialog.addEventListener('close',()=>dialog.remove());
+  dialog.append(heading,ruleList(kinds),close);
   document.body.append(dialog);
   dialog.showModal();
   return dialog;
 }
+const kindsOf=level=>new Set([...(level.clues || []).map(clue=>clue.kind),...(level.quota===2?['expert']:[])]);
 
-export function showClues(level,cells,marks,attempts) {
-  if (!cells?.length || !marks) return;
-  const explainButton=id('rule-explain');
-  explainButton.hidden=!(level.clues?.length||level.quota===2);
-  explainButton.onclick=()=>explain(level);
-  const marked=new Set([...attempts,...marks.flatMap((mark,i)=>mark===2?[i]:[])]);
-  const reveal=marked.size>=3 || document.getElementById('board').dataset.clueReveal==='true';
-  if (reveal) document.getElementById('board').dataset.clueReveal='true';
-  const clues=(level.clues || []).map((clue,i)=>({...clue,label:clue.kind==='zone'?(clue.count===4?'<3':clue.count===2?'<>':'◇'+(i+1)):mechanics[clue.kind].icon+(i+1)}))
-    .filter(clue=>clue.kind!=='hidden' || reveal);
-  const signature=level.id+':'+reveal;
-  if (rulesSignature===signature) return;
-  rulesSignature=signature;
-  for (const cell of cells) delete cell.dataset.clue;
-  const quota=level.quota || 1;
-  const rules=id('game').querySelectorAll('.rule-strip li');
-  if (rules.length>=2) {
-    rules[0].lastChild.textContent=quota===2?'2 katten per kleur':'1 kat per kleur';
-    rules[1].lastChild.textContent=quota===2?'2 katten per rij en kolom':'1 kat per rij en kolom';
-  }
-  const panel=id('puzzle-rules');
-  panel.replaceChildren();
-  panel.hidden=!clues.length && !level.clues?.some(clue=>clue.kind==='hidden');
-  for (const clue of clues) {
-    const target=clue.kind==='number'?[clue.center]:clue.cells;
-    for (const index of target) {
-      const cell=cells[index];
-      const tag=clue.kind==='number'?String(clue.count):clue.label;
-      cell.dataset.clue=[cell.dataset.clue,tag].filter(Boolean).join(' ');
-      if (clue.kind==='forbidden') cell.classList.add('puzzle-forbidden');
-      if (clue.kind==='number') cell.classList.add('puzzle-number');
-    }
-    const line=document.createElement('span');
-    const count=['forbidden','link'].includes(clue.kind)?'':' = '+clue.count;
-    line.textContent=clue.kind==='zone'?clue.label+' = '+clue.count+' katjes':clue.label+count+' '+mechanics[clue.kind].label;
-    panel.append(line);
-  }
-  if (!reveal && level.clues?.some(clue=>clue.kind==='hidden')) panel.append('Verborgen zone verschijnt na drie gemarkeerde vakjes.');
+export function introduce(level,read,write) {
+  const seen=read('world.rules',[]), fresh=[...kindsOf(level)].filter(kind=>!seen.includes(kind));
+  if (!fresh.length) return;
+  const dialog=ruleDialog('Nieuw in dit level',fresh,'Begrepen');
+  dialog.addEventListener('close',()=>write('world.rules',[...new Set([...seen,...fresh])]));
+  return dialog;
 }
 
+let drawn=[];
+function clearClues() {
+  rulesSignature=undefined;
+  drawn=[];
+  delete id('board').dataset.clueReveal;
+  id('puzzle-rules').hidden=true;
+}
+// One layer lies between the beds and the cats (lines), one on top of the cats (numbers).
+function drawClues(level,cells,clues) {
+  const n=level.n, r=.17+n*.008, lines=shape('svg',{class:'clue-lines',viewBox:`0 0 ${n} ${n}`,'aria-hidden':'true'}), tags=shape('svg',{class:'clue-tags',viewBox:`0 0 ${n} ${n}`,'aria-hidden':'true'});
+  const spot=index=>[index%n+.5,Math.floor(index/n)+.5], taken=[];
+  // The number sits on the outline, at the first end or corner that is still free.
+  const free=options=>{
+    const place=options.find(([x,y])=>taken.every(([a,b])=>Math.hypot(a-x,b-y)>r*2.1)) || options[0];
+    taken.push(place);
+    return place;
+  };
+  let outlines=0;
+  drawn=clues.flatMap(clue=>{
+    const picture=pictureOf(clue);
+    if (picture==='hatched') { for (const index of clue.cells) cells[index].classList.add('puzzle-forbidden'); return []; }
+    const line=shape('g',{class:'clue'}), tag=shape('g',{class:'clue'});
+    if (picture==='link') {
+      const [a,b]=clue.cells.map(spot), length=Math.hypot(b[0]-a[0],b[1]-a[1]), ring=.36, dx=(b[0]-a[0])/length*ring, dy=(b[1]-a[1])/length*ring;
+      line.append(shape('path',{class:'clue-line',d:`M${a[0]+dx} ${a[1]+dy}L${b[0]-dx} ${b[1]-dy}`}),...[a,b].map(([cx,cy])=>shape('circle',{class:'clue-ring',cx,cy,r:ring})));
+    } else if (picture==='around') {
+      tag.append(shape('circle',{class:'around',r:.31}),shape('text',{class:'around-text',y:.14,'font-size':.42},String(clue.count)));
+    } else {
+      const inset=.07+(outlines++%3)*.06, points=clue.cells.map(spot);
+      let place;
+      if (clue.kind==='diagonal') {
+        // A long rounded shape through the middle of its squares.
+        const [first,last]=[points[0],points.at(-1)], length=Math.hypot(last[0]-first[0],last[1]-first[1]), ux=(last[0]-first[0])/length, uy=(last[1]-first[1])/length, half=.36, end=.42;
+        const cx=(first[0]+last[0])/2, cy=(first[1]+last[1])/2, long=length/2+end;
+        line.append(shape('rect',{class:'clue-line',x:-long,y:-half,width:long*2,height:half*2,rx:half,transform:`translate(${cx} ${cy}) rotate(${Math.atan2(uy,ux)*180/Math.PI})`}));
+        place=free([[first[0]-ux*end,first[1]-uy*end],[last[0]+ux*end,last[1]+uy*end]]);
+      } else {
+        const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]), x0=Math.min(...xs)-.5+inset, x1=Math.max(...xs)+.5-inset, y0=Math.min(...ys)-.5+inset, y1=Math.max(...ys)+.5-inset;
+        line.append(shape('rect',{class:'clue-line',x:x0,y:y0,width:x1-x0,height:y1-y0,rx:.26}));
+        const k=.09;
+        place=free([[x0+k,y0+k],[x1-k,y0+k],[x0+k,y1-k],[x1-k,y1-k]]);
+      }
+      // Never half off the board.
+      const [x,y]=place.map(value=>Math.max(r+.02,Math.min(n-r-.02,value)));
+      tag.append(shape('circle',{class:'tag',cx:x,cy:y,r}),shape('text',{class:'tag-text',x,y:y+r*.5,'font-size':r*1.45},String(clue.count)));
+    }
+    lines.append(line);
+    tags.append(tag);
+    return [{clue,line,tag}];
+  });
+  id('board').append(lines,tags);
+}
+export function showClues(level,cells,marks,attempts) {
+  if (!cells?.length || !marks) return;
+  const board=id('board'), all=level.clues || [], marked=new Set([...attempts,...marks.flatMap((mark,i)=>mark===2?[i]:[])]);
+  const reveal=marked.size>=3 || board.dataset.clueReveal==='true';
+  if (reveal) board.dataset.clueReveal='true';
+  const signature=level.id+':'+reveal;
+  if (rulesSignature!==signature) {
+    rulesSignature=signature;
+    const clues=all.filter(clue=>clue.kind!=='hidden' || reveal), quota=level.quota || 1;
+    const rules=id('game').querySelectorAll('.rule-strip li');
+    if (rules.length>=2) {
+      rules[0].lastChild.textContent=quota===2?'2 katten per kleur':'1 kat per kleur';
+      rules[1].lastChild.textContent=quota===2?'2 katten per rij en kolom':'1 kat per rij en kolom';
+    }
+    for (const layer of board.querySelectorAll('.clue-lines, .clue-tags')) layer.remove();
+    for (const cell of cells) cell.classList.remove('puzzle-forbidden');
+    if (clues.length) drawClues(level,cells,clues); else drawn=[];
+    // Under the board: only the pictures that are in this level. A tap opens the full explanation.
+    const panel=id('puzzle-rules');
+    panel.hidden=!all.length;
+    panel.onclick=()=>ruleDialog('Speciale regels',kindsOf(level),'Verder spelen');
+    panel.replaceChildren(...[...new Set(clues.map(pictureOf))].map(name=>{
+      const item=document.createElement('span');
+      item.append(key(name),pictures[name].text);
+      return item;
+    }),...(clues.length<all.length?['Na drie zetten verschijnt er nog een omlijning']:[]));
+  }
+  // What is complete steps back, and a number moves aside for what you put in its square.
+  for (const {clue,line,tag} of drawn) {
+    const full=clue.cells.filter(index=>marks[index]===1).length===clue.count;
+    for (const part of [line,tag]) part.classList.toggle('full',full && clue.count>0);
+    if (clue.kind==='number') {
+      const [x,y]=[clue.center%level.n,Math.floor(clue.center/level.n)];
+      tag.setAttribute('transform',marks[clue.center]?`translate(${x+.24} ${y+.24}) scale(.68)`:`translate(${x+.5} ${y+.5})`);
+    }
+  }
+}
 
 export {speedProfile,clearClues};
