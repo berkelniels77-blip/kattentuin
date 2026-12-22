@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'kattentuin:' + scope + ':';
-const cacheName = prefix + 'v57-capibarahuis';
+const cacheName = prefix + 'v58-offline';
 const absolute = path => new URL(path, scope).href;
 const entry = absolute('./index.html');
 const assets = new Set([
@@ -28,13 +28,34 @@ const assets = new Set([
   './assets/skin-belletje.svg', './assets/skin-warrel.svg', './assets/skin-peperkoek.svg', './assets/skin-sneeuwpop.svg', './assets/skin-rinkel.svg', './assets/skin-notenkraker.svg', './assets/skin-kerstengel.svg', './assets/skin-pegel.svg', './assets/skin-roetsnor.svg', './assets/skin-kerstman.svg'
 ].map(absolute));
 
+// On a weak connection a file gets a few tries before the whole download is given up.
+async function store(cache, url, tries) {
+  for (;;) {
+    try {
+      const response = await fetch(new Request(url, {cache: 'reload'}));
+      if (!response.ok) throw Error(response.status + ' ' + url);
+      return await cache.put(url, response);
+    } catch (error) {
+      if (!--tries) throw error;
+      await new Promise(done => setTimeout(done, 1200));
+    }
+  }
+}
+const missing = async cache => {
+  const saved = new Set((await cache.keys()).map(request => request.url));
+  return [...assets].filter(url => !saved.has(url));
+};
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll([...assets].map(url => new Request(url, {cache: 'reload'})))
-  ));
+  event.waitUntil(caches.open(cacheName).then(cache => Promise.all([...assets].map(url => store(cache, url, 4)))));
 });
 self.addEventListener('message', event => {
   if (event.data === 'activate') event.waitUntil(self.skipWaiting());
+  // The game asks whether everything is on the device. Files the phone cleaned up are fetched again.
+  if (event.data === 'offline') event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await Promise.allSettled((await missing(cache)).map(url => store(cache, url, 1)));
+    event.ports[0]?.postMessage((await missing(cache)).length);
+  })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {

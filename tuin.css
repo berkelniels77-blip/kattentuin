@@ -401,8 +401,11 @@
 .settings input { margin-left: auto; }
 .setting-row { display: flex; align-items: center; gap: 14px; min-height: 62px; border-top: 1px solid var(--line); font-size: 1.0625rem; font-weight: 700; }
 .language-pick { margin-left: auto; }
+.setting-row[hidden] { display: none; }
+#offline-state { margin-left: auto; font-size: .9375rem; color: var(--ink-soft); text-align: right; }
+#offline-state[data-state=ready] { color: var(--good); }
 .language-pick button { padding: 0 13px; font-size: .9375rem; }
-@media (max-width: 350px) { .setting-row { flex-wrap: wrap; padding: 9px 0; } .language-pick { width: 100%; } }
+@media (max-width: 350px) { .setting-row:not(#offline-row) { flex-wrap: wrap; padding: 9px 0; } .language-pick { width: 100%; } }
 .sign { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--sign, var(--tint)); }
 .sign svg { width: 24px; height: 24px; fill: none; stroke: #3b2630; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 /* A strip of the garden with your own cat, at the top of a plain window. */

@@ -494,7 +494,10 @@ function render(message = '') {
 byId('back').onclick = byId('done').onclick = () => showHome();
 byId('next').onclick = () => { if (replay(level, attempts).won) { const next = nextPuzzle(); if (next) openLevel(next); else showHome(); } };
 byId('retry').onclick = () => openLevel(level, true);
+// Settings shows whether the whole game is on the device; setupUpdates fills this in.
+let checkOffline = () => {};
 function showHelp() {
+  checkOffline();
   byId('restart').hidden = byId('game').hidden;
   if (!byId('game').hidden) {
     pauseClock();
@@ -797,7 +800,7 @@ const boardInfo = {
   renner: {name:'Tuinrenner', explain:'Je hoogste score in één run.'},
   bus: {name:'Kattenbus', explain:'Hoeveel levels je hebt uitgespeeld.'}
 };
-let rankingData = null, rankingBoard = 'algemeen', rankingMessage = '';
+let rankingData = null, rankingBoard = 'algemeen', rankingMessage = '', rankingOld = false;
 for (const tab of document.querySelectorAll('.rank-tabs [data-board]')) {
   tab.onclick = () => showBoard(tab.dataset.board, true);
 }
@@ -847,15 +850,17 @@ function showBoard(board, picked) {
   const players = rankingData.boards ? rankingData.boards[board] || [] : board === 'puzzel' ? rankingData.players : null;
   byId('ranking-list').replaceChildren(...(players || []).map(player => boardLine(board, player)));
   byId('ranking-list').classList.toggle('podium', (players?.length || 0) > 2);
-  byId('ranking-status').textContent = (!picked && rankingMessage) || (players === null
+  byId('ranking-status').textContent = ((!picked || rankingOld) && rankingMessage) || (players === null
     ? 'Dit klassement komt eraan zodra de klassementserver is bijgewerkt.'
     : players.length ? '' : 'Hier staan nog geen scores. Speel ' + boardInfo[board].name + ' om de eerste te zijn!');
 }
-function renderRanking(result, message) {
+function renderRanking(result, message, old = false) {
   rankingData = result;
+  rankingOld = old;
+  if (!old) write('ranking-last', result);
   rankingMessage = message || '';
   showBoard(result.boards || rankingBoard === 'puzzel' ? rankingBoard : 'puzzel');
-  byId('ranking-form').hidden = false;
+  byId('ranking-form').hidden = old;
   byId('ranking-form').querySelector('button').textContent = profile ? 'Wijzig' : 'Doe mee';
 }
 byId('ranking-open').onclick = async () => {
@@ -870,7 +875,9 @@ byId('ranking-open').onclick = async () => {
     const result = profile ? await syncRanking() : await rankingRequest();
     renderRanking(result);
   } catch {
-    byId('ranking-status').textContent = 'Het gedeelde klassement is hier niet bereikbaar. Je kunt wel gewoon spelen.';
+    const last = read('ranking-last', null);
+    if (last) renderRanking(last, 'Geen verbinding. Dit is de laatst bekende stand.', true);
+    else byId('ranking-status').textContent = 'Het gedeelde klassement is hier niet bereikbaar. Je kunt wel gewoon spelen.';
   }
 };
 byId('ranking-form').onsubmit = async event => {
@@ -918,7 +925,7 @@ byId('install').onclick = async () => {
 };
 
 async function setupUpdates() {
-  if (!('serviceWorker' in navigator)) return;
+  if (!('serviceWorker' in navigator)) { byId('offline-row').hidden = true; return; }
   let wasControlled = !!navigator.serviceWorker.controller;
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -928,10 +935,19 @@ async function setupUpdates() {
     }
     wasControlled = true;
   });
-  const registration = await navigator.serviceWorker.register('./sw.js');
+  let registration;
+  // A first download that broke off leaves nothing behind, so this can be called again to start over.
+  async function connect() {
+    const found = await navigator.serviceWorker.register('./sw.js');
+    if (found === registration) return;
+    registration = found;
+    watchInstallation();
+    registration.addEventListener('updatefound', watchInstallation);
+    showUpdate();
+  }
   function showUpdate() {
     const dialog = byId('update');
-    if (registration.waiting && navigator.serviceWorker.controller) {
+    if (registration?.waiting && navigator.serviceWorker.controller) {
       if (!dialog.open) dialog.showModal();
     } else if (dialog.open) {
       dialog.close();
@@ -940,13 +956,38 @@ async function setupUpdates() {
   function watchInstallation() {
     registration.installing?.addEventListener('statechange', showUpdate);
   }
-  watchInstallation();
-  registration.addEventListener('updatefound', watchInstallation);
-  byId('update-apply').onclick = () => registration.waiting?.postMessage('activate');
+  const later = (time, value) => new Promise(done => setTimeout(done, time, value));
+  function filesMissing(worker) {
+    const {port1, port2} = new MessageChannel();
+    const answer = new Promise(done => { port1.onmessage = event => done(event.data); });
+    worker.postMessage('offline', [port2]);
+    return Promise.race([answer, later(30000, -1)]);
+  }
+  let checking = false;
+  checkOffline = async () => {
+    if (checking) return;
+    checking = true;
+    const state = byId('offline-state');
+    if (state.dataset.state !== 'ready') { state.dataset.state = 'busy'; state.textContent = 'Opslaan…'; }
+    let ready = false;
+    try {
+      await connect();
+      const worker = registration.active || (await Promise.race([navigator.serviceWorker.ready, later(60000)]))?.active;
+      ready = !!worker && await filesMissing(worker) === 0;
+    } catch { /* Zonder internet valt er de eerste keer niets op te slaan. */ }
+    state.dataset.state = ready ? 'ready' : 'no';
+    state.textContent = ready ? 'Staat klaar' : 'Nog internet nodig';
+    checking = false;
+  };
+  window.addEventListener('online', () => checkOffline());
+  checkOffline();
+  // Ask the phone not to clean up the game and the progress. Firefox would show a question, so there only in the installed app.
+  if (matchMedia('(display-mode: standalone)').matches || !navigator.userAgent.includes('Firefox')) navigator.storage?.persist?.().catch(() => {});
+  byId('update-apply').onclick = () => registration?.waiting?.postMessage('activate');
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       showUpdate();
-      registration.update().catch(() => {});
+      registration?.update().catch(() => {});
     }
   });
   showUpdate();
