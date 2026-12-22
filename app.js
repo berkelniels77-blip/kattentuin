@@ -7,6 +7,7 @@ import { speedPoints, speedWindow } from './economy.mjs';
 import * as worldUi from './world-ui.mjs';
 import {rarityOf} from './rarity.mjs';
 import {unlock} from './unlock.mjs';
+import {catFile, initTravel, travelCats} from './travel.mjs';
 import {worlds, worldColors} from './worlds.mjs';
 import {chosenCat} from './season.mjs';
 import {applySeason, tintBar} from './season.mjs';
@@ -159,7 +160,7 @@ function showHome(moveFocus = true) {
   play.disabled = !next;
   play.onclick = () => { if (next) openLevel(next); };
   refreshWallet();
-  if (moveFocus) { play.focus(); visitWheel(); }
+  if (moveFocus) { play.focus(); if (!travel.visit()) visitWheel(); }
 }
 function openLevel(next, reset = false) {
   pauseClock();
@@ -532,7 +533,7 @@ function inventory() {
   for (const cat of wheelCats) {
     if (read('wheel', {}).cats?.includes(cat.id)) owned.push(cat.id);
   }
-  owned.push(...weekly.skins().map(skin=>skin.id));
+  owned.push(...weekly.skins().map(skin=>skin.id), ...travelCats(read('travel', null)).map(cat => cat.id));
   const paid = Object.fromEntries(skins.filter(skin => owned.includes(skin.id)).map(skin =>
     [skin.id, saved.paid?.[skin.id] ?? skin.previousPrice ?? 0]
   ));
@@ -566,13 +567,14 @@ function refreshWallet() {
   byId('home-coins').textContent = amount;
   byId('shop-coins').textContent = amount;
 }
-// Every cat in one list: from the shop, from the wheel and from the Battlepass. One window shows either
+// Every cat in one list: from the shop, from the wheel, from the Battlepass and from your travels. One window shows either
 // the cats you have ("Mijn katten") or the ones you can still get ("Katjeswinkel").
 let shownSkin = null, mine = false;
 function allSkins() {
   const won = read('wheel', {}).cats || [];
   return [...skins.map(skin => ({...skin, file:'./assets/skin-' + skin.id + '.svg'})),
     ...weekly.skins().map(skin => ({...skin, file:'./assets/' + skin.art})),
+    ...travelCats(read('travel', null)).map(cat => ({...cat, file:catFile(cat)})),
     ...wheelCats.map(cat => ({...cat, file:'./skin-' + cat.id + '.svg', wheel:true,
       description:won.includes(cat.id) ? 'Gewonnen met het prijzenrad.' : 'Te winnen met het prijzenrad.'}))];
 }
@@ -588,6 +590,7 @@ function renderShop() {
   byId('shop-dialog').dataset.view = mine ? 'mine' : 'shop';
   byId('shop-items').setAttribute('aria-label', mine ? 'Jouw katten' : 'Katten die je nog kunt krijgen');
   byId('shop-items').hidden = !list.length;
+  travel.refresh();
   byId('shop-capy-label').textContent = mine ? 'Spullen van je capibara' : 'Spullen voor je capibara';
   // The stage: the cat you tapped, with the one button that fits.
   const preview = byId('shop-preview');
@@ -692,21 +695,22 @@ window.addEventListener('storage', event => {
   if (level) cells.forEach((_, index) => renderCell(index));
 });
 
+const wear = id => {
+  const skin = allSkins().find(item => item.id === id);
+  if (skin) return chooseSkin(skin);
+};
 const feedback = initFeedback(read, write);
 const weekly=initWeekly({read,write,transact,refreshWallet,openPuzzle() {
   const item=nextLevel();
   if (!item) return false;
   openLevel(item);
   return true;
-}, wear(id) {
-  const skin = allSkins().find(item => item.id === id);
-  if (skin) chooseSkin(skin);
-}, useItem:item => capy.use(item), feedback});
+}, wear, useItem:item => capy.use(item), feedback});
 const capy = initCapybara({read, write, coins, refreshWallet, transact, feedback, rewards:weekly});
-const visitWheel = initWheel({read, write, transact, refreshWallet, feedback, onSpin:weekly.spin, wear(id) {
-  const skin = allSkins().find(item => item.id === id);
-  if (skin) chooseSkin(skin);
-}, useItem:item => capy.use(item)});
+// A new country goes first, then the prize wheel of the day.
+const travel = initTravel({read, write, feedback, wear, worn:selectedSkin, done:() => visitWheel()});
+const visitWheel = initWheel({read, write, transact, refreshWallet, feedback, onSpin:weekly.spin, wear, useItem:item => capy.use(item), busy:travel.busy});
+byId('travel-open').onclick = travel.open;
 // Your own cat sits in the garden on the home screen, next to the hero of the week.
 function showCat() {
   const id = selectedSkin(), skin = allSkins().find(item => item.id === id);
@@ -1040,7 +1044,7 @@ try {
   showHome(false);
   if (!read('seen-news-010', false)) news.showModal();
   capy.nudge();
-  visitWheel();
+  if (!travel.visit()) visitWheel();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));
   setInterval(speedMeter,120);
 } catch (error) {

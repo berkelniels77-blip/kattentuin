@@ -51,7 +51,8 @@ export function drawPrize(state, now = Date.now(), random = crypto) {
   }
 }
 
-export function initWheel({read, write, transact, refreshWallet, feedback, onSpin, wear, useItem}) {
+// busy(): something else wants to show itself first, so the wheel waits.
+export function initWheel({read, write, transact, refreshWallet, feedback, onSpin, wear, useItem, busy}) {
   const $ = id => document.getElementById(id);
   const dialog = $('wheel-dialog');
   const disk = $('wheel-disk');
@@ -97,7 +98,7 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
     if (!spinning) $('wheel-result').textContent = state.last ? 'Laatste prijs: ' + state.last.label.replace(' · ', ', ') : 'Je eerste draai staat klaar.';
   }
   function visit(manual = false) {
-    if (document.hidden || (!manual && ($('home').hidden || document.querySelector('dialog[open]')))) return;
+    if (document.hidden || (!manual && ($('home').hidden || document.querySelector('dialog[open]') || busy?.()))) return;
     transact(() => {
       if (!manual && ($('home').hidden || document.querySelector('dialog[open]'))) return;
       const state = saved();

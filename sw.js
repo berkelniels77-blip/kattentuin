@@ -1,12 +1,12 @@
 const scope = self.registration.scope;
 const prefix = 'kattentuin:' + scope + ':';
-const cacheName = prefix + 'v58-offline';
+const cacheName = prefix + 'v58-reiskatten';
 const absolute = path => new URL(path, scope).href;
 const entry = absolute('./index.html');
 const assets = new Set([
   // Every file here must exist: one missing file and the whole update is refused (tools/test-sw.mjs checks it).
   './index.html', './manifest.webmanifest', './basis.css', './tuin.css', './capy-house.css', './fonts/gabarito.woff2',
-  './language.js', './app.js', './game.js', './effects.js', './wheel.js', './hub.mjs', './scene.mjs', './season.mjs', './ranking-sync.mjs', './rarity.mjs', './unlock.mjs', './worlds.mjs',
+  './language.js', './app.js', './game.js', './effects.js', './wheel.js', './hub.mjs', './scene.mjs', './season.mjs', './ranking-sync.mjs', './rarity.mjs', './unlock.mjs', './travel.mjs', './travel-map.mjs', './worlds.mjs',
   './weekly.mjs', './economy.mjs', './pass-items.mjs', './pass-doom.mjs', './pass-track.mjs', './battle-quests.mjs', './questlog.mjs',
   './capy.js', './capy-house.mjs', './capy-items.mjs', './capy-rooms.mjs', './capy-things.mjs', './capy-outfits.mjs', './capy-pet.mjs', './capy-fx.mjs', './capy-sound.mjs', './capy-game.mjs', './capy-art.mjs',
   './capy-body.webp', './capy-head.webp', './capy-ear-near.webp', './capy-ear-far.webp', './world-ui.mjs', './palettes.mjs', './solver.mjs',
@@ -25,7 +25,8 @@ const assets = new Set([
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable.png',
   './assets/skin-miso.svg', './assets/skin-pixel.svg', './assets/skin-mochi.svg', './assets/skin-luna.svg', './assets/skin-nova.svg', './assets/skin-parel.svg', './assets/skin-mint.svg', './assets/skin-kaneel.svg', './skin-aurora.svg', './skin-saffier.svg',
   './assets/skin-pompoenpoot.svg', './assets/skin-vonkpoot.svg', './assets/skin-schildwacht.svg', './assets/skin-donderstaart.svg', './assets/skin-spreukpoot.svg', './assets/skin-doemsnor.svg',
-  './assets/skin-belletje.svg', './assets/skin-warrel.svg', './assets/skin-peperkoek.svg', './assets/skin-sneeuwpop.svg', './assets/skin-rinkel.svg', './assets/skin-notenkraker.svg', './assets/skin-kerstengel.svg', './assets/skin-pegel.svg', './assets/skin-roetsnor.svg', './assets/skin-kerstman.svg'
+  './assets/skin-belletje.svg', './assets/skin-warrel.svg', './assets/skin-peperkoek.svg', './assets/skin-sneeuwpop.svg', './assets/skin-rinkel.svg', './assets/skin-notenkraker.svg', './assets/skin-kerstengel.svg', './assets/skin-pegel.svg', './assets/skin-roetsnor.svg', './assets/skin-kerstman.svg',
+  './assets/skin-delfje.svg', './assets/skin-wafel.svg', './assets/skin-leeuw.svg', './assets/skin-pretzel.svg', './assets/skin-baguette.svg', './assets/skin-skipoot.svg', './assets/skin-berenmuts.svg'
 ].map(absolute));
 
 // On a weak connection a file gets a few tries before the whole download is given up.

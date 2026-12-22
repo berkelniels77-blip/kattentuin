@@ -200,6 +200,7 @@ dialog p, dialog li { line-height: 1.42; }
 [data-rarity="zeldzaam"] { --rarity: #7cc3f0; }
 [data-rarity="episch"] { --rarity: #c899f0; }
 [data-rarity="legendarisch"] { --rarity: #f8a653; }
+[data-rarity="reis"] { --rarity: #6fd6cb; }
 .rarity { padding: 3px 13px 4px; border-radius: 14px; background: var(--rarity); color: var(--edge); font-size: .9375rem; font-weight: 700; }
 @keyframes turn { to { transform: rotate(1turn); } }
 @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(-20deg); } 50% { opacity: 1; transform: none; } }
@@ -217,6 +218,7 @@ dialog.unlock[open] { display: grid; animation: fade-in .25s ease-out; }
 .unlock[data-rarity="zeldzaam"] { --rarity: #58b0ea; --deep: #174a7c; }
 .unlock[data-rarity="episch"] { --rarity: #b57ae8; --deep: #4a2280; }
 .unlock[data-rarity="legendarisch"] { --rarity: #f79a3c; --deep: #8c3a08; }
+.unlock[data-rarity="reis"] { --rarity: #46c4b8; --deep: #0c4a5e; }
 .unlock-rays { position: absolute; top: 38%; left: 50%; width: 190vmax; height: 190vmax; margin: -95vmax; background: repeating-conic-gradient(rgb(255 255 255 / .2) 0 10deg, transparent 0 24deg); -webkit-mask: radial-gradient(closest-side, #000 8%, transparent 62%); mask: radial-gradient(closest-side, #000 8%, transparent 62%); animation: turn 46s linear infinite; }
 .unlock-stage { position: relative; align-self: center; display: grid; place-items: center; width: min(74vw, 44dvh, 340px); aspect-ratio: 1; }
 .unlock-stage > .unlock-art { display: grid; place-items: center; width: 100%; height: 100%; font-size: min(46vw, 210px); line-height: 1; animation: reveal 1.25s cubic-bezier(.3, .7, .3, 1) backwards, float-up 4.4s 1.3s ease-in-out infinite; }

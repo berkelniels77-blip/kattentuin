@@ -118,6 +118,7 @@
     <ul class="news-list">
       <li><img src="./assets/ster.svg" alt=""><div><strong>Je spullen doen nu iets</strong>Tik op meubels en lampen, trek kleding aan en geef elke kamer eigen behang.</div></li>
       <li><img src="./assets/skin-mochi.svg" alt=""><div><strong>Hartjes en levels</strong>Goed verzorgen levert muntjes en nieuwe kleuren op. Slapen houdt je spel niet meer tegen.</div></li>
+      <li><img src="./assets/skin-wafel.svg" alt=""><div><strong>Reiskatten</strong>Open het spel in een ander land en je krijgt daar een speciale kat. Dat werkt ook zonder internet.</div></li>
       <li><img src="./assets/skin-doemsnor.svg" alt=""><div><strong>Cadeau: Keizer Doemsnor</strong>De eindbaas van vorige week is nu van jou. Je vindt hem bij Katten.</div></li>
     </ul>
     <form method="dialog" class="news-go"><button class="big" value="house">Kijk in het huis</button><button class="ghost">Later</button></form>
@@ -243,7 +244,24 @@
     </section>
     <div id="shop-items" class="shop-items" role="group" aria-label="Alle katten"></div>
     <p id="shop-status" class="sr-only" role="status"></p>
+    <button id="travel-open" class="row-button" type="button"><span>Reiskatten</span><span id="travel-count" class="row-count">0 van 7</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
     <button id="shop-capy" class="row-button" type="button"><span id="shop-capy-label">Spullen voor je capibara</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
+  </dialog>
+
+  <dialog id="travel-dialog" class="travel-dialog" aria-labelledby="travel-title">
+    <header><h2 id="travel-title">Reiskatten</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
+    <div id="travel-map" class="travel-map" role="group" aria-label="Kaart met alle reiskatten"></div>
+    <div class="travel-words">
+      <div id="travel-about">
+        <h3 id="travel-about-name">Elk land heeft een eigen kat</h3>
+        <p id="travel-about-text">Open het spel in een ander land en je krijgt de speciale kat van dat land. Op de kaart zie je waar. Het werkt ook offline.</p>
+      </div>
+      <div id="travel-country" class="away" aria-live="polite">
+        <h3 id="travel-name"></h3>
+        <p id="travel-text"></p>
+      </div>
+    </div>
+    <button id="travel-action" class="big" type="button">Top!</button>
   </dialog>
 
   <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">

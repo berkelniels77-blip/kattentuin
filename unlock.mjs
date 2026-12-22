@@ -1,7 +1,7 @@
 // Something new is yours: it fills the whole screen. First only its shadow, then it jumps into colour with a burst
 // of sparks, and then its name and what you can do with it. Several at once come one after the other.
 // Styling: "Unlock" in basis.css. Only a show; the thing itself is already saved when this opens.
-const queue = [];
+const queue = [], afterwards = [];
 let dialog, showing = false;
 
 const el = (tag, className, content) => {
@@ -12,15 +12,18 @@ const el = (tag, className, content) => {
 };
 
 // art: a picture address or a drawn element. rarity: {key, label} or nothing. action: {label, run} or nothing.
+// after: runs once this screen is gone.
 export function unlock(prize) {
   queue.push(prize);
+  if (prize.after) afterwards.push(prize.after);
   if (!showing) next();
 }
 
+const finish = () => { for (const run of afterwards.splice(0)) run(); };
 function next() {
   const prize = queue.shift();
   showing = !!prize;
-  if (!prize) { if (dialog?.open) dialog.close(); return; }
+  if (!prize) { if (dialog?.open) dialog.close(); return finish(); }
   if (!dialog) {
     dialog = el('dialog', 'unlock');
     dialog.setAttribute('aria-labelledby', 'unlock-name');
@@ -28,7 +31,7 @@ function next() {
     dialog.addEventListener('click', event => { if (!event.target.closest('button')) dialog.classList.add('now'); });
     dialog.addEventListener('cancel', event => { event.preventDefault(); next(); });
     // Also when something else closes it, nothing stays waiting.
-    dialog.addEventListener('close', () => { if (showing) { queue.length = 0; showing = false; } });
+    dialog.addEventListener('close', () => { if (showing) { queue.length = 0; showing = false; finish(); } });
     document.body.append(dialog);
   }
   dialog.classList.remove('now');

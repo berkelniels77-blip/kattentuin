@@ -28,6 +28,8 @@ jobs:
         run: node tools/test-pass.mjs
       - name: "Capybara house: needs, levels, every thing drawn and in its place, old saves"
         run: node tools/test-capy.mjs
+      - name: "Travel cats: every country its own cat, drawn, translated and on the map"
+        run: node tools/test-travel.mjs
       - name: Kattenhoeve farm rules and the Battlepass bridge
         run: node tools/test-farm.mjs
       - name: "Side games: Blokkendoos, Kattenbus (every level can be won) and Tuinrenner"
