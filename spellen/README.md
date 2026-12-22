@@ -1,6 +1,6 @@
 # Spellen in Katten Tuin
 
-Naast de kattenpuzzel heeft Katten Tuin een rij spellen op het hoofdmenu: de **Kattenhoeve** (map `boerderij/`) en drie kleinere spellen in deze map. Het zijn eigen spellen in een bekend soort spel, met eigen namen, tekeningen en regels, in de stickerstijl van Katten Tuin.
+Naast de kattenpuzzel heeft Katten Tuin een rij spellen op het hoofdmenu: de **Kattenhoeve** (map `boerderij/`) en drie kleinere spellen in deze map. Het zijn eigen spellen in een bekend soort spel, met eigen namen, tekeningen en regels, in de stijl van Katten Tuin.
 
 | Spel | Map | Wat je doet |
 | --- | --- | --- |
@@ -17,7 +17,8 @@ Elk spel bewaart alleen zijn eigen dingen onder een eigen sleutel (`blokken.001`
 De spellen raken muntjes, levels, Battlepass-XP en klassement van Katten Tuin niet aan. Ze tellen alleen mee voor de Battlepass-opdrachten: ze schrijven wat je deze week deed (rijen, vissen, katten) in `questlog.mjs`, en `weekly.mjs` leest dat. Donkere modus en trillingen volgen de instellingen van Katten Tuin.
 
 ## Bestanden
-- `spel.css`: de gedeelde stijl (bovenbalk, knoppen, kaarten).
+- `../basis.css`: de stijl van het hele spel (kleuren, letter, knoppen, vensters). Bovenin staan de drie regels: alleen katten hebben een lijn eromheen, één gekleurde knop per scherm, en goud betekent dat er iets op te halen is.
+- `spel.css`: wat deze spellen delen (bovenbalk en kaarten).
 - `kit.mjs`: gedeelde hulpjes: opslag, trillen, melding, een herhaalbare toevalsgenerator en een scherp canvas.
 - Elk spel heeft:
   - `rules.mjs` met alleen de regels, zonder schermcode;

@@ -18,9 +18,10 @@ const cells = [];
 let drag = null;
 
 function size() {
-  // The box takes the width of the screen, but leaves room for the tray on short phones.
-  const room = Math.min(innerWidth - 32 - 20, (innerHeight - 384) * 0.98, 460);
-  $('board').style.setProperty('--cell', Math.max(30, Math.floor(room / R.SIZE)) + 'px');
+  // The box takes the width of the screen, but leaves room for your cat above it and the tray below it.
+  const short = innerHeight <= 640, height = document.querySelector('.play').clientHeight - (short ? 58 + 8 + 112 : 82 + 18 + 138);
+  const room = Math.min(innerWidth - 32, height, 480) - 20;
+  $('board').style.setProperty('--cell', Math.max(26, Math.floor(room / R.SIZE)) + 'px');
 }
 
 function buildBoard() {

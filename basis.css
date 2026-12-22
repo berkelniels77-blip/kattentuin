@@ -130,6 +130,7 @@ a { color: inherit; }
 .tabs button[aria-pressed="true"], .tabs button[aria-selected="true"], .tabs button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(40 24 36 / .14); }
 [data-theme="dark"] .tabs { background: var(--card); }
 [data-theme="dark"] .tabs :is([aria-pressed="true"], [aria-selected="true"], .active) { background: color-mix(in srgb, var(--tint) 82%, #fff); }
+[data-theme="dark"] .tabs :is([aria-pressed="true"], [aria-selected="true"], .active) small { color: var(--ink); }
 
 /* ---------- Windows: a sheet on phones, a card on larger screens ---------- */
 dialog {

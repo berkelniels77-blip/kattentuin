@@ -30,8 +30,9 @@ Heeft een toestel geen WebGL, of gaat er iets mis tijdens het tekenen, dan schak
 - `world-gl.mjs`: alle 3D-modellen van het eiland: gebouwen, akkers en gewassen, dieren, bomen, het pad en de zee.
 - `view-gl.mjs`: het WebGL-scherm: camera, slepen, knijpen, vegen, tikken, je eigen kat en de wolkjes en bordjes boven dingen.
 - `scene3d.mjs`, `world3d.mjs`, `view3d.mjs`: de eenvoudige tekening voor toestellen zonder WebGL. `world3d.mjs` bepaalt ook waar alles op het eiland ligt.
-- `art.mjs`: de tekeningen, in dezelfde stickerstijl als het capibarahuis.
-- `index.html`, `farm.css`: de pagina en de opmaak. De lichte en donkere modus volgen de instelling van Katten Tuin.
+- `art.mjs`: de tekeningen. Dieren hebben een lijn eromheen; gewassen, spullen en gebouwen zijn vlak.
+- `index.html`, `farm.css`: de pagina en de opmaak. Kleuren, knoppen en vensters komen uit `../basis.css`; de lichte en donkere modus volgen de instelling van Katten Tuin.
+- In de kerstweek ligt er sneeuw. Die zit in de tekencode (`uSnow` in `gl3d.mjs`): alles wat naar boven wijst wordt wit, behalve paden, akkers en dieren.
 
 ## Opslag
 - Eigen sleutel `farm.001`, met hetzelfde voorvoegsel als de hoofdgame.

@@ -1,5 +1,5 @@
 // Hand-drawn art for the capybara house: one dollhouse strip with four rooms (400×300 each)
-// and a small set of sticker icons. Inline SVG, so CSS can light the rooms by time of day.
+// and a small set of flat icons. Inline SVG, so CSS can light the rooms by time of day.
 // Only the capybara has an ink outline; furniture is drawn in plain shapes, so your pet stands out.
 const ink = 'stroke="#8d6955" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
 const thin = 'stroke="#8d6955" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';

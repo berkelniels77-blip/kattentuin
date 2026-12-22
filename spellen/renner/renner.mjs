@@ -1077,13 +1077,13 @@ function drawBanner(ctx) {
   const u = Math.min(view.w, view.h);
   if (state === 'count') {
     const n = Math.ceil(world.count / 0.5);
-    if (n > 0) drawWord(ctx, String(n), '#fff', 1 - (world.count - (n - 1) * 0.5) / 0.5, u * 0.19);
+    if (n > 0) drawWord(ctx, String(n), '#fff', 1 - (world.count - (n - 1) * 0.5) / 0.5, Math.min(110, u * 0.19));
   }
   const b = world.banner;
   if (!b) return;
   if (b.life >= 1.1) { world.banner = null; return; }
   // In the sky, just above the horizon, so it never hides what is coming at you.
-  const size = u * 0.075;
+  const size = Math.min(40, u * 0.075);
   drawWord(ctx, b.text, b.color, b.life / 1.1, size, view.hy - size * 0.7);
 }
 function stepFx(dt, step) {

@@ -95,7 +95,7 @@ body[data-view="playing"] > :is(.top, .tabs) { display: none; }
   display: grid; width: min(100%, calc(100dvh - 330px)); min-width: min(100%, 260px); aspect-ratio: 1;
   grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); touch-action: none;
 }
-.board.double { width: min(100%, calc((100dvh - 306px) / 2)); min-width: 180px; }
+.board.double { width: min(100%, calc((100dvh - 314px) / 2)); min-width: 172px; }
 .cell {
   --t: 0px; --r: 0px; --b: 0px; --l: 0px; --fill: color-mix(in srgb, var(--tile) 86%, #1d1642);
   position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; color: #35242f; font-weight: 800; line-height: 1;

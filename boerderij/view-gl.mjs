@@ -198,7 +198,7 @@ export function createGLView({canvas, getState, now, onTap, calm, insets = () =>
   function markOf(tag, time) {
     if (!tag) return null;
     if (pops.has(tag)) return [1, 0.97, 0.8, 0.28];
-    if (coach && coach.tag === tag) return [1, 0.92, 0.5, 0.1 + 0.1 * Math.sin(time / 260)];
+    if (coach && coach.tag === tag) return [1, 0.92, 0.5, 0.1 + (calm() ? 0.05 : 0.1 * Math.sin(time / 260))];
     return null;
   }
 
