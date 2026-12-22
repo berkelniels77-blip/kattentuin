@@ -121,6 +121,16 @@
     "Dit is je nieuwe huisgenoot.": "Meet your new roommate.", "Hoe heet hij?": "What's its name?", "Hoi!": "Hi!", "Ik ben {x}.": "I'm $1.", "Schuif met je vinger en vang ze op zijn hoofd!": "Slide your finger and catch them on its head!", "Nog {n} kansen": "$1 lives left", "Volle toren!": "Full tower!",
     "{n} mandarijn": "$1 tangerine", "{n} mandarijnen": "$1 tangerines", "Een mooi begin!": "Nice start!", "Bijna!": "So close!", "Probeer het nog eens.": "Give it another try.", "Je record is {n}.": "Your record is $1.", "Je hebt alle muntjes van vandaag al.": "You already got all of today's coins.", "Bij {n} op elkaar krijg je muntjes.": "Stack $1 to earn coins.",
 
+    // ---------- What the cats say (puzzle-show.mjs, home-show.mjs) ----------
+    "Daar gaan we!": "Here we go!", "Zet ’m op!": "You got this!", "Zin in!": "Let’s play!", "Ik kijk mee!": "I’m watching!", "Jij kunt dit!": "You can do it!", "Wie zit waar?": "Who goes where?", "Rustig aan, hoor.": "Take your time.", "Spannend!": "Exciting!",
+    "Raak!": "Nailed it!", "Mooi!": "Nice!", "Slim!": "Smart!", "Goed zo!": "Well done!", "Bingo!": "Bingo!", "Lekker!": "Sweet!", "Wauw!": "Wow!", "Prrr!": "Purr!", "Joepie!": "Yippee!", "Hier zit ik goed!": "Comfy spot!",
+    "{n} op rij!": "$1 in a row!", "Rij vol!": "Row done!", "Kolom vol!": "Column done!", "Kleur vol!": "Color done!", "Dubbel!": "Double!", "Driedubbel!": "Triple!",
+    "Oei!": "Uh-oh!", "Hé!": "Hey!", "Oeps!": "Oops!", "Mis!": "Missed!", "Nee, niet hier!": "No, not here!", "Nog één visje!": "Last life!",
+    "Oei, krap!": "Tight squeeze!", "Past dat nog?": "Will that fit?",
+    "Kriebel!": "That tickles!", "Hihi!": "Hee hee!", "Nog een keer!": "Again!", "Hmm…": "Hmm…", "Zie je het al?": "See it yet?", "Ik denk mee.": "I’m thinking too.", "Kijk eens goed…": "Look closely…",
+    "Opgelost!": "Solved!", "Wat een talent!": "What a talent!", "Perfect gedaan!": "Flawless!", "Iedereen zit op zijn plek!": "Everyone’s in place!", "Dat was slim!": "That was clever!",
+    "Ho ho ho!": "Ho ho ho!", "Vrolijk kerstfeest!": "Merry Christmas!", "Wat een sneeuw!": "So much snow!", "Wie wil er een cadeau?": "Who wants a present?", "Speel je mee?": "Want to play?", "Mooi weer, hè?": "Lovely weather!", "Zin in een puzzel?": "Up for a puzzle?", "Is het al etenstijd?": "Is it dinner time?", "Kom, we gaan!": "Come on, let’s go!",
+
     // ---------- Travel cats ----------
     "Reiskatten": "Travel Cats", "Reisserie": "Travel Series", "Kaart met alle reiskatten": "Map of all travel cats", "Elk land heeft een eigen kat": "Every country has its own cat", "Nog niet geweest": "Not visited yet",
     "Open het spel in een ander land en je krijgt de speciale kat van dat land.": "Open the game in another country and you unlock that country's special cat.", "Op de kaart zie je waar.": "The map shows where.", "Het werkt ook offline.": "It works offline too.",

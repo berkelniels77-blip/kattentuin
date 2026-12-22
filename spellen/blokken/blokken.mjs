@@ -1,8 +1,12 @@
 // Blokkendoos: the screen. Rules live in rules.mjs; this file draws the box and handles dragging.
 import * as R from './rules.mjs';
-import {store, buzz, calm, toast, confetti, chosenCat} from '../kit.mjs';
+import {store, buzz, calm, toast, confetti, countUp, chosenCat} from '../kit.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
 import {followScene} from '../../scene.mjs';
+import {createSky} from '../../capy-fx.mjs';
+import {duck, enliven, hop, mood as feel, shake} from '../../cat-life.mjs';
+import {lines, sayBeside} from '../../puzzle-show.mjs';
+import {createVisitors} from '../../visitors.mjs';
 followScene(document.getElementById('garden'));
 // The cat looking over the box is the cat you chose in Kattentuin.
 const cat = chosenCat();
@@ -10,6 +14,12 @@ document.getElementById('peek').src = cat.art;
 document.querySelector('.paws path').setAttribute('fill', cat.fur);
 
 const $ = id => document.getElementById(id);
+// ---------- The show: your cat lives, blocks burst, and now and then somebody comes by ----------
+const peek = enliven($('peek')), {fx, wake} = createSky(document.body, 380), pick = list => list[Math.floor(Math.random() * list.length)];
+const box = node => { const r = node.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, size: r.width, top: r.top, bottom: r.bottom, left: r.left, right: r.right}; };
+const say = (text, time) => { if (!calm()) sayBeside($('crate'), text, time); };
+const visitors = createVisitors({game: document.body, board: $('board'), fx, wake, box, feedback() {}, mumble: say, boardCats: () => [], myCat: () => peek, thinking: () => pick(lines.think), asleep() {},
+  acts: ['flutter', 'flutter', 'scurry', 'crawl', 'roll', 'stretch', 'hide', 'leap', 'bubbles', 'chase'], playing: () => !game.over && !drag && !document.hidden && !calm() && !document.querySelector('dialog[open]')});
 const save = store('blokken.001');
 const data = save.load({});
 let game = R.load(data.game);
@@ -35,6 +45,12 @@ function buildBoard() {
     cells.push(cell);
   }
   board.replaceChildren(...cells);
+}
+// The box opens: the squares come up from the middle.
+function grow() {
+  if (calm()) return;
+  cells.forEach((cell, i) => cell.animate([{opacity: 0, transform: 'scale(0) rotate(-40deg)'}, {opacity: 1, transform: 'scale(1.12)', offset: .6}, {transform: 'none'}],
+    {duration: 420, delay: 120 + Math.hypot(Math.floor(i / R.SIZE) - 3.5, i % R.SIZE - 3.5) * 62, fill: 'backwards', easing: 'cubic-bezier(.3,.7,.3,1)'}));
 }
 
 function drawBoard() {
@@ -83,8 +99,19 @@ function drawTray(dealt = false) {
   }));
 }
 
+// Points count up; a new best score gets its own moment, once per game.
+const written = value => value.toLocaleString(globalThis.Language?.locale || 'nl-NL');
+let shown = null, counting = 0, toBeat = best;
 function drawScore(bump) {
-  $('score').textContent = game.score.toLocaleString(globalThis.Language?.locale || 'nl-NL');
+  const from = shown ?? game.score, to = game.score, start = performance.now(), time = Math.min(700, 180 + (to - from) * 3);
+  cancelAnimationFrame(counting);
+  shown = to;
+  if (!bump || calm() || to <= from) $('score').textContent = written(to);
+  else (function step(now) {
+    const k = Math.min(1, Math.max(0, (now - start) / time));
+    $('score').textContent = written(Math.round(from + (to - from) * (1 - (1 - k) ** 3)));
+    if (k < 1) counting = requestAnimationFrame(step);
+  }(start));
   $('best').textContent = best.toLocaleString(globalThis.Language?.locale || 'nl-NL');
   if (bump && !calm()) { $('score').classList.remove('bump'); void $('score').offsetWidth; $('score').classList.add('bump'); }
 }
@@ -98,6 +125,7 @@ function startDrag(event, slot, source) {
   const {node, rows, cols} = pieceNode(piece, unit, 'drag');
   document.body.append(node);
   source.classList.add('lifted');
+  visitors.touched();
   // The block floats above your finger, so you can see where it goes.
   drag = {slot, piece, node, source, unit, rows, cols, id: event.pointerId, lift: unit * rows / 2 + 56, target: null};
   try { source.setPointerCapture(event.pointerId); } catch {}
@@ -152,7 +180,7 @@ function endDrag(dropped) {
   drag = null;
   preview();
   if (!dropped || !target) return;
-  const before = game.board.slice();
+  const before = game.board.slice(), landed = R.SHAPES[game.hand[slot].shape].map(([r, c]) => (target[0] + r) * R.SIZE + target[1] + c);
   const result = R.place(game, slot, target[0], target[1]);
   if (!result.ok) return;
   // Battlepass quests: only counts, nothing else leaves this game.
@@ -161,6 +189,7 @@ function endDrag(dropped) {
   logBest('blokken-punten', game.score);
   logBest('blokken-play', 1);
   buzz(result.lines ? 24 : 10);
+  thump(landed);
   celebrate(result, before);
   if (game.score > best) best = game.score;
   persist();
@@ -168,7 +197,44 @@ function endDrag(dropped) {
   drawTray(result.dealt);
   drawScore(true);
   mood(result.lines ? 'happy' : null, 900);
-  if (result.over) { mood('sad'); setTimeout(gameOver, calm() ? 0 : 900); }
+  if (toBeat && game.score > toBeat && !result.over) { toBeat = 0; record(); }
+  // Your cat gets worried when hardly anything fits any more.
+  const fitting = game.hand.filter(piece => piece && R.fitsAnywhere(game.board, piece.shape)).length;
+  if (!result.over && !result.lines && fitting < 2 && game.hand.filter(Boolean).length > 1) { feel(peek, 'small', 1600); shake(peek); say(pick(lines.worried)); }
+  if (result.over) { mood('sad'); tumble(); setTimeout(gameOver, calm() ? 0 : 1500); }
+}
+// A block lands: a little dust, and the squares around it give way.
+function thump(landed) {
+  if (calm()) return;
+  const at = landed.map(i => [Math.floor(i / R.SIZE), i % R.SIZE]);
+  for (const i of landed) { const {x, bottom, size} = box(cells[i]); fx.burst('smoke', x, bottom - 3, 2, {color: ['#ffffff', '#e9e2e6'], speed: 60, up: 6, g: -20, size: size / 60, life: .42, drag: 3}); }
+  cells.forEach((cell, i) => {
+    if (landed.includes(i)) return;
+    const far = Math.min(...at.map(([r, c]) => Math.hypot(r - Math.floor(i / R.SIZE), c - i % R.SIZE)));
+    if (far < 2.3) cell.animate([{transform: 'none'}, {transform: `scale(${.8 + far * .07})`, offset: .4}, {transform: 'scale(1.04)', offset: .72}, {transform: 'none'}], {duration: 260, delay: far * 24});
+  });
+  hop(peek, 7);
+  wake();
+}
+function record() {
+  $('best').parentElement.animate([{transform: 'none'}, {transform: 'scale(1.5) rotate(-5deg)', offset: .4}, {transform: 'none'}], {duration: 620, easing: 'cubic-bezier(.3,.7,.3,1)'});
+  if (calm()) return;
+  const {x, y} = box($('best').parentElement);
+  fx.burst('star', x, y, 22, {color: ['#ffc23d', '#ffe08a', '#fff'], speed: 330, up: 90, g: 420, size: .95, life: 1.3});
+  wake();
+  say('Je nieuwe record!', 2200);
+}
+// The box is full: everything falls out.
+function tumble() {
+  if (calm()) return;
+  duck(peek, 1400);
+  for (const [i, cell] of cells.entries()) {
+    if (!cell.classList.contains('on')) continue;
+    const {x, y, size} = box(cell), side = i % R.SIZE - 3.5, wait = (R.SIZE - 1 - Math.floor(i / R.SIZE)) * 42 + Math.random() * 130;
+    cell.animate([{opacity: 0}, {opacity: 0}], {delay: wait, duration: 1, fill: 'forwards'});
+    fx.add({kind: 'block', x, y, wide: size, age: -wait / 1000, life: 2.4, vx: side * 26 + (Math.random() - .5) * 90, vy: -90 - Math.random() * 110, g: 1500, spin: side * .7 + (Math.random() - .5) * 5, color: cell.style.getPropertyValue('--c')});
+  }
+  wake();
 }
 
 const cheers = ['Miauw!', 'Mooi zo!', 'Kattastisch!', 'Purrfect!', 'Spinnen maar!'];
@@ -185,6 +251,7 @@ function celebrate(result, before) {
   setTimeout(() => float.remove(), 900);
   if (!result.lines) return;
   if (!calm()) {
+    burst(result, before);
     for (const i of result.cleared) {
       const color = before[i] ? R.COLORS[before[i] - 1] : null;
       const r = cells[i].getBoundingClientRect();
@@ -194,18 +261,6 @@ function celebrate(result, before) {
       Object.assign(poof.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', animationDelay: (i % R.SIZE) * 18 + 'ms'});
       document.body.append(poof);
       setTimeout(() => poof.remove(), 800);
-    }
-    // A few stars burst from the cleared lines.
-    for (let k = 0; k < Math.min(18, result.cleared.length); k++) {
-      const r = cells[result.cleared[Math.floor(Math.random() * result.cleared.length)]].getBoundingClientRect();
-      const spark = document.createElement('i');
-      spark.className = 'spark';
-      const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 40;
-      spark.style.setProperty('--dx', Math.cos(a) * d + 'px');
-      spark.style.setProperty('--dy', Math.sin(a) * d + 'px');
-      Object.assign(spark.style, {left: r.left + r.width / 2 - 4 + 'px', top: r.top + r.height / 2 - 4 + 'px'});
-      document.body.append(spark);
-      setTimeout(() => spark.remove(), 800);
     }
   }
   const text = result.empty ? 'Doos leeg! +300' : result.lines > 1 ? result.lines + ' rijen! ' + cheers[result.lines % cheers.length]
@@ -221,6 +276,28 @@ function celebrate(result, before) {
   void unit;
 }
 
+// Light runs through every full line, the blocks fall to pieces, and stars fly to your score.
+function burst(result, before) {
+  const cleared = new Set(result.cleared), numbers = [...Array(R.SIZE).keys()];
+  const full = [...numbers.map(r => numbers.map(c => r * R.SIZE + c)), ...numbers.map(c => numbers.map(r => r * R.SIZE + c))].filter(line => line.every(i => cleared.has(i)));
+  for (const line of full) {
+    const first = box(cells[line[0]]), last = box(cells[line.at(-1)]), down = line[1] - line[0] > 1;
+    fx.add({kind: 'beam', x: down ? first.x : first.left, y: down ? first.top : first.y, toX: down ? last.x : last.right, toY: down ? last.bottom : last.y, wide: first.size, life: .5});
+  }
+  const goal = box($('score'));
+  result.cleared.forEach((i, k) => {
+    const {x, y, size} = box(cells[i]), color = before[i] ? R.COLORS[before[i] - 1] : pick(R.COLORS);
+    fx.burst('shard', x, y, 3, {color: [color, color, '#ffffff'], speed: 190, up: 190, g: 780, size: size / 52, life: .95, drag: .6});
+    if (k % 3 || k > 26) return;
+    const side = (Math.random() - .5) * 160;
+    fx.add({kind: 'star', x, y, age: -.12 - k * .018, life: .7, size: 1.05, spin: 8, color: '#ffc23d', trail: '#ffe08a', fly: part => { const p = part * part * (1.7 - .7 * part), m = 1 - p; return [m * m * x + 2 * m * p * (x + side) + p * p * goal.x, m * m * y + 2 * m * p * (y - 40) + p * p * goal.y]; }});
+  });
+  feel(peek, 'glad', 1500);
+  hop(peek, 15);
+  if (Math.random() < .5) setTimeout(() => say(pick(lines.hit)), 450);
+  wake();
+}
+
 // The peeking cat's face: 'happy' after a cleared line, 'sad' when the box is full.
 let moodTimer;
 function mood(name, ms) {
@@ -230,9 +307,11 @@ function mood(name, ms) {
   if (name && ms) moodTimer = setTimeout(() => { delete crate.dataset.mood; }, ms);
 }
 function gameOver() {
-  $('over-score').textContent = game.score.toLocaleString(globalThis.Language?.locale || 'nl-NL');
+  countUp($('over-score'), game.score);
   $('over-best').textContent = game.score >= best && game.score > 0 ? 'Je nieuwe record!' : 'Je record is ' + best.toLocaleString(globalThis.Language?.locale || 'nl-NL');
-  if (game.score >= best && game.score > 0) confetti(50);
+  const top = game.score >= best && game.score > 0;
+  if (top) confetti(50);
+  $('over').dataset.mood = top ? 'glad' : 'dozy';
   if (!$('over').open) $('over').showModal();
 }
 function restart() {
@@ -241,17 +320,24 @@ function restart() {
   if ($('over').open) $('over').close();
   mood(null);
   delete $('crate').dataset.mood;
+  for (const cell of cells) for (const move of cell.getAnimations()) move.cancel();
+  toBeat = best;
+  shown = null;
   drawBoard();
   drawTray(true);
   drawScore(false);
+  grow();
+  visitors.rest();
 }
 
 // ---------- Start ----------
 size();
 buildBoard();
 drawBoard();
-drawTray();
+drawTray(true);
 drawScore(false);
+grow();
+visitors.rest();
 $('again').onclick = restart;
 $('help').onclick = () => $('intro').showModal();
 addEventListener('resize', () => { size(); drawTray(); });

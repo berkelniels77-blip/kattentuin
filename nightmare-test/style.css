@@ -50,6 +50,12 @@ body { min-height: 100dvh; overflow: visible; background: none; }
 .primary { box-shadow: inset 0 -5px 0 var(--accent-deep); }
 main { flex: 1; display: flex; flex-direction: column; }
 .pane { flex: 1; }
+/* Everything comes in one after the other. */
+:is(#daily, #mode-list, #practice, #playing) > * { animation: come-in .42s calc(var(--at, 0) * 34ms + 40ms) cubic-bezier(.3, .7, .3, 1.2) backwards; }
+:is(#daily, #mode-list, #practice, #playing) > :nth-child(2) { --at: 2; } :is(#daily, #mode-list, #practice, #playing) > :nth-child(3) { --at: 3; } :is(#daily, #mode-list, #practice, #playing) > :nth-child(4) { --at: 4; }
+:is(#daily, #mode-list, #practice, #playing) > :nth-child(5) { --at: 5; } :is(#daily, #mode-list, #practice, #playing) > :nth-child(6) { --at: 6; } :is(#daily, #mode-list, #practice, #playing) > :nth-child(n + 7) { --at: 7; }
+:is(#practice, #playing) > :is(#mode-list, #boards) { animation: none; }
+@keyframes come-in { from { opacity: 0; transform: translateY(26px) scale(.94); } }
 
 /* ---------- Today: the night wheel ---------- */
 #daily { display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -97,19 +103,23 @@ body[data-view="playing"] > :is(.top, .tabs) { display: none; }
 #play-help { max-width: 360px; color: var(--ink-soft); }
 /* One little head for every cat you have to find; the clock in the countdown. */
 .meters { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-height: 26px; }
-.meters .head { flex: 0 1 24px; min-width: 0; fill: #4a3f8c; transition: fill .3s, transform .35s cubic-bezier(.2, .8, .3, 1.6); }
-.meters .head.found { fill: var(--moon); transform: translateY(-3px); }
+.meters .head { --fill: #4a3f8c; --edge: #b5a8ee; flex: 0 1 26px; min-width: 0; transition: transform .35s cubic-bezier(.2, .8, .3, 1.6); }
+.meters .head svg { display: block; width: 100%; height: auto; overflow: visible; }
+.meters .head-fur { transition: fill .3s; }
+.meters .placed:not(.waits) { --fill: var(--moon); --edge: #2c2454; transform: translateY(-3px); }
 .timebar { flex: 1; height: 10px; border-radius: 10px; background: var(--tint); overflow: hidden; }
 .timebar i { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--good); transition: width .1s linear; }
-.clock { min-width: 62px; font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.clock { flex: none; min-width: 62px; font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .meters.hurry { color: var(--bad); }
+.meters.hurry .clock { animation: hurry 1s ease-in-out infinite; }
+@keyframes hurry { 12% { transform: scale(1.2) rotate(-4deg); } 30%, 100% { transform: none; } }
 .meters.hurry .timebar i { background: var(--bad); }
 
 #boards { flex: 1 1 auto; display: grid; align-content: center; justify-items: center; gap: 14px; width: 100%; padding: 4px 0; }
 /* Like the garden by day: every colour is a bed with a path around it. */
 .board {
   --path: clamp(1.25px, .5vw, 2.5px); --round: clamp(6px, 2.4vw, 14px);
-  display: grid; width: min(100%, calc(100dvh - 330px)); min-width: min(100%, 260px); aspect-ratio: 1;
+  position: relative; z-index: 1; display: grid; width: min(100%, calc(100dvh - 330px)); min-width: min(100%, 260px); aspect-ratio: 1;
   grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); touch-action: none;
 }
 .board.double { width: min(100%, calc((100dvh - 314px) / 2)); min-width: 172px; }
@@ -136,14 +146,14 @@ body[data-view="playing"] > :is(.top, .tabs) { display: none; }
 .cell.fog:not(.marked)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 17a4 4 0 0 1-.2-8 5.6 5.6 0 0 1 10.8 1.3A3.4 3.4 0 0 1 17.4 17Z' fill='%236f63b5'/%3E%3C/svg%3E"); }
 /* Blocked by a cat on the other board: hatched, just like a forbidden square in the puzzles. */
 .cell.linked::before { background-image: repeating-linear-gradient(-45deg, rgb(29 22 66 / .5) 0 2px, transparent 2px 8px); background-size: auto; }
-.cell.hint::before { box-shadow: inset 0 0 0 4px var(--gold); }
-.placed-cat { position: relative; width: 86%; height: 86%; object-fit: contain; pointer-events: none; }
-.placed-cat.new { animation: sit .2s cubic-bezier(.2, .8, .3, 1.5); }
-@keyframes sit { from { transform: scale(.7); } }
-.mark { position: relative; width: 40%; height: 40%; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; opacity: .6; }
-.wrong .mark { width: 54%; height: 54%; color: #b3202c; stroke-width: 4.4; opacity: 1; }
-:is(.fog, .hidden-color).wrong .mark { color: #ff8f9c; }
-.board.won .placed-cat, .board.won .maze-cat { animation: hop .7s calc(var(--hop, 0) * 90ms) cubic-bezier(.3, .7, .3, 1) both; }
+.cell.hint::before { box-shadow: inset 0 0 0 4px var(--gold); animation: beckon .7s ease-in-out infinite alternate; }
+@keyframes beckon { from { transform: scale(.88); } to { transform: scale(1.06); } }
+/* The ghost comes from behind the board. */
+.visitor.spook { z-index: 0; }
+.cell .cat-live { position: relative; z-index: 1; width: 86%; height: 86%; pointer-events: none; }
+:is(.fog, .hidden-color) .cross { stroke: #d6ccff; opacity: .7; }
+:is(.fog, .hidden-color) .wrong-cross { stroke: #ff8f9c; opacity: 1; }
+.board.won .maze-cat { animation: hop .7s calc(var(--hop, 0) * 90ms) cubic-bezier(.3, .7, .3, 1) 3 both; }
 
 /* The maze: one calm floor, so only the walls, the cats and their circles stand out. */
 .board.maze { overflow: hidden; border: 3px solid #a99be8; border-radius: 18px; background: #2f2663; }
@@ -166,12 +176,13 @@ body[data-view="playing"] > :is(.top, .tabs) { display: none; }
 .maze .selected::before { inset: 4px; border-radius: 28%; background: rgb(247 215 116 / .3); box-shadow: 0 0 0 2.5px var(--moon); }
 .maze .maze-home::before { inset: 4px; border-radius: 28%; background: rgb(126 208 162 / .28); }
 
-#play-status { min-height: 1.4em; max-width: 360px; font-weight: 600; text-wrap: balance; }
+#play-status { display: grid; align-content: end; min-height: 2.8em; max-width: 360px; font-weight: 600; text-wrap: balance; }
 .controls { display: flex; justify-content: center; gap: 10px; width: 100%; min-height: 48px; }
 .controls .ghost { width: auto; min-width: 150px; background: rgb(255 255 255 / .15); }
 .controls .ghost:disabled { opacity: .5; }
 .controls .ghost[aria-pressed="true"] { background: var(--moon); color: #2c2454; }
-#result-cat { width: 112px; height: 112px; margin-bottom: 8px; object-fit: contain; }
+#result :is(#result-cat, .cat-live) { width: 118px; height: 118px; margin: 0 auto 8px; object-fit: contain; animation: result-cat .6s .12s cubic-bezier(.3, .7, .3, 1.3) backwards; }
+@keyframes result-cat { from { transform: translateY(40px) scale(.2) rotate(-24deg); } }
 
 /* ---------- Test menu (only on the development server) ---------- */
 #debug { display: grid; align-content: start; gap: 12px; padding-top: 16px; }

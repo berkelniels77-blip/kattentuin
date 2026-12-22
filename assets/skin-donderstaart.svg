@@ -6,8 +6,8 @@
   <ellipse cx="48" cy="56" rx="31" ry="27" fill="#a7b2c2" stroke="#3b2630" stroke-width="3"/>
   <path d="M51 30 43 41h7l-5 10" fill="none" stroke="#ffd34d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M18 38q-12-6-14-16 10 3 17 10m57 6q12-6 14-16-10 3-17 10" fill="#eef1f6" stroke="#3b2630" stroke-width="2.5" stroke-linejoin="round"/>
-  <ellipse cx="36" cy="55" rx="4" ry="5.6" fill="#2f1d2b"/><ellipse cx="60" cy="55" rx="4" ry="5.6" fill="#2f1d2b"/>
-  <circle cx="35" cy="53" r="1.5" fill="#fff6e4"/><circle cx="59" cy="53" r="1.5" fill="#fff6e4"/>
+  <g class="eyes"><ellipse cx="36" cy="55" rx="4" ry="5.6" fill="#2f1d2b"/><ellipse cx="60" cy="55" rx="4" ry="5.6" fill="#2f1d2b"/>
+  <circle cx="35" cy="53" r="1.5" fill="#fff6e4"/><circle cx="59" cy="53" r="1.5" fill="#fff6e4"/></g>
   <path d="M44 62q4-2.5 8 0l-4 3.5Z" fill="#8a4a5a"/>
   <path d="M48 65.5v2.5m0 0q-4.5 5-8.5 1m8.5-1q4.5 5 8.5 1" fill="none" stroke="#8a4a5a" stroke-width="2" stroke-linecap="round"/>
   <circle cx="28" cy="64" r="4" fill="#f59a9a" opacity=".45"/><circle cx="68" cy="64" r="4" fill="#f59a9a" opacity=".45"/>  <path d="m20 64-5-1m5 4-5 1m56-4 5-1m-5 4 5 1" stroke="#5e6878" stroke-width="1.6" stroke-linecap="round"/>

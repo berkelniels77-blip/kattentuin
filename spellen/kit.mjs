@@ -2,11 +2,15 @@
 // Each game keeps its own key; nothing here touches the coins, levels or Battlepass of Katten Tuin.
 // The games only add to the Battlepass quest tally in ../questlog.mjs.
 import {applySeason, isDoom, isWinter, meteor, aurora, chosenCat, wearCat} from '../season.mjs';
+import {initWindowShow} from '../window-show.mjs';
 export {isDoom, isWinter, meteor, aurora, chosenCat, wearCat};
 
 const root = new URL('../', import.meta.url);
 // Every side game wears this week's Battlepass colors (not in the Node tests).
-if (typeof document !== 'undefined') applySeason();
+if (typeof document !== 'undefined') {
+  applySeason();
+  initWindowShow({catFile: () => chosenCat().art, fur: () => chosenCat().fur});
+}
 const prefix = 'kattentuin.v1.' + root.pathname;
 
 export function store(name) {
@@ -76,6 +80,19 @@ export function toast(text, ms = 2400) {
   node.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { node.hidden = true; }, ms);
+}
+
+// The points at the end of a game count up.
+export function countUp(node, value) {
+  const write = number => { node.textContent = number.toLocaleString(globalThis.Language?.locale || 'nl-NL'); };
+  if (calm() || !value) return write(value);
+  const start = performance.now() + 260, time = Math.min(1100, 350 + value);
+  (function step(now) {
+    const k = Math.min(1, Math.max(0, (now - start) / time));
+    write(Math.round(value * (1 - (1 - k) ** 3)));
+    if (k < 1) requestAnimationFrame(step);
+    else node.animate([{transform: 'none'}, {transform: 'scale(1.2)', offset: .4}, {transform: 'none'}], {duration: 320, easing: 'ease-out'});
+  }(performance.now()));
 }
 
 // A small seeded random generator (mulberry32), so levels can be replayed and tested.

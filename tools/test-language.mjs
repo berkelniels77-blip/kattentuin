@@ -30,6 +30,9 @@ for (const week of ['2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04']) for
 for (const file of ['economy.mjs', 'pass-items.mjs', 'solver.mjs', 'worlds.mjs', 'rarity.mjs', 'boerderij/rules.mjs', 'nightmare-test/rules.mjs', 'spellen/renner/rules.mjs', 'capy.js', 'capy-items.mjs', 'capy-rooms.mjs', 'app.js', 'travel.mjs']) {
   for (const [, value] of read(file).matchAll(/\b(?:label|one|description|name|help|explain|short|welcome): ?'((?:[^'\\]|\\.)+)'/g)) if (!/^(heg|waslijn|kar)$|^Kies $/.test(value)) check(value, file);
 }
+// Everything the cats say.
+const {lines} = await import('../puzzle-show.mjs'), {chat} = await import('../home-show.mjs');
+for (const [name, list] of [...Object.entries(lines), ...Object.entries(chat)]) for (const line of [list].flat()) check(line.replace('{n}', '3'), 'wat de katten zeggen: ' + name);
 for (const [, value] of read('boerderij/rules.mjs').matchAll(/fail\('((?:[^'\\]|\\.)+)'\)/g)) check(value, 'boerderij/rules.mjs');
 assert.deepEqual([...missing], [], 'Nog niet vertaald');
 // An English text must never be translated a second time.

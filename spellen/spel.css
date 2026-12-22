@@ -1,5 +1,7 @@
 /* What the three side games share: top bar, points and pop-up cards. Colours and buttons: ../basis.css. */
 html, body { height: 100%; }
+/* Nothing that flies or falls may make the page wider or longer. */
+html { overflow: hidden; }
 body {
   display: flex; flex-direction: column; min-height: 100dvh; overflow: hidden; overscroll-behavior: none;
   padding: max(12px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)); background: var(--paper);

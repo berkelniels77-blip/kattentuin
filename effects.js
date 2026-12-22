@@ -7,8 +7,11 @@ export function initFeedback(read, write) {
   haptics.onchange = () => write('haptics-enabled', haptics.checked);
   const tunes = {
     tap:[410], cross:[735], cat:[540,690], miss:[230,155], win:[520,660,780,1040],
-    coin:[730,970], speed:[620,820,1100], care:[460,570]
+    coin:[730,970], speed:[620,820,1100], care:[460,570],
+    // The show around the puzzle: a full row, a little head that wakes up, a party popper, visitors.
+    line:[990,1320], head:[1180], puff:[150,90], pop:[420,760], flap:[900,1050,880], squeak:[1500,1900], tick:[1240]
   };
+  const soft = new Set(['head','puff','flap','squeak','tick']);
   let audio;
   let lastCross = -Infinity;
   let lastHaptic = -Infinity;
@@ -35,13 +38,14 @@ export function initFeedback(read, write) {
   document.getElementById('board').addEventListener('pointerup', event => {
     if (event.pointerType === 'touch' && typeof navigator.vibrate !== 'function') haptic('tap');
   });
-  function feedback(kind) {
+  // step: how many half tones higher, so a series of good cats climbs.
+  function feedback(kind, step = 0) {
     if (kind === 'cross') {
       const now = performance.now();
       if (now - lastCross < 55) return;
       lastCross = now;
     }
-    haptic(kind);
+    if (!soft.has(kind)) haptic(kind);
     const notes = tunes[kind];
     const Context = window.AudioContext || window.webkitAudioContext;
     if (!sound.checked || !Context || !notes) return;
@@ -52,10 +56,10 @@ export function initFeedback(read, write) {
         const oscillator = audio.createOscillator();
         const volume = audio.createGain();
         const time = audio.currentTime + index * .075;
-        const length = kind === 'cross' ? .065 : .15;
-        oscillator.frequency.value = note;
+        const length = kind === 'cross' || kind === 'tick' ? .065 : .15;
+        oscillator.frequency.value = note * 2 ** (step / 12);
         volume.gain.setValueAtTime(.001, time);
-        volume.gain.exponentialRampToValueAtTime(.06, time + .012);
+        volume.gain.exponentialRampToValueAtTime(soft.has(kind) ? .028 : .06, time + .012);
         volume.gain.exponentialRampToValueAtTime(.001, time + length);
         oscillator.connect(volume).connect(audio.destination);
         oscillator.start(time);

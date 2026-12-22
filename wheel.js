@@ -2,6 +2,9 @@ import {dutchDay,nextMidnight} from './economy.mjs';
 import {rarityOf} from './rarity.mjs';
 import {unlock} from './unlock.mjs';
 import {itemArt} from './capy-art.mjs';
+import {createSky} from './capy-fx.mjs';
+import {calm, hop, mood, shake} from './cat-life.mjs';
+import {rattle, sparkle} from './wheel-show.mjs';
 
 export const wheelCats = [
   {id:'aurora', name:'Aurora'},
@@ -57,6 +60,8 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
   const dialog = $('wheel-dialog');
   const disk = $('wheel-disk');
   const saved = () => read('wheel', {});
+  // Your cat sits in the middle and gets dizzy; the pointer ticks; stars at the end.
+  const sky = createSky(dialog, 120), hub = () => dialog.querySelector('.wheel-hub.cat-live');
   let spinning = false;
   let angle = saved().last ? 360 - saved().last.angle : 0;
   disk.style.transform = 'rotate(' + angle + 'deg)';
@@ -124,9 +129,12 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
     const target = (360 - next.last.angle) % 360;
     const travel = 360 * 5 + (target - angle % 360 + 360) % 360;
     const finish = angle + travel;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!calm()) {
       const animation = disk.animate([{transform:'rotate('+angle+'deg)'},{transform:'rotate('+finish+'deg)'}],
         {duration:2700, easing:'cubic-bezier(.13,.73,.14,1)', fill:'forwards'});
+      let end = 0;
+      rattle(disk, dialog.querySelector('.wheel-pointer'), prizes.map(prize => (end += prize.weight) * 3.6), 2650, () => feedback('tick'));
+      if (hub()) { mood(hub(), 'small', 2600); shake(hub()); }
       try { await animation.finished; } catch {}
       disk.style.transform = 'rotate(' + finish + 'deg)';
       animation.cancel();
@@ -137,6 +145,9 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
     feedback('coin');
     update();
     $('wheel-result').textContent = 'Gewonnen: ' + next.last.label.replace(' · ', ', ') + '!';
+    if (hub()) { mood(hub(), 'glad', 1600); hop(hub(), 12); }
+    sparkle(sky, disk);
+    if (!calm()) await new Promise(done => setTimeout(done, 620));
     if (dialog.open) showPrize(next.last.label);
   };
   function showPrize(label) {

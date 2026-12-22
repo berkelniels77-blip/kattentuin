@@ -1,6 +1,8 @@
 // Something new is yours: it fills the whole screen. First only its shadow, then it jumps into colour with a burst
 // of sparks, and then its name and what you can do with it. Several at once come one after the other.
 // Styling: "Unlock" in basis.css. Only a show; the thing itself is already saved when this opens.
+import {enliven} from './cat-life.mjs';
+
 const queue = [], afterwards = [];
 let dialog, showing = false;
 
@@ -42,6 +44,8 @@ function next() {
     picture.src = prize.art;
     picture.alt = '';
     art.append(picture);
+    // A cat looks around as soon as it is out of the shadow.
+    enliven(picture);
   } else if (prize.art) art.append(prize.art);
   stage.setAttribute('aria-hidden', 'true');
   stage.append(el('i', 'unlock-flash'), art, ...Array.from({length: 22}, (_, i) => {

@@ -1,0 +1,84 @@
+/* Everything that moves around a puzzle (puzzle-show.mjs, visitors.mjs), in the garden and in the Daily Nightmare. */
+
+/* ---------- The board grows ---------- */
+/* In another way every time: it pops, drops, flips or turns. */
+[data-grow] .cell { animation: grow-pop .46s var(--delay, 0ms) cubic-bezier(.3, .7, .3, 1) backwards; }
+[data-grow="drop"] .cell { animation-name: grow-drop; }
+[data-grow="flip"] .cell { animation-name: grow-flip; }
+[data-grow="turn"] .cell { animation-name: grow-turn; }
+.cell.fresh { z-index: 4; }
+@keyframes grow-pop { 0% { opacity: 0; transform: scale(0); } 55% { opacity: 1; transform: scale(1.13); } 78% { transform: scale(.96); } }
+@keyframes grow-drop { 0% { opacity: 0; transform: translateY(-140%) rotate(-12deg); } 52% { opacity: 1; transform: translateY(9%) scale(1.07, .9); } 76% { transform: translateY(-6%); } }
+@keyframes grow-flip { 0% { opacity: 0; transform: perspective(260px) rotateX(-96deg) scale(.8); } 60% { opacity: 1; transform: perspective(260px) rotateX(20deg); } }
+@keyframes grow-turn { 0% { opacity: 0; transform: scale(0) rotate(-150deg); } 62% { opacity: 1; transform: scale(1.1) rotate(9deg); } }
+/* The board of the last level, on its way out. */
+.board-gone { position: absolute; z-index: 5; pointer-events: none; }
+.board-gone * { animation: none !important; }
+
+/* ---------- Crosses ---------- */
+.cross { position: relative; z-index: 1; width: 48%; height: 48%; overflow: visible; fill: none; stroke: #4b3934; stroke-width: 5; stroke-linecap: round; opacity: .46; pointer-events: none; }
+.wrong-cross { width: 54%; height: 54%; stroke: #b3262b; opacity: 1; }
+/* A cross is really drawn: first one line, then the other. */
+.cross path { stroke-dasharray: 1 2; }
+.cross.drawn { animation: cross-pop .2s calc(var(--late, 0ms) + .13s) ease-out; }
+.cross.drawn path { animation: draw .1s calc(var(--late, 0ms) + .02s) linear backwards; }
+.cross.drawn path + path { animation-delay: calc(var(--late, 0ms) + .1s); }
+.cross.wiped { animation: wiped .13s ease-in forwards; }
+.board.won .cross { opacity: 0; }
+@keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 12% { opacity: 1; } }
+@keyframes cross-pop { 45% { transform: scale(1.22); } }
+@keyframes wiped { to { opacity: 0; transform: scale(.2) rotate(40deg); } }
+/* The shadow of a cat that is not here. */
+.cell .shade { position: absolute; z-index: 3; opacity: 0; filter: brightness(0) opacity(.5); }
+
+/* ---------- A little head per cat: asleep until it is found ---------- */
+.head-fur { fill: var(--fill); }
+:is(.head-shut, .head-open) { fill: none; stroke: var(--edge); stroke-width: 4.6; stroke-linecap: round; }
+.head-open { stroke-width: 6.4; visibility: hidden; }
+.placed:not(.waits) .head-open { visibility: visible; }
+.placed:not(.waits) .head-shut { visibility: hidden; }
+
+/* ---------- What a cat says ---------- */
+/* A little cloud above a square, or beside your cat behind the board. */
+.says { --tail: 0px; position: absolute; z-index: 8; width: max-content; max-width: 150px; padding: 3px 11px 5px; border-radius: 14px; background: #fff; color: var(--edge); font-size: 1rem; font-weight: 800; line-height: 1.2; text-align: center; pointer-events: none; translate: -50% calc(-100% - 7px); transform-origin: 50% 120%; filter: drop-shadow(0 2px 3px rgb(40 24 36 / .28)); }
+.says::after { content: ""; position: absolute; top: calc(100% - 3px); left: calc(50% + var(--tail)); width: 13px; height: 9px; margin-left: -6px; background: inherit; clip-path: path("M0 0H13Q9 3 6 9 5 3 0 0Z"); }
+.says.beside { bottom: 24px; left: calc(50% + var(--spot) + 46px); max-width: 132px; padding: 5px 12px 7px; translate: none; transform-origin: -8px 90%; }
+.says.beside::after { top: auto; bottom: 9px; left: -7px; margin: 0; width: 10px; height: 11px; clip-path: path("M10 0V11Q7 6 0 8 6 5 10 0Z"); }
+/* Above a square, and on the home screen above a head. */
+.says.above { position: fixed; }
+.says.aloud { position: fixed; z-index: 6; max-width: 190px; padding: 5px 13px 7px; }
+/* When your cat sits on the right there is only room on its other side. */
+.board-cat.right .says.beside { left: auto; right: calc(50% - var(--spot) + 46px); transform-origin: calc(100% + 8px) 90%; }
+.board-cat.right .says.beside::after { left: auto; right: -7px; transform: scaleX(-1); }
+
+/* ---------- What flies and who comes by ---------- */
+/* Everything that flies: pieces of a tile, stars, confetti. */
+.show-sky { position: fixed; z-index: 7; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Somebody comes by (visitors.mjs). */
+.visitor { position: fixed; z-index: 6; top: 0; left: 0; cursor: pointer; will-change: transform; }
+.visitor svg { display: block; width: 100%; height: auto; overflow: visible; }
+.visitor .wing { transform-box: fill-box; transform-origin: 100% 60%; animation: flap .11s ease-in-out infinite alternate; }
+.visitor .wing.right { transform-origin: 0 60%; }
+.visitor.sits .wing { animation-duration: .8s; }
+.robin .wing { transform-origin: 10% 20%; animation: beat .09s ease-in-out infinite alternate; }
+.robin.sits .wing { animation: none; }
+.visitor.runs svg { animation: scurry .13s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.gingerbread.runs svg { animation-duration: .17s; }
+:is(.ladybug, .spider).runs svg { animation-duration: .3s; }
+.bat .wing { animation-duration: .16s; }
+.bat.sits .wing { animation-duration: 1.1s; }
+.spider.runs .legs { transform-box: fill-box; transform-origin: center; animation: scurry .16s linear infinite alternate; }
+/* A cat that hops after somebody. */
+.hunter { width: 58px; pointer-events: none; }
+.hunter .cat-live { height: 58px; animation: hunt .3s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes hunt { from { transform: scale(1.08, .9); } to { transform: translateY(-15px) scale(.95, 1.07) rotate(5deg); } }
+@keyframes flap { to { transform: scaleX(.22); } }
+@keyframes beat { from { transform: rotate(-58deg); } to { transform: rotate(28deg); } }
+@keyframes scurry { from { transform: rotate(-3deg); } to { transform: translateY(-3px) rotate(4deg); } }
+
+/* ---------- Big words ---------- */
+/* Big words jump in letter by letter, and then wave. */
+.letters-word { display: inline-block; white-space: nowrap; }
+.letters i { display: inline-block; font-style: normal; animation: letter .5s calc(var(--i) * 30ms + .12s) cubic-bezier(.3, .7, .3, 1.3) backwards, letter-wave 2.6s calc(var(--i) * 60ms + 1.3s) ease-in-out infinite; }
+@keyframes letter { from { opacity: 0; transform: translateY(26px) scale(.2) rotate(-30deg); } 60% { opacity: 1; transform: translateY(-9px) scale(1.18) rotate(5deg); } }
+@keyframes letter-wave { 0%, 26%, 100% { transform: none; } 12% { transform: translateY(-7px); } }

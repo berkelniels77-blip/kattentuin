@@ -177,6 +177,38 @@ dialog p, dialog li { line-height: 1.42; }
 @keyframes sheet-in { from { transform: translateY(60%); } }
 @keyframes window-in { from { opacity: 0; transform: translateY(16px) scale(.97); } }
 @keyframes fade-in { from { opacity: 0; } }
+/* A window also leaves with a move, in browsers that can do that. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (transition-behavior: allow-discrete) {
+    dialog:not(.unlock, #capy-dialog, .rules) { transition: transform .22s cubic-bezier(.5, 0, .8, .4), opacity .22s ease-in, display .22s allow-discrete, overlay .22s allow-discrete; }
+    dialog:not(.unlock, #capy-dialog, .rules, [open]) { opacity: 0; transform: translateY(16px) scale(.96); pointer-events: none; }
+    @media (max-width: 600px) { dialog:not(.unlock, #capy-dialog, .rules, [open]) { opacity: 1; transform: translateY(100%); } }
+  }
+}
+/* From one page to the next, for example to a side game: the old one makes way for the new one. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: page-out .2s ease-in both; }
+  ::view-transition-new(root) { animation: page-in .3s cubic-bezier(.2, .9, .3, 1) both; }
+}
+@keyframes page-out { to { opacity: 0; transform: scale(1.06); } }
+@keyframes page-in { from { opacity: 0; transform: scale(.94); } }
+/* Your cat, looking over the edge of a window (window-show.mjs). */
+.peeker { position: fixed; inset: auto; width: 84px; height: 74px; margin: 0; padding: 0; border: 0; overflow: visible; background: none; }
+.peeker .cat-live { height: 66px; clip-path: inset(-40px -20px 0); cursor: pointer; }
+.peeker .cat-live > :is(svg, img) { height: 84px; animation: climb-up .55s .12s cubic-bezier(.3, .7, .3, 1.2) backwards; }
+.peeker > svg { position: absolute; top: 55px; left: 3px; width: 78px; height: 19px; fill: var(--fur, #f4a94a); stroke: #3b2630; stroke-width: 2.6; stroke-linejoin: round; animation: paws-up .3s cubic-bezier(.3, .7, .3, 1.6) backwards; }
+.peeker .toes { fill: none; stroke-width: 1.6; stroke-linecap: round; }
+/* It is the same cat: as long as it looks over a window it is not in its own place. */
+:is(.cast-cat, .board-cat, .crate) .cat-live { transition: transform .38s cubic-bezier(.3, .7, .3, 1.35), translate .3s cubic-bezier(.4, 0, .3, 1); }
+:is(.board-cat > svg, .paws) { transition: opacity .2s, scale .26s cubic-bezier(.3, .7, .3, 1.5); }
+html:has(.peeker) :is(.cast-cat, .board-cat, .crate) .cat-live { translate: 0 104%; }
+html:has(.peeker) :is(.board-cat > svg, .paws) { opacity: 0; }
+@keyframes climb-up { from { transform: translateY(88px); } 60% { transform: translateY(-9px); } }
+@keyframes paws-up { from { opacity: 0; transform: translateY(14px) scale(.5); } }
+/* The curtain between two screens (home-show.mjs). */
+.veil { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; background: var(--accent); }
+.veil svg { width: min(44vw, 220px); fill: rgb(255 255 255 / .2); }
 
 /* ---------- The painted garden (scene.mjs) ---------- */
 .scene { position: relative; overflow: hidden; pointer-events: none; }
@@ -250,6 +282,20 @@ dialog.unlock[open] { display: grid; animation: fade-in .25s ease-out; }
 .unlock-later { min-height: 48px; font-size: 1.0625rem; font-weight: 700; }
 .unlock.now :is(.unlock-text, .unlock-buttons, .unlock-flash, .unlock-spark) { animation: none; }
 .unlock.now .unlock-stage > .unlock-art { animation: float-up 4.4s ease-in-out infinite; }
+
+/* ---------- Living cats (cat-life.mjs) ---------- */
+/* The drawing itself is a part of the page, so its eyes can move. The ordinary picture steps aside for it. */
+.cat-live { display: block; }
+.cat-live > :is(svg, img) { display: block; width: 100%; height: 100%; transform-origin: 50% 92%; }
+img.cat-still, img[hidden] + .cat-live { display: none !important; }
+.cat-live .cat-look { transition: transform .17s ease-out; }
+.cat-live .eyes { transform-box: fill-box; transform-origin: center; transition: transform .16s; }
+.cat-live :is(.cat-glad, .cat-dozy) { fill: none; stroke-width: 2.7; stroke-linecap: round; visibility: hidden; }
+.cat-live.is-glad .cat-glad, .cat-live.is-dozy .cat-dozy { visibility: visible; }
+.cat-live:is(.is-glad, .is-dozy) .eyes { visibility: hidden; }
+.cat-live.is-small .eyes { transform: scale(.62); }
+/* Down behind an edge. */
+.cat-live.ducks { clip-path: inset(-90% -40% 0); }
 
 /* ---------- Small shared pieces ---------- */
 .toast {

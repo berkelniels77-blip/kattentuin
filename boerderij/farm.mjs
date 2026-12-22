@@ -8,6 +8,8 @@ import {createGLView} from './view-gl.mjs';
 import {plotSpot, spots, PLOT} from './world3d.mjs';
 import {sfx} from '../spellen/sfx.mjs';
 import {applySeason, chosenCat} from '../season.mjs';
+import {enliven} from '../cat-life.mjs';
+import {comeIn, initWindowShow} from '../window-show.mjs';
 applySeason();
 // The cat you chose in Katten Tuin lives on the farm too: it gives the tips and walks along.
 const myCat = chosenCat();
@@ -717,7 +719,10 @@ function openSheet(title, build) {
   $('sheet-title').textContent = title;
   sheetBuild = build;
   $('sheet-body').replaceChildren(build(now()));
-  if (!$('sheet').open) $('sheet').showModal();
+  if (!$('sheet').open) {
+    $('sheet').showModal();
+    comeIn($('sheet-body').querySelectorAll('.order, .good, .help-row, .barn-meter, .recipe, .card:not(.barn-meter)'));
+  }
 }
 function closeSheet() {
   if ($('sheet').open) $('sheet').close();
@@ -769,6 +774,8 @@ const coachFace = new Image();
 coachFace.alt = '';
 coachFace.src = myCat.art;
 document.querySelector('.coach-cat').replaceChildren(coachFace);
+enliven(coachFace);
+initWindowShow({catFile: () => myCat.art, fur: () => myCat.fur, skip: '.unlock'});
 // The seed tray closes when you touch anything else.
 document.addEventListener('pointerdown', event => { if (!$('tray').hidden && !$('tray').contains(event.target)) closeTray(); }, true);
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeTray(); });

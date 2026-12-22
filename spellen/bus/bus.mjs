@@ -3,8 +3,10 @@ import * as R from './rules.mjs';
 import {store, buzz, calm, dark, toast, fitCanvas, confetti, season, isDoom, meteor, aurora, chosenCat} from '../kit.mjs';
 import {logQuest} from '../../questlog.mjs';
 import {sfx} from '../sfx.mjs';
-// Your chosen cat is the conductor, next to the progress bar.
+import {enliven, hop as jump, mood, shake} from '../../cat-life.mjs';
+// Your chosen cat is the conductor, next to the progress bar. It lives along with what happens on the lot.
 document.getElementById('me').src = chosenCat().art;
+const conductor = enliven(document.getElementById('me'));
 
 const $ = id => document.getElementById(id);
 const save = store('bus.001');
@@ -23,6 +25,10 @@ let anims = [];
 let lastBoard = 0, queueShift = 0, flash = null, ended = false, layout = null, fx = [];
 // Bumps cost stars; buses that fill up shortly after each other make a combo; one warning when the stops run out.
 let bumps = 0, combo = 0, lastLeave = -1e9, warned = false;
+// When the level opened, until when the line cheers, and which bus lets its engine rumble for a moment.
+let opened = performance.now(), cheer = 0, rumble = {id: null, from: 0, next: performance.now() + 5000};
+// A little too far, and back: for everything that pops up.
+const pop = k => k >= 1 ? 1 : k <= 0 ? 0 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
 
 // ---------- Layout ----------
 function measure(w, h) {
@@ -66,7 +72,8 @@ function shade(hex, k) {
   const c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * k))));
   return `rgb(${c.join(',')})`;
 }
-function catHead(ctx, x, y, r, fill) {
+// shut: it blinks, or laughs when it is happy.
+function catHead(ctx, x, y, r, fill, shut = '') {
   ctx.beginPath();
   ctx.moveTo(x - r * 0.92, y - r * 0.15);
   ctx.lineTo(x - r * 0.72, y - r * 1.15);
@@ -99,8 +106,14 @@ function catHead(ctx, x, y, r, fill) {
   ctx.fillStyle = 'rgba(232,73,90,.28)';
   for (const side of [-1, 1]) { ctx.beginPath(); ctx.arc(x + side * r * 0.6, y + r * 0.26, r * 0.15, 0, Math.PI * 2); ctx.fill(); }
   ctx.fillStyle = ink;
-  for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x + side * r * 0.36, y - r * 0.06, r * 0.12, r * 0.15, 0, 0, Math.PI * 2); ctx.fill(); }
-  if (r >= 9) {
+  if (shut) {
+    ctx.beginPath();
+    for (const side of [-1, 1]) { const at = x + side * r * 0.36, up = shut === 'glad' ? -0.2 : 0.06; ctx.moveTo(at - r * 0.15, y - r * 0.02); ctx.quadraticCurveTo(at, y + r * up, at + r * 0.15, y - r * 0.02); }
+    ctx.lineWidth = Math.max(1.2, r * 0.1);
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  } else for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x + side * r * 0.36, y - r * 0.06, r * 0.12, r * 0.15, 0, 0, Math.PI * 2); ctx.fill(); }
+  if (r >= 9 && !shut) {
     ctx.fillStyle = '#fff';
     for (const side of [-1, 1]) { ctx.beginPath(); ctx.arc(x + side * r * 0.36 + r * 0.04, y - r * 0.12, r * 0.045, 0, Math.PI * 2); ctx.fill(); }
   }
@@ -225,14 +238,16 @@ function draw(time) {
   for (let i = shown - 1; i >= 0; i--) {
     // Right after a cat got on, the others are still a step behind: they slide forward.
     const {x, y, r} = queueSpot(calm() ? i : i + queueShift);
-    const hop = !calm() && i === 0 ? Math.abs(Math.sin(time / 180)) * 3 : 0;
+    // The first one can hardly wait. The others sway and blink, and jump when a bus drives off.
+    const glad = !calm() && time < cheer, blinks = !calm() && (time + i * 1370) % 4300 < 130;
+    const hop = calm() ? 0 : i === 0 ? Math.abs(Math.sin(time / 180)) * 3 : glad ? Math.abs(Math.sin(time / 95 - i * .45)) * r * .55 : Math.sin(time / 430 + i * 1.3) * .8;
     if (i === 0) {
       ctx.beginPath();
       ctx.arc(x, y - r * 0.05, r * 1.85, 0, Math.PI * 2);
       ctx.fillStyle = tone.bay;
       ctx.fill();
     }
-    catHead(ctx, x, y - hop, i === 0 ? r * 1.3 : r, R.COLORS[game.queue[i]].fill);
+    catHead(ctx, x, y - hop, i === 0 ? r * 1.3 : r, R.COLORS[game.queue[i]].fill, glad ? 'glad' : blinks ? 'blink' : '');
   }
   if (game.queue.length > shown) {
     const spot = queueSpot(shown), label = '+' + (game.queue.length - shown);
@@ -279,10 +294,12 @@ function draw(time) {
   ctx.stroke();
   // Buses on the lot, back to front so the front ones overlap.
   const moving = new Set(anims.filter(a => a.bus).map(a => a.bus.id));
+  if (!calm() && time > rumble.next && game.buses.length) rumble = {id: game.buses[Math.floor(Math.random() * game.buses.length)].id, from: time, next: time + 2600 + Math.random() * 3200};
   for (const bus of [...game.buses].sort((a, b) => busCenter(a)[1] - busCenter(b)[1])) {
     if (moving.has(bus.id)) continue;
-    const [cx, cy] = busCenter(bus);
-    drawBus(ctx, cx, cy, ANGLE[bus.dir], bus.len, s, bus.color, {lit: flash && flash.id === bus.id && time < flash.until});
+    const [cx, cy] = busCenter(bus), size = calm() ? 1 : pop((time - opened - 120 - (cx + cy) * .75) / 380), shiver = bus.id === rumble.id && time - rumble.from < 520 ? Math.sin(time / 16) * .035 : 0;
+    if (size <= 0) continue;
+    drawBus(ctx, cx, cy, ANGLE[bus.dir] + shiver, bus.len, s * size, bus.color, {lit: flash && flash.id === bus.id && time < flash.until});
   }
 
   // Animations on top.
@@ -426,6 +443,9 @@ function bump(bus, blockerId) {
 }
 function leave(bus, slot) {
   const [x, y] = stopCenter(slot), u = stopUnit();
+  cheer = performance.now() + 900;
+  mood(conductor, 'glad', 1100);
+  jump(conductor, 16);
   hearts(x, y - u * 0.6, R.COLORS[bus.color].fill);
   anims.push({kind: 'leave', start: performance.now(), dur: calm() ? 1 : 520, run(ctx, k) {
     drawBus(ctx, x + k * k * layout.w * 0.9, y, -Math.PI / 2 + k * Math.PI / 2, bus.len, u, bus.color, {seats: {cap: bus.cap, filled: bus.cap}, alpha: 1 - k * 0.6});
@@ -461,6 +481,8 @@ function tapAt(x, y) {
     bump(bus, result.blocked);
     const [cx, cy] = busCenter(bus);
     word(cx, cy + 10, 'Toet!', '#fffbf4', 20);
+    mood(conductor, 'small', 900);
+    shake(conductor);
   }
   else if (result.full) { buzz(25); sfx.warn(); toast('Alle haltes zijn bezet. Wacht tot er een bus vertrekt.'); }
   // One warning per level when only one stop is left.
@@ -545,8 +567,17 @@ function start() {
   bumps = 0;
   combo = 0;
   warned = false;
+  open();
   for (const id of ['done', 'stuck']) if ($(id).open) $(id).close();
   hud();
+}
+
+// The buses pop up on the lot and the line of cats walks in.
+function open() {
+  opened = performance.now();
+  cheer = 0;
+  queueShift = calm() ? 0 : 13;
+  rumble = {id: null, from: 0, next: opened + 4000};
 }
 
 $('next').onclick = start;
@@ -554,6 +585,7 @@ $('retry').onclick = start;
 $('restart').onclick = () => { start(); toast('Level ' + level + ' opnieuw.'); };
 $('help').onclick = () => $('intro').showModal();
 hud();
+open();
 // For tests: the level and where a bus is on screen.
 canvas.busGame = {game: () => game, center: bus => busCenter(bus), level: () => level};
 if (!data.seen) { $('intro').showModal(); save.save({level, seen: true}); }

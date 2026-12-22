@@ -72,36 +72,42 @@ clouds + star + flight +
 `<path d="M0 352q200-34 420-14t380-6 400 8v80H0Z" fill="${c.near}"/><path d="M0 340h1200v6H0ZM0 358h1200v6H0Z" fill="${c.rail}"/>${pickets}${lights}</svg>`.replace(/(\.\d*?[1-9])0+(?=[^\d])/g, '$1');
 }
 
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Slow, sparse snow in front of the garden. Rests when the page or the garden is out of sight.
 function snowfall(canvas) {
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
   const flakes = Array.from({length: 44}, () => ({x: Math.random(), y: Math.random(), r: .9 + Math.random() ** 2 * 2.3, sway: Math.random() * 6.3}));
-  let last = 0, timer = 0;
+  let last = 0, timer = 0, w = 0, h = 0, ratio = 1;
   function draw(now) {
     timer = 0;
-    if (!canvas.isConnected) return;
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (w && h && !document.hidden) {
-      const ratio = Math.min(2, devicePixelRatio || 1), step = Math.min(60, now - last) / 1000;
-      last = now;
-      if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#fff';
-      for (const flake of flakes) {
-        flake.y += (9 + flake.r * 9) * step / h;
-        if (flake.y > 1.03) { flake.y = -.03; flake.x = Math.random(); }
-        ctx.globalAlpha = .45 + flake.r * .16;
-        ctx.beginPath();
-        ctx.arc((flake.x * w + Math.sin(now / 1700 + flake.sway) * flake.r * 4 + w) % w, flake.y * h, flake.r, 0, 6.3);
-        ctx.fill();
-      }
-      if (calm()) return;
-      timer = requestAnimationFrame(draw);
-    } else timer = setTimeout(() => requestAnimationFrame(draw), 500);
+    if (!w || !h || !canvas.isConnected) return;
+    // It falls so slowly that half of the pictures is enough. That leaves the phone time for the cats.
+    if (now - last < 30) { timer = requestAnimationFrame(draw); return; }
+    const step = Math.min(60, now - last) / 1000;
+    last = now;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#fff';
+    for (const flake of flakes) {
+      flake.y += (9 + flake.r * 9) * step / h;
+      if (flake.y > 1.03) { flake.y = -.03; flake.x = Math.random(); }
+      ctx.globalAlpha = .45 + flake.r * .16;
+      ctx.beginPath();
+      ctx.arc((flake.x * w + Math.sin(now / 1700 + flake.sway) * flake.r * 4 + w) % w, flake.y * h, flake.r, 0, 6.3);
+      ctx.fill();
+    }
+    if (!still.matches) timer = requestAnimationFrame(draw);
   }
-  requestAnimationFrame(draw);
+  // Out of sight it has no size: then the snow stops by itself, and it starts again when the garden is back.
+  new ResizeObserver(([{contentRect}]) => {
+    w = contentRect.width;
+    h = contentRect.height;
+    if (!w || !h) return;
+    ratio = Math.min(2, devicePixelRatio || 1);
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    last = 0;
+    timer ||= requestAnimationFrame(draw);
+  }).observe(canvas);
 }
 
 export function mountScene(host, {mood, night, falling = true} = {}) {

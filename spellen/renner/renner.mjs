@@ -1,7 +1,7 @@
 // Tuinrenner: the screen. A small perspective painter on a canvas: the path, the garden on both sides,
 // obstacles, fish and the cat seen from behind. Rules live in rules.mjs.
 import * as R from './rules.mjs';
-import {store, buzz, calm, dark, rand, fitCanvas, confetti, season, isDoom, isWinter as winter, meteor, aurora, chosenCat} from '../kit.mjs';
+import {store, buzz, calm, dark, rand, fitCanvas, confetti, countUp, season, isDoom, isWinter as winter, meteor, aurora, chosenCat} from '../kit.mjs';
 import {sfx} from '../sfx.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
 // The cat you chose in Katten Tuin runs here, in its own fur colours.
@@ -1352,11 +1352,12 @@ function gameOver() {
   const titles = {heg: 'Au, mijn snorharen!', lijn: 'Verstrikt in de sokken!', kar: winter() ? 'Cadeaus overal!' : 'Pompoenen overal!'};
   $('over-why').textContent = why[world.why] || 'Botsing!';
   $('over-title').textContent = titles[world.why] || 'Au!';
-  $('over-score').textContent = points.toLocaleString(globalThis.Language?.locale || 'nl-NL');
+  countUp($('over-score'), points);
   $('over-m').textContent = Math.floor(world.dist).toLocaleString(globalThis.Language?.locale || 'nl-NL');
   $('over-f').textContent = world.caught;
   $('over-best').textContent = record ? 'Je nieuwe record!' : 'Je record is ' + best.toLocaleString(globalThis.Language?.locale || 'nl-NL');
   $('over-best').classList.toggle('record', record);
+  $('over').dataset.mood = record ? 'glad' : 'small';
   $('over').showModal();
   if (record) { confetti(50); sfx.record(); }
 }

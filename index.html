@@ -23,12 +23,12 @@
   <link rel="preload" href="./fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./basis.css">
   <link rel="stylesheet" href="./tuin.css">
+  <link rel="stylesheet" href="./show.css">
   <link rel="stylesheet" href="./capy-house.css">
   <script type="module" src="./app.js"></script>
   <script type="module" src="./hub.mjs"></script>
 </head>
 <body>
-  <div id="celebration" aria-hidden="true"></div>
   <dialog id="update" aria-labelledby="update-title">
     <h2 id="update-title">Nieuwe versie klaar</h2>
     <p>Je voortgang blijft bewaard.</p>
@@ -96,7 +96,7 @@
       </ul>
       <div class="puzzle">
         <div class="puzzle-fit">
-          <div id="board-cat" class="board-cat" aria-hidden="true"><span><img data-my-cat alt=""></span><svg viewBox="0 0 90 22"><path d="M4 20V13a9 9 0 0 1 18 0v7Zm64 0v-7a9 9 0 0 1 18 0v7Z" fill="var(--fur, #f4a94a)" stroke="#3b2630" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 13v4m6-4v4m58-4v4m6-4v4" stroke="#3b2630" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+          <div id="board-cat" class="board-cat" aria-hidden="true"><span><img data-my-cat alt=""></span><svg viewBox="0 0 90 22"><g class="paw"><path d="M4 20V13a9 9 0 0 1 18 0v7Z" fill="var(--fur, #f4a94a)" stroke="#3b2630" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 13v4m6-4v4" stroke="#3b2630" stroke-width="1.6" stroke-linecap="round"/></g><g class="paw"><path d="M68 20v-7a9 9 0 0 1 18 0v7Z" fill="var(--fur, #f4a94a)" stroke="#3b2630" stroke-width="2.6" stroke-linejoin="round"/><path d="M74 13v4m6-4v4" stroke="#3b2630" stroke-width="1.6" stroke-linecap="round"/></g></svg></div>
           <div id="board" class="board" role="group" aria-label="Puzzelbord"></div>
           <div id="region-strip" class="region-strip" aria-hidden="true"></div>
           <p id="feedback" class="feedback" role="status"></p>

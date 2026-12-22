@@ -22,7 +22,7 @@ main > * { pointer-events: auto; }
 .coach { display: grid; grid-template-columns: 42px minmax(0, 1fr) 44px; align-items: center; gap: 10px; max-width: 460px; margin: 10px 16px 0; padding: 9px 3px 9px 10px; border-radius: 24px; background: var(--card); }
 @media (min-width: 492px) { .coach { margin-inline: auto; } }
 .coach-cat { display: grid; place-items: center; width: 42px; height: 42px; }
-.coach-cat img { width: 42px; height: 42px; object-fit: contain; }
+.coach-cat > :is(img, .cat-live) { width: 42px; height: 42px; object-fit: contain; }
 .coach-text { font-weight: 600; line-height: 1.28; text-align: left; }
 .coach-close { display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink-soft); }
 .coach.new { animation: coach-in .35s cubic-bezier(.2, .8, .3, 1.2); }
