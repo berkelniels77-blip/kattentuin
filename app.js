@@ -469,7 +469,7 @@ function render(message = '') {
   byId('done').hidden = !(won && !next);
   byId('retry').hidden = lives !== 0;
   byId('feedback').classList.toggle('won', won);
-  if (won) show.letters(byId('feedback'), replayingReset ? 'Opnieuw opgelost! Je kunt verder.' : show.praise());
+  if (won) show.letters(byId('feedback'), replayingReset ? 'Opnieuw opgelost! Je kunt verder.' : show.praise(lives === maxLives));
   else byId('feedback').textContent = !lives ? 'Je visjes zijn op. Probeer het nog een keer.' : message || (level.id > 8 ? '' : 'Tik voor een kruisje, tik twee keer voor een kat.');
   // What this win brought in, each on its own little chip.
   const gains = byId('gains');

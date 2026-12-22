@@ -1,5 +1,8 @@
 /* Kattentuin main game. Shared colours, buttons and windows live in basis.css. */
 
+/* What hops or comes in at an edge never gives the page a scroll bar. */
+html { overflow-x: hidden; }
+
 /* ---------- The painted garden (scene.mjs) ---------- */
 /* The hill in front is the page itself: everything you can tap stands on it. */
 .hill { display: block; width: 100%; height: 48px; fill: var(--paper); pointer-events: none; }
@@ -243,7 +246,7 @@
 /* What you can do now comes up by itself, and beckons. */
 #next { position: relative; overflow: hidden; }
 .game-actions > .big { animation: rise .5s .5s cubic-bezier(.3, .7, .3, 1.3) backwards; }
-@keyframes rise { from { opacity: 0; transform: translateY(40px) scale(.85); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.7); } }
 
 /* ---------- Battlepass ---------- */
 /* A short message when XP comes in; it leaves by itself and never covers a title for long. */

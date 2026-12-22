@@ -16,9 +16,10 @@ export const lines = {
   miss: ['Oei!', 'Au!', 'Hé!', 'Oeps!', 'Mis!', 'Nee, niet hier!'],
   last: 'Nog één visje!',
   pet: ['Kriebel!', 'Prrr!', 'Hihi!', 'Nog een keer!', 'Miauw!'],
-  think: ['Hmm…', 'Zie je het al?', 'Ik denk mee.', 'Bijna!', 'Kijk eens goed…'],
+  think: ['Hmm…', 'Zie je het al?', 'Ik denk mee.', 'Lastig, hè?', 'Kijk eens goed…'],
   worried: ['Oei, krap!', 'Past dat nog?', 'Spannend!'],
-  won: ['Alle katten zitten goed!', 'Opgelost!', 'Wat een talent!', 'Perfect gedaan!', 'Iedereen zit op zijn plek!', 'Dat was slim!']
+  won: ['Alle katten zitten goed!', 'Opgelost!', 'Wat een talent!', 'Iedereen zit op zijn plek!', 'Dat was slim!'],
+  flawless: 'Perfect gedaan!'
 };
 
 const el = (tag, className, content) => {
@@ -456,7 +457,8 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
   const visitors = !guests ? null : createVisitors({night, game, board, fx, wake, box, feedback, mumble, boardCats, myCat, thinking: () => another('think', lines.think), asleep: doze, playing: () => !over && !game.hidden && !document.hidden && !calm() && !document.querySelector('dialog[open]')});
   return {
     plan, leave, arrange, open, cross, press, wipe, changed, hit, miss, out, win, letters, comet,
-    praise: () => another('won', lines.won),
+    // flawless: no fish was lost.
+    praise: flawless => another('won', flawless ? [...lines.won, lines.flawless] : lines.won),
     visit: visitors?.call,
     // Back to the menu: everything that still flies is gone.
     close() { over = true; visitors?.rest(); clearTimeout(dozing); fx.clear(); wake(); saying?.remove(); mine?.remove(); }

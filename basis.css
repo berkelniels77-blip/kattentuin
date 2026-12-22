@@ -154,7 +154,14 @@ a { color: inherit; }
 dialog {
   width: min(480px, calc(100% - 32px)); max-width: none; max-height: min(88dvh, 860px); padding: 20px;
   border: 0; border-radius: 30px; background: var(--paper); color: var(--ink);
-  overflow: auto; overscroll-behavior: contain;
+  overflow: hidden auto; overscroll-behavior: contain;
+}
+/* On a computer: a thin scroll bar that stays inside the round corners. */
+@media (hover: hover) and (pointer: fine) {
+  :is(dialog, .ch-sheet-body)::-webkit-scrollbar { width: 13px; }
+  :is(dialog, .ch-sheet-body)::-webkit-scrollbar-track { margin-block: 26px; }
+  :is(dialog, .ch-sheet-body)::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 13px; background: var(--ink-soft) content-box; }
+  @supports not selector(::-webkit-scrollbar) { :is(dialog, .ch-sheet-body) { scrollbar-width: thin; scrollbar-color: var(--ink-soft) transparent; } }
 }
 dialog::backdrop { background: var(--veil); }
 dialog[open] { animation: window-in .3s cubic-bezier(.2, .9, .25, 1); }

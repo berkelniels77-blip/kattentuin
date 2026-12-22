@@ -2,13 +2,13 @@
 // Only a show: a window works the same without it.
 import {calm, hop, liveCat, mood, shake} from './cat-life.mjs';
 
-// What comes in one by one when a window opens.
+// What comes in one by one when a window opens. It starts no lower than the edge of the window, or that would scroll.
 const pieces = '.skin, .row-button, .settings > *, .news-gift, .news-list > li, .quest, .stop, #daily-calendar li, .rank-tabs button, .more > summary, .pass-level > *, .shop-stage > :not(.podium-light), .travel-words, '
   + '.card-dialog > :not(.actions, .how, form, .peeker), .how > li, .card-dialog .actions > *, .sheet-list > *';
 export function comeIn(list, first = 90) {
   if (calm()) return;
   const seen = [...list].filter(node => { const r = node.getBoundingClientRect(); return r.width && r.top < innerHeight + 40 && r.right > 0 && r.left < innerWidth + 40; }).slice(0, 26);
-  seen.forEach((node, i) => node.animate([{opacity: 0, transform: 'translateY(26px) scale(.9)'}, {opacity: 1, transform: 'translateY(-4px) scale(1.02)', offset: .65}, {transform: 'none'}], {duration: 380, delay: first + i * 24, fill: 'backwards', easing: 'cubic-bezier(.3,.7,.3,1)'}));
+  seen.forEach((node, i) => node.animate([{opacity: 0, transform: 'translateY(20px) scale(.9)'}, {opacity: 1, transform: 'translateY(-4px) scale(1.02)', offset: .65}, {transform: 'none'}], {duration: 380, delay: first + i * 24, fill: 'backwards', easing: 'cubic-bezier(.3,.7,.3,1)'}));
 }
 
 // catFile, fur: which cat you wear, and the colour of its paws. skip: windows that take care of themselves.

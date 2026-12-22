@@ -127,7 +127,7 @@
     "{n} op rij!": "$1 in a row!", "Rij vol!": "Row done!", "Kolom vol!": "Column done!", "Kleur vol!": "Color done!", "Dubbel!": "Double!", "Driedubbel!": "Triple!",
     "Oei!": "Uh-oh!", "Hé!": "Hey!", "Oeps!": "Oops!", "Mis!": "Missed!", "Nee, niet hier!": "No, not here!", "Nog één visje!": "Last life!",
     "Oei, krap!": "Tight squeeze!", "Past dat nog?": "Will that fit?",
-    "Kriebel!": "That tickles!", "Hihi!": "Hee hee!", "Nog een keer!": "Again!", "Hmm…": "Hmm…", "Zie je het al?": "See it yet?", "Ik denk mee.": "I’m thinking too.", "Kijk eens goed…": "Look closely…",
+    "Kriebel!": "That tickles!", "Hihi!": "Hee hee!", "Nog een keer!": "Again!", "Hmm…": "Hmm…", "Zie je het al?": "See it yet?", "Ik denk mee.": "I’m thinking too.", "Lastig, hè?": "Tricky, huh?", "Kijk eens goed…": "Look closely…",
     "Opgelost!": "Solved!", "Wat een talent!": "What a talent!", "Perfect gedaan!": "Flawless!", "Iedereen zit op zijn plek!": "Everyone’s in place!", "Dat was slim!": "That was clever!",
     "Ho ho ho!": "Ho ho ho!", "Vrolijk kerstfeest!": "Merry Christmas!", "Wat een sneeuw!": "So much snow!", "Wie wil er een cadeau?": "Who wants a present?", "Speel je mee?": "Want to play?", "Mooi weer, hè?": "Lovely weather!", "Zin in een puzzel?": "Up for a puzzle?", "Is het al etenstijd?": "Is it dinner time?", "Kom, we gaan!": "Come on, let’s go!",
 
