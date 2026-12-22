@@ -1,32 +1,29 @@
-// The games on the home screen. Each card shows how far you got in that game (read only, from the
-// game's own save), and keeps its "Nieuw" ribbon until you have opened the game once.
+// The games on the home screen. The label says how far you got in each game (read only, from the game's
+// own save); Nightmare gets a gold dot until today's challenge is done.
 const root = new URL('./', import.meta.url).pathname;
-const read = name => {
-  try { return JSON.parse(localStorage.getItem('kattentuin.v1.' + root + '.' + name)); } catch { return null; }
+const read = key => {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
 };
 const number = value => Number(value).toLocaleString('nl-NL');
 const progress = {
-  'farm.001': save => Number.isInteger(save?.level) ? 'Level ' + save.level : null,
-  'blokken.001': save => save?.best > 0 ? 'Record ' + number(save.best) : save ? 'Speel verder' : null,
-  'renner.001': save => save?.best > 0 ? 'Record ' + number(save.best) : save ? 'Speel verder' : null,
-  'bus.001': save => save?.level > 0 ? 'Level ' + save.level : null
+  'farm.001': save => Number.isInteger(save?.level) ? 'level ' + save.level : '',
+  'blokken.001': save => save?.best > 0 ? 'record ' + number(save.best) : '',
+  'renner.001': save => save?.best > 0 ? 'record ' + number(save.best) : '',
+  'bus.001': save => save?.level > 0 ? 'level ' + save.level : ''
 };
 
 function refresh() {
-  for (const card of document.querySelectorAll('.hub-game[data-save]')) {
-    const save = read(card.dataset.save);
-    const text = progress[card.dataset.save]?.(save) || null;
-    const stat = card.querySelector('.hub-stat');
-    if (stat) {
-      stat.textContent = text || card.dataset.first;
-      stat.classList.toggle('fresh', !text);
-    }
-    const ribbon = card.querySelector('.hub-new');
-    if (ribbon) ribbon.hidden = Boolean(save);
+  for (const link of document.querySelectorAll('.games a')) {
+    const {save, name} = link.dataset;
+    const text = save ? progress[save]?.(read('kattentuin.v1.' + root + '.' + save)) : '';
+    link.setAttribute('aria-label', name + (text ? ', ' + text : ''));
   }
+  const day = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Amsterdam', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
+  const done = Boolean(read('kattentuin.nightmare.live.v1')?.completions?.[day]);
+  document.getElementById('nightmare-open')?.classList.toggle('has-gift', !done);
 }
 
 refresh();
-// Coming back from a game (also through the back/forward cache) shows the new record right away.
+// Coming back from a game (also through the back/forward cache) shows the new state right away.
 addEventListener('pageshow', refresh);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });

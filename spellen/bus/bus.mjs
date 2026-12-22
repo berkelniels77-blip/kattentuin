@@ -12,13 +12,17 @@ const data = save.load({});
 let level = Math.max(1, Math.min(999, Number(data.level) || 1));
 let game = R.makeLevel(level);
 const canvas = $('lot');
-const ink = '#4a302b';
+// Only the cats have an ink outline; buses, stops and lot are plain shapes.
+const ink = '#3b2630';
+const font = (size, weight = 800) => `${weight} ${Math.round(size)}px Gabarito, ui-rounded, system-ui, sans-serif`;
+const paper = () => dark() ? {bay: '#2b3551', lot: '#2b3551', line: 'rgba(255,255,255,.09)', text: '#f6f1ea', faint: 'rgba(255,255,255,.2)'}
+  : {bay: '#fff', lot: '#d3e0e8', line: 'rgba(255,255,255,.75)', text: '#35242f', faint: 'rgba(53,36,47,.2)'};
 const ANGLE = {E: 0, S: Math.PI / 2, W: Math.PI, N: -Math.PI / 2};
 
 let anims = [];
 let lastBoard = 0, queueShift = 0, flash = null, ended = false, layout = null, fx = [];
 // Bumps cost stars; buses that fill up shortly after each other make a combo; one warning when the stops run out.
-let bumps = 0, combo = 0, lastLeave = -1e9, warned = false, intro = performance.now();
+let bumps = 0, combo = 0, lastLeave = -1e9, warned = false;
 
 // ---------- Layout ----------
 function measure(w, h) {
@@ -117,97 +121,70 @@ function drawBus(ctx, cx, cy, angle, len, unit, color, opts = {}) {
   ctx.lineJoin = 'round';
   // Shadow on the ground.
   ctx.save();
-  ctx.translate(cx + depth * 0.5, cy + depth * 1.9);
+  ctx.translate(cx + depth * 0.4, cy + depth * 1.7);
   ctx.rotate(angle);
   roundRect(ctx, -L / 2, -W / 2, L, W, r);
-  ctx.fillStyle = 'rgba(20,12,16,.3)';
+  ctx.fillStyle = 'rgba(35,30,55,.18)';
   ctx.fill();
   ctx.restore();
   // Wheels peeking out, then the dark side of the bus: a hint of height.
   ctx.save();
   ctx.translate(cx, cy + depth);
   ctx.rotate(angle);
-  ctx.fillStyle = '#2f2426';
+  ctx.fillStyle = '#35303f';
   for (const wx of [L / 2 - unit * 0.34, -L / 2 + unit * 0.34]) for (const side of [-1, 1]) {
-    roundRect(ctx, wx - unit * 0.14, side * W / 2 - unit * 0.08, unit * 0.28, unit * 0.16, unit * 0.06);
+    roundRect(ctx, wx - unit * 0.14, side * W / 2 - unit * 0.07, unit * 0.28, unit * 0.14, unit * 0.06);
     ctx.fill();
   }
   roundRect(ctx, -L / 2, -W / 2, L, W, r);
-  ctx.fillStyle = shade(fill, 0.7);
+  ctx.fillStyle = shade(fill, 0.74);
   ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = ink;
-  ctx.stroke();
   ctx.restore();
   ctx.translate(cx, cy);
   ctx.rotate(angle);
   roundRect(ctx, -L / 2, -W / 2, L, W, r);
   ctx.fillStyle = fill;
   ctx.fill();
-  ctx.lineWidth = opts.lit ? 3.6 : 2;
-  ctx.strokeStyle = opts.lit ? '#e8495a' : ink;
-  ctx.stroke();
-  // A light roof panel, the windscreen with a glint, headlights and tail lights.
-  roundRect(ctx, -L / 2 + unit * 0.14, -W / 2 + unit * 0.15, L - unit * 0.56, W - unit * 0.3, unit * 0.12);
-  ctx.fillStyle = shade(fill, 1.13);
+  if (opts.lit) { ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke(); }
+  // The roof, the windscreen with a glint, and the lights.
+  roundRect(ctx, -L / 2 + unit * 0.11, -W / 2 + unit * 0.11, L - unit * 0.52, W - unit * 0.22, unit * 0.14);
+  ctx.fillStyle = shade(fill, 1.12);
   ctx.fill();
-  ctx.lineWidth = 1.2;
-  ctx.strokeStyle = 'rgba(74,48,43,.25)';
-  ctx.stroke();
-  roundRect(ctx, L / 2 - unit * 0.32, -W / 2 + unit * 0.09, unit * 0.2, W - unit * 0.18, unit * 0.07);
-  ctx.fillStyle = '#bfe3ee';
+  roundRect(ctx, L / 2 - unit * 0.33, -W / 2 + unit * 0.1, unit * 0.2, W - unit * 0.2, unit * 0.07);
+  ctx.fillStyle = '#e3f4fb';
   ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = ink;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(L / 2 - unit * 0.26, -W / 2 + unit * 0.18);
-  ctx.lineTo(L / 2 - unit * 0.17, -W / 2 + unit * 0.3);
-  ctx.strokeStyle = 'rgba(255,255,255,.85)';
-  ctx.lineWidth = Math.max(1.2, unit * 0.035);
-  ctx.lineCap = 'round';
-  ctx.stroke();
   for (const side of [-1, 1]) {
     ctx.beginPath();
-    ctx.arc(L / 2 - unit * 0.055, side * W * 0.33, unit * 0.055, 0, Math.PI * 2);
-    ctx.fillStyle = '#fff6a0';
-    ctx.fill();
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = ink;
-    ctx.stroke();
-    roundRect(ctx, -L / 2 + unit * 0.01, side * W * 0.3 - unit * 0.06, unit * 0.06, unit * 0.12, 2);
-    ctx.fillStyle = '#e8495a';
+    ctx.arc(L / 2 - unit * 0.055, side * W * 0.32, unit * 0.05, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff3b0';
     ctx.fill();
   }
   if (opts.seats) {
     // Seats as little windows; the cats that got on look out.
     const {cap, filled} = opts.seats, rows = 2, per = cap / rows;
-    const span = L - unit * 0.7, seat = Math.min(span / per, (W - unit * 0.32) / rows);
+    const span = L - unit * 0.62, seat = Math.min(span / per, (W - unit * 0.24) / rows);
     for (let i = 0; i < cap; i++) {
       const col = Math.floor(i / rows), row = i % rows;
-      const sx = -L / 2 + unit * 0.2 + seat * (col + 0.5), sy = -W / 2 + unit * 0.16 + (W - unit * 0.32) * (row + 0.5) / rows;
+      const sx = -L / 2 + unit * 0.17 + seat * (col + 0.5), sy = -W / 2 + unit * 0.12 + (W - unit * 0.24) * (row + 0.5) / rows;
       ctx.save();
       ctx.translate(sx, sy);
       ctx.rotate(-angle);
-      if (i < filled) catHead(ctx, 0, seat * 0.08, seat * 0.36, fill);
-      else { ctx.beginPath(); ctx.arc(0, 0, seat * 0.24, 0, Math.PI * 2); ctx.fillStyle = 'rgba(74,48,43,.16)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(74,48,43,.25)'; ctx.stroke(); }
+      if (i < filled) catHead(ctx, 0, seat * 0.08, seat * 0.38, fill);
+      else { ctx.beginPath(); ctx.arc(0, 0, seat * 0.24, 0, Math.PI * 2); ctx.fillStyle = 'rgba(53,36,47,.16)'; ctx.fill(); }
       ctx.restore();
     }
   } else {
-    // A white arrow with a dark outline says which way it drives.
-    const a = Math.min(unit * 0.3, L * 0.22), lw = Math.max(3, unit * 0.12);
+    // A white arrow says which way it drives.
+    const a = Math.min(unit * 0.3, L * 0.22);
     ctx.beginPath();
-    ctx.moveTo(-L * 0.24, 0);
+    ctx.moveTo(-L * 0.26, 0);
     ctx.lineTo(L * 0.1, 0);
     ctx.moveTo(L * 0.1 - a * 0.7, -a * 0.7);
     ctx.lineTo(L * 0.1 + a * 0.05, 0);
     ctx.lineTo(L * 0.1 - a * 0.7, a * 0.7);
     ctx.lineCap = 'round';
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = lw + 3.4;
-    ctx.stroke();
-    ctx.strokeStyle = '#fffbf4';
-    ctx.lineWidth = lw;
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = Math.max(3.4, unit * 0.125);
     ctx.stroke();
   }
   ctx.restore();
@@ -218,30 +195,20 @@ function awning(ctx, x, y, w, hgt) {
   ctx.save();
   roundRect(ctx, x, y, w, hgt, [12, 12, 0, 0]);
   ctx.clip();
-  for (let i = 0; i < n; i++) { ctx.fillStyle = i % 2 ? (isDoom() ? '#1c2621' : '#fffbf4') : (isDoom() ? '#7cf06a' : season()?.accent || '#e8495a'); ctx.fillRect(x + i * stripe, y, stripe + 0.5, hgt); }
-  ctx.fillStyle = 'rgba(255,255,255,.25)';
-  ctx.fillRect(x, y, w, hgt * 0.3);
+  for (let i = 0; i < n; i++) { ctx.fillStyle = i % 2 ? (isDoom() ? '#1c2621' : '#fff') : (isDoom() ? '#7cf06a' : season()?.accent || '#d8702c'); ctx.fillRect(x + i * stripe, y, stripe + 0.5, hgt); }
   ctx.restore();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = ink;
   for (let i = 0; i < n; i++) {
     ctx.beginPath();
-    ctx.arc(x + i * stripe + stripe / 2, y + hgt, stripe / 2, 0, Math.PI);
-    ctx.fillStyle = i % 2 ? (isDoom() ? '#1c2621' : '#fffbf4') : (isDoom() ? '#7cf06a' : season()?.accent || '#e8495a');
+    ctx.arc(x + i * stripe + stripe / 2, y + hgt - 0.5, stripe / 2 + 0.2, 0, Math.PI);
+    ctx.fillStyle = i % 2 ? (isDoom() ? '#1c2621' : '#fff') : (isDoom() ? '#7cf06a' : season()?.accent || '#d8702c');
     ctx.fill();
-    ctx.stroke();
   }
-  roundRect(ctx, x, y, w, hgt, [12, 12, 0, 0]);
-  ctx.stroke();
 }
-// Dots of grit on the asphalt, the same every frame.
-const grit = Array.from({length: 70}, (_, i) => [((i * 61) % 97) / 97, ((i * 37) % 89) / 89, 0.8 + (i % 3) * 0.5]);
-
 // ---------- Frame ----------
 function draw(time) {
   const {ctx, w, h} = fitCanvas(canvas);
   layout = measure(w, h);
-  const night = dark(), D = isDoom();
+  const D = isDoom(), tone = paper();
   ctx.clearRect(0, 0, w, h);
   // Doemsdag: northern lights and a meteor high over the lot.
   if (D) {
@@ -251,38 +218,8 @@ function draw(time) {
   }
   queueShift = Math.max(0, queueShift - 0.18);
 
-  // The waiting area: a pavement with ropes that make the line snake toward the stops.
-  const first = queueSpot(0), top = queueSpot(first.perRow * 2).y - first.r * 1.7, bottom = first.y + first.r * 1.35;
-  roundRect(ctx, layout.pad, top, w - layout.pad * 2, bottom - top, 18);
-  ctx.fillStyle = D ? '#22302a' : night ? '#3a3226' : '#f1dcb4';
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = ink;
-  ctx.stroke();
-  const gapX = Math.abs(queueSpot(1).x - first.x);
-  for (let row = 0; row < 2; row++) {
-    const y = (queueSpot(row * first.perRow).y + queueSpot((row + 1) * first.perRow).y) / 2;
-    // Row 0 turns at the left end, row 1 at the right end.
-    const x0 = row === 0 ? layout.pad + gapX * 1.25 : layout.pad + 12, x1 = row === 0 ? w - layout.pad - 12 : w - layout.pad - gapX * 1.25;
-    ctx.beginPath();
-    ctx.moveTo(x0, y);
-    ctx.quadraticCurveTo((x0 + x1) / 2, y + 5, x1, y);
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 5;
-    ctx.stroke();
-    ctx.strokeStyle = '#d0404f';
-    ctx.lineWidth = 2.6;
-    ctx.stroke();
-    for (const x of [x0, (x0 + x1) / 2, x1]) {
-      ctx.beginPath();
-      ctx.arc(x, y, 4.2, 0, Math.PI * 2);
-      ctx.fillStyle = '#f6c34f';
-      ctx.fill();
-      ctx.lineWidth = 1.8;
-      ctx.strokeStyle = ink;
-      ctx.stroke();
-    }
-  }
+  // The line of cats winds toward the stops; the front cat stands on a light spot.
+  const first = queueSpot(0);
   // When the line is longer than three rows, the last spot shows how many more are waiting.
   const room = first.perRow * 3, shown = game.queue.length > room ? room - 1 : game.queue.length;
   for (let i = shown - 1; i >= 0; i--) {
@@ -291,114 +228,55 @@ function draw(time) {
     const hop = !calm() && i === 0 ? Math.abs(Math.sin(time / 180)) * 3 : 0;
     if (i === 0) {
       ctx.beginPath();
-      ctx.arc(x, y + r * 0.1, r * 1.65, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,251,244,.75)';
+      ctx.arc(x, y - r * 0.05, r * 1.85, 0, Math.PI * 2);
+      ctx.fillStyle = tone.bay;
       ctx.fill();
     }
-    catHead(ctx, x, y - hop, i === 0 ? r * 1.15 : r, R.COLORS[game.queue[i]].fill);
-    if (i === 0 && !ended && !anims.length && time - lastBoard > 1400 && !game.slots.some(s => s && s.bus.color === game.queue[0])) wish(ctx, x, y - hop - r * 1.9, r, game.queue[0], time);
+    catHead(ctx, x, y - hop, i === 0 ? r * 1.3 : r, R.COLORS[game.queue[i]].fill);
   }
   if (game.queue.length > shown) {
     const spot = queueSpot(shown), label = '+' + (game.queue.length - shown);
-    ctx.font = '900 12px ui-rounded, system-ui, sans-serif';
-    const bw = Math.max(spot.r * 2.2, ctx.measureText(label).width + 12);
-    roundRect(ctx, spot.x - bw / 2, spot.y - 10, bw, 20, 10);
-    ctx.fillStyle = '#fffbf4';
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = ink;
-    ctx.stroke();
-    ctx.fillStyle = ink;
+    ctx.font = font(14);
+    ctx.fillStyle = tone.text;
     ctx.textAlign = 'center';
-    ctx.fillText(label, spot.x, spot.y + 4);
+    ctx.fillText(label, spot.x, spot.y + 5);
   }
 
-  // The stops: a tiled pavement under a striped awning, with five numbered bays.
-  roundRect(ctx, layout.pad, layout.stopsTop, w - layout.pad * 2, layout.stopH, [0, 0, 16, 16]);
-  ctx.fillStyle = D ? '#26332c' : night ? '#352c3c' : '#f6ecdf';
-  ctx.fill();
-  ctx.save();
-  ctx.clip();
-  ctx.strokeStyle = night ? 'rgba(255,255,255,.05)' : 'rgba(74,48,43,.07)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = layout.pad + 18; x < w - layout.pad; x += 18) { ctx.moveTo(x, layout.stopsTop); ctx.lineTo(x, layout.stopsTop + layout.stopH); }
-  for (let y = layout.stopsTop + 18; y < layout.stopsTop + layout.stopH; y += 18) { ctx.moveTo(layout.pad, y); ctx.lineTo(w - layout.pad, y); }
-  ctx.stroke();
-  ctx.restore();
-  roundRect(ctx, layout.pad, layout.stopsTop, w - layout.pad * 2, layout.stopH, [0, 0, 16, 16]);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = ink;
-  ctx.stroke();
+  // The stops: five bays under a striped awning.
   const arriving = new Set(anims.filter(a => a.kind === 'drive').map(a => a.slot));
   const danger = !ended && game.slots.filter(s => !s).length <= 1;
   const pulse = calm() ? 1 : 0.55 + 0.45 * Math.sin(time / 160);
   for (let i = 0; i < R.SLOTS; i++) {
     const [x, y] = stopCenter(i), u = stopUnit();
-    if (danger && !game.slots[i]) {
-      roundRect(ctx, x - layout.bay * 0.44, y - layout.stopH * 0.44, layout.bay * 0.88, layout.stopH * 0.88, 11);
-      ctx.fillStyle = `rgba(232,73,90,${0.18 * pulse})`;
-      ctx.fill();
-    }
-    ctx.setLineDash([7, 5]);
-    roundRect(ctx, x - layout.bay * 0.42, y - layout.stopH * 0.42, layout.bay * 0.84, layout.stopH * 0.84, 10);
-    ctx.strokeStyle = danger && !game.slots[i] ? `rgba(232,73,90,${0.5 + 0.5 * pulse})` : night ? '#8a7a4a' : '#e2b54a';
-    ctx.lineWidth = 2.6;
-    ctx.stroke();
-    ctx.setLineDash([]);
+    roundRect(ctx, x - layout.bay * 0.44, y - layout.stopH * 0.46, layout.bay * 0.88, layout.stopH * 0.94, 14);
+    ctx.fillStyle = tone.bay;
+    ctx.fill();
+    if (danger && !game.slots[i]) { ctx.fillStyle = `rgba(226,74,90,${0.14 + 0.2 * pulse})`; ctx.fill(); }
     const stop = game.slots[i];
     if (stop && !arriving.has(i)) drawBus(ctx, x, y, -Math.PI / 2, stop.bus.len, u, stop.bus.color, {seats: {cap: stop.bus.cap, filled: stop.filled}});
     else {
-      ctx.font = `900 ${Math.round(Math.min(22, layout.bay * 0.3))}px ui-rounded, system-ui, sans-serif`;
+      ctx.font = font(Math.min(22, layout.bay * 0.3));
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = night ? 'rgba(255,255,255,.14)' : 'rgba(74,48,43,.14)';
+      ctx.fillStyle = tone.faint;
       ctx.fillText(String(i + 1), x, y);
       ctx.textBaseline = 'alphabetic';
     }
   }
-  awning(ctx, layout.pad - 2, layout.stopsTop - 16, w - layout.pad * 2 + 4, 12);
+  awning(ctx, layout.pad, layout.stopsTop - 13, w - layout.pad * 2, 10);
 
-  // The lot: a kerb, asphalt with grit and painted parking lines.
+  // The lot: one quiet field with a line between the places.
   const {lot, s} = layout;
-  roundRect(ctx, lot.x - 8, lot.y - 8, lot.w + 16, lot.h + 16, 20);
-  if (D) {
-    // An iron frame with hazard stripes and rivets, glowing green.
-    ctx.save();
-    ctx.shadowColor = 'rgba(124,240,106,.45)'; ctx.shadowBlur = 18;
-    ctx.fillStyle = '#3a4640'; ctx.fill();
-    ctx.restore();
-    ctx.save();
-    ctx.clip();
-    ctx.fillStyle = '#f6c34f';
-    ctx.fillRect(lot.x - 8, lot.y - 8, lot.w + 16, lot.h + 16);
-    ctx.fillStyle = '#1a1f1c';
-    for (let x = lot.x - lot.h - 16; x < lot.x + lot.w + 16; x += 16) {
-      ctx.beginPath(); ctx.moveTo(x, lot.y + lot.h + 8); ctx.lineTo(x + 8, lot.y + lot.h + 8); ctx.lineTo(x + 8 + lot.h + 16, lot.y - 8); ctx.lineTo(x + lot.h + 16, lot.y - 8); ctx.fill();
-    }
-    ctx.restore();
-  } else {
-    ctx.fillStyle = night ? '#4a4152' : '#efe2cf';
-    ctx.fill();
-  }
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = ink;
-  ctx.stroke();
-  roundRect(ctx, lot.x - 2, lot.y - 2, lot.w + 4, lot.h + 4, 14);
-  ctx.fillStyle = D ? '#141c18' : night ? '#2a2530' : '#6f6876';
+  roundRect(ctx, lot.x - 7, lot.y - 7, lot.w + 14, lot.h + 14, 24);
+  ctx.fillStyle = D ? '#1a231e' : tone.lot;
   ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.07)';
-  for (const [gx, gy, gr] of grit) { ctx.beginPath(); ctx.arc(lot.x + gx * lot.w, lot.y + gy * lot.h, gr, 0, Math.PI * 2); ctx.fill(); }
-  ctx.strokeStyle = D ? 'rgba(124,240,106,.38)' : night ? 'rgba(255,251,244,.16)' : 'rgba(255,251,244,.4)';
+  ctx.strokeStyle = D ? 'rgba(124,240,106,.38)' : tone.line;
   ctx.lineWidth = 2;
-  ctx.setLineDash([s * 0.34, s * 0.16]);
-  ctx.lineDashOffset = -s * 0.08;
-  for (let x = 1; x < game.w; x++) { ctx.beginPath(); ctx.moveTo(lot.x + x * s, lot.y + 4); ctx.lineTo(lot.x + x * s, lot.y + lot.h - 4); ctx.stroke(); }
-  for (let y = 1; y < game.h; y++) { ctx.beginPath(); ctx.moveTo(lot.x + 4, lot.y + y * s); ctx.lineTo(lot.x + lot.w - 4, lot.y + y * s); ctx.stroke(); }
-  ctx.setLineDash([]);
-  ctx.lineDashOffset = 0;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let x = 1; x < game.w; x++) { ctx.moveTo(lot.x + x * s, lot.y + 8); ctx.lineTo(lot.x + x * s, lot.y + lot.h - 8); }
+  for (let y = 1; y < game.h; y++) { ctx.moveTo(lot.x + 8, lot.y + y * s); ctx.lineTo(lot.x + lot.w - 8, lot.y + y * s); }
+  ctx.stroke();
   // Buses on the lot, back to front so the front ones overlap.
   const moving = new Set(anims.filter(a => a.bus).map(a => a.bus.id));
   for (const bus of [...game.buses].sort((a, b) => busCenter(a)[1] - busCenter(b)[1])) {
@@ -414,13 +292,7 @@ function draw(time) {
     if (k >= 1) a.done?.();
     return k < 1;
   });
-  if (D) {
-    // Rivets in the four corners of the frame.
-    ctx.fillStyle = '#8d9a93';
-    for (const [rx, ry] of [[lot.x - 2, lot.y - 2], [lot.x + lot.w + 2, lot.y - 2], [lot.x - 2, lot.y + lot.h + 2], [lot.x + lot.w + 2, lot.y + lot.h + 2]]) { ctx.beginPath(); ctx.arc(rx, ry, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 1.2; ctx.stroke(); }
-  }
   drawFx(ctx, time);
-  levelTitle(ctx, time);
 }
 
 // ---------- Little effects: stars and words ----------
@@ -430,7 +302,7 @@ function burst(x, y, word) {
   if (calm()) return;
   for (let i = 0; i < 9; i++) {
     const a = i / 9 * Math.PI * 2;
-    fx.push({kind: 'star', x, y, vx: Math.cos(a) * 70, vy: Math.sin(a) * 70 - 30, start: now, dur: 600, color: ['#ffe58e', '#fffbf4', '#f3a2b4'][i % 3]});
+    fx.push({kind: 'star', x, y, vx: Math.cos(a) * 70, vy: Math.sin(a) * 70 - 30, start: now, dur: 600, color: ['#f9c04a', '#fff', '#ee86a0'][i % 3]});
   }
 }
 function ring(x, y) {
@@ -454,9 +326,6 @@ function drawFx(ctx, time) {
       starPath(ctx, f.x + f.vx * sec, f.y + f.vy * sec + 120 * sec * sec, 7 * (1 - t * 0.4));
       ctx.fillStyle = f.color;
       ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = ink;
-      ctx.stroke();
     } else if (f.kind === 'ring') {
       ctx.beginPath();
       ctx.arc(f.x, f.y, 10 + t * 26, 0, Math.PI * 2);
@@ -468,9 +337,6 @@ function drawFx(ctx, time) {
       ctx.arc(f.x + f.vx * t, f.y + f.vy * t, f.r * (0.6 + t * 1.2), 0, Math.PI * 2);
       ctx.fillStyle = night() ? 'rgba(180,170,190,.5)' : 'rgba(255,253,248,.85)';
       ctx.fill();
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = 'rgba(74,48,43,.3)';
-      ctx.stroke();
     } else if (f.kind === 'heart') {
       const x = f.x + Math.sin(t * 6 + f.vx) * 6, y = f.y - t * 46, s = 7 * (0.6 + Math.min(1, t * 4) * 0.4);
       ctx.beginPath();
@@ -479,21 +345,17 @@ function drawFx(ctx, time) {
       ctx.bezierCurveTo(x + s * 0.7, y - s * 1.2, x + s * 1.4, y - s * 0.1, x, y + s * 0.9);
       ctx.fillStyle = f.color;
       ctx.fill();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = ink;
-      ctx.stroke();
     } else {
       const big = f.size || 26;
       const y = f.y - 34 - t * 26, size = big * Math.min(1, t * 6) * (1 + 0.15 * Math.sin(Math.min(1, t * 3) * Math.PI));
-      ctx.font = `900 ${Math.round(size)}px ui-rounded, system-ui, sans-serif`;
+      ctx.font = font(size);
       ctx.textAlign = 'center';
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = ink;
-      // Keep the word on screen near the edges.
-      const half = ctx.measureText(f.word).width / 2 + 6, x = Math.max(half, Math.min(layout.w - half, f.x));
-      ctx.strokeText(f.word, x, y);
-      ctx.fillStyle = f.color || '#ffe58e';
+      // A dark label with light letters, kept on screen near the edges.
+      const half = ctx.measureText(f.word).width / 2 + size * .6, x = Math.max(half + 4, Math.min(layout.w - half - 4, f.x));
+      roundRect(ctx, x - half, y - size * .98, half * 2, size * 1.45, size * .72);
+      ctx.fillStyle = '#35242f';
+      ctx.fill();
+      ctx.fillStyle = f.color || '#ffd873';
       ctx.fillText(f.word, x, y);
     }
   }
@@ -508,46 +370,6 @@ function hearts(x, y, color) {
   const now = performance.now();
   for (let i = 0; i < 4; i++) fx.push({kind: 'heart', x: x + (i - 1.5) * 12, y: y - 6, vx: i * 1.7, color, start: now + i * 70, dur: 900});
 }
-// A thought bubble over the front cat: the colour of bus it is waiting for.
-function wish(ctx, x, y, r, color, time) {
-  const bob = calm() ? 0 : Math.sin(time / 300) * 2, w = r * 2.6, h = r * 1.7;
-  ctx.save();
-  ctx.translate(x, y + bob);
-  ctx.beginPath();
-  ctx.roundRect(-w / 2, -h / 2, w, h, h / 2);
-  ctx.fillStyle = '#fffbf4';
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = ink;
-  ctx.stroke();
-  for (const [dx, dy, rr] of [[r * 0.3, h / 2 + 4, 3.2], [r * 0.5, h / 2 + 10, 2]]) {
-    ctx.beginPath(); ctx.arc(dx, dy, rr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  }
-  drawBus(ctx, 0, -1, 0, 2, r * 1.05, color);
-  ctx.restore();
-}
-// A big "Level 12" over the lot when a level starts.
-function levelTitle(ctx, time) {
-  const t = (time - intro) / 1300;
-  if (t < 0 || t > 1 || calm()) return;
-  const {lot} = layout, size = Math.min(54, lot.w * 0.16);
-  const pop = t < 0.15 ? 0.5 + t / 0.15 * 0.65 : t < 0.28 ? 1.15 - (t - 0.15) * 1.15 : 1;
-  ctx.save();
-  ctx.globalAlpha = t > 0.7 ? (1 - t) / 0.3 : 1;
-  ctx.translate(lot.x + lot.w / 2, lot.y + lot.h / 2);
-  ctx.scale(pop, pop);
-  ctx.font = `900 ${Math.round(size)}px ui-rounded, system-ui, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 9;
-  ctx.strokeStyle = ink;
-  ctx.strokeText('Level ' + level, 0, 0);
-  ctx.fillStyle = '#fffbf4';
-  ctx.fillText('Level ' + level, 0, 0);
-  ctx.restore();
-}
-
 // ---------- Moving buses ----------
 function driveOut(bus, slot) {
   const from = busCenter(bus), [dx, dy] = R.DIRS[bus.dir], {lot, s} = layout;
@@ -638,7 +460,7 @@ function tapAt(x, y) {
     const [cx, cy] = busCenter(bus);
     word(cx, cy + 10, 'Toet!', '#fffbf4', 20);
   }
-  else if (result.full) { buzz(25); sfx.warn(); toast('Alle haltes zijn bezet. Wacht tot er een bus vol is.'); }
+  else if (result.full) { buzz(25); sfx.warn(); toast('Alle haltes zijn bezet. Wacht tot er een bus vertrekt.'); }
   // One warning per level when only one stop is left.
   const free = game.slots.filter(s => !s).length;
   if (free <= 1 && !warned && game.queue.length) { warned = true; sfx.warn(); toast('Let op: nog maar één halte vrij!'); }
@@ -701,10 +523,7 @@ function finish(won) {
       return star;
     }));
     $('done-stars').setAttribute('aria-label', stars + ' van de 3 sterren');
-    $('done-title').textContent = 'Level ' + level + ' klaar!';
-    $('done-text').textContent = game.total + ' katten zijn met de bus mee' +
-      (stars === 3 ? ', zonder één keer te botsen!' : bumps === 1 ? '. Eén keer gebotst.' : '. ' + bumps + ' keer gebotst.') +
-      ' Op naar level ' + (level + 1) + '!';
+    $('done-text').textContent = 'Level ' + level + ' gehaald' + (stars === 3 ? ', zonder één keer te botsen!' : bumps === 1 ? '. Je botste één keer.' : '. Je botste ' + bumps + ' keer.');
     level++;
     save.save({level, seen: true});
     logQuest({'bus-levels': 1});
@@ -724,7 +543,6 @@ function start() {
   bumps = 0;
   combo = 0;
   warned = false;
-  intro = performance.now();
   for (const id of ['done', 'stuck']) if ($(id).open) $(id).close();
   hud();
 }

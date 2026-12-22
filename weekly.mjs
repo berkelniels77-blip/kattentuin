@@ -2,7 +2,9 @@ import {giveGift,questEvents,activeWeek,claimDaily,claimQuest,createState,dailyO
   recordWeekPuzzle,takeBonusXp,validateThemes,visit,weekStart} from './economy.mjs';
 import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
 import {speedProfile} from './world-ui.mjs';
-import {doomClock} from './pass-doom.mjs';
+import {timeLeft} from './pass-doom.mjs';
+import {mountScene} from './scene.mjs';
+import {icons} from './capy-art.mjs';
 import {allQuests,applyQuestLog,dailyQuests,gameQuests,settleDays,questGroups,questState} from './battle-quests.mjs';
 import {readLog} from './questlog.mjs';
 
@@ -10,6 +12,7 @@ const key='weekly.004';
 const $=id=>document.getElementById(id);
 const dayMs=86400000;
 const weekday=new Intl.DateTimeFormat('nl-NL',{weekday:'short',timeZone:'UTC'});
+const longDay=new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'long',timeZone:'UTC'});
 const amount=value=>value.toLocaleString('nl-NL');
 const text=(tag,content,className)=>{
   const node=document.createElement(tag);
@@ -23,7 +26,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
   const pass=$('pass-dialog'), wheel=$('wheel-dialog');
   const stored=()=>read(key,null);
   const data=()=>stored() || createState();
-  let config, pickedWeek, pickedStage, displayedWeek, displayedLevel, lastPaint, lastPassData, toastTimer, questTab='dag';
+  let config, pickedWeek, pickedStage, displayedWeek, displayedLevel, displayedXp, hudTimer, lastPaint, lastPassData, toastTimer, questTab='dag';
 
   const today=()=>isoDay(dutchDay(Date.now()));
   // Quests outside the theme that can be claimed now: this week's game quests and today's challenges.
@@ -68,10 +71,10 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     return result;
   }
 
+  // A short message when XP comes in, on top of whatever is open.
   const hud=text('div','','pass-hud');
-  const hudLabel=text('strong');
-  hudLabel.setAttribute('aria-live','polite');
-  const hudXp=text('span');
+  hud.setAttribute('role','status');
+  const hudLabel=text('strong'), hudXp=text('span');
   hud.append(hudLabel,hudXp);
   function placeHud() {
     const open=[...document.querySelectorAll('dialog[open]')];
@@ -85,18 +88,22 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     const current=stored();
     if (!current) return;
     const id=isoDay(current.latestWeek), week=current.weeks[id], level=currentPassLevel(week);
-    if (displayedWeek===id && level>displayedLevel) {
-      for (const [node,name] of [[hud,'pass-hud-up'],[$('pass-open'),'bp-up']]) {
-        node?.classList.remove(name);
-        void node?.offsetWidth;
-        node?.classList.add(name);
+    if (displayedWeek===id && week.xp>displayedXp) {
+      const up=level>displayedLevel;
+      hudLabel.textContent=up?'Level '+level+' gehaald!':'+'+amount(week.xp-displayedXp)+' XP';
+      hudXp.textContent=up?'':'Battlepass '+level;
+      hud.classList.add('show');
+      clearTimeout(hudTimer);
+      hudTimer=setTimeout(()=>hud.classList.remove('show'),2600);
+      if (up) for (const ring of [$('bp-ring'),$('pass-ring')]) {
+        ring.classList.remove('up');
+        void ring.offsetWidth;
+        ring.classList.add('up');
       }
     }
     displayedWeek=id;
     displayedLevel=level;
-    const label='Battlepass '+level, xp=amount(week.xp)+' XP';
-    if (hudLabel.textContent!==label) hudLabel.textContent=label;
-    if (hudXp.textContent!==xp) hudXp.textContent=xp;
+    displayedXp=week.xp;
     renderBanner(current,week,level,id);
     if (pass.open) renderPass(current,id);
     if (wheel.open) renderDaily(current);
@@ -110,117 +117,113 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     if (lastPassData===snapshot) return;
     lastPassData=snapshot;
     const skin=week.track?.skin || trackSkin(week);
+    const active=pickedWeek===latest;
     const weekPicker=$('week-picker');
     if (weekPicker.options.length!==weeks.length || weekPicker.options[0]?.value!==latest) {
-      weekPicker.replaceChildren(...weeks.map(id=>new Option(id+(id===latest?' · Actief':' · Archief'),id)));
+      weekPicker.replaceChildren(...weeks.map(id=>new Option(current.weeks[id].theme.name+(id===latest?' (nu)':', '+longDay.format(new Date(id+'T00:00:00Z'))),id)));
     }
     weekPicker.value=pickedWeek;
-    $('pass-dates').textContent=pickedWeek+(pickedWeek===latest?' · Actief':' · Archief');
+    $('week-picker').closest('label').hidden=weeks.length<2;
     $('theme-name').textContent=theme.name;
-    $('theme-description').textContent=theme.description;
-    $('theme-note').textContent=skin?'Level 40 · '+skin.name:'40 levels · XP uit alle spellen';
+    $('pass-time').textContent=active?timeLeft(Date.now()):'Deze pass is voorbij';
     pass.dataset.mood=theme.mood || '';
-    $('pass-doom-clock').querySelector('span').textContent=theme.mood==='kerst'?'Kerstpass stopt over':'Doemsdag over';
-    doomClock($('pass-doom-clock'),!!theme.mood && pickedWeek===latest);
     const hero=$('pass-hero');
     for (const [name,color] of Object.entries(theme.colors)) hero.style.setProperty('--theme-'+name,color);
+    // Every pass has the same garden; weeks without their own look get a wash of their colour.
+    hero.style.setProperty('--wash',theme.mood==='kerst'?0:.24);
+    mountScene($('pass-scene'),{mood:theme.mood,night:document.documentElement.dataset.theme==='dark' || theme.mood==='doom',falling:false});
     const picture=$('theme-image');
     picture.hidden=!skin && !theme.image;
     if (skin || theme.image) {
       picture.src=theme.image==='capy-portrait.webp' && !skin ? './capy-portrait.webp' : './assets/'+(skin?.art || theme.image.split('/').at(-1));
-      picture.alt=skin?.name || '';
+      picture.alt=skin?'Te winnen op level '+stageCount+': '+skin.name:'';
     }
-    $('pass-xp').textContent=amount(week.xp)+' XP';
-    $('pass-progress').max=requiredXp(stageCount);
-    $('pass-progress').value=week.xp;
-    const unclaimed=Array.from({length:stageCount},(_,i)=>i+1).filter(stage=>stageClaimStatus(current,week,stage)==='ready').length;
-    $('pass-cleared').textContent='Level '+level+' / '+stageCount+(unclaimed?' · '+unclaimed+' te claimen':'');
-    $('pass-earn-xp').hidden=pickedWeek!==latest;
-    $('pass-earn-xp').onclick=()=>{
-      if (openPuzzle(week.puzzleXp || {})) pass.close();
-    };
+    const top=level>=stageCount, from=requiredXp(level), to=top?from:requiredXp(level+1);
+    $('pass-level').textContent=level;
+    $('pass-ring').style.setProperty('--p',top?1:Math.max(0,Math.min(1,(week.xp-from)/(to-from))));
+    $('pass-xp').textContent=top?'Alle levels gehaald!':'Nog '+amount(to-week.xp)+' XP';
+    $('pass-next').textContent=top?amount(week.xp)+' XP verdiend':'tot level '+(level+1);
     const stamp=pickedWeek+':'+level;
     const advanced=lastPaint!==stamp;
-    if (advanced) pickedStage=level;
     lastPaint=stamp;
-    const list=$('tiers');
-    const scroll=list.scrollLeft;
-    list.replaceChildren(...Array.from({length:stageCount},(_,index)=>{
-      const stage=index+1, prize=stageReward(week,stage);
-      const status=stageClaimStatus(current,week,stage);
-      const card=text('li','','pass-tile '+(status==='ready'?'available claim-ready':stage<=level?'cleared':'locked')+
-        (stage===stageCount?' finale':prize?.skin?' hero':''));
-      const tile=text('button');
-      tile.type='button';
-      tile.dataset.stage=stage;
-      tile.setAttribute('aria-label','Level '+stage+' · '+(status==='ready'?'Te claimen':status==='claimed'?'Geclaimd':stage<=level?'Vrijgespeeld':'Op slot'));
-      const graphic=text('span',prize?.icon || '✦','tile-prize');
-      const tileSkin=stage===stageCount ? skin : prize?.skin;
-      if (tileSkin) {
+    const list=$('tiers'), scroll=list.scrollLeft;
+    // Only the levels with something on them; a week without its own prizes shows every fifth level.
+    const all=Array.from({length:stageCount},(_,i)=>i+1);
+    const prized=all.filter(stage=>stageReward(week,stage) || (stage===stageCount && skin));
+    const stops=prized.length?prized:all.filter(stage=>stage===1 || stage%5===0);
+    const ready=stops.filter(stage=>stageClaimStatus(current,week,stage)==='ready');
+    if (advanced || !stops.includes(pickedStage)) pickedStage=null;
+    list.replaceChildren(...stops.map((stage,index)=>{
+      const prize=stageReward(week,stage), status=stageClaimStatus(current,week,stage), last=stage===stageCount;
+      const prizeSkin=last?skin:prize?.skin, name=prizeSkin?.name || prize?.label || 'Level '+stage;
+      const next=stops[index+1];
+      const item=text('li','','stop '+(status==='ready'?'ready':status==='claimed'?'claimed':stage<=level?'open':'locked')+
+        (stage<=level?' reached':'')+(next && next<=level?' passed':'')+(last?' finale':''));
+      const button=text('button');
+      button.type='button';
+      button.dataset.stage=stage;
+      button.setAttribute('aria-pressed',stage===pickedStage);
+      button.setAttribute('aria-label','Level '+stage+', '+name+', '+(status==='ready'?'klaar om op te halen':status==='claimed'?'in bezit':stage<=level?'gehaald':'nog niet gehaald'));
+      const art=text('span','','stop-art');
+      if (prizeSkin) {
         const image=text('img');
-        image.src='./assets/'+tileSkin.art;
+        image.src='./assets/'+prizeSkin.art;
         image.alt='';
-        graphic.replaceChildren(image);
-      }
-      tile.append(text('span',String(stage),'tile-number'),graphic,
-        text('span',status==='ready'?'🎁':stage<=level?'✓':'🔒','tile-state'),
-        text('span',stage===stageCount&&skin?'Skin':prize?.label || amount(requiredXp(stage))+' XP','tile-reward'));
-      tile.onclick=()=>select(stage);
-      card.append(tile);
-      return card;
+        art.append(image);
+      } else art.append(prizeArt(prize));
+      button.append(art,text('span',status==='ready'?'Haal op':name,'stop-name'));
+      button.onclick=()=>status==='ready'?collect(stage):select(stage);
+      const path=text('span','','stop-path');
+      path.setAttribute('aria-hidden','true');
+      path.append(text('b',String(stage)));
+      item.append(button,path);
+      return item;
     }));
+    async function collect(stage) {
+      const weekId=pickedWeek;
+      for (const button of list.querySelectorAll('button')) button.disabled=true;
+      const receipt=await change(state=>claimMilestone(state,state.weeks[weekId],stage));
+      if (receipt) celebrate(receipt);
+      else for (const button of list.querySelectorAll('button')) button.disabled=false;
+    }
     function select(stage) {
       pickedStage=stage;
-      for (const tile of list.querySelectorAll('button')) tile.setAttribute('aria-pressed',Number(tile.dataset.stage)===stage);
-      const prize=stageReward(week,stage), xp=requiredXp(stage);
-      $('stage-title').textContent='Level '+stage+' · '+(stage===stageCount&&skin?skin.name:prize?.label || amount(xp)+' XP');
-      const status=stageClaimStatus(current,week,stage);
-      $('stage-info').textContent=(prize?.skin || (stage===stageCount && skin)?'Kattenskin · ':'')+
-        (status==='claimed'?'Al in bezit':status==='ready'?'Vrijgespeeld · klaar om te claimen':
-        stage<=level?'Mijlpaal bereikt':pickedWeek!==latest?'Deze week is voorbij':amount(xp-week.xp)+' XP nodig ('+amount(xp)+' XP totaal)');
-      const claim=$('stage-claim'), weekId=pickedWeek;
-      claim.hidden=status!=='ready';
-      claim.onclick=async()=>{
-        claim.disabled=true;
-        try {
-          const receipt=await change(state=>claimMilestone(state,state.weeks[weekId],stage));
-          if (receipt) celebrate(receipt);
-        } finally { claim.disabled=false; }
-      };
+      for (const button of list.querySelectorAll('button')) button.setAttribute('aria-pressed',Number(button.dataset.stage)===stage);
+      const prize=stageReward(week,stage), prizeSkin=stage===stageCount?skin:prize?.skin, xp=requiredXp(stage);
+      const status=stageClaimStatus(current,week,stage), name=prizeSkin?.name || prize?.label || 'Level '+stage;
+      $('stage-info').textContent=status==='claimed'?name+' is van jou. '+whereIs(prize,prizeSkin):
+        stage<=level?name+' is gehaald.':active?name+': nog '+amount(xp-week.xp)+' XP':name+' was te halen op level '+stage+'.';
     }
     function jump(stage) {
-      select(stage);
-      const tile=list.querySelector('[data-stage="'+stage+'"]');
-      list.scrollLeft=tile.parentElement.offsetLeft-list.offsetLeft-tile.offsetWidth;
+      const stop=list.querySelector('[data-stage="'+stage+'"]')?.parentElement;
+      if (stop) list.scrollLeft=stop.offsetLeft-list.offsetLeft-(list.clientWidth-stop.offsetWidth)/2;
     }
-    select(pickedStage);
-    if (advanced) jump(level);
+    if (pickedStage) select(pickedStage);
+    else $('stage-info').textContent=ready.length?(ready.length===1?'Er ligt 1 beloning voor je klaar.':'Er liggen '+ready.length+' beloningen voor je klaar.'):'';
+    const here=ready[0] || stops.find(stage=>stage>level) || stops.at(-1);
+    if (advanced) jump(here);
     else list.scrollLeft=scroll;
-    $('pass-finale').onclick=()=>jump(stageCount);
-    $('pass-current').onclick=()=>jump(level);
     renderQuests(week,pickedWeek,pickedWeek===latest);
   }
 
-  // Quests, grouped per game. Each group borrows the little picture of its game from the home screen.
-  const artFor={tuin:'#hub-puzzle-title svg',hoeve:'.hub-farm .hub-art',blokken:'.hub-blocks .hub-art',
-    renner:'.hub-run .hub-art',bus:'.hub-bus .hub-art'};
-  const star='<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#ffe08a"/><path d="m12 4.5 2.3 4.7 5.2.8-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1-3.8-3.6 5.2-.8Z" fill="#f6c34f" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-  function groupIcon(id) {
-    const icon=text('span','','quest-icon');
-    const source=artFor[id] && document.querySelector(artFor[id]);
-    if (source) icon.append(source.cloneNode(true));
-    else icon.innerHTML=star;
-    return icon;
+  // A drawn picture when there is one, otherwise the emoji of the prize.
+  function prizeArt(prize) {
+    const key=prize?.id?.replace(/^pass-\d{4}-\d{2}-\d{2}-/,'');
+    const holder=text('span','','prize-art');
+    if (icons[key]) holder.innerHTML=icons[key];
+    else holder.textContent=prize?.icon || '✦';
+    return holder;
   }
+  const whereIs=(prize,skin)=>skin?'Je kiest hem in de Katjeswinkel.':prize?.type==='Accessoire'?'Je capibara kan het dragen.':'Het staat in je capibarahuis.';
+
+  // Challenges, grouped per game.
+  const artFor={tuin:'tuin',hoeve:'hoeve',blokken:'blokken',renner:'renner',bus:'bus'};
   function renderQuests(week,weekId,active) {
     const quests=allQuests(week,weekId,active?today():undefined), status=new Map(quests.map(quest=>[quest,questState(week,quest)]));
     const ready=quests.filter(quest=>status.get(quest)==='ready');
-    const done=quests.filter(quest=>status.get(quest)==='claimed').length;
-    const left=quests.filter(quest=>status.get(quest)!=='claimed').reduce((sum,quest)=>sum+quest.xp,0);
-    $('quest-summary').textContent=done+' van '+quests.length+' gedaan'+(left?' · nog '+amount(left)+' XP te verdienen':' · alles gedaan!');
     const all=$('quest-claim-all');
-    all.hidden=ready.length<2;
-    all.textContent='Claim alles · +'+amount(ready.reduce((sum,quest)=>sum+quest.xp,0))+' XP';
+    all.hidden=!ready.length;
+    all.textContent='Haal '+amount(ready.reduce((sum,quest)=>sum+quest.xp,0))+' XP op';
     all.onclick=async()=>{
       all.disabled=true;
       try { await change(state=>ready.map(quest=>claimQuest(state.weeks[weekId],quest.id,extraQuests(weekId)))); }
@@ -228,133 +231,90 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     };
     // Two tabs: the short daily challenges and the long weekly ones.
     const hasDaily=quests.some(quest=>quest.day), tab=hasDaily?questTab:'week';
-    const inTab=quest=>(quest.day?'dag':'week')===tab;
-    const tabs=text('div','','quest-tabs');
-    for (const [id,name] of hasDaily?[['dag','Dagelijks'],['week','Wekelijks']]:[]) {
-      const own=quests.filter(quest=>(quest.day?'dag':'week')===id);
-      const button=text('button',name+' '+own.filter(quest=>status.get(quest)==='claimed').length+'/'+own.length);
+    const tabOf=quest=>quest.day?'dag':'week';
+    $('quest-tabs').replaceChildren(...(hasDaily?[['dag','Vandaag'],['week','Deze week']]:[]).map(([id,name])=>{
+      const own=quests.filter(quest=>tabOf(quest)===id);
+      const button=text('button',name);
       button.type='button';
+      button.append(text('small',own.filter(quest=>status.get(quest)==='claimed').length+'/'+own.length));
       button.setAttribute('aria-pressed',String(id===tab));
-      if (own.some(quest=>status.get(quest)==='ready')) button.classList.add('has-ready');
+      button.classList.toggle('has-ready',own.some(quest=>status.get(quest)==='ready'));
       button.onclick=()=>{ questTab=id; renderQuests(week,weekId,active); };
-      tabs.append(button);
-    }
-    const hint=text('p',tab==='dag'?'Morgen staan hier 20 nieuwe.':'Hier heb je de hele week voor.','quest-summary');
-    $('quests').replaceChildren(...(hasDaily?[tabs,hint]:[]),...questGroups.map(group=>{
-      const items=quests.filter(quest=>quest.group===group.id && inTab(quest));
+      return button;
+    }));
+    $('quest-hint').textContent=!hasDaily?'':tab==='dag'?'Morgen staan hier 20 nieuwe challenges.':'Je hebt tot en met zondag. Wat je vandaag doet, telt hier ook mee.';
+    const order={ready:0,open:1,claimed:2};
+    $('quests').replaceChildren(...questGroups.map(group=>{
+      const items=quests.filter(quest=>quest.group===group.id && tabOf(quest)===tab)
+        .sort((a,b)=>order[status.get(a)]-order[status.get(b)]);
       if (!items.length) return null;
       const box=text('section','','quest-group');
-      box.dataset.group=group.id;
       const head=text('div','','quest-head');
-      const finished=items.filter(quest=>status.get(quest)==='claimed').length;
-      head.append(groupIcon(group.id),text('strong',group.name),text('span',finished+'/'+items.length,'quest-count'));
-      if (group.href && active) {
-        const play=text('a','Speel','quest-play');
-        play.href=group.href;
+      if (artFor[group.id]) {
+        const picture=text('img');
+        picture.src='./assets/spel-'+artFor[group.id]+'.svg';
+        picture.alt='';
+        head.append(picture);
+      }
+      head.append(text('h3',group.name));
+      if (active && (group.href || group.id==='tuin')) {
+        const play=text(group.href?'a':'button','Speel','link');
+        if (group.href) play.href=group.href;
+        else play.onclick=()=>{ if (openPuzzle()) pass.close(); };
         head.append(play);
       }
       box.append(head,...items.map(quest=>{
-        const state=status.get(quest);
-        const row=text('div','','weekly-goal quest-row '+state);
-        const complete=Math.min(quest.target,questEvents(week,quest)?.[quest.event] || 0);
-        const bar=text('span','','quest-bar');
-        const fill=text('i');
-        fill.style.width=Math.round(complete/quest.target*100)+'%';
-        bar.append(fill);
-        const info=text('div','','quest-info');
-        info.append(text('span',quest.label,'quest-label'),bar,
-          text('small',state==='claimed'?'Klaar':amount(complete)+' / '+amount(quest.target),'quest-progress'));
-        const claim=text('button',state==='claimed'?'✓':'+'+amount(quest.xp)+' XP','pass-claim');
-        claim.type='button';
-        claim.disabled=state!=='ready';
-        if (state==='claimed') claim.setAttribute('aria-label','Geclaimd');
-        claim.onclick=async()=>{
-          claim.disabled=true;
-          try { await change(current=>claimQuest(current.weeks[weekId],quest.id,extraQuests(weekId))); }
-          finally { if (claim.isConnected) claim.disabled=state!=='ready'; }
-        };
-        row.append(info,claim);
+        const state=status.get(quest), count=Math.min(quest.target,questEvents(week,quest)?.[quest.event] || 0);
+        const row=text('div','','quest '+state);
+        const dot=text('span','','quest-dot'), info=text('div','','quest-text');
+        dot.style.setProperty('--p',count/quest.target);
+        info.append(text('strong',quest.label));
+        if (state==='open') info.append(text('small',amount(count)+' van '+amount(quest.target)));
+        row.append(dot,info);
+        if (state!=='ready') row.append(text('span',state==='claimed'?'Klaar':quest.xp+' XP','quest-xp'));
+        else {
+          const claim=text('button','+'+quest.xp+' XP','claim');
+          claim.type='button';
+          claim.setAttribute('aria-label',quest.label+': haal '+quest.xp+' XP op');
+          claim.onclick=async()=>{
+            claim.disabled=true;
+            try { await change(current=>claimQuest(current.weeks[weekId],quest.id,extraQuests(weekId))); }
+            finally { if (claim.isConnected) claim.disabled=false; }
+          };
+          row.append(claim);
+        }
         return row;
       }));
       return box;
     }).filter(Boolean));
   }
 
-  // The big Battlepass card on the home screen.
+  // The Battlepass line on the home screen: your level, the way to the next one, and what is ready.
   function renderBanner(current,week,level,weekId) {
-    const banner=$('pass-open');
-    if (!banner) return;
-    const theme=week.theme, top=level>=stageCount;
+    const banner=$('pass-open'), theme=week.theme, top=level>=stageCount;
     const from=requiredXp(level), to=top?from:requiredXp(level+1);
-    const share=top?1:Math.max(0,Math.min(1,(week.xp-from)/(to-from)));
-    if (theme.colors?.accent) banner.style.setProperty('--bp-accent',theme.colors.accent);
-    banner.dataset.mood=theme.mood || '';
     $('bp-level').textContent=level;
-    $('bp-theme').textContent=theme.name;
-    $('bp-fill').style.width=Math.round(share*100)+'%';
-    $('bp-sub').textContent=top?'Alle '+stageCount+' levels vrijgespeeld!':
-      'Nog '+amount(to-week.xp)+' XP tot level '+(level+1);
-    const left=current.latestWeek+7-dutchDay(Date.now());
-    $('bp-time').textContent=left<=1?'Laatste dag!':'Nog '+left+' dagen';
-    const skin=trackSkin(week), prize=skin?null:stageReward(week,Math.min(stageCount,level+1));
-    const picture=$('bp-prize-art');
-    if (skin?.art) {
-      if (picture.dataset.art!==skin.art) {
-        const image=text('img');
-        image.src='./assets/'+skin.art;
-        image.alt='';
-        picture.replaceChildren(image);
-        picture.dataset.art=skin.art;
-      }
-      $('bp-prize-label').textContent='Level '+stageCount;
-    } else {
-      picture.textContent=prize?.icon || '🎁';
-      delete picture.dataset.art;
-      $('bp-prize-label').textContent='Level '+Math.min(stageCount,level+1);
-    }
-    const quests=allQuests(week,weekId,today()), states=quests.map(quest=>questState(week,quest));
+    $('bp-theme').textContent='Battlepass';
+    $('bp-ring').style.setProperty('--p',top?1:Math.max(0,Math.min(1,(week.xp-from)/(to-from))));
+    $('bp-sub').textContent=top?theme.name+' is uitgespeeld!':theme.name+', nog '+amount(to-week.xp)+' XP';
+    const quests=allQuests(week,weekId,today());
     const tiers=Array.from({length:stageCount},(_,i)=>i+1).filter(stage=>stageClaimStatus(current,week,stage)==='ready').length;
-    const ready=tiers+states.filter(state=>state==='ready').length;
-    $('bp-quests').textContent=states.filter(state=>state==='claimed').length+'/'+quests.length;
+    const ready=tiers+quests.filter(quest=>questState(week,quest)==='ready').length;
     const alert=$('bp-alert');
     alert.hidden=!ready;
-    alert.textContent=ready===1?'1 beloning klaar!':ready+' beloningen klaar!';
-    banner.setAttribute('aria-label','Battlepass '+theme.name+', level '+level+' van '+stageCount+
-      (ready?', '+ready+' klaar om te claimen':''));
+    alert.textContent=ready+' klaar';
+    banner.setAttribute('aria-label','Battlepass '+theme.name+', level '+level+' van '+stageCount+(ready?', '+ready+' klaar om op te halen':''));
+    // A gold dot on the wheel while today's present is still waiting.
+    const day=dutchDay(Date.now());
+    $('wheel-open').classList.toggle('has-gift',day>(current.daily.lastClaim ?? -Infinity) || day>(read('wheel',{}).spinDay ?? -Infinity));
   }
 
   function celebrate(receipt) {
-    const banner=$('pass-unlock');
-    const prize=receipt.item?.label || receipt.skin?.name;
-    const destination=receipt.skin?'Te kiezen in de Katjeswinkel':
-      receipt.item?.type==='Accessoire'?'Te kiezen bij Uiterlijk':'Te vinden in het capibarahuis';
-    const icon=text('span',receipt.item?.icon || (receipt.skin?'👑':'✦'),'unlock-icon');
-    if (receipt.skin?.art) {
-      const portrait=text('img');
-      portrait.src='./assets/'+receipt.skin.art;
-      portrait.alt='';
-      icon.replaceChildren(portrait);
-    }
-    banner.replaceChildren(icon,
-      text('strong',prize?'Geclaimd · '+prize:'Level '+receipt.stage+' vrijgespeeld'));
-    if (prize) {
-      banner.append(text('small',destination));
-      const sparks=text('div','','unlock-sparks');
-      sparks.setAttribute('aria-hidden','true');
-      for (let i=0;i<12;i++) {
-        const spark=text('i');
-        spark.style.setProperty('--x',Math.cos(i*Math.PI/6)*105+'px');
-        spark.style.setProperty('--y',Math.sin(i*Math.PI/6)*46+'px');
-        sparks.append(spark);
-      }
-      banner.append(sparks);
-    }
-    banner.hidden=false;
-    banner.classList.remove('celebrate-unlock');
-    void banner.offsetWidth;
-    banner.classList.add('celebrate-unlock');
-    clearTimeout(toastTimer);
-    toastTimer=setTimeout(()=>{ banner.hidden=true; },4600);
+    const name=receipt.item?.label || receipt.skin?.name;
+    if (!name) return;
+    const stop=$('tiers').querySelector('[data-stage="'+receipt.stage+'"]')?.parentElement;
+    stop?.classList.add('won');
+    $('stage-info').textContent=name+' is van jou! '+whereIs(receipt.item,receipt.skin);
   }
 
   function renderDaily(current) {
@@ -363,14 +323,15 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
       const date=day-6+index;
       const active=date<=daily.lastActive && date>daily.lastActive-daily.streak;
       const tile=text('li','',active?'active':'');
-      tile.append(text('span',weekday.format(new Date(date*dayMs))),text('strong',active?'✓':String(new Date(date*dayMs).getUTCDate())));
+      tile.setAttribute('aria-label',weekday.format(new Date(date*dayMs))+(active?', geweest':''));
+      tile.append(text('i'),text('span',weekday.format(new Date(date*dayMs))));
       return tile;
     }));
     const claimed=day<=(daily.lastClaim ?? -Infinity);
     const prize=dailyOffer(daily.streak);
-    const remaining=Math.ceil((nextMidnight(Date.now())-Date.now())/60000);
-    $('daily-info').textContent=claimed?'Dagbeloning geclaimd · nieuw over '+Math.floor(remaining/60)+'u '+remaining%60+'m':
-      'Vandaag · '+rewardText(prize.base)+(prize.bonus?' · Streakbonus '+rewardText(prize.bonus):'');
+    $('daily-info').textContent=claimed?'Morgen ligt er weer iets voor je klaar.':
+      'Vandaag: '+rewardText(prize.base)+(prize.bonus?', en '+rewardText(prize.bonus)+' extra':'');
+    $('daily-claim').hidden=claimed;
     $('daily-claim').disabled=claimed;
   }
 
@@ -390,6 +351,8 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     if (wheel.open && records.some(({target})=>target===wheel)) change();
   }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
   window.addEventListener('storage',()=>render());
+  // Light and dark mode change the garden at the top of the pass.
+  new MutationObserver(()=>{ lastPassData=null; if (pass.open) render(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
   return {
     async start() {

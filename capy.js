@@ -73,7 +73,13 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
   const house=initCapyPresentation($,allItems);
   const availableAccessories = pet => allItems().filter(item => item.type === 'Accessoire' &&
     (item.wheel ? (read('wheel', {}).accessories?.includes(item.id) || rewards.hasItem(item.id)) : item.passExclusive || pet?.stock[item.id]));
+  // A gold dot on the house while the capybara needs something.
+  function nudge() {
+    const pet = get(), now = pet && !sleeping(pet) ? Object.values(settlePet(pet).needs) : [];
+    $('capy-open').classList.toggle('has-gift', now.some(value => value < 35));
+  }
   function updateSleep() {
+    nudge();
     clearTimeout(wakeTimer);
     const pet = get();
     if (!sleeping(pet)) {
@@ -132,11 +138,10 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
     store.hidden = !pet || view !== 'shop';
     $('capy-options').hidden = !pet;
     $('capy-shop').disabled = view === 'shop';
-    $('capy-title').textContent = pet?.name || 'Het capibarahuis';
-    if (!pet) {
-      $('capy-mood').textContent = 'Nieuw huisgenootje';
-      return;
-    }
+    dialog.dataset.view = view;
+    $('capy-title').textContent = !pet ? 'Nieuw huisgenootje' : view === 'shop' ? 'Huiswinkel' : view === 'setup' ? 'Uiterlijk' : pet.name;
+    $('capy-mood').textContent = '';
+    if (!pet) return;
     if (view === 'shop') {
       house.shop(items.filter(item=>!item.wheel),pet.stock,coins(),buy);
       return;
@@ -161,26 +166,16 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
       const waiting = readyAt > Date.now();
       const minutes = Math.ceil((readyAt - Date.now()) / 60000);
       return house.tile({icon:id, fallback:actions[id][0], label:actions[id][1], kind:'action',
-        detail:waiting ? 'over ' + minutes + ' min' : id === 'sleep' ? '8 uur rust' : '+' + actions[id][3] + ' blijheid',
+        detail:waiting ? 'over ' + minutes + ' min' : id === 'sleep' ? '8 uur lang' : '',
         disabled:waiting, onClick:() => care(id)});
     });
     const shortcut = (label, category) => house.tile({icon:'basket', label, detail:'naar de winkel', kind:'buy', onClick:() => openShop(category)});
     if (pet.room === 'kitchen' && !stocked.some(item => item.type === 'Eten')) controls.unshift(shortcut('Eten kopen', 'food'));
-    const quantity = type => stocked.filter(item => item.type === type).reduce((sum, item) => sum + pet.stock[item.id], 0);
-    $('capy-pantry').hidden = !['kitchen','bath'].includes(pet.room);
-    if (pet.room === 'kitchen') {
-      const meals = quantity('Eten');
-      const drinks = quantity('Drinken');
-      if (!drinks) controls.push(shortcut('Drinken kopen', 'drinks'));
-      $('capy-pantry').textContent = 'Voorraad · ' + meals + ' eten · ' + drinks + ' drinken';
-    } else if (pet.room === 'bath') {
-      const soap = quantity('Verzorging');
-      if (!soap) controls.push(shortcut('Zeep kopen', 'care'));
-      $('capy-pantry').textContent = 'Voorraad · ' + soap + ' wasbeurten';
-    }
+    const has = type => stocked.some(item => item.type === type);
+    if (pet.room === 'kitchen' && !has('Drinken')) controls.push(shortcut('Drinken kopen', 'drinks'));
+    if (pet.room === 'bath' && !has('Verzorging')) controls.push(shortcut('Zeep kopen', 'care'));
     $('capy-actions').replaceChildren(...controls, ...stocked.map(item =>
       house.tile({icon:item.id, fallback:item.icon, label:item.label, count:pet.stock[item.id],
-        detail:({food:'honger', water:'dorst', clean:'hygiëne'})[item.effect] + ' +' + item.gain,
         onClick:control => use(item, control)})));
   }
   function mutate(change, message, kind) {
@@ -286,7 +281,13 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
     render();
   }
   $('capy-shop').onclick = openShop;
-  $('capy-return').onclick = () => { view = 'room'; render(); };
+  // From the shop or the wardrobe the arrow goes back to the room first.
+  $('capy-back').onclick = event => {
+    if (view === 'room' || !get()) return;
+    event.preventDefault();
+    view = 'room';
+    render();
+  };
   $('capy-pet').onclick = () => care('pet');
   window.addEventListener('storage', () => {
     updateSleep();

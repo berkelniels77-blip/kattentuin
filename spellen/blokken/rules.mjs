@@ -2,7 +2,7 @@
 // An 8 by 8 box. You get three blocks at a time; a full row or column empties itself.
 export const SIZE = 8;
 export const VERSION = 1;
-export const COLORS = ['#f4a94a', '#8cc07a', '#7cc6e0', '#f3a2b4', '#a387c4', '#f6c34f', '#d98a6a'];
+export const COLORS = ['#f39a3d', '#5fb36a', '#4fa9d8', '#ee86a0', '#8f78c9', '#f6c945', '#e2664f'];
 
 // Every block as a list of [row, col] cells. Rotations are listed as their own block.
 const parse = rows => rows.flatMap((line, r) => [...line].flatMap((c, col) => (c === '#' ? [[r, col]] : [])));

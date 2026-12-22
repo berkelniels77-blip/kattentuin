@@ -19,13 +19,12 @@ export function paint(season, root = document.documentElement) {
   root.dataset.seasonMood = season.mood || '';
   // A dark story week (Doemsdag) is dark everywhere: the pages take its dark look.
   if (season.mood === 'doom') root.dataset.theme = 'dark';
-  // The hero of the week stands in for the mascot on the home screen.
-  const mascot = root.querySelector?.('.mascot');
-  if (mascot) {
-    if (!mascot.dataset.home) mascot.dataset.home = mascot.getAttribute('src');
-    const art = season.skin ? new URL('./assets/' + season.skin, import.meta.url).href : mascot.dataset.home;
-    if (mascot.getAttribute('src') !== art) mascot.src = art;
-    mascot.classList.toggle('season-hero', !!season.skin);
+  // The hero of the week stands in the garden on the home screen, next to your own cat (app.js).
+  const hero = document.getElementById('home-hero');
+  if (hero) {
+    hero.dataset.art = season.skin || '';
+    if (season.skin) hero.src = new URL('./assets/' + season.skin, import.meta.url).href;
+    document.dispatchEvent(new Event('season'));
   }
   set('--season-accent', season.accent);
   set('--season-bg', season.background);
@@ -33,14 +32,17 @@ export function paint(season, root = document.documentElement) {
   set('--season-deep', mix(season.accent, '#241a1f', .62));
   set('--season-soft', mix(season.accent, '#ffffff', .22));
   set('--season-night', mix(season.accent, '#171522', .16));
-  // The old world variables now follow the season, so every older rule uses it too.
-  set('--world-sky', season.background);
-  set('--world-accent', season.accent);
-  set('--world-art', 'none');
-  set('--android-world-dark', mix(season.background, '#171522', .16));
-  set('--android-world-play', mix(season.background, season.accent, .77));
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = root.dataset.theme === 'dark' ? mix(season.accent, '#171522', .16) : season.background;
+  tintBar();
+}
+
+// The bar of the browser around the game: the sky of the garden on the home screen, otherwise the page.
+export function tintBar() {
+  const root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+  const night = root.dataset.theme === 'dark', winter = root.dataset.seasonMood === 'kerst';
+  const home = document.getElementById('home'), bg = root.style.getPropertyValue('--season-bg') || '#dcebcf';
+  meta.content = home && !home.hidden ? (winter ? night ? '#0c1530' : '#8dbfe0' : night ? '#101a35' : '#9fd3ea')
+    : night ? mix(bg, '#131a2d', .07) : mix(bg, '#ffffff', .36);
 }
 
 export function current(config, now = Date.now()) {
@@ -151,4 +153,10 @@ export async function applySeason(root = document.documentElement) {
     try { localStorage.setItem(cacheKey, JSON.stringify(season)); } catch {}
     return season;
   } catch { return null; }
+}
+
+// Marks the page while someone plays with a keyboard, so only then a focus ring is drawn (basis.css).
+if (typeof document !== 'undefined') {
+  addEventListener('keydown', event => { if (/^(Tab|Arrow|Enter$| $)/.test(event.key)) document.documentElement.dataset.keys = ''; }, true);
+  addEventListener('pointerdown', () => { delete document.documentElement.dataset.keys; }, true);
 }

@@ -340,7 +340,7 @@
           "label": "Kerstbal",
           "icon": "🔴",
           "type": "Speelgoed",
-          "room": "bedroom"
+          "room": "bath"
         },
         {
           "id": "peperkoek",
@@ -459,7 +459,7 @@
           "label": "Arrenslee",
           "icon": "🛷",
           "type": "Meubel",
-          "room": "bath"
+          "room": "bedroom"
         }
       ],
       "tiers": [

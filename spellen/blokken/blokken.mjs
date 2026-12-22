@@ -1,9 +1,11 @@
 // Blokkendoos: the screen. Rules live in rules.mjs; this file draws the box and handles dragging.
 import * as R from './rules.mjs';
-import {store, buzz, calm, toast, confetti, wearCat} from '../kit.mjs';
+import {store, buzz, calm, toast, confetti, chosenCat} from '../kit.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
-// The cat peeking over the box is the cat you chose in Katten Tuin.
-wearCat(document.getElementById('crate'));
+// The cat looking over the box is the cat you chose in Kattentuin.
+const cat = chosenCat();
+document.getElementById('peek').src = cat.art;
+document.querySelector('.paws path').setAttribute('fill', cat.fur);
 
 const $ = id => document.getElementById(id);
 const save = store('blokken.001');
@@ -17,7 +19,7 @@ let drag = null;
 
 function size() {
   // The box takes the width of the screen, but leaves room for the tray on short phones.
-  const room = Math.min(innerWidth - 28 - 28, (innerHeight - 408) * 0.98, 460);
+  const room = Math.min(innerWidth - 32 - 20, (innerHeight - 384) * 0.98, 460);
   $('board').style.setProperty('--cell', Math.max(30, Math.floor(room / R.SIZE)) + 'px');
 }
 
@@ -64,7 +66,7 @@ function pieceNode(piece, unit, className) {
 
 function drawTray(dealt = false) {
   const tray = $('tray');
-  const unit = Math.max(16, Math.min(24, Math.floor(innerWidth / 17)));
+  const unit = Math.max(16, Math.min(28, Math.floor(innerWidth / 15)));
   tray.replaceChildren(...game.hand.map((piece, slot) => {
     const holder = document.createElement('div');
     if (!piece) return holder;
@@ -185,7 +187,7 @@ function celebrate(result, before) {
       const r = cells[i].getBoundingClientRect();
       const poof = document.createElement('i');
       poof.className = 'poof';
-      poof.style.setProperty('--c', color || '#fff6c8');
+      poof.style.setProperty('--c', color || '#ffffff');
       Object.assign(poof.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', animationDelay: (i % R.SIZE) * 18 + 'ms'});
       document.body.append(poof);
       setTimeout(() => poof.remove(), 800);
@@ -195,11 +197,10 @@ function celebrate(result, before) {
       const r = cells[result.cleared[Math.floor(Math.random() * result.cleared.length)]].getBoundingClientRect();
       const spark = document.createElement('i');
       spark.className = 'spark';
-      spark.textContent = '✦';
       const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 40;
       spark.style.setProperty('--dx', Math.cos(a) * d + 'px');
       spark.style.setProperty('--dy', Math.sin(a) * d + 'px');
-      Object.assign(spark.style, {left: r.left + r.width / 2 - 7 + 'px', top: r.top + r.height / 2 - 7 + 'px'});
+      Object.assign(spark.style, {left: r.left + r.width / 2 - 4 + 'px', top: r.top + r.height / 2 - 4 + 'px'});
       document.body.append(spark);
       setTimeout(() => spark.remove(), 800);
     }
@@ -210,7 +211,6 @@ function celebrate(result, before) {
   combo.hidden = true;
   void combo.offsetWidth;
   combo.textContent = text;
-  combo.style.setProperty('--pop', ['#ffe08a', '#bfe9a8', '#bfe3ee', '#ffd0dc', '#e2d2f6'][Math.min(result.lines, 4)]);
   if (result.empty || result.lines >= 3) confetti();
   combo.hidden = false;
   clearTimeout(celebrate.timer);
@@ -228,7 +228,7 @@ function mood(name, ms) {
 }
 function gameOver() {
   $('over-score').textContent = game.score.toLocaleString('nl-NL');
-  $('over-best').textContent = game.score >= best && game.score > 0 ? 'Nieuwe beste score! 👑' : 'Beste score: ' + best.toLocaleString('nl-NL');
+  $('over-best').textContent = game.score >= best && game.score > 0 ? 'Je nieuwe record!' : 'Je record is ' + best.toLocaleString('nl-NL');
   if (game.score >= best && game.score > 0) confetti(50);
   if (!$('over').open) $('over').showModal();
 }
@@ -254,4 +254,4 @@ $('help').onclick = () => $('intro').showModal();
 addEventListener('resize', () => { size(); drawTray(); });
 if (!data.seen) { $('intro').showModal(); persist(); }
 else if (game.over) gameOver();
-else if (game.score > 0) toast('Je spel staat nog klaar. Ga lekker verder!');
+else if (game.score > 0) toast('Je spel stond nog klaar.');

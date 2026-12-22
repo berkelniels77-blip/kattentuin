@@ -4,23 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f6efe4">
-  <title>Kattenhoeve · Katten Tuin</title>
+  <title>Kattenhoeve · Kattentuin</title>
   <script>
-    // Same dark-mode setting as Katten Tuin, applied before the first paint.
+    // Same dark-mode setting as Kattentuin, applied before the first paint.
     try { if (JSON.parse(localStorage.getItem('kattentuin.v1.' + location.pathname.replace(/[^/]*$/, '').replace(/boerderij\/$/, '') + '.dark-mode'))) document.documentElement.dataset.theme = 'dark'; } catch {}
   </script>
   <link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/icon-180.png">
+  <link rel="preload" href="../fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../basis.css">
   <link rel="stylesheet" href="./farm.css">
-  <link rel="stylesheet" href="../season.css">
   <script type="module" src="./farm.mjs"></script>
 </head>
 <body class="in-world">
   <canvas id="world" class="world" role="img" aria-label="Je hoeve in 3D. Sleep om rond te kijken, knijp om te zoomen en te draaien, en tik op een akker, dier of gebouw. Veeg over rijpe akkers om te oogsten en over dieren om ze te verzorgen. De tip bovenin zegt wat je nu kunt doen."></canvas>
   <header class="top">
-    <a class="back" href="../" aria-label="Terug naar Katten Tuin">←</a>
-    <div class="title sr-only"><small>Katten Tuin</small><h1>Kattenhoeve</h1></div>
-    <button id="level" class="chip level" type="button"><span>Lv <b id="level-num">1</b></span><span class="xpbar"><i id="xp-fill"></i></span></button>
+    <a class="round" href="../" aria-label="Terug naar Kattentuin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
+    <h1 class="sr-only">Kattenhoeve</h1>
+    <button id="level" class="chip level" type="button"><span>Level <b id="level-num">1</b></span><span class="xpbar"><i id="xp-fill"></i></span></button>
     <div class="stats">
       <span class="chip"><span class="ico" data-icon="coin"></span><b id="coins">0</b><span class="sr-only">hoevemunten</span></span>
       <span class="chip" title="Battlepass-XP vandaag"><span class="ico" data-icon="pass"></span><b id="pass-today">0/20</b><span class="sr-only">Battlepass-XP vandaag</span></span>
@@ -38,11 +39,13 @@
 
   <nav class="dock" aria-label="Kattenhoeve">
     <button id="dock-orders" type="button"><span class="ico" data-icon="orders"></span>Bestellingen<i class="badge" id="badge-orders"></i></button>
-    <button id="dock-barn" type="button"><span class="ico" data-icon="barn"></span><span>Schuur <b id="barn-fill">0/50</b></span></button>
-    <button id="world-turn" class="round" type="button" aria-label="Draai de hoeve een kwartslag">⟳</button>
-    <button id="world-home" class="round" type="button" aria-label="Terug naar het midden">⌂</button>
-    <button id="world-help" class="round help" type="button" aria-label="Uitleg: zo werkt je hoeve">?</button>
+    <button id="dock-barn" type="button"><span class="ico" data-icon="barn"></span><span>Schuur<b id="barn-fill">0/50</b></span></button>
   </nav>
+  <div class="camera">
+    <button id="world-help" class="round" type="button" aria-label="Zo werkt je hoeve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9.2a3.6 3.6 0 1 1 5.3 3.2c-1.2.7-1.8 1.3-1.8 2.5"/><path d="M12 18.7v.1" stroke-width="3.2"/></svg></button>
+    <button id="world-turn" class="round" type="button" aria-label="Draai de hoeve een kwartslag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7.5 7.5 0 1 1-2.6-5.7L19 8.5"/><path d="M19 4.5v4h-4"/></svg></button>
+    <button id="world-home" class="round" type="button" aria-label="Terug naar het midden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V6a1 1 0 0 1 1-1h3M15 5h3a1 1 0 0 1 1 1v3M19 15v3a1 1 0 0 1-1 1h-3M9 19H6a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="2"/></svg></button>
+  </div>
   <div id="tray" class="tray" role="dialog" aria-label="Zaaien" hidden>
     <p class="tray-hint">Sleep een zaadje over lege akkers</p>
     <div id="tray-seeds" class="tray-seeds"></div>
@@ -53,11 +56,10 @@
   </div>
 
   <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
-    <header><h2 id="sheet-title"></h2><form method="dialog"><button class="close" aria-label="Sluiten">✕</button></form></header>
+    <header><h2 id="sheet-title"></h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
     <div id="sheet-body"></div>
   </dialog>
   <dialog id="levelup" class="levelup" aria-labelledby="levelup-title">
-    <p class="eyebrow">Je hoeve groeit</p>
     <h2 id="levelup-title"></h2>
     <p id="levelup-coins" class="levelup-coins"></p>
     <ul id="levelup-list"></ul>

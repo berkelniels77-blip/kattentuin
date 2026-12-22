@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f6efe4">
+  <meta name="theme-color" content="#8dbfe0">
   <meta name="description" content="Een kattenpuzzel met 650 levels.">
   <title>Kattentuin</title>
 
@@ -19,12 +19,10 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="modulepreload" href="./app.js">
   <link rel="preload" href="./campaign.json" as="fetch" crossorigin>
-  <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./expansion.css">
-  <link rel="stylesheet" href="./release.css">
+  <link rel="preload" href="./fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./basis.css">
+  <link rel="stylesheet" href="./tuin.css">
   <link rel="stylesheet" href="./capy-house.css">
-  <link rel="stylesheet" href="./design.css">
-  <link rel="stylesheet" href="./season.css">
   <script type="module" src="./app.js"></script>
   <script type="module" src="./hub.mjs"></script>
 </head>
@@ -32,238 +30,181 @@
   <div id="celebration" aria-hidden="true"></div>
   <dialog id="update" aria-labelledby="update-title">
     <h2 id="update-title">Nieuwe versie klaar</h2>
-    <p>Je kunt meteen verder spelen met de nieuwste versie.</p>
-    <button id="update-apply" class="big orange" type="button" autofocus>Bijwerken</button>
+    <p>Je voortgang blijft bewaard.</p>
+    <button id="update-apply" class="big" type="button" autofocus>Bijwerken</button>
   </dialog>
   <aside id="storage" class="notice" hidden>Je browser kan je voortgang niet bewaren.</aside>
-  <main class="shell">
+  <main>
     <section id="home" class="home" aria-labelledby="brand">
+      <div id="scene" class="scene" aria-hidden="true"></div>
       <header class="home-bar">
-        <button id="ranking-open" class="round trophy" aria-label="Klassement"><img src="./assets/trophy-fill.svg" alt=""></button>
-        <div class="home-stats">
-          <div class="score-pill"><img src="./assets/star-fill.svg" alt=""><strong id="home-score" aria-label="Score">0</strong></div>
-          <button id="wallet-open" class="score-pill wallet" type="button" aria-label="Muntjes, open de Katjeswinkel"><img src="./assets/coin.svg" alt=""><strong id="home-coins">0</strong></button>
-        </div>
-        <button id="theme-toggle" class="round theme-icon" type="button" aria-label="Donkere modus" aria-pressed="false">☾</button>
-        <button id="home-help" class="round" aria-label="Instellingen en spelregels"><img src="./assets/gear-fill.svg" alt=""></button>
+        <button id="wallet-open" class="coins" type="button" aria-label="Muntjes, open de Katjeswinkel"><img src="./assets/coin.svg" alt=""><strong id="home-coins">0</strong></button>
+        <h1 id="brand"><span class="sr-only">Kattentuin</span><svg class="wordmark" viewBox="28 -812 4697 836" aria-hidden="true" fill="currentColor"><path d="M41 0V-681H222V0ZM408 0 159 -324V-356L420 -681H644L357 -324V-357L640 0ZM819 13Q769 13 729 -8Q689 -29 666 -66Q643 -103 643 -150Q643 -204 668.5 -240Q694 -276 734.5 -294.5Q775 -313 821 -313Q895 -313 942.5 -279Q990 -245 1003 -177L934 -197V-303Q934 -327 916.5 -342.5Q899 -358 866 -358Q839 -358 803.5 -351Q768 -344 729 -324L677 -450Q723 -473 778.5 -488.5Q834 -504 895 -504Q967 -504 1016.5 -478.5Q1066 -453 1091 -405.5Q1116 -358 1116 -292V0H960L928 -99L1003 -123Q988 -62 944 -24.5Q900 13 819 13ZM885 -104Q908 -104 922 -117.5Q936 -131 936 -150Q936 -169 922 -182.5Q908 -196 885 -196Q860 -196 846.5 -182.5Q833 -169 833 -150Q833 -131 846.5 -117.5Q860 -104 885 -104ZM1422 8Q1328 8 1275 -34.5Q1222 -77 1222 -177V-484L1219 -490L1257 -613H1403V-235Q1403 -196 1420 -181Q1437 -166 1466 -166Q1480 -166 1493.5 -169Q1507 -172 1516 -175V-5Q1495 2 1472.5 5Q1450 8 1422 8ZM1145 -323V-490H1516V-323ZM1830 8Q1736 8 1683 -34.5Q1630 -77 1630 -177V-484L1627 -490L1665 -613H1811V-235Q1811 -196 1828 -181Q1845 -166 1874 -166Q1888 -166 1901.5 -169Q1915 -172 1924 -175V-5Q1903 2 1880.5 5Q1858 8 1830 8ZM1553 -323V-490H1924V-323ZM2211 9Q2136 9 2080 -22Q2024 -53 1993 -110Q1962 -167 1962 -245Q1962 -320 1993 -378.5Q2024 -437 2080 -470.5Q2136 -504 2211 -504Q2289 -504 2344.5 -468.5Q2400 -433 2430 -375Q2460 -317 2460 -248Q2460 -230 2459 -215Q2458 -200 2456 -192H2090V-309H2314L2305 -279Q2305 -318 2282.5 -342Q2260 -366 2213 -366Q2170 -366 2144.5 -341.5Q2119 -317 2119 -275V-219Q2119 -173 2147.5 -149Q2176 -125 2226 -125Q2264 -125 2287.5 -139.5Q2311 -154 2327 -176L2444 -115Q2414 -59 2352.5 -25Q2291 9 2211 9ZM2817 -504Q2865 -504 2896.5 -487.5Q2928 -471 2946 -443Q2964 -415 2971 -379Q2978 -343 2978 -304V0H2797V-273Q2797 -307 2788.5 -317Q2780 -327 2760 -327Q2747 -327 2732.5 -322.5Q2718 -318 2701.5 -308.5Q2685 -299 2666 -285L2621 -373H2681V0H2500V-490H2633L2669 -385L2600 -394Q2624 -421 2657.5 -446Q2691 -471 2731.5 -487.5Q2772 -504 2817 -504ZM3285 8Q3191 8 3138 -34.5Q3085 -77 3085 -177V-484L3082 -490L3120 -613H3266V-235Q3266 -196 3283 -181Q3300 -166 3329 -166Q3343 -166 3356.5 -169Q3370 -172 3379 -175V-5Q3358 2 3335.5 5Q3313 8 3285 8ZM3008 -323V-490H3379V-323ZM3619 14Q3565 14 3530 -1.5Q3495 -17 3474.5 -44Q3454 -71 3445.5 -107.5Q3437 -144 3437 -186V-490H3618V-217Q3618 -184 3630 -173.5Q3642 -163 3662 -163Q3675 -163 3688 -166.5Q3701 -170 3716 -179Q3731 -188 3749 -205L3793 -117H3733V-490H3915V0H3782L3745 -105L3814 -96Q3791 -70 3760 -44.5Q3729 -19 3693.5 -2.5Q3658 14 3619 14ZM4552 -504Q4600 -504 4631.5 -487.5Q4663 -471 4681 -443Q4699 -415 4706 -379Q4713 -343 4713 -304V0H4532V-273Q4532 -307 4523.5 -317Q4515 -327 4495 -327Q4482 -327 4467.5 -322.5Q4453 -318 4436.5 -308.5Q4420 -299 4401 -285L4356 -373H4416V0H4235V-490H4368L4404 -385L4335 -394Q4359 -421 4392.5 -446Q4426 -471 4466.5 -487.5Q4507 -504 4552 -504ZM4166 0H3984V-490H4166Z"/><path d="M3954.4 -666.6L3961.3 -757.1C3964.8 -810.5 4003.1 -819.8 4040.2 -787.3L4051.8 -776.8Q4075 -782.6 4098.2 -776.8L4109.8 -787.3C4146.9 -819.8 4185.2 -810.5 4188.7 -757.1L4195.6 -666.6C4209.6 -585.4 4146.9 -539 4075 -539S3940.4 -585.4 3954.4 -666.6Z"/></svg></h1>
+        <button id="home-help" class="round" type="button" aria-label="Instellingen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
       </header>
-      <div class="cover">
-        <h1 id="brand">Katten<span>tuin</span></h1>
-        <div class="mascot-spot">
-          <img class="mascot" src="./assets/mascot-home.webp" alt="" width="320" height="320" fetchpriority="high">
-        </div>
+      <div class="cast">
+        <img id="home-hero" class="cast-hero" alt="" hidden>
+        <button id="home-cat" class="cast-cat" type="button" aria-label="Aai je kat"><img class="mascot" src="./assets/skin-miso.svg" alt="" fetchpriority="high"></button>
       </div>
+      <svg class="hill" viewBox="0 0 390 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24Q62 8 128 7t130-1 132 15v28H0Z"/></svg>
       <div class="home-actions">
-        <section class="hub-section" aria-labelledby="hub-puzzle-title">
-          <h2 class="hub-head" id="hub-puzzle-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="#9fd08a" stroke="#4a302b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 12h16M12 4v16" fill="none" stroke="#4a302b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="8" cy="8" r="1.6" fill="#4a302b"/></svg><span>Kattenpuzzel</span></h2>
-          <div class="play-card">
-            <button id="play" class="big orange" disabled>Laden…</button>
-            <div class="world-line">
-              <p id="home-world" class="world-caption"></p>
-              <span class="world-meter" aria-hidden="true"><i id="home-world-meter"></i></span>
-            </div>
-          </div>
-        </section>
-        <section class="hub-section" aria-labelledby="hub-games-title">
-          <h2 class="hub-head" id="hub-games-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14a3 3 0 0 1 3 3v2a4 4 0 0 1-7 2.6H9A4 4 0 0 1 2 14v-2a3 3 0 0 1 3-3Z" fill="#f4a94a" stroke="#4a302b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 11.5v3M5.5 13h3" fill="none" stroke="#4a302b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="12" r="1.1" fill="#4a302b"/><circle cx="18" cy="14" r="1.1" fill="#4a302b"/></svg><span>Spellen</span></h2>
-          <nav class="game-hub" aria-labelledby="hub-games-title">
-            <a class="hub-game hub-farm" href="./boerderij/" data-save="farm.001" data-first="Begin je hoeve">
-              <span class="hub-pic"><svg class="hub-art" viewBox="0 0 64 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="64" height="40" fill="#bfe3ee"/><circle cx="54" cy="9" r="5" fill="#ffe08a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 29Q18 21 36 27T64 24V40H0Z" fill="#8cc07a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M21 33V18l11-8 11 8v15Z" fill="#d0604c" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M19 19 32 9l13 10" fill="none" stroke="#fffbf4" stroke-width="2.2" stroke-linecap="round"/><path d="M19 19 32 9l13 10" fill="none" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M28 33v-8h8v8Z" fill="#fbe7cf" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M28 25l8 8M36 25l-8 8" fill="none" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="18" r="2.4" fill="#fbe7cf" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 33v-5" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="25" r="5" fill="#6fae5c" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 33h12M6 30v6M10 30v6M14 30v6" fill="none" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="hub-go" aria-hidden="true"></span></span>
-              <span class="hub-text"><strong>Kattenhoeve</strong><small>Zaai, oogst en lever</small></span>
-              <span class="hub-stat">Begin je hoeve</span>
-            </a>
-            <a class="hub-game hub-blocks" href="./spellen/blokken/" data-save="blokken.001" data-first="Nieuw spel">
-              <span class="hub-pic"><svg class="hub-art" viewBox="0 0 64 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="64" height="40" fill="#fbdca2"/><circle cx="10" cy="8" r="2" fill="#fff6e8"/><circle cx="56" cy="12" r="1.6" fill="#fff6e8"/><path d="M25 22c0-5 3-8 7-8s7 3 7 8" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M26.2 16.5 25.5 11l4 3M37.8 16.5l.7-5.5-4 3" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="29.5" cy="18.5" r="1" fill="#4a302b"/><circle cx="34.5" cy="18.5" r="1" fill="#4a302b"/><path d="M31 20.6h2l-1 1Z" fill="#e07a8a"/><rect x="11" y="14" width="8" height="8" rx="1.6" fill="#7cc6e0" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="45" y="14" width="8" height="8" rx="1.6" fill="#8cc07a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="45" y="6" width="8" height="8" rx="1.6" fill="#f3a2b4" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="8" y="22" width="48" height="16" rx="2.5" fill="#c58b52" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 27.5h48M8 33h48" stroke="#8c5a39" stroke-width="1.1"/><circle cx="27" cy="22" r="2.2" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="37" cy="22" r="2.2" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="hub-go" aria-hidden="true"></span></span>
-              <span class="hub-text"><strong>Blokkendoos</strong><small>Maak rijen vol</small></span>
-              <span class="hub-stat">Nieuw spel</span><span class="hub-new">Nieuw</span>
-            </a>
-            <a class="hub-game hub-run" href="./spellen/renner/" data-save="renner.001" data-first="Nieuw spel">
-              <span class="hub-pic"><svg class="hub-art" viewBox="0 0 64 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="64" height="40" fill="#9fd8ef"/><path d="M0 22Q16 16 32 20T64 18V40H0Z" fill="#a9d18e"/><rect y="22" width="64" height="18" fill="#9fd08a"/><path d="M28 22h8l16 18H12Z" fill="#e8c890" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 24v2M32 29v3M32 35v4" stroke="#fffbf4" stroke-width="1.6" stroke-linecap="round"/><path d="M6 20c0-3 2-4 4-4s4 1 4 4Z" fill="#fbe7cf" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="54" cy="16" r="4.5" fill="#6fae5c" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 28c1.5-1.5 3.5-1.5 5 0-1.5 1.5-3.5 1.5-5 0Zm-1.6 0 -1.4-1.2v2.4Z" fill="#f6c34f" stroke="#4a302b" stroke-width="1"/><path d="M36 30c3-1 4-4 3-7" fill="none" stroke="#4a302b" stroke-width="2.6" stroke-linecap="round"/><path d="M36 30c3-1 4-4 3-7" fill="none" stroke="#f4a94a" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="32" cy="32" rx="5" ry="4.6" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M27.6 26.5 27.4 21l3 2.4h3.2l3-2.4-.2 5.5" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="26" r="4" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M28.6 21.6 28.4 19l2 1.5M35.4 21.6l.2-2.6-2 1.5" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="hub-go" aria-hidden="true"></span></span>
-              <span class="hub-text"><strong>Tuinrenner</strong><small>Ren, spring en buk</small></span>
-              <span class="hub-stat">Nieuw spel</span><span class="hub-new">Nieuw</span>
-            </a>
-            <a class="hub-game hub-bus" href="./spellen/bus/" data-save="bus.001" data-first="Level 1">
-              <span class="hub-pic"><svg class="hub-art" viewBox="0 0 64 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="64" height="40" fill="#f6cdd8"/><rect y="31" width="64" height="9" fill="#cdb89e"/><path d="M4 35.5h8M20 35.5h8M36 35.5h8M52 35.5h8" stroke="#fffbf4" stroke-width="1.4" stroke-linecap="round"/><rect x="7" y="9" width="48" height="22" rx="5" fill="#f6c34f" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="7" y="23" width="48" height="3.5" fill="#f4a94a"/><path d="M7 23h48M7 26.5h48" fill="none" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="12" width="9" height="8" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="22.5" y="12" width="9" height="8" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="34" y="12" width="9" height="8" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="45.5" y="12" width="7" height="11" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 20c0-2.6 1.3-4 2.5-4s2.5 1.4 2.5 4M13.4 17l-.2-2.4 1.6 1.2M17.6 17l.2-2.4-1.6 1.2" fill="#8cc07a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 20c0-2.6 1.3-4 2.5-4s2.5 1.4 2.5 4M36.4 17l-.2-2.4 1.6 1.2M40.6 17l.2-2.4-1.6 1.2" fill="#a387c4" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="17" cy="31" r="4.2" fill="#4a302b"/><circle cx="17" cy="31" r="1.6" fill="#e6dccd"/><circle cx="45" cy="31" r="4.2" fill="#4a302b"/><circle cx="45" cy="31" r="1.6" fill="#e6dccd"/><circle cx="53" cy="27.5" r="1.3" fill="#fff6c8" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="hub-go" aria-hidden="true"></span></span>
-              <span class="hub-text"><strong>Kattenbus</strong><small>Katten naar de bus</small></span>
-              <span class="hub-stat">Level 1</span><span class="hub-new">Nieuw</span>
-            </a>
-          </nav>
-        </section>
-        <button id="pass-open" class="bp-banner" type="button" aria-haspopup="dialog" aria-label="Battlepass">
-          <span class="bp-bg" aria-hidden="true"><span class="bp-shine"></span></span>
-          <span class="bp-badge" aria-hidden="true"><svg viewBox="0 0 56 64"><path d="M28 3 52 11v18c0 16-10 26-24 32C14 55 4 45 4 29V11Z" fill="#f6c34f" stroke="#4a302b" stroke-width="3.2" stroke-linejoin="round"/><path d="M28 9.5 46 15.5v13.5c0 12-7.4 20-18 25-10.6-5-18-13-18-25V15.5Z" fill="#ffe08a"/><path d="M16 17.5 28 13.5l12 4" fill="none" stroke="#fff6d8" stroke-width="2.4" stroke-linecap="round"/></svg><small>Level</small><b id="bp-level">1</b></span>
-          <span class="bp-main">
-            <span class="bp-top"><span class="bp-word">Battlepass</span><span id="bp-time" class="bp-time">Deze week</span></span>
-            <strong id="bp-theme" class="bp-theme">Battlepass</strong>
-            <span class="bp-bar" aria-hidden="true"><i id="bp-fill"></i></span>
-            <small id="bp-sub" class="bp-sub">Verdien XP met elk spel</small>
-          </span>
-          <span class="bp-prize" aria-hidden="true"><span id="bp-prize-art" class="bp-prize-art">🎁</span><small id="bp-prize-label">Level 40</small></span>
-          <span class="bp-strip" aria-hidden="true"><span class="bp-strip-label">Opdrachten in alle spellen</span><b id="bp-quests"></b><span class="bp-strip-go">Bekijk</span></span>
-          <span id="bp-alert" class="bp-alert" hidden></span>
+        <button id="play" class="big" type="button" disabled>Laden…</button>
+        <nav class="games" aria-label="Spellen">
+          <a href="./boerderij/" data-save="farm.001" data-name="Kattenhoeve"><img src="./assets/spel-hoeve.svg" alt=""><span>Hoeve</span></a>
+          <a href="./spellen/blokken/" data-save="blokken.001" data-name="Blokkendoos"><img src="./assets/spel-blokken.svg" alt=""><span>Blokken</span></a>
+          <a href="./spellen/renner/" data-save="renner.001" data-name="Tuinrenner"><img src="./assets/spel-renner.svg" alt=""><span>Renner</span></a>
+          <a href="./spellen/bus/" data-save="bus.001" data-name="Kattenbus"><img src="./assets/spel-bus.svg" alt=""><span>Bus</span></a>
+          <a href="./nightmare-test/?live=1" id="nightmare-open" data-name="Daily Nightmare"><img src="./assets/spel-nacht.svg" alt=""><span>Nightmare</span></a>
+        </nav>
+        <button id="pass-open" class="pass-row" type="button" aria-haspopup="dialog" aria-label="Battlepass">
+          <span id="bp-ring" class="ring"><b id="bp-level">1</b></span>
+          <span class="pass-row-text"><strong id="bp-theme">Battlepass</strong><small id="bp-sub">Verdien XP met elk spel</small></span>
+          <span id="bp-alert" class="pass-row-ready" hidden></span>
         </button>
-        <section class="hub-section" aria-labelledby="hub-more-title">
-          <h2 class="hub-head" id="hub-more-title"><span>Elke dag en meer</span></h2>
-          <div class="home-tiles">
-          <a class="tile tile-night" href="./nightmare-test/?live=1">
-            <svg class="sticker" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 14.8A7.2 7.2 0 0 1 9.2 5.5a7.2 7.2 0 1 0 9.3 9.3Z" fill="#b9a6e8" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 4v3M15.5 5.5h3" stroke="#4a302b" stroke-width="1.6" stroke-linecap="round"/></svg>
-            <strong>Nightmare</strong><small>Elke dag een uitdaging</small>
-          </a>
-          <button id="wheel-open" class="tile tile-wheel" type="button">
-            <svg class="sticker" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.5" r="8.5" fill="#fff6ea"/><path d="M12 12.5V4a8.5 8.5 0 0 1 8.5 8.5Z" fill="#8cc07a"/><path d="M12 12.5h-8.5A8.5 8.5 0 0 1 12 4Z" fill="#f6c34f"/><path d="M12 12.5v8.5a8.5 8.5 0 0 1-8.5-8.5Z" fill="#7cc6e0"/><path d="M12 12.5h8.5A8.5 8.5 0 0 1 12 21Z" fill="#f3a2b4"/><circle cx="12" cy="12.5" r="8.5" fill="none" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 4v17M3.5 12.5h17" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="12.5" r="2" fill="#fff6ea" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.5 1.8h3L12 4.6Z" fill="#d98a6a" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
-            <strong>Prijzenrad</strong><small>Elke dag één gratis draai</small>
-          </button>
-          <button id="capy-open" class="tile tile-capy" type="button">
-            <svg class="sticker" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5Z" fill="#f6d9bf" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 12 12 4l9 8" fill="#d98a6a" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 12 12 4l9 8-1.5 1L12 6.3 4.5 13Z" fill="#d98a6a" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 20v-5h4v5" fill="#a387c4" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16.2" cy="14.2" r="1.4" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
-            <strong>Capibara</strong><small>Verzorg je huisgenoot</small>
-          </button>
-          <button id="shop-open" class="tile tile-shop" type="button">
-            <svg class="sticker" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 8.5h14l-1.2 12H6.2Z" fill="#f6c34f" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 12.5q3 2.5 6 0" fill="none" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
-            <strong>Winkel</strong><small>Skins voor je katten</small>
-          </button>
-          </div>
-        </section>
-        <button id="news-open" class="news-link" type="button">Wat is er nieuw?</button>
+        <nav class="dock" aria-label="Meer">
+          <button id="wheel-open" type="button"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21Zm-1.3 2.9v5.3L9.2 8.3a8 8 0 0 1 3.5-1.4Zm2.6 0a8 8 0 0 1 3.5 1.4l-3.5 3.9Zm-8 3.2 3.8 3.5-5.2.3a8 8 0 0 1 1.4-3.8Zm13.4 0a8 8 0 0 1 1.4 3.8l-5.2-.3Zm-14.8 6.4 5.2-.3-3.8 3.5a8 8 0 0 1-1.4-3.2Zm16.2 0a8 8 0 0 1-1.4 3.2l-3.8-3.5Zm-9.4.7v5.3a8 8 0 0 1-3.5-1.4Zm2.6 0 3.5 3.9a8 8 0 0 1-3.5 1.4Z"/><path d="M10.8 1.5h6.4L14 6.6Z"/></svg><span>Rad</span></button>
+          <button id="capy-open" type="button"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M12.5 3.6a2.3 2.3 0 0 1 3 0l9 7.9a1.5 1.5 0 0 1-1 2.6H23v8.4a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 5 22.5v-8.4h-.5a1.5 1.5 0 0 1-1-2.6Zm1.5 16.9c3-1.9 4.3-3.4 4.3-5 0-1.3-1-2.2-2.2-2.2-.9 0-1.6.4-2.1 1.2-.5-.8-1.2-1.2-2.1-1.2-1.2 0-2.2.9-2.2 2.2 0 1.6 1.3 3.1 4.3 5Z"/></svg><span>Huis</span></button>
+          <button id="shop-open" type="button"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 9V8a5 5 0 0 1 10 0v1h2.2a1.8 1.8 0 0 1 1.8 1.6l1.2 11.6a2.5 2.5 0 0 1-2.5 2.8H6.3a2.5 2.5 0 0 1-2.5-2.8L5 10.6A1.8 1.8 0 0 1 6.8 9Zm2.4 0h5.2V8a2.6 2.6 0 0 0-5.2 0Zm-1.9 5.2a1.2 1.2 0 0 0-1.2 1.3c.3 2.7 2.7 4.7 5.7 4.7s5.4-2 5.7-4.7a1.2 1.2 0 1 0-2.4-.2c-.2 1.4-1.6 2.5-3.3 2.5s-3.1-1.1-3.3-2.5a1.2 1.2 0 0 0-1.2-1.1Z"/></svg><span>Winkel</span></button>
+          <button id="ranking-open" type="button"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M8 3.5h12a1 1 0 0 1 1 1V6h3a1 1 0 0 1 1 1c0 4.5-2.2 7.4-5.3 8a6.9 6.9 0 0 1-4.3 3.6V21h2.1a2 2 0 0 1 2 2v1.5h-11V23a2 2 0 0 1 2-2h2.1v-2.4A6.9 6.9 0 0 1 8.3 15C5.2 14.4 3 11.5 3 7a1 1 0 0 1 1-1h3V4.5a1 1 0 0 1 1-1ZM5.5 8.4c.2 1.8.8 3.1 1.7 3.8L7 8.4Zm17 0H21l-.2 3.8c.9-.7 1.5-2 1.7-3.8Z"/></svg><span>Klassement</span></button>
+        </nav>
       </div>
-      <p id="home-speed" class="speed-award" hidden></p>
-      <p id="load-error" role="alert" hidden>De puzzels konden niet worden geladen. Vernieuw de pagina om het opnieuw te proberen.</p>
+      <p id="load-error" role="alert" hidden>De puzzels zijn niet geladen. Controleer je verbinding en open de pagina opnieuw.</p>
     </section>
     <section id="game" class="game" aria-labelledby="game-title" hidden>
       <header class="game-bar">
-        <button id="back" class="round" aria-label="Terug naar menu"><img src="./assets/arrow-left.svg" alt=""></button>
-        <div class="game-title">
-          <h2 id="game-title">Level <strong id="level-number"></strong></h2>
-          <p id="world-badge" hidden></p>
-        </div>
-        <button id="game-help" class="round" aria-label="Instellingen en spelregels"><img src="./assets/gear-fill.svg" alt=""></button>
+        <button id="back" class="round" type="button" aria-label="Terug naar menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+        <h2 id="game-title">Level <span id="level-number"></span></h2>
+        <button id="game-help" class="round" type="button" aria-label="Instellingen en spelregels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
       </header>
       <div class="status-row">
         <div id="lives" class="lives" role="img" aria-label="3 van 3 levens">
           <img src="./assets/fish.png" alt=""><img src="./assets/fish.png" alt=""><img src="./assets/fish.png" alt="">
         </div>
         <div id="puzzle-speed" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.300a1 1 0 0 0 .8 1.600h4.700l-1 6.100a.6.6 0 0 0 1.100.5L19 10.700a1 1 0 0 0-.8-1.600h-4.700l1.100-6.100a.6.6 0 0 0-1.100-.5Z"/></svg>
           <span id="puzzle-speed-label"></span>
           <progress id="puzzle-speed-progress" aria-label="Resterende tijd voor speedbonus"></progress>
         </div>
-        <div class="stat game-score"><img src="./assets/star-fill.svg" alt=""><span class="sr-only">Score</span><strong id="game-score">0</strong></div>
       </div>
-      <ul class="rule-strip" aria-label="Spelregels">
-        <li><img src="./assets/palette-fill.svg" alt="">1 kat per kleur</li>
-        <li><img src="./assets/grid-3x3-gap-fill.svg" alt="">1 kat per rij en kolom</li>
-        <li><img src="./assets/arrows-angle-expand.svg" alt="">Katten raken elkaar niet</li>
+      <ul id="rule-strip" class="rule-strip" aria-label="Spelregels">
+        <li>1 kat per kleur</li>
+        <li>1 kat per rij en kolom</li>
+        <li>Katten raken elkaar niet</li>
       </ul>
       <div class="puzzle">
         <div class="puzzle-fit">
           <div id="region-strip" class="region-strip" aria-hidden="true"></div>
           <div id="board" class="board" role="group" aria-label="Puzzelbord"></div>
           <p id="feedback" class="feedback" role="status"></p>
+          <section id="puzzle-rules" class="puzzle-rules" hidden></section>
         </div>
       </div>
-      <section id="puzzle-rules" hidden></section>
-      <button id="rule-explain" class="rule-explain" type="button" hidden>ⓘ Lees de speciale regels</button>
-      <p id="speed-award" class="speed-award" role="status" hidden></p>
       <div class="game-actions">
-        <button id="next" class="big orange" hidden>Volgend level</button>
-        <button id="retry" class="big violet" hidden>Opnieuw proberen</button>
-        <button id="done" class="big violet" hidden>Naar het menu</button>
+        <button id="rule-explain" class="link" type="button" hidden>Lees de speciale regels</button>
+        <ul id="gains" class="gains" aria-label="Verdiend" hidden></ul>
+        <button id="next" class="big" type="button" hidden>Volgend level</button>
+        <button id="retry" class="big" type="button" hidden>Opnieuw proberen</button>
+        <button id="done" class="big" type="button" hidden>Naar het menu</button>
       </div>
     </section>
   </main>
+
   <dialog id="news-dialog" class="news-dialog" aria-labelledby="news-title">
-    <div class="news-hero"><span>VERSIE 0.07</span><h2 id="news-title">Vrolijk kerstfeest!</h2><p>Een nieuwe Battlepass vol kerstkatten, en een cadeau voor iedereen.</p></div>
+    <header><h2 id="news-title">Vrolijk kerstfeest!</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
     <div class="news-gift"><img src="./assets/skin-doemsnor.svg" alt=""><p><strong>Cadeau: Keizer Doemsnor</strong>De eindbaas van vorige week is nu van jou. Je vindt hem in de Katjeswinkel.</p></div>
-    <ul class="patch-list">
-      <li><strong>Battlepass "Kerstnacht"</strong> Acht kerstkatten onderweg en de Kerstman op level 40. Te spelen tot en met zondag 27 december.</li>
-      <li><strong>Twaalf kerstspullen</strong> Een kerstboom, open haard, arrenslee en meer voor je capibara.</li>
-      <li><strong>Dagelijkse challenges</strong> Elke dag 20 korte opdrachten, 4 per spel, samen goed voor 160 XP.</li>
-      <li><strong>Wekelijkse challenges</strong> Veel zwaarder dan eerst, voor de hele week, en ze geven meer XP. Doe je mee met beide, dan is level 40 haalbaar.</li>
-      <li><strong>Kerstsfeer</strong> Sneeuw in het hoofdmenu en kerstkleuren in alle spellen.</li>
+    <ul class="news-list">
+      <li><strong>Alles in een nieuw jasje</strong>Rustiger en duidelijker. Het hele hoofdmenu past nu op één scherm.</li>
+      <li><strong>Battlepass Kerstnacht</strong>Acht kerstkatten onderweg en de Kerstman op level 40. Tot en met zondag 27 december.</li>
+      <li><strong>Dagelijkse en wekelijkse challenges</strong>Elke dag 20 korte, elke week 13 zware. Doe je met allebei mee, dan is level 40 haalbaar.</li>
     </ul>
-    <details class="news-history"><summary>Patchnotes van 0.06</summary><ul class="patch-list">
-      <li><strong>Kattenhoeve</strong> Je eigen boerderij als 3D-eiland: zaaien, oogsten, dieren verzorgen, producten maken en bestellingen leveren. Met tips, een zeilboot met kat, vlinders, vuurvliegjes en gouden avondlicht.</li>
-      <li><strong>Blokkendoos</strong> Sleep blokken in een houten kist van 8 bij 8. Volle rijen en kolommen verdwijnen, met combo's en een bonus voor een lege doos.</li>
-      <li><strong>Tuinrenner</strong> Ren over het tuinpad, spring, buk en pak visjes. Nieuw: power-ups (magneet, bubbelschild, dubbele vis) en een lucht die van dag via zonsondergang naar nacht gaat.</li>
-      <li><strong>Kattenbus</strong> Rijd bussen naar de haltes zodat de katten kunnen instappen. Haal 3 sterren door niet te botsen en maak combo's.</li>
-      <li><strong>Geluid</strong> De spellen hebben eigen geluidjes. Ze volgen de geluidsknop.</li>
-      <li><strong>Nieuw hoofdmenu</strong> Alle spellen als grote kaarten, met je record of level erbij.</li>
-      <li><strong>Battlepass</strong> De Game Pass heet nu Battlepass, met een grote kaart bovenaan en elke week opdrachten voor alle spellen.</li>
-      <li><strong>Klassement per spel</strong> Tabbladen voor elk spel, en Algemeen telt al je punten uit alle spellen bij elkaar op.</li>
-      <li><strong>Wereld 13 "Kattenkunst"</strong> 50 nieuwe levels (601-650).</li>
-      <li><strong>Game Pass "Doemsdag"</strong> Een nieuw weekthema met helden-katten als skins.</li>
-    </ul></details>
-    <details class="news-history"><summary>Patchnotes van 0.05.1</summary><ul class="patch-list">
-      <li><strong>Vier getekende kamers</strong> Woonkamer, keuken, badkamer en slaapkamer zijn opnieuw getekend. Wissel van kamer en je capibara loopt mee.</li>
-      <li><strong>Je spullen staan echt in huis</strong> Het bloemenkleed, de strandbal, de badeend, de vensterplant en het sterrenkussen staan nu in de kamer zelf.</li>
-      <li><strong>Dag en nacht</strong> Het licht in huis volgt de tijd van de dag. 's Avonds gaan de lampen aan en 's nachts zie je sterren voor het raam.</li>
-      <li><strong>Verzorgen met één tik</strong> Behoeften staan in ringen bovenin. Tik op eten of zeep en het vliegt naar je capibara.</li>
-      <li><strong>Nieuwe stickerstijl</strong> Knoppen, logo en iconen hebben dezelfde getekende lijnen als de katten.</li>
-    </ul></details>
-    <details class="news-history"><summary>Patchnotes van 0.05</summary><ul class="patch-list">
-      <li><strong>Duidelijkere borden</strong> Elk kleurgebied heeft nu een eigen omlijning, zodat je in één oogopslag ziet waar een gebied begint en eindigt. Verboden vakjes zijn gearceerd.</li>
-      <li><strong>Nieuw startscherm</strong> Alles staat overzichtelijk bij elkaar, met je muntjes bovenin en een balk die laat zien hoe ver je in je wereld bent.</li>
-      <li><strong>Rustiger speelscherm</strong> Levens, score en speedbonus staan in één rij. Het bord past zich aan je scherm aan, ook op kleine iPhones.</li>
-      <li><strong>Sneller laden</strong> De levels zijn ruim de helft kleiner geworden. Je voortgang, scores, muntjes en aankopen blijven precies zoals ze waren.</li>
-    </ul></details>
-    <details class="news-history"><summary>Patchnotes van 0.04.4</summary><ul class="patch-list">
-      <li><strong>Daily Nightmare</strong> Draai elke dag voor een speciale puzzelmodus. Bij de eerste winst ontvang je twee Battlepass-levels.</li>
-      <li><strong>Speciale regels</strong> Lees de regels opnieuw via de knop onder het bord. Speciale zones gebruiken figuurtjes zoals &lt;3 en &lt;&gt;.</li>
-    </ul>
+    <form method="dialog"><button class="big">Verder spelen</button></form>
+    <details class="more"><summary>Eerdere updates</summary>
+      <h3>0.06</h3>
+      <ul>
+        <li><strong>Kattenhoeve</strong> Je eigen boerderij als 3D-eiland: zaaien, oogsten, dieren verzorgen, producten maken en bestellingen leveren. Met tips, een zeilboot met kat, vlinders, vuurvliegjes en gouden avondlicht.</li>
+        <li><strong>Blokkendoos</strong> Sleep blokken in een houten kist van 8 bij 8. Volle rijen en kolommen verdwijnen, met combo's en een bonus voor een lege doos.</li>
+        <li><strong>Tuinrenner</strong> Ren over het tuinpad, spring, buk en pak visjes. Nieuw: power-ups (magneet, bubbelschild, dubbele vis) en een lucht die van dag via zonsondergang naar nacht gaat.</li>
+        <li><strong>Kattenbus</strong> Rijd bussen naar de haltes zodat de katten kunnen instappen. Haal 3 sterren door niet te botsen en maak combo's.</li>
+        <li><strong>Geluid</strong> De spellen hebben eigen geluidjes. Ze volgen de geluidsknop.</li>
+        <li><strong>Nieuw hoofdmenu</strong> Alle spellen als grote kaarten, met je record of level erbij.</li>
+        <li><strong>Battlepass</strong> De Game Pass heet nu Battlepass, met een grote kaart bovenaan en elke week opdrachten voor alle spellen.</li>
+        <li><strong>Klassement per spel</strong> Tabbladen voor elk spel, en Algemeen telt al je punten uit alle spellen bij elkaar op.</li>
+        <li><strong>Wereld 13 "Kattenkunst"</strong> 50 nieuwe levels (601-650).</li>
+        <li><strong>Game Pass "Doemsdag"</strong> Een nieuw weekthema met helden-katten als skins.</li>
+      </ul>
+      <h3>0.05.1</h3>
+      <ul>
+        <li><strong>Vier getekende kamers</strong> Woonkamer, keuken, badkamer en slaapkamer zijn opnieuw getekend. Wissel van kamer en je capibara loopt mee.</li>
+        <li><strong>Je spullen staan echt in huis</strong> Het bloemenkleed, de strandbal, de badeend, de vensterplant en het sterrenkussen staan nu in de kamer zelf.</li>
+        <li><strong>Dag en nacht</strong> Het licht in huis volgt de tijd van de dag. 's Avonds gaan de lampen aan en 's nachts zie je sterren voor het raam.</li>
+        <li><strong>Verzorgen met één tik</strong> Behoeften staan in ringen bovenin. Tik op eten of zeep en het vliegt naar je capibara.</li>
+        <li><strong>Nieuwe stickerstijl</strong> Knoppen, logo en iconen hebben dezelfde getekende lijnen als de katten.</li>
+      </ul>
+      <h3>0.05</h3>
+      <ul>
+        <li><strong>Duidelijkere borden</strong> Elk kleurgebied heeft nu een eigen omlijning, zodat je in één oogopslag ziet waar een gebied begint en eindigt. Verboden vakjes zijn gearceerd.</li>
+        <li><strong>Nieuw startscherm</strong> Alles staat overzichtelijk bij elkaar, met je muntjes bovenin en een balk die laat zien hoe ver je in je wereld bent.</li>
+        <li><strong>Rustiger speelscherm</strong> Levens, score en speedbonus staan in één rij. Het bord past zich aan je scherm aan, ook op kleine iPhones.</li>
+        <li><strong>Sneller laden</strong> De levels zijn ruim de helft kleiner geworden. Je voortgang, scores, muntjes en aankopen blijven precies zoals ze waren.</li>
+      </ul>
+      <h3>0.04.4</h3>
+      <ul>
+        <li><strong>Daily Nightmare</strong> Draai elke dag voor een speciale puzzelmodus. Bij de eerste winst ontvang je twee Battlepass-levels.</li>
+        <li><strong>Speciale regels</strong> Lees de regels opnieuw via de knop onder het bord. Speciale zones gebruiken figuurtjes zoals &lt;3 en &lt;&gt;.</li>
+      </ul>
+      <h3>0.04.3</h3>
+      <ul>
+        <li><strong>Veel zuiniger klassement</strong> Alleen nieuwe of verbeterde scores en echt gewijzigde voortgang worden nog gesynchroniseerd. Je bestaande scores, levels en muntjes blijven bewaard.</li>
+        <li><strong>Juiste kleuren op Android</strong> Android kan de game niet meer onbedoeld donkerder maken en krijgt betrouwbare sRGB-kleuren voor werelden en puzzelvakjes. De kleuren op iPhone en iPad zijn niet aangepast.</li>
+      </ul>
+      <h3>0.04.2</h3>
+      <ul>
+        <li><strong>Een eigen wereld om de 50 levels</strong> Elke wereld heeft een getekende achtergrond en een eigen kleurenpalet op het bord.</li>
+        <li><strong>Claim je Game Pass-beloningen</strong> Tik op een vrijgespeelde prijs om die op te halen. De XP van afgeronde weekopdrachten claim je bij de opdracht zelf. Eerder ontvangen prijzen blijven van jou.</li>
+        <li><strong>Terug naar level 238</strong> Was je al voorbij level 240? Dan speel je vanaf 238 opnieuw tot je oude plek. Je houdt je scores, muntjes en aankopen. Eerder verdiende levelbeloningen krijg je niet dubbel.</li>
+      </ul>
+      <h3>0.04.1</h3>
+      <ul>
+        <li><strong>Werelden in je normale levels</strong> Elke 50 levels verandert de omgeving. De aparte Wereldreis is verdwenen; je voortgang en verdiende muntjes blijven behouden.</li>
+        <li><strong>Meer puzzelvariatie</strong> Nieuwe gebiedsvormen en wisselende pastel-, oceaan-, herfst-, candy- en natuurpaletten, in lichte en donkere modus.</li>
+        <li><strong>Nieuwe uitdagingen</strong> Vanaf level 200 grotere borden. Vanaf 240 verschijnen geleidelijk verboden vakjes, diagonalen, zones, getallen en gekoppelde vakjes. Elke nieuwe regel krijgt uitleg. In de finale plaats je twee katten per rij, kolom en kleur.</li>
+        <li><strong>Wekelijkse Game Pass</strong> Verdien XP met Meowdoku en speel 40 mijlpalen vrij. Je passlevel blijft in beeld. Elke maandag begint een nieuwe week op Nederlandse tijd.</li>
+        <li><strong>Exclusieve prijzen</strong> Verzamel capybara-items die bij het weekthema passen. Pompoenpoot is de eindskin van Herfsttuin.</li>
+        <li><strong>Dagelijkse tuin</strong> Claim een dagbeloning, bouw je streak op en draai elke Nederlandse dag één keer gratis aan het prijzenrad.</li>
+        <li><strong>Capibarahuis en winkel</strong> Vier getekende kamers, nieuwe verzorgingsanimaties en accessoires die echt op je capibara passen. De winkel toont categorieën, prijzen, voorraad en hoeveel muntjes je eventueel tekortkomt.</li>
+        <li><strong>Speedbonus en startscherm</strong> Een aflopende balk toont hoeveel snelheidspunten nog haalbaar zijn. De gewone muntbeloning blijft gelden. De kat op het startscherm heeft twee zichtbare voorpootjes.</li>
+        <li><strong>Je voortgang reist mee</strong> Je bestaande borden, scores, muntjes, capibara en aankopen blijven bewaard.</li>
+      </ul>
     </details>
-    <details class="news-history"><summary>Patchnotes van 0.04.3</summary><ul class="patch-list">
-      <li><strong>Veel zuiniger klassement</strong> Alleen nieuwe of verbeterde scores en echt gewijzigde voortgang worden nog gesynchroniseerd. Je bestaande scores, levels en muntjes blijven bewaard.</li>
-      <li><strong>Juiste kleuren op Android</strong> Android kan de game niet meer onbedoeld donkerder maken en krijgt betrouwbare sRGB-kleuren voor werelden en puzzelvakjes. De kleuren op iPhone en iPad zijn niet aangepast.</li>
-    </ul>
-    </details>
-    <details class="news-history"><summary>Patchnotes van 0.04.2</summary>
-    <ul class="patch-list">
-      <li><strong>Een eigen wereld om de 50 levels</strong> Elke wereld heeft een getekende achtergrond en een eigen kleurenpalet op het bord.</li>
-      <li><strong>Claim je Game Pass-beloningen</strong> Tik op een vrijgespeelde prijs om die op te halen. De XP van afgeronde weekopdrachten claim je bij de opdracht zelf. Eerder ontvangen prijzen blijven van jou.</li>
-      <li><strong>Terug naar level 238</strong> Was je al voorbij level 240? Dan speel je vanaf 238 opnieuw tot je oude plek. Je houdt je scores, muntjes en aankopen. Eerder verdiende levelbeloningen krijg je niet dubbel.</li>
-    </ul>
-    </details>
-    <details class="news-history"><summary>Patchnotes van 0.04.1</summary>
-    <ul class="patch-list">
-      <li><strong>Werelden in je normale levels</strong> Elke 50 levels verandert de omgeving. De aparte Wereldreis is verdwenen; je voortgang en verdiende muntjes blijven behouden.</li>
-      <li><strong>Meer puzzelvariatie</strong> Nieuwe gebiedsvormen en wisselende pastel-, oceaan-, herfst-, candy- en natuurpaletten, in lichte en donkere modus.</li>
-      <li><strong>Nieuwe uitdagingen</strong> Vanaf level 200 grotere borden. Vanaf 240 verschijnen geleidelijk verboden vakjes, diagonalen, zones, getallen en gekoppelde vakjes. Elke nieuwe regel krijgt uitleg. In de finale plaats je twee katten per rij, kolom en kleur.</li>
-      <li><strong>Wekelijkse Game Pass</strong> Verdien XP met Meowdoku en speel 40 mijlpalen vrij. Je passlevel blijft in beeld. Elke maandag begint een nieuwe week op Nederlandse tijd.</li>
-      <li><strong>Exclusieve prijzen</strong> Verzamel capybara-items die bij het weekthema passen. Pompoenpoot is de eindskin van Herfsttuin.</li>
-      <li><strong>Dagelijkse tuin</strong> Claim een dagbeloning, bouw je streak op en draai elke Nederlandse dag één keer gratis aan het prijzenrad.</li>
-      <li><strong>Capibarahuis en winkel</strong> Vier getekende kamers, nieuwe verzorgingsanimaties en accessoires die echt op je capibara passen. De winkel toont categorieën, prijzen, voorraad en hoeveel muntjes je eventueel tekortkomt.</li>
-      <li><strong>Speedbonus en startscherm</strong> Een aflopende balk toont hoeveel snelheidspunten nog haalbaar zijn. De gewone muntbeloning blijft gelden. De kat op het startscherm heeft twee zichtbare voorpootjes.</li>
-      <li><strong>Je voortgang reist mee</strong> Je bestaande borden, scores, muntjes, capibara en aankopen blijven bewaard.</li>
-    </ul>
-    </details>
-    <form method="dialog"><button class="big orange">Verder spelen</button></form>
   </dialog>
-  <dialog id="wheel-dialog" aria-labelledby="wheel-title">
-    <header><div><p id="wheel-streak" class="wheel-streak"></p><h2 id="wheel-title">Dagelijks prijzenrad</h2></div>
-      <form method="dialog"><button class="round close" aria-label="Sluiten"><img src="./assets/x-lg.svg" alt=""></button></form></header>
-    <section class="daily-reward" aria-label="Dagbeloning">
+
+  <dialog id="wheel-dialog" class="wheel-dialog" aria-labelledby="wheel-title">
+    <header><h2 id="wheel-title">Prijzenrad</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
+    <section class="daily" aria-label="Dagbeloning">
+      <div class="daily-text"><strong id="wheel-streak"></strong><small id="daily-info" role="status"></small></div>
+      <button id="daily-claim" type="button" class="claim">Haal op</button>
       <ol id="daily-calendar" aria-label="Afgelopen zeven dagen"></ol>
-      <p id="daily-info" role="status"></p>
-      <button id="daily-claim" type="button" class="big violet">Claim dagbeloning</button>
     </section>
-    <div class="wheel-stage" aria-hidden="true"><div id="wheel-disk"></div><span class="wheel-pointer"></span><span class="wheel-hub">✦</span></div>
+    <div class="wheel-stage" aria-hidden="true"><div id="wheel-disk"></div><span class="wheel-pointer"></span><img class="wheel-hub" src="./assets/cat.svg" alt=""></div>
     <p id="wheel-result" class="wheel-result" role="status"></p>
-    <button id="wheel-spin" class="big orange" type="button">Draai aan het rad</button>
-    <div id="wheel-cats" class="wheel-cats" aria-label="Gewonnen radkatjes"></div>
-    <details><summary>Prijzen en kansen</summary><ul id="wheel-odds"></ul><p>Win je een katje of accessoire opnieuw, dan krijg je 65 muntjes.</p></details>
+    <button id="wheel-spin" class="big" type="button">Draai aan het rad</button>
+    <details class="more"><summary>Prijzen en kansen</summary><ul id="wheel-odds"></ul><p>Win je een katje of accessoire opnieuw, dan krijg je 65 muntjes.</p></details>
   </dialog>
+
   <dialog id="capy-sleep-screen" aria-labelledby="capy-sleep-title">
     <div class="sleep-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <svg class="sleep-moon" viewBox="0 0 64 64" aria-hidden="true"><path d="M40 8a24 24 0 1 0 16 34A20 20 0 0 1 40 8Z" fill="#fff0c2" stroke="#4a302b" stroke-width="3" stroke-linejoin="round"/><circle cx="27" cy="36" r="3" fill="#f0d68f"/><circle cx="34" cy="48" r="2" fill="#f0d68f"/></svg>
+    <svg class="sleep-moon" viewBox="0 0 64 64" aria-hidden="true"><path d="M40 8a24 24 0 1 0 16 34A20 20 0 0 1 40 8Z" fill="#fff0c2"/><circle cx="27" cy="36" r="3" fill="#f0d68f"/><circle cx="34" cy="48" r="2" fill="#f0d68f"/></svg>
     <h2 id="capy-sleep-title">De capibara slaapt</h2>
     <p>Alle behoeften staan stil zolang je capibara slaapt.</p>
     <p class="sleep-time">Wordt vanzelf wakker over <strong id="capy-sleep-time"></strong></p>
-    <button id="capy-wake" class="big violet" type="button">Wakker maken</button>
+    <button id="capy-wake" class="big violet" type="button">Maak wakker</button>
   </dialog>
   <dialog id="capy-dialog" aria-labelledby="capy-title">
     <div class="capy-house">
       <header class="ch-top">
-        <form method="dialog"><button class="round close" aria-label="Terug naar Kattentuin"><img src="./assets/arrow-left.svg" alt=""></button></form>
-        <div class="ch-name"><span id="capy-mood">Capibarahuis</span><h2 id="capy-title">Het capibarahuis</h2></div>
-        <span class="ch-wallet"><span class="ch-icon" data-icon="coin"></span><strong id="capy-wallet">0</strong><span class="sr-only">muntjes</span></span>
+        <form method="dialog"><button id="capy-back" class="round" aria-label="Terug"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button></form>
+        <div class="ch-name"><h2 id="capy-title">Het capibarahuis</h2><span id="capy-mood"></span></div>
+        <span class="coins"><img src="./assets/coin.svg" alt=""><strong id="capy-wallet">0</strong><span class="sr-only">muntjes</span></span>
       </header>
       <form id="capy-setup" class="ch-setup">
         <div class="ch-setup-stage" aria-hidden="true">
@@ -281,14 +222,13 @@
           <select id="capy-pattern" class="sr-only" tabindex="-1" aria-hidden="true"><option value="plain">Effen</option><option value="spots">Vlekjes</option><option value="socks">Sokjes</option></select></fieldset>
         <fieldset class="ch-pick"><legend>Accessoire</legend><div class="ch-wardrobe" data-picker="capy-accessory"></div>
           <select id="capy-accessory" class="sr-only" tabindex="-1" aria-hidden="true"><option value="">Geen</option></select></fieldset>
-        <button class="big orange ch-save" type="submit">Opslaan</button>
+        <button class="big ch-save" type="submit">Opslaan</button>
       </form>
       <section id="capy-room" class="ch-room" hidden>
-        <div id="capy-needs" class="ch-needs"></div>
         <div id="capy-scene" class="ch-scene" data-room="living" data-daypart="day">
           <div id="capy-furniture" class="ch-strip" aria-hidden="true"></div>
           <div class="ch-night" aria-hidden="true"></div>
-          <h3 id="capy-room-name" class="ch-room-label"></h3>
+          <h3 id="capy-room-name" class="sr-only"></h3>
           <div id="capy-options" class="ch-options" hidden>
             <button id="capy-shop" class="ch-round" type="button" aria-label="Huiswinkeltje"><span class="ch-icon" data-icon="shop"></span></button>
             <button id="capy-edit" class="ch-round" type="button" aria-label="Uiterlijk aanpassen"><span class="ch-icon" data-icon="outfit"></span></button>
@@ -309,60 +249,71 @@
           </button>
           <div id="capy-fx" aria-hidden="true"></div>
         </div>
-        <div class="ch-dock"><p id="capy-pantry" hidden></p><div id="capy-actions" class="ch-actions"></div></div>
-        <nav id="capy-rooms" class="ch-rooms" aria-label="Kamers"></nav>
+        <div class="ch-panel">
+          <div id="capy-needs" class="ch-needs"></div>
+          <div id="capy-actions" class="ch-actions"></div>
+          <nav id="capy-rooms" class="ch-rooms" aria-label="Kamers"></nav>
+        </div>
       </section>
       <section id="capy-store" class="ch-store" hidden>
-        <div class="ch-store-head"><h3>Huiswinkeltje</h3><button id="capy-return" class="ch-back-home" type="button">Terug naar huis</button></div>
         <nav id="capy-shop-filters" class="ch-filters" aria-label="Winkelcategorieën"></nav>
         <p id="capy-shop-status" role="status"></p>
         <div id="capy-products" class="ch-products"></div>
       </section>
     </div>
   </dialog>
-  <dialog id="shop-dialog" aria-labelledby="shop-title">
-    <header><h2 id="shop-title">Katjeswinkel</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><img src="./assets/x-lg.svg" alt=""></button></form></header>
-    <div class="shop-wallet"><img src="./assets/coin.svg" alt=""><strong id="shop-coins">0</strong><span>muntjes</span></div>
-    <p class="shop-intro">Bij je eerste overwinning krijg je 12 muntjes zonder fouten, 10 met één fout en 8 met twee fouten.</p>
-    <button id="shop-capy" class="capy-button shop-capy" type="button">🪴 Naar het huiswinkeltje</button>
-    <div id="shop-items" class="shop-items"></div>
-    <p id="shop-status" role="status"></p>
+
+  <dialog id="shop-dialog" class="shop-dialog" aria-labelledby="shop-title">
+    <header><h2 id="shop-title">Katjeswinkel</h2><span class="coins"><img src="./assets/coin.svg" alt=""><strong id="shop-coins">0</strong><span class="sr-only">muntjes</span></span><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
+    <section class="shop-stage" aria-live="polite">
+      <img id="shop-preview" alt="">
+      <h3 id="shop-name"></h3>
+      <p id="shop-text"></p>
+      <button id="shop-action" class="big" type="button"></button>
+    </section>
+    <div id="shop-items" class="shop-items" role="group" aria-label="Alle katten"></div>
+    <p id="shop-status" class="sr-only" role="status"></p>
+    <button id="shop-capy" class="row-button" type="button">Spullen voor je capibara<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
   </dialog>
-  <dialog id="help-dialog" aria-labelledby="help-title">
-    <header><h2 id="help-title">Instellingen</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><img src="./assets/x-lg.svg" alt=""></button></form></header>
-    <ul>
-      <li>Tik of sleep voor kruisjes. Begin op een kruisje om tijdens het slepen te wissen.</li>
-      <li>Tik twee keer snel op hetzelfde vakje om een kat te plaatsen. Als het vakje fout is, verlies je een visje.</li>
-      <li>Plaats één kat per rij, kolom en kleur. Katten mogen elkaar ook diagonaal niet raken.</li>
-      <li>Met een toetsenbord gebruik je de pijltjes, Spatie voor een kruisje en Enter voor een kat.</li>
-    </ul>
-    <fieldset class="sound-settings">
-      <legend>Geluid en trillingen</legend>
-      <label><input type="checkbox" id="sound-enabled"> Geluidseffecten</label>
-      <label><input type="checkbox" id="haptics-enabled" switch> Trillingen</label>
-    </fieldset>
-    <button id="restart" class="big violet" hidden>Level opnieuw beginnen</button>
-    <details>
-      <summary>Op je beginscherm zetten</summary>
-      <p>Op iPhone in Safari kies je <strong>Deel → Zet op beginscherm</strong> en zet je <strong>Open als webapp</strong> aan als die optie verschijnt. In Chrome op Android kies je <strong>⋮ → Toevoegen aan startscherm → Installeren</strong>.</p>
-      <p>Na de eerste online laadbeurt kun je offline spelen. Je voortgang blijft op dit apparaat bewaard.</p>
-      <button id="install" class="big violet" hidden>Installeer Kattentuin</button>
-    </details>
-  </dialog>
-  <dialog id="ranking-dialog" aria-labelledby="ranking-title">
-    <header><h2 id="ranking-title">Klassement</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><img src="./assets/x-lg.svg" alt=""></button></form></header>
-    <div id="ranking-tabs" class="rank-tabs" role="tablist" aria-label="Kies een klassement">
-      <button type="button" role="tab" data-board="algemeen" aria-selected="true"><span class="rank-ico rank-ico-all"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#fff2c4"/><path d="M8 5h8v5a4 4 0 0 1-8 0Z" fill="#f6c34f" stroke="#4a302b" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 7H5.5a2.5 2.5 0 0 0 2.6 3.6M16 7h2.5a2.5 2.5 0 0 1-2.6 3.6M12 14v3M9 19.5h6l-.6-2.5H9.6Z" fill="none" stroke="#4a302b" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span>Algemeen</button>
-      <button type="button" role="tab" data-board="puzzel" aria-selected="false" tabindex="-1"><span class="rank-ico"></span>Meowdoku</button>
-      <button type="button" role="tab" data-board="hoeve" aria-selected="false" tabindex="-1"><span class="rank-ico"></span>Kattenhoeve</button>
-      <button type="button" role="tab" data-board="blokken" aria-selected="false" tabindex="-1"><span class="rank-ico"></span>Blokkendoos</button>
-      <button type="button" role="tab" data-board="renner" aria-selected="false" tabindex="-1"><span class="rank-ico"></span>Tuinrenner</button>
-      <button type="button" role="tab" data-board="bus" aria-selected="false" tabindex="-1"><span class="rank-ico"></span>Kattenbus</button>
+
+  <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+    <header><h2 id="help-title">Instellingen</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
+    <button id="restart" class="big violet" type="button" hidden>Level opnieuw beginnen</button>
+    <div class="settings">
+      <label>Geluid<input type="checkbox" id="sound-enabled" role="switch"></label>
+      <label>Trillingen<input type="checkbox" id="haptics-enabled" switch></label>
+      <label>Donkere modus<input type="checkbox" id="theme-toggle" role="switch"></label>
     </div>
-    <p id="ranking-explain" class="rank-explain"></p>
-    <p id="ranking-legend" class="rank-legend" aria-hidden="true"></p>
+    <details class="more" id="how-to" open><summary>Zo speel je</summary>
+      <ul>
+        <li>Zet in elke rij, elke kolom en elke kleur één kat. Katten raken elkaar niet, ook niet schuin.</li>
+        <li>Tik of sleep voor kruisjes. Begin op een kruisje om te wissen.</li>
+        <li>Tik twee keer snel op een vakje om een kat te plaatsen. Is het fout, dan verlies je een visje.</li>
+        <li>Met een toetsenbord: pijltjes om te bewegen, spatie voor een kruisje, Enter voor een kat.</li>
+      </ul>
+    </details>
+    <details class="more"><summary>Zet het spel op je beginscherm</summary>
+      <p>iPhone (Safari): kies <strong>Deel</strong> en dan <strong>Zet op beginscherm</strong>. Android (Chrome): kies <strong>⋮</strong> en dan <strong>Toevoegen aan startscherm</strong>.</p>
+      <p>Daarna kun je ook offline spelen. Je voortgang blijft op dit apparaat.</p>
+      <button id="install" class="big violet" type="button" hidden>Installeer Kattentuin</button>
+    </details>
+    <button id="news-open" class="row-button" type="button">Wat is er nieuw?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
+  </dialog>
+
+  <dialog id="ranking-dialog" class="ranking-dialog" aria-labelledby="ranking-title">
+    <header><h2 id="ranking-title">Klassement</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
+    <div id="ranking-tabs" class="rank-tabs" role="tablist" aria-label="Kies een klassement">
+      <button type="button" role="tab" data-board="algemeen" aria-selected="true" aria-label="Algemeen"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#f9c04a"/><path d="M22 14h20v14a10 10 0 0 1-20 0Z" fill="#fff"/><path d="M22 18h-6c0 8 3 12 8 12M42 18h6c0 8-3 12-8 12" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M29.5 37h5v7h6v5h-17v-5h6Z" fill="#fff"/></svg></button>
+      <button type="button" role="tab" data-board="puzzel" aria-selected="false" tabindex="-1" aria-label="Puzzels"><img src="./assets/spel-tuin.svg" alt=""></button>
+      <button type="button" role="tab" data-board="hoeve" aria-selected="false" tabindex="-1" aria-label="Kattenhoeve"><img src="./assets/spel-hoeve.svg" alt=""></button>
+      <button type="button" role="tab" data-board="blokken" aria-selected="false" tabindex="-1" aria-label="Blokkendoos"><img src="./assets/spel-blokken.svg" alt=""></button>
+      <button type="button" role="tab" data-board="renner" aria-selected="false" tabindex="-1" aria-label="Tuinrenner"><img src="./assets/spel-renner.svg" alt=""></button>
+      <button type="button" role="tab" data-board="bus" aria-selected="false" tabindex="-1" aria-label="Kattenbus"><img src="./assets/spel-bus.svg" alt=""></button>
+    </div>
+    <h3 id="ranking-name"></h3>
+    <p id="ranking-explain"></p>
     <p id="ranking-status" role="status"></p>
-    <ol id="ranking-list" class="ranking-list" role="tabpanel" aria-labelledby="ranking-title"></ol>
+    <ol id="ranking-list" class="ranking-list" role="tabpanel" aria-labelledby="ranking-name"></ol>
     <form id="ranking-form" hidden>
       <label for="nickname">Jouw bijnaam</label>
       <div class="nickname-row">
@@ -372,27 +323,29 @@
       <p>Je beste scores in alle spellen tellen mee. Je deelt ook je huidige level en muntjessaldo.</p>
     </form>
   </dialog>
-  <dialog id="pass-dialog" aria-labelledby="pass-dialog-title">
-    <header><h2 id="pass-dialog-title">Battlepass</h2><form method="dialog"><button class="round close" aria-label="Battlepass sluiten"><img src="./assets/x-lg.svg" alt=""></button></form></header>
-    <section id="pass">
-      <label class="week-select">Bekijk week <select id="week-picker"></select></label>
-        <article id="pass-hero" class="card pass-hero">
-          <div><p class="eyebrow" id="pass-dates"></p><h2 id="theme-name"></h2><p id="theme-description"></p><p id="theme-note"></p><p id="pass-doom-clock" class="doom-clock" hidden><span>Doemsdag over</span> <strong></strong></p><button id="pass-finale">Bekijk level 40</button></div>
-          <img id="theme-image" alt="">
-        </article>
-        <article class="pass-track-card">
-          <div id="pass-unlock" role="status" aria-live="polite" hidden></div>
-          <div class="puzzle-meta"><h2>Beloningsspoor</h2><strong id="pass-xp"></strong></div>
-          <div class="pass-meter"><progress id="pass-progress" aria-label="Battlepass XP"></progress><span id="pass-cleared"></span></div>
-          <button id="pass-earn-xp" class="pass-xp-link">Speel een gewone puzzel voor XP</button>
-          <ol id="tiers" class="pass-track" aria-label="40 Battlepass-levels"></ol>
-          <div class="pass-navigation"><button id="pass-current">Naar mijn level</button><span>Veeg door het spoor</span></div>
-          <div class="pass-selection"><div><strong id="stage-title"></strong><p id="stage-info"></p><button id="stage-claim" class="pass-claim" type="button" hidden>Beloning claimen</button></div></div>
-        </article>
-        <article class="card quest-card"><div class="quest-top"><h2>Opdrachten</h2><button id="quest-claim-all" class="pass-claim" type="button" hidden>Claim alles</button></div><p id="quest-summary" class="quest-summary"></p><div id="quests"></div></article>
 
+  <dialog id="pass-dialog" class="pass-dialog" aria-labelledby="theme-name">
+    <form method="dialog" class="pass-close"><button class="round close" aria-label="Battlepass sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
+    <header id="pass-hero" class="pass-hero">
+      <div id="pass-scene" class="scene" aria-hidden="true"></div>
+      <img id="theme-image" alt="">
+      <div class="pass-title"><h2 id="theme-name">Battlepass</h2></div>
+      <svg class="hill" viewBox="0 0 390 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18Q62 4 128 5t130 5 132 9v29H0Z"/></svg>
+    </header>
+    <div class="pass-level">
+      <span id="pass-ring" class="ring"><b id="pass-level">1</b></span>
+      <div><strong id="pass-xp"></strong><small id="pass-next"></small></div>
+      <p id="pass-time"></p>
+    </div>
+    <ol id="tiers" class="trail" aria-label="Beloningen van de Battlepass"></ol>
+    <p id="stage-info" class="stage-info" role="status"></p>
+    <section class="quest-card" aria-label="Challenges">
+      <div id="quest-tabs" class="tabs"></div>
+      <button id="quest-claim-all" class="claim claim-all" type="button" hidden></button>
+      <div id="quests"></div>
+      <p id="quest-hint" class="quest-hint"></p>
     </section>
+    <label class="week-select">Eerdere passes<select id="week-picker"></select></label>
   </dialog>
 </body>
 </html>
-

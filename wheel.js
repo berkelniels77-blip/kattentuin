@@ -48,7 +48,7 @@ export function drawPrize(state, now = Date.now(), random = crypto) {
   }
 }
 
-export function initWheel({read, write, transact, refreshWallet, chooseSkin, selectedSkin, feedback, onSpin}) {
+export function initWheel({read, write, transact, refreshWallet, feedback, onSpin}) {
   const $ = id => document.getElementById(id);
   const dialog = $('wheel-dialog');
   const disk = $('wheel-disk');
@@ -70,37 +70,27 @@ export function initWheel({read, write, transact, refreshWallet, chooseSkin, sel
     }
     if (!prize.cat) label.append(prize.icon);
     disk.append(label);
-    return prize.color + ' ' + start + '% ' + stop + '%';
+    // A thin white line between the parts.
+    return prize.color + ' ' + start + '% ' + (stop - .35) + '%,#fff ' + (stop - .35) + '% ' + stop + '%';
   });
   disk.style.background = 'conic-gradient(' + stops.join(',') + ')';
   $('wheel-odds').replaceChildren(...prizes.map(prize => {
     const row = document.createElement('li');
-    row.textContent = prize.label + ' · ' + prize.weight + '%';
+    row.textContent = prize.weight + '% ' + prize.label;
     return row;
   }));
 
   function update() {
     const state = saved();
     const days = state.streak || 0;
-    $('wheel-streak').textContent = days + (days === 1 ? ' dag op rij' : ' dagen op rij');
+    $('wheel-streak').textContent = days + (days === 1 ? ' dag' : ' dagen') + ' op rij gespeeld';
     const remaining = remainingTime(state);
     const minutes = Math.ceil(remaining / 60000);
     $('wheel-spin').disabled = spinning || !!remaining;
     $('wheel-spin').textContent = spinning ? 'Het rad draait…' : remaining
       ? 'Volgende draai over ' + (minutes >= 60 ? Math.floor(minutes / 60) + 'u ' : '') + (minutes % 60) + 'm'
       : 'Draai aan het rad';
-    if (!spinning) $('wheel-result').textContent = state.last ? 'Laatste prijs · ' + state.last.label : 'Je eerste draai staat klaar.';
-    $('wheel-cats').replaceChildren(...wheelCats.filter(cat => state.cats?.includes(cat.id)).map(cat => {
-      const button = document.createElement('button');
-      button.className = 'capy-button';
-      const art = document.createElement('img');
-      art.src = './skin-' + cat.id + '.svg';
-      art.alt = '';
-      button.append(art, cat.name + (selectedSkin() === cat.id ? ' · Gekozen' : ' · Gebruik'));
-      button.disabled = selectedSkin() === cat.id;
-      button.onclick = async () => { await chooseSkin(cat); update(); };
-      return button;
-    }));
+    if (!spinning) $('wheel-result').textContent = state.last ? 'Laatste prijs: ' + state.last.label.replace(' · ', ', ') : 'Je eerste draai staat klaar.';
   }
   function visit(manual = false) {
     if (document.hidden || (!manual && ($('home').hidden || document.querySelector('dialog[open]')))) return;
@@ -141,7 +131,7 @@ export function initWheel({read, write, transact, refreshWallet, chooseSkin, sel
     refreshWallet();
     feedback('coin');
     update();
-    $('wheel-result').textContent = 'Gewonnen · ' + next.last.label + '!';
+    $('wheel-result').textContent = 'Gewonnen: ' + next.last.label.replace(' · ', ', ') + '!';
   };
   setInterval(() => {
     if (dialog.open) {

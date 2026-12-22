@@ -1,5 +1,5 @@
 import {mechanics,logicProfile} from './solver.mjs';
-import {levelPalette,worldNumber} from './palettes.mjs';
+import {levelPalette} from './palettes.mjs';
 const id=name=>document.getElementById(name);
 let rulesSignature;
 export const tileColor=(level,index)=>levelPalette(level).colors[index];
@@ -9,21 +9,6 @@ export function mixSrgb(first,second,firstShare) {
   return '#'+a.map((value,index)=>Math.round(value*firstShare+b[index]*(1-firstShare)).toString(16).padStart(2,'0')).join('');
 }
 export const androidDarkTile=color=>mixSrgb(color,'#241f32',.8);
-function atmosphere(level) {
-  if (!level) return;
-  const world=worldNumber(level);
-  // Worlds no longer change the look: the colors come from this week's Battlepass theme (season.mjs).
-  // data-world stays only as the switch for the themed play button.
-  document.documentElement.dataset.world=world;
-  return world;
-}
-export function homeWorld(level) {
- atmosphere(level);
-}
-export function worldBadge(level) {
- atmosphere(level);
- id('world-badge').hidden=true;
-}
 const profiles=new Map();
 function speedProfile(level) {
   if (level.logic) return level;
@@ -40,13 +25,14 @@ function clearClues() {
   id('rule-explain').hidden=true;
 }
 
+const strong=text=>Object.assign(document.createElement('strong'),{textContent:text});
 function explain(level) {
   const kinds=new Set([...(level.clues || []).map(clue=>clue.kind),...(level.quota===2?['expert']:[])]);
-  const dialog=document.createElement('dialog');
-  const heading=document.createElement('h2');heading.textContent='Speciale spelregels';
+  const dialog=document.createElement('dialog');dialog.className='rules';
+  const heading=document.createElement('h2');heading.textContent='Speciale regels';
   const list=document.createElement('ul');
-  for(const kind of kinds){const item=document.createElement('li');item.textContent=mechanics[kind].label+' · '+mechanics[kind].description;list.append(item);}
-  const close=document.createElement('button');close.className='big violet';close.textContent='Sluiten';close.onclick=()=>dialog.close();
+  for(const kind of kinds){const item=document.createElement('li');item.append(strong(mechanics[kind].label+'. '),mechanics[kind].description);list.append(item);}
+  const close=document.createElement('button');close.className='big';close.textContent='Verder spelen';close.onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>dialog.remove());dialog.append(heading,list,close);document.body.append(dialog);dialog.showModal();
 }
 
@@ -56,16 +42,17 @@ export function introduce(level,read,write) {
   const fresh=[...kinds].filter(kind=>!seen.includes(kind));
   if (!fresh.length) return;
   const dialog=document.createElement('dialog');
+  dialog.className='rules';
   const heading=document.createElement('h2');
-  heading.textContent='Nieuwe puzzelregels';
+  heading.textContent='Nieuw in dit level';
   const list=document.createElement('ul');
   for (const kind of fresh) {
     const item=document.createElement('li');
-    item.textContent=mechanics[kind].label+' · '+mechanics[kind].description;
+    item.append(strong(mechanics[kind].label+'. '),mechanics[kind].description);
     list.append(item);
   }
   const close=document.createElement('button');
-  close.className='big violet';
+  close.className='big';
   close.textContent='Begrepen';
   close.onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{

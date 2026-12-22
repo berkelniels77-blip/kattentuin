@@ -5,7 +5,8 @@ import { maxLives, replay, runScore } from './game.js';
 import { initWeekly } from './weekly.mjs';
 import { speedPoints, speedWindow } from './economy.mjs';
 import * as worldUi from './world-ui.mjs';
-import {applySeason} from './season.mjs';
+import {applySeason, tintBar} from './season.mjs';
+import {followScene} from './scene.mjs';
 applySeason();
 import {applyRankingAcknowledgement, buildRankingChanges} from './ranking-sync.mjs';
 
@@ -68,7 +69,8 @@ function speedMeter() {
   progress.max=end;
   progress.value=left;
   if (progress.dataset.points!==String(bonus)) progress.dataset.points=bonus;
-  const label=bonus?'⚡ '+Math.ceil(left/1000)+' s · +'+bonus:'Speedbonus voorbij';
+  meter.classList.toggle('over',!bonus);
+  const label=bonus?'+'+bonus:'';
   const text=byId('puzzle-speed-label');
   if (text.textContent!==label) text.textContent=label;
 }
@@ -87,8 +89,8 @@ function bounce(element, cat) {
   ], {duration:cat ? 180 : 140, easing:'cubic-bezier(.2,.8,.2,1)'});
 }
 function celebrate() {
+  [...board.querySelectorAll('img:not(.cross)')].forEach((cat, i) => cat.style.setProperty('--hop', i));
   board.classList.add('won');
-  bounce(byId('game-score'), true);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const layer = byId('celebration');
   layer.replaceChildren();
@@ -146,20 +148,12 @@ function showHome(moveFocus = true) {
   if (level && !byId('game').hidden) saveRun();
   byId('game').hidden = true;
   byId('home').hidden = false;
+  tintBar();
   const next = nextLevel();
   const play = byId('play');
   play.textContent = next ? 'Speel level ' + next.id : 'Alle katten thuis!';
   play.disabled = !next;
   play.onclick = () => { if (next) openLevel(next); };
-  worldUi.homeWorld(next || levels.at(-1));
-  // Share of the current world (50 levels) that is already behind the player.
-  byId('home-world-meter').style.setProperty('--done', next ? ((next.id - 1) % 50) / 50 : 1);
-  byId('home-score').textContent = scoreText(score());
-  const saved = savedKeys();
-  const bonus = [...levels.filter(item=>item.campaign),...classicLevels,...worldLevels].reduce((total, item) =>
-    saved.has(levelKey(item)) ? total + (read(levelKey(item), {}).speedBonus || 0) : total, 0);
-  byId('home-speed').hidden = !bonus;
-  byId('home-speed').textContent = '⚡ ' + scoreText(bonus) + ' snelheidspunten';
   refreshWallet();
   if (moveFocus) { play.focus(); visitWheel(); }
 }
@@ -169,6 +163,7 @@ function openLevel(next, reset = false) {
   clearTimeout(flash);
   byId('celebration').replaceChildren();
   board.classList.remove('won');
+  byId('gains').hidden = true;
   level = next;
   worldUi.clearClues();
   awardedCoins = 0;
@@ -177,7 +172,8 @@ function openLevel(next, reset = false) {
   const saved = reset ? {} : replayingReset ? (rewind.run || {}) : read(levelKey(level), {});
   elapsedMs = saved.elapsedMs || 0;
   speedBonus = 0;
-  byId('speed-award').hidden = true;
+  // The three basic rules are only spelled out in the first levels; later they are under the settings button.
+  byId('rule-strip').hidden = level.id > 5 && level.quota !== 2;
   const size = level.n ** 2;
   marks = Array.isArray(saved.marks) && saved.marks.length === size
     ? saved.marks.map(mark => mark === 2 ? 2 : 0)
@@ -187,7 +183,6 @@ function openLevel(next, reset = false) {
   attempts = replay(level, saved.attempts) ? saved.attempts : legacyCats;
   for (const cat of replay(level, attempts).cats) marks[cat] = 1;
   byId('level-number').textContent = level.id;
-  worldUi.worldBadge(level);
   board.style.setProperty('--n', level.n);
   cells = [...level.regions].map((region, index) => {
     const cell = document.createElement('button');
@@ -221,6 +216,7 @@ function openLevel(next, reset = false) {
   board.replaceChildren(...cells);
   byId('home').hidden = true;
   byId('game').hidden = false;
+  tintBar();
   write('active', level.id);
   if (reset) saveRun();
   render();
@@ -391,7 +387,7 @@ function placeCat(index) {
       if (profile) syncRanking(profile, false).catch(() => {});
     }
   }
-  render(hit ? '' : 'Daar kan geen kat zitten. Eén visje kwijt.');
+  render(hit ? '' : 'Daar kan geen kat zitten. Je bent een visje kwijt.');
   if (hit) bounce(cells[index].firstElementChild, true);
   else {
     bounce(byId('lives').children[state.lives], false);
@@ -407,12 +403,7 @@ function placeCat(index) {
     celebrate();
     feedback('win');
     if (awardedCoins) setTimeout(() => feedback('coin'), 330);
-    if (speedBonus) {
-      const award = byId('speed-award');
-      award.textContent = '⚡ Snelheidsbonus +' + speedBonus + ' punten!';
-      award.hidden = false;
-      setTimeout(() => feedback('speed'), 600);
-    }
+    if (speedBonus) setTimeout(() => feedback('speed'), 600);
   }
   if (!hit) {
     clearTimeout(flash);
@@ -450,14 +441,25 @@ function render(message = '') {
   worldUi.showClues(level,cells,marks,attempts);
   byId('lives').setAttribute('aria-label', lives + ' van ' + maxLives + ' levens');
   for (const [index, icon] of [...byId('lives').children].entries()) icon.classList.toggle('spent', index >= lives);
-  byId('game-score').textContent = scoreText(score());
   const next=won && nextPuzzle();
   byId('next').hidden = !next;
   byId('done').hidden = !(won && !next);
   byId('retry').hidden = lives !== 0;
-  byId('feedback').textContent = won
-    ? (replayingReset ? 'Opnieuw opgelost! Je kunt verder.' : 'Alle katten zitten goed. +' + runScore(level, attempts) + ' punten.') + (awardedCoins ? ' +' + awardedCoins + ' muntjes!' : '')
-    : !lives ? 'Je visjes zijn op. Nog een keer?' : message || 'Tik of sleep voor kruisjes. Dubbeltik voor een kat.';
+  byId('feedback').classList.toggle('won', won);
+  byId('feedback').textContent = won ? (replayingReset ? 'Opnieuw opgelost! Je kunt verder.' : 'Alle katten zitten goed!')
+    : !lives ? 'Je visjes zijn op. Probeer het nog een keer.' : message || (level.id > 8 ? '' : 'Tik voor een kruisje, tik twee keer voor een kat.');
+  // What this win brought in, each on its own little chip.
+  const gains = byId('gains');
+  gains.hidden = !won || replayingReset;
+  if (gains.hidden) return;
+  const chip = (icon, label, i) => {
+    const item = document.createElement('li');
+    item.style.setProperty('--i', i);
+    item.append(image(icon), label);
+    return item;
+  };
+  gains.replaceChildren(...[['ster.svg', '+' + scoreText(runScore(level, attempts))], ...(speedBonus ? [['bliksem.svg', '+' + speedBonus]] : []),
+    ...(awardedCoins ? [['coin.svg', '+' + awardedCoins]] : [])].map(([icon, label], i) => chip(icon, label, i)));
 }
 
 byId('back').onclick = byId('done').onclick = () => showHome();
@@ -532,27 +534,59 @@ function refreshWallet() {
   byId('home-coins').textContent = amount;
   byId('shop-coins').textContent = amount;
 }
+// Every cat in one list: from the shop, from the wheel and from the Battlepass.
+let shownSkin = null;
+function allSkins() {
+  const won = read('wheel', {}).cats || [];
+  return [...skins.map(skin => ({...skin, file:'./assets/skin-' + skin.id + '.svg'})),
+    ...weekly.skins().map(skin => ({...skin, file:'./assets/' + skin.art})),
+    ...wheelCats.map(cat => ({...cat, file:'./skin-' + cat.id + '.svg', wheel:true,
+      description:won.includes(cat.id) ? 'Gewonnen met het prijzenrad.' : 'Te winnen met het prijzenrad.'}))];
+}
 function renderShop() {
   refreshWallet();
-  const wardrobe = inventory();
-  const balance = coins(wardrobe);
-  byId('shop-items').replaceChildren(...[...skins,...weekly.skins()].map(skin => {
-    const card = document.createElement('article');
-    card.className = 'skin-card';
-    const portrait = image(skin.art || 'skin-' + skin.id + '.svg');
-    const title = document.createElement('h3');
-    title.textContent = skin.name;
-    const description = document.createElement('p');
-    description.textContent = skin.description;
-    const button = document.createElement('button');
-    const owned = wardrobe.owned.includes(skin.id);
-    const active = wardrobe.selected === skin.id;
-    button.textContent = active ? 'Gekozen' : owned ? 'Gebruik' : skin.price + ' muntjes';
-    button.disabled = active || (!owned && balance < skin.price);
-    button.onclick = () => chooseSkin(skin);
-    card.classList.toggle('selected', active);
-    card.append(portrait, title, description, button);
-    return card;
+  const wardrobe = inventory(), balance = coins(wardrobe), all = allSkins();
+  const shown = all.find(skin => skin.id === shownSkin) || all.find(skin => skin.id === wardrobe.selected) || all[0];
+  const has = skin => wardrobe.owned.includes(skin.id);
+  // The stage: the cat you tapped, with the one button that fits.
+  const preview = byId('shop-preview');
+  if (preview.getAttribute('src') !== shown.file) {
+    const first = !preview.hasAttribute('src');
+    preview.src = shown.file;
+    preview.classList.remove('fresh');
+    void preview.offsetWidth;
+    if (!first) preview.classList.add('fresh');
+  }
+  byId('shop-name').textContent = shown.name;
+  byId('shop-text').textContent = shown.description;
+  const action = byId('shop-action'), active = wardrobe.selected === shown.id, short = (shown.price ?? 0) - balance;
+  action.textContent = active ? 'Dit is je kat' : has(shown) ? 'Kies ' + shown.name : shown.wheel ? 'Naar het prijzenrad'
+    : short > 0 ? 'Nog ' + scoreText(short) + ' muntjes nodig' : 'Koop voor ' + scoreText(shown.price) + ' muntjes';
+  action.disabled = active || (!has(shown) && !shown.wheel && short > 0);
+  action.onclick = () => {
+    if (!has(shown) && shown.wheel) { byId('shop-dialog').close(); byId('wheel-open').click(); }
+    else chooseSkin(shown);
+  };
+  byId('shop-items').replaceChildren(...all.map(skin => {
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'skin' + (has(skin) ? '' : ' unowned') + (wardrobe.selected === skin.id ? ' worn' : '');
+    tile.setAttribute('aria-pressed', skin === shown);
+    const art = document.createElement('span'), label = document.createElement('span');
+    art.className = 'skin-art';
+    label.className = 'skin-label';
+    const portrait = document.createElement('img');
+    portrait.src = skin.file;
+    portrait.alt = '';
+    portrait.loading = 'lazy';
+    art.append(portrait);
+    if (has(skin)) label.textContent = skin.name;
+    else if (skin.wheel) label.textContent = 'Rad';
+    else label.append(image('coin.svg'), scoreText(skin.price));
+    tile.setAttribute('aria-label', skin.name + (wardrobe.selected === skin.id ? ', jouw kat' : has(skin) ? ', in bezit' : skin.wheel ? ', te winnen met het prijzenrad' : ', ' + skin.price + ' muntjes'));
+    tile.append(art, label);
+    tile.onclick = () => { shownSkin = skin.id; renderShop(); };
+    return tile;
   }));
 }
 async function chooseSkin(skin) {
@@ -574,25 +608,25 @@ async function chooseSkin(skin) {
     }
     renderShop();
     publishCat();
+    showCat();
     if (level) cells.forEach((_, index) => renderCell(index));
   };
   await transact(change);
 }
 function applyTheme(dark) {
   document.documentElement.dataset.theme = dark || document.documentElement.dataset.seasonMood === 'doom' ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#1d1822' : '#f6efe4';
-  byId('theme-toggle').setAttribute('aria-pressed', dark);
-  byId('theme-toggle').textContent = dark ? '☀' : '☾';
+  tintBar();
+  byId('theme-toggle').checked = dark;
 }
 applyTheme(read('dark-mode', false));
-byId('theme-toggle').onclick = () => {
-  const dark = document.documentElement.dataset.theme !== 'dark';
-  applyTheme(dark);
-  write('dark-mode', dark);
+byId('theme-toggle').onchange = event => {
+  applyTheme(event.target.checked);
+  write('dark-mode', event.target.checked);
 };
 
 byId('shop-open').onclick = byId('wallet-open').onclick = () => {
   byId('shop-status').textContent = '';
+  shownSkin = null;
   renderShop();
   byId('shop-dialog').showModal();
 };
@@ -611,9 +645,26 @@ const weekly=initWeekly({read,write,transact,refreshWallet,openPuzzle() {
   return true;
 }});
 const updateSleep = initCapybara({read, write, coins, refreshWallet, transact, feedback, rewards:weekly});
-const visitWheel = initWheel({read, write, transact, refreshWallet, chooseSkin, selectedSkin, feedback, onSpin:weekly.spin});
+const visitWheel = initWheel({read, write, transact, refreshWallet, feedback, onSpin:weekly.spin});
+// Your own cat sits in the garden on the home screen, next to the hero of the week.
+function showCat() {
+  const id = selectedSkin(), skin = allSkins().find(item => item.id === id);
+  if (skin) document.querySelector('.mascot').src = skin.file;
+  const hero = byId('home-hero');
+  // Wearing the hero yourself? Then once is enough.
+  hero.hidden = !hero.dataset.art || skin?.file.endsWith('/' + hero.dataset.art);
+}
+document.addEventListener('season', showCat);
+byId('home-cat').onclick = () => {
+  const cat = byId('home-cat');
+  feedback('cat');
+  cat.classList.remove('hop');
+  void cat.offsetWidth;
+  cat.classList.add('hop');
+};
+followScene(byId('scene'));
 const news = byId('news-dialog');
-byId('news-open').onclick = () => news.showModal();
+byId('news-open').onclick = () => { byId('help-dialog').close(); news.showModal(); };
 news.addEventListener('close', () => write('seen-news-007', true));
 
 const rankingUrl = location.origin === 'https://berkelniels77-blip.github.io'
@@ -674,17 +725,14 @@ async function syncRanking(player = profile, includeRanking = true) {
 // One tab per game, and "Algemeen" first: there all points of all games are added up.
 const boardInfo = {
   algemeen: {name:'Algemeen', explain:'Al je punten uit alle 5 spellen bij elkaar opgeteld.'},
-  puzzel: {name:'Meowdoku', explain:'Je beste score per level, bij elkaar opgeteld.', art:'#hub-puzzle-title svg', color:'#8cc07a'},
-  hoeve: {name:'Kattenhoeve', explain:'Alle XP die je hoeve heeft verdiend.', art:'.hub-farm .hub-art', color:'#f6c34f'},
-  blokken: {name:'Blokkendoos', explain:'Je hoogste score in één potje.', art:'.hub-blocks .hub-art', color:'#f3a2b4'},
-  renner: {name:'Tuinrenner', explain:'Je hoogste score in één run.', art:'.hub-run .hub-art', color:'#7cc6e0'},
-  bus: {name:'Kattenbus', explain:'Hoeveel levels je hebt uitgespeeld.', art:'.hub-bus .hub-art', color:'#a387c4'}
+  puzzel: {name:'Puzzels', explain:'Je beste score per level, bij elkaar opgeteld.'},
+  hoeve: {name:'Kattenhoeve', explain:'Alle XP die je hoeve heeft verdiend.'},
+  blokken: {name:'Blokkendoos', explain:'Je hoogste score in één potje.'},
+  renner: {name:'Tuinrenner', explain:'Je hoogste score in één run.'},
+  bus: {name:'Kattenbus', explain:'Hoeveel levels je hebt uitgespeeld.'}
 };
-const gameBoards = ['puzzel', 'hoeve', 'blokken', 'renner', 'bus'];
 let rankingData = null, rankingBoard = 'algemeen', rankingMessage = '';
 for (const tab of document.querySelectorAll('.rank-tabs [data-board]')) {
-  const info = boardInfo[tab.dataset.board], art = info.art && document.querySelector(info.art);
-  if (art) tab.querySelector('.rank-ico').append(art.cloneNode(true));
   tab.onclick = () => showBoard(tab.dataset.board, true);
 }
 byId('ranking-tabs').addEventListener('keydown', event => {
@@ -704,27 +752,12 @@ function boardLine(board, player) {
   const name = document.createElement('span');
   name.className = 'rank-name';
   name.textContent = player.name + (me ? ' (jij)' : '');
-  const details = document.createElement('small');
-  details.className = 'player-meta';
   if (board === 'puzzel') {
-    details.textContent = 'Level ' + player.currentLevel + ' · ' +
-      (player.coins == null ? 'saldo volgt na synchronisatie' : scoreText(player.coins) + ' muntjes');
-  } else if (board === 'algemeen' && player.parts) {
-    // The bar is as long as this total next to the leader's, split into the colours of the games.
-    const bar = document.createElement('span');
-    bar.className = 'rank-parts';
-    const top = Math.max(1, ...(rankingData?.boards?.algemeen || []).map(row => row.score));
-    for (const game of gameBoards) {
-      const part = document.createElement('i');
-      part.style.width = (player.parts[game] || 0) / top * 100 + '%';
-      part.style.background = boardInfo[game].color;
-      bar.append(part);
-    }
-    const played = gameBoards.filter(game => player.parts[game] > 0).length;
-    details.append(bar, played + ' van 5 spellen');
-    details.title = gameBoards.map(game => boardInfo[game].name + ' ' + scoreText(player.parts[game] || 0)).join(', ');
+    const details = document.createElement('small');
+    details.textContent = 'Level ' + player.currentLevel;
+    name.append(details);
   }
-  li.append(points, name, details);
+  li.append(name, points);
   return li;
 }
 function showBoard(board, picked) {
@@ -734,8 +767,7 @@ function showBoard(board, picked) {
     tab.setAttribute('aria-selected', on);
     tab.tabIndex = on ? 0 : -1;
   }
-  const legend = byId('ranking-legend');
-  legend.hidden = board !== 'algemeen';
+  byId('ranking-name').textContent = boardInfo[board].name;
   byId('ranking-explain').textContent = boardInfo[board].explain;
   if (!rankingData) return;
   // An older server only knows the puzzle list.
@@ -750,14 +782,8 @@ function renderRanking(result, message) {
   rankingMessage = message || '';
   showBoard(result.boards || rankingBoard === 'puzzel' ? rankingBoard : 'puzzel');
   byId('ranking-form').hidden = false;
+  byId('ranking-form').querySelector('button').textContent = profile ? 'Wijzig' : 'Doe mee';
 }
-byId('ranking-legend').replaceChildren(...gameBoards.map(game => {
-  const item = document.createElement('span');
-  const dot = document.createElement('i');
-  dot.style.background = boardInfo[game].color;
-  item.append(dot, boardInfo[game].name);
-  return item;
-}));
 byId('ranking-open').onclick = async () => {
   byId('ranking-status').textContent = 'Klassement laden…';
   byId('ranking-form').hidden = true;
@@ -794,6 +820,15 @@ byId('ranking-form').onsubmit = async event => {
   }
 };
 window.addEventListener('online', () => { if (profile) syncRanking(profile, false).catch(() => {}); });
+// A tap next to a window closes it, just like the cross.
+for (const id of ['news-dialog', 'wheel-dialog', 'shop-dialog', 'help-dialog', 'ranking-dialog', 'pass-dialog']) {
+  const dialog = byId(id);
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientY < box.top || event.clientY > box.bottom || event.clientX < box.left || event.clientX > box.right) dialog.close();
+  });
+}
 let installer;
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
@@ -897,5 +932,5 @@ try {
   byId('load-error').hidden = false;
   console.error(error);
 }
-try { publishCat(); } catch {}
+try { publishCat(); showCat(); } catch {}
 

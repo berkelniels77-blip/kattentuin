@@ -254,7 +254,7 @@ function coachStep(t) {
     const info = R.animals[kind], penPoint = [spots[kind][0], spots[kind][1], 2.4];
     if (pen.some(animal => animal.fed && animal.ready <= t)) return {text: 'Je ' + info.one.toLowerCase() + ' heeft ' + lower(info.product) + ' voor je. Tik op het dier met het gele wolkje.', tag: 'pen:' + kind, at: penPoint};
     if (pen.some(animal => !animal.fed)) {
-      if (state.items[info.food] > 0) return {text: 'Een ' + info.one.toLowerCase() + ' met een rood wolkje heeft honger. Tik erop om hem ' + lower(info.food) + ' te geven.', tag: 'pen:' + kind, at: penPoint};
+      if (state.items[info.food] > 0) return {text: 'Een ' + info.one.toLowerCase() + ' met een roze wolkje heeft honger. Tik erop om hem ' + lower(info.food) + ' te geven.', tag: 'pen:' + kind, at: penPoint};
       const recipe = R.recipes[info.food], mill = state.shops[recipe.shop];
       if (mill && mill.length < R.QUEUE && recipe.level <= state.level && Object.entries(recipe.needs).every(([item, n]) => state.items[item] >= n)) {
         return {text: 'Je dieren hebben honger, maar je hebt geen ' + lower(info.food) + '. Tik op de ' + R.workshops[recipe.shop].label.toLowerCase() + ' om het te maken.', tag: 'shop:' + recipe.shop, at: shopPoint(recipe.shop)};
@@ -278,13 +278,13 @@ function tapWorld(tag, rect) {
     if (!plot.crop) return view?.groundTag ? openTray(i, rect) : openSeeds(i);
     if (plot.ready <= t) return act(R.harvest(state, i, t), source);
     // A little sign above the field says how long it still needs.
-    if (view?.flash?.(tag, label(plot.crop) + ' · ' + fmt(plot.ready - t))) return sfx.tap();
-    return toast(label(plot.crop) + ' groeit nog · ' + fmt(plot.ready - t));
+    if (view?.flash?.(tag, label(plot.crop) + ' ' + fmt(plot.ready - t))) return sfx.tap();
+    return toast(label(plot.crop) + ' groeit nog ' + fmt(plot.ready - t) + '.');
   }
   if (kind === 'buyplot') return act(R.buyPlot(state), source, r => 'Nieuwe akker gekocht voor ' + r.paid + ' hoevemunten.');
   if (kind === 'animal') {
     const animal = state.pens[a]?.[Number(b)];
-    if (animal?.fed && animal.ready > t && view?.flash?.(tag, R.animals[a].one + ' · ' + fmt(animal.ready - t))) return sfx.tap();
+    if (animal?.fed && animal.ready > t && view?.flash?.(tag, R.animals[a].one + ' ' + fmt(animal.ready - t))) return sfx.tap();
     return tapAnimal(a, Number(b), source);
   }
   if (kind === 'me') { sfx.meow(); sparks(rect, 'heart', 6); return toast(myCat.name.charAt(0).toUpperCase() + myCat.name.slice(1) + ' spint tevreden.'); }
@@ -346,7 +346,7 @@ function swipeDone() {
   if (done.collected) parts.push(done.collected + '× opgehaald');
   if (done.fed) parts.push(done.fed + ' gevoerd');
   const got = Object.entries(done.got).map(([item, n]) => '+' + n + ' ' + label(item).toLowerCase()).join(', ');
-  const text = parts.join(', ') + (got ? ' · ' + got : '');
+  const text = parts.join(', ') + (got ? ': ' + got : '');
   toast(text ? text + '.' + (done.reason ? ' ' + done.reason : '') : done.reason);
 }
 
@@ -448,7 +448,7 @@ function openSeeds(index) {
       row.disabled = locked;
       const text = el('span', 'seed-text');
       text.append(el('strong', '', label(id)),
-        el('small', '', locked ? 'Komt vrij op level ' + info.level : growText(info.minutes) + ' · oogst ' + R.YIELD + ' · +' + info.xp + ' XP'));
+        el('small', '', locked ? 'Komt vrij op level ' + info.level : growText(info.minutes) + ', geeft ' + R.YIELD + ' en ' + info.xp + ' XP'));
       const have = state.items[id];
       const side = locked ? art(icon('lock'), 'seed-side ico')
         : have > 0 ? el('span', 'seed-side', 'Je hebt ' + have)
@@ -474,10 +474,10 @@ function openPen(kind) {
     const head = el('div', 'pen-head');
     const title = el('div');
     title.append(el('h3', '', info.label),
-      el('small', '', pen.length + ' van ' + R.MAX_ANIMALS + ' · ' + label(info.food) + ': ' + state.items[info.food]));
+      el('small', '', 'Je hebt ' + state.items[info.food] + ' keer ' + label(info.food).toLowerCase()));
     const tend = button('Verzorgen', 'primary small', () => tendPen(kind, tend));
     head.append(title, tend);
-    const help = el('p', 'sheet-help', 'Rood wolkje: honger, tik om te voeren met ' + label(info.food).toLowerCase() + '. Geel wolkje: tik om ' + label(info.product).toLowerCase() + ' op te halen.');
+    const help = el('p', 'sheet-help', 'Roze wolkje: honger, tik om te voeren met ' + label(info.food).toLowerCase() + '. Geel wolkje: tik om ' + label(info.product).toLowerCase() + ' op te halen.');
     const grid = el('div', 'animals');
     pen.forEach((animal, i) => {
       const node = el('button', 'animal');
@@ -524,7 +524,7 @@ function tapAnimal(kind, i, source) {
     if (result.ok) setTimeout(() => sfx[voices[kind]](), 120);
     return result;
   }
-  toast(info.one + ' is bezig · nog ' + fmt(animal.ready - now()));
+  toast(info.one + ' is nog ' + fmt(animal.ready - now()) + ' bezig.');
 }
 function tendPen(kind, source) {
   const info = R.animals[kind];
@@ -563,7 +563,7 @@ function openShop(id) {
       const row = el('div', 'recipe' + (locked ? ' locked' : ''));
       const text = el('div', 'recipe-text');
       text.append(el('strong', '', label(recipe) + (info.makes > 1 ? ' ×' + info.makes : '')),
-        el('small', '', locked ? 'Komt vrij op level ' + info.level : growText(info.minutes) + ' · +' + info.xp + ' XP'));
+        el('small', '', locked ? 'Komt vrij op level ' + info.level : growText(info.minutes) + ', ' + info.xp + ' XP'));
       const needs = el('div', 'needs');
       let short = false;
       for (const [item, n] of Object.entries(info.needs)) {
@@ -588,7 +588,7 @@ function openShop(id) {
 function openOrders() {
   openSheet('Bestelbord', () => {
   const passLeft = R.PASS_CAP - R.passToday(state, today());
-  const note = el('p', 'sheet-help', 'Lever wat klanten vragen voor hoevemunten, XP en Battlepass-XP (vandaag ' + R.passToday(state, today()) + ' van ' + R.PASS_CAP + '). Kun je iets niet maken? Gooi de bestelling weg, dan komt er een nieuwe.');
+  const note = el('p', 'sheet-help', passLeft > 0 ? 'Elke bestelling geeft ook Battlepass-XP. Vandaag nog ' + passLeft + '.' : 'Je hebt vandaag alle Battlepass-XP van de hoeve verdiend.');
   const nodes = state.orders.map((order, slot) => {
     const card = el('article', 'order card');
     if (!order.lines) {
@@ -657,11 +657,11 @@ function openBarn() {
   const fill = el('i');
   fill.style.width = Math.min(100, stock / room * 100) + '%';
   bar.append(fill);
-  meter.append(el('p', '', stock + ' van de ' + room + ' plekken bezet'), bar);
+  meter.append(el('p', '', stock + ' van de ' + room + ' plekken zijn bezet'), bar);
   if (state.barn < R.MAX_BARN) {
     const grow = el('button', 'primary');
     grow.type = 'button';
-    grow.append('Schuur vergroten (+25) · ', priceTag(R.barnPrice(state)));
+    grow.append('Vergroot je schuur', priceTag(R.barnPrice(state)));
     grow.onclick = () => act(R.upgradeBarn(state), grow, () => 'Je schuur is groter geworden!');
     meter.append(grow);
   }
@@ -671,13 +671,13 @@ function openBarn() {
     const tile = el('div', 'good');
     const sell = el('button');
     sell.type = 'button';
-    sell.append('Verkoop ', priceTag(R.sellPrice(id)));
+    sell.append('Verkoop', priceTag(R.sellPrice(id)));
     sell.setAttribute('aria-label', 'Eén ' + label(id).toLowerCase() + ' verkopen voor ' + R.sellPrice(id) + ' hoevemunten');
     sell.onclick = () => act(R.sell(state, id, 1), sell, r => label(id) + ' verkocht voor ' + r.coins + '.');
     tile.append(art(icon(id), 'item-art'), el('strong', '', label(id)), el('b', '', String(state.items[id])), sell);
     goods.append(tile);
   }
-  const stats = el('p', 'farm-stats', state.delivered + ' bestellingen geleverd · level ' + state.level + ' · ' + state.xp + ' XP');
+  const stats = el('p', 'farm-stats', state.delivered + ' bestellingen geleverd en ' + state.xp + ' XP verdiend');
   const body = el('div');
   body.append(meter, owned.length ? goods : el('p', 'empty-note', 'Je schuur is leeg. Oogst iets op je akkers!'), stats);
   return body;
@@ -690,11 +690,11 @@ function openHelp() {
     const body = el('div', 'help');
     const rows = [
       ['field', 'Akkers', 'Tik op een lege akker: er komt een bakje met zaad. Sleep een zaadje over alle lege akkers, of tik erop. Glinstert een akker, dan is hij rijp: veeg met je vinger over de rijpe akkers om ze allemaal te oogsten.'],
-      ['animals', 'Dieren', 'Een rood wolkje betekent honger, een geel wolkje dat er iets klaar is. Veeg over de dieren om ze te voeren of op te halen, tik op één dier, of tik op de wei om alles tegelijk te doen en er een dier bij te kopen.'],
+      ['animals', 'Dieren', 'Een roze wolkje betekent honger, een geel wolkje dat er iets klaar is. Veeg over de dieren om ze te voeren of op te halen, tik op één dier, of tik op de wei om alles tegelijk te doen en er een dier bij te kopen.'],
       ['make', 'Werkplaatsen', 'Tik op een gebouw om er iets te laten maken, bijvoorbeeld voer of brood. Een ring boven het dak laat zien hoe ver het is.'],
       ['orders', 'Bestelbord', 'Klant-katten wachten bij het bord. Een groen vinkje betekent dat je een bestelling kunt leveren. Dat geeft hoevemunten, XP en Battlepass-XP. Leveren telt ook mee voor de Battlepass-opdrachten.'],
       ['barn', 'Schuur', 'Hier staat alles wat je hebt. Verkoop wat over is, of maak de schuur groter als hij vol raakt.'],
-      ['coin', 'Rondkijken', 'Sleep met één vinger om te schuiven. Knijp met twee vingers om in of uit te zoomen en om te draaien. ⌂ brengt je terug naar het midden, ⟳ draait een kwartslag. Je eigen kat loopt mee naar waar je bezig bent.']
+      ['coin', 'Rondkijken', 'Sleep met één vinger om te schuiven. Knijp met twee vingers om in of uit te zoomen en om te draaien. Met de knoppen rechts draai je een kwartslag of ga je terug naar het midden. Je eigen kat loopt mee naar waar je bezig bent.']
     ];
     for (const [drawing, title, text] of rows) {
       const row = el('div', 'help-row');

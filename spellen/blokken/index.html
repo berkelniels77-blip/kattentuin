@@ -3,48 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f6efe4">
-  <title>Blokkendoos · Katten Tuin</title>
+  <meta name="theme-color" content="#eef5f8">
+  <title>Blokkendoos · Kattentuin</title>
   <script>
-    // Same dark-mode setting as Katten Tuin, applied before the first paint.
+    // Same dark-mode setting as Kattentuin, applied before the first paint.
     try { if (JSON.parse(localStorage.getItem('kattentuin.v1.' + location.pathname.replace(/spellen\/blokken\/[^/]*$/, '') + '.dark-mode'))) document.documentElement.dataset.theme = 'dark'; } catch {}
   </script>
   <link rel="icon" href="../../assets/cat.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="preload" href="../../fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../basis.css">
   <link rel="stylesheet" href="../spel.css">
   <link rel="stylesheet" href="./blokken.css">
-  <link rel="stylesheet" href="../../season.css">
   <script type="module" src="./blokken.mjs"></script>
 </head>
 <body>
   <header class="top">
-    <a class="back" href="../../" aria-label="Terug naar Katten Tuin">←</a>
-    <div class="title"><small>Katten Tuin</small><h1>Blokkendoos</h1></div>
-    <button id="help" class="round" type="button" aria-label="Zo speel je">?</button>
+    <a class="round" href="../../" aria-label="Terug naar Kattentuin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
+    <h1>Blokkendoos</h1>
+    <div class="top-end"><button id="help" class="round" type="button" aria-label="Zo speel je"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9.2a3.6 3.6 0 1 1 5.3 3.2c-1.2.7-1.8 1.3-1.8 2.5"/><path d="M12 18.7v.1" stroke-width="3.2"/></svg></button></div>
   </header>
 
   <div class="scores">
-    <p class="best"><svg viewBox="0 0 22 18" aria-hidden="true"><path d="M2 15 1 4l5.5 4.5L11 1l4.5 7.5L21 4l-1 11Z" fill="#f6c34f" stroke="#4a302b" stroke-width="1.6" stroke-linejoin="round"/><circle cx="11" cy="10.5" r="1.6" fill="#e8495a"/></svg><b id="best">0</b><span class="sr-only"> beste score</span></p>
     <p id="score" class="score" aria-live="polite">0</p>
+    <p class="best"><svg viewBox="0 0 22 18" aria-hidden="true"><path d="M2.5 15 1.2 4.6a.9.9 0 0 1 1.5-.8l4 3.5 3.5-5.8a.9.9 0 0 1 1.6 0l3.5 5.8 4-3.5a.9.9 0 0 1 1.5.8L19.5 15a1.5 1.5 0 0 1-1.5 1.3H4A1.5 1.5 0 0 1 2.5 15Z"/></svg><b id="best">0</b><span class="sr-only"> beste score</span></p>
   </div>
 
   <main class="play">
     <div id="crate" class="crate">
-      <svg class="peek" viewBox="0 0 120 62" aria-hidden="true">
-        <path d="M43 30 37 6l17 13M77 30l6-24-17 13" fill="#f4a94a" stroke="#4a302b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M42 14l2.6 9M78 14l-2.6 9" stroke="#f3a2b4" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="60" cy="38" r="22" fill="#f4a94a" stroke="#4a302b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M54 18.5l1.4 6M60 17v6.5M66 18.5l-1.4 6" stroke="#d9813c" stroke-width="2.6" stroke-linecap="round"/>
-        <g class="open"><ellipse cx="51" cy="37" rx="3.2" ry="4.2" fill="#4a302b"/><ellipse cx="69" cy="37" rx="3.2" ry="4.2" fill="#4a302b"/><circle cx="52.2" cy="35.4" r="1.2" fill="#fff"/><circle cx="70.2" cy="35.4" r="1.2" fill="#fff"/></g>
-        <g class="happy"><path d="M47 38q4-6 8 0M65 38q4-6 8 0" fill="none" stroke="#4a302b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g>
-        <g class="sad"><path d="M47 35q4 5 8 0M65 35q4 5 8 0" fill="none" stroke="#4a302b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M48 41q-1.5 3 0 4.5 1.5-1.5 0-4.5Z" fill="#7cc6e0"/></g>
-        <path d="M57.6 43h4.8L60 46Z" fill="#e07a8a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round"/>
-        <path d="M60 46q-2 3-5 1.6M60 46q2 3 5 1.6" fill="none" stroke="#4a302b" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M40 41h-9M40 45l-8 2M80 41h9M80 45l8 2" stroke="#4a302b" stroke-width="1.3" stroke-linecap="round"/>
-        <circle cx="45" cy="45" r="3" fill="#f3a2b4" fill-opacity=".7"/><circle cx="75" cy="45" r="3" fill="#f3a2b4" fill-opacity=".7"/>
-        <path d="M27 60c0-6 4-9 9-9s9 3 9 9M75 60c0-6 4-9 9-9s9 3 9 9" fill="#fbe7cf" stroke="#4a302b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M33 56v4M38 56v4M81 56v4M86 56v4" stroke="#4a302b" stroke-width="1.4" stroke-linecap="round"/>
-      </svg>
+      <img id="peek" class="peek" src="../../assets/skin-miso.svg" alt="">
+      <svg class="paws" viewBox="0 0 90 22" aria-hidden="true"><path d="M4 20V13a9 9 0 0 1 18 0v7Zm64 0v-7a9 9 0 0 1 18 0v7Z" fill="#f4a94a" stroke="#3b2630" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 13v4m6-4v4m58-4v4m6-4v4" stroke="#3b2630" stroke-width="1.6" stroke-linecap="round"/></svg>
       <div id="board" class="board" role="grid" aria-label="Blokkendoos, 8 bij 8"></div>
     </div>
     <div id="tray" class="tray" aria-label="Je drie blokken"></div>
@@ -52,24 +40,21 @@
   <p id="combo" class="combo" aria-live="polite" hidden></p>
 
   <dialog id="intro" class="card-dialog" aria-labelledby="intro-title">
-    <svg class="card-art" viewBox="0 0 64 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="background:#fbdca2"><rect width="64" height="40" fill="#fbdca2"/><circle cx="10" cy="8" r="2" fill="#fff6e8"/><circle cx="56" cy="12" r="1.6" fill="#fff6e8"/><path d="M25 22c0-5 3-8 7-8s7 3 7 8" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M26.2 16.5 25.5 11l4 3M37.8 16.5l.7-5.5-4 3" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="29.5" cy="18.5" r="1" fill="#4a302b"/><circle cx="34.5" cy="18.5" r="1" fill="#4a302b"/><path d="M31 20.6h2l-1 1Z" fill="#e07a8a"/><rect x="11" y="14" width="8" height="8" rx="1.6" fill="#7cc6e0" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="45" y="14" width="8" height="8" rx="1.6" fill="#8cc07a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="45" y="6" width="8" height="8" rx="1.6" fill="#f3a2b4" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="8" y="22" width="48" height="16" rx="2.5" fill="#c58b52" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 27.5h48M8 33h48" stroke="#8c5a39" stroke-width="1.1"/><circle cx="27" cy="22" r="2.2" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="37" cy="22" r="2.2" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
-    <p class="eyebrow">Zo speel je</p>
+    <img class="card-art" src="../../assets/spel-blokken.svg" alt="">
     <h2 id="intro-title">Blokkendoos</h2>
     <ul class="how">
-      <li><span>👆</span>Sleep een blok uit het bakje naar de doos.</li>
-      <li><span>✨</span>Een volle rij of kolom verdwijnt en geeft punten.</li>
-      <li><span>🔥</span>Meerdere rijen tegelijk, of steeds weer een rij, geeft extra veel.</li>
-      <li><span>🐾</span>Past geen enkel blok meer? Dan is het spel voorbij.</li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="5" width="11" height="11" rx="3" fill="#4fa9d8"/><rect x="16" y="5" width="11" height="11" rx="3" fill="#4fa9d8"/><rect x="16" y="17" width="11" height="11" rx="3" fill="#4fa9d8"/><path d="M20 24v-9.5a2.3 2.3 0 0 1 4.6 0v6l6 1.3a3 3 0 0 1 2.3 3.5l-1 5.2a5 5 0 0 1-4.9 4h-3.7a5 5 0 0 1-3.9-1.9l-5.6-7a2.2 2.2 0 0 1 3.1-3Z" fill="#35242f"/></svg><span>Sleep een blok naar de doos.</span></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.5" y="15.5" width="8.5" height="8.5" rx="3" fill="#ee86a0"/><rect x="11.0" y="15.5" width="8.5" height="8.5" rx="3" fill="#4fa9d8"/><rect x="20.5" y="15.5" width="8.5" height="8.5" rx="3" fill="#5fb36a"/><rect x="30.0" y="15.5" width="8.5" height="8.5" rx="3" fill="#f6c945"/><path d="M5 9v-4M20 8V3M35 9v-4M5 31v4M20 32v5M35 31v4" stroke="#f0a12f" stroke-width="2.6" stroke-linecap="round"/></svg><span>Een volle rij of kolom verdwijnt. Twee tegelijk geeft extra punten.</span></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="9" fill="#cfd8df"/><rect x="6.5" y="6.5" width="8" height="8" rx="3" fill="#e2664f"/><rect x="16.0" y="6.5" width="8" height="8" rx="3" fill="#8f78c9"/><rect x="25.5" y="6.5" width="8" height="8" rx="3" fill="#f39a3d"/><rect x="6.5" y="16.0" width="8" height="8" rx="3" fill="#5fb36a"/><rect x="16.0" y="16.0" width="8" height="8" rx="3" fill="#ee86a0"/><rect x="25.5" y="16.0" width="8" height="8" rx="3" fill="#4fa9d8"/><rect x="6.5" y="25.5" width="8" height="8" rx="3" fill="#f6c945"/><rect x="16.0" y="25.5" width="8" height="8" rx="3" fill="#e2664f"/><rect x="25.5" y="25.5" width="8" height="8" rx="3" fill="#8f78c9"/></svg><span>Past er niets meer? Dan is het spel klaar.</span></li>
     </ul>
     <form method="dialog" class="actions"><button class="primary">Spelen</button></form>
   </dialog>
   <dialog id="over" class="card-dialog" aria-labelledby="over-title">
-    <svg class="card-art" viewBox="0 0 64 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="background:#fbdca2"><rect width="64" height="40" fill="#fbdca2"/><circle cx="10" cy="8" r="2" fill="#fff6e8"/><circle cx="56" cy="12" r="1.6" fill="#fff6e8"/><path d="M25 22c0-5 3-8 7-8s7 3 7 8" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M26.2 16.5 25.5 11l4 3M37.8 16.5l.7-5.5-4 3" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="29.5" cy="18.5" r="1" fill="#4a302b"/><circle cx="34.5" cy="18.5" r="1" fill="#4a302b"/><path d="M31 20.6h2l-1 1Z" fill="#e07a8a"/><rect x="11" y="14" width="8" height="8" rx="1.6" fill="#7cc6e0" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="45" y="14" width="8" height="8" rx="1.6" fill="#8cc07a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="45" y="6" width="8" height="8" rx="1.6" fill="#f3a2b4" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="8" y="22" width="48" height="16" rx="2.5" fill="#c58b52" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 27.5h48M8 33h48" stroke="#8c5a39" stroke-width="1.1"/><circle cx="27" cy="22" r="2.2" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="37" cy="22" r="2.2" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
-    <p class="eyebrow">Geen plek meer</p>
-    <h2 id="over-title">Doos vol!</h2>
+    <img class="card-art" src="../../assets/spel-blokken.svg" alt="">
+    <h2 id="over-title">De doos is vol</h2>
     <p class="big-number" id="over-score">0</p>
     <p id="over-best"></p>
-    <div class="actions"><button id="again" class="primary" type="button">Nog een keer</button><a class="ghost link" href="../../">Naar het menu</a></div>
+    <div class="actions"><button id="again" class="primary" type="button">Nog een keer</button><a class="ghost" href="../../">Naar het menu</a></div>
   </dialog>
   <p id="toast" class="toast" role="status" hidden></p>
 </body>

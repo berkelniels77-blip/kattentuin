@@ -1,0 +1,172 @@
+/* Kattentuin: one visual language for every page (main game, side games, farm, Nightmare).
+
+   1. Only cats and other characters have an ink outline. Interface and scenery are plain shapes,
+      so the characters are always what you see first.
+   2. One coloured button per screen, in the colour of the week. Gold always means: something to collect.
+   3. Text is never smaller than 13px and everything you tap is at least 44px.
+
+   The colour of the week comes from season.mjs (--season-*); everything below is mixed from it. */
+
+@font-face {
+  font-family: "Gabarito"; font-weight: 400 900; font-style: normal; font-display: swap;
+  src: url("./fonts/gabarito.woff2") format("woff2");
+}
+
+:root {
+  --accent: var(--season-accent, #d8702c);
+  --accent-deep: color-mix(in srgb, var(--accent) 74%, #1d0a14);
+  --on-accent: #fff;
+  --paper: color-mix(in srgb, var(--season-bg, #dcebcf) 36%, #fff);
+  --card: #fff;
+  --tint: color-mix(in srgb, var(--season-bg, #dcebcf) 62%, #fff);
+  --float: rgb(255 255 255 / .82);
+  --ink: #35242f;
+  --ink-soft: #6a5865;
+  --line: rgb(53 36 47 / .12);
+  --gold: #f9c04a;
+  --gold-deep: #d6921f;
+  --on-gold: #3b2608;
+  --good: #2c7d55;
+  --bad: #b3262b;
+  --veil: rgb(28 20 32 / .5);
+  /* The ink of the characters themselves: never changes with the theme. */
+  --edge: #3b2630;
+  /* Older names, still used by drawings in the side games. */
+  --card-2: var(--tint); --sun: var(--accent); --leaf: var(--good); --lip: var(--line); --ink-line: var(--edge);
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Gabarito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  font-size: 16px; line-height: 1.35; font-weight: 500;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+:root[data-theme="dark"] {
+  --accent: color-mix(in srgb, var(--season-accent, #e08a4a) 88%, #fff);
+  --paper: color-mix(in srgb, var(--season-bg, #dcebcf) 7%, #131a2d);
+  --card: color-mix(in srgb, var(--season-bg, #dcebcf) 12%, #1b2339);
+  --tint: color-mix(in srgb, var(--season-bg, #dcebcf) 17%, #222b45);
+  --float: rgb(19 26 45 / .66);
+  --ink: #f6f1ea;
+  --ink-soft: #b5bbce;
+  --line: rgb(255 255 255 / .13);
+  --good: #6cc497;
+  --bad: #ff8b83;
+  --veil: rgb(6 9 20 / .66);
+  color-scheme: dark;
+}
+/* A dark story week (Doemsdag): green light on dark ground, on every page. */
+:root[data-season-mood="doom"] {
+  --accent: #57c957; --on-accent: #0c1c10; --accent-deep: #2f8f45;
+  --paper: #141c18; --card: #1e2a24; --tint: #28372f; --float: rgb(20 28 24 / .7);
+}
+/* Android browsers can recolour installed sites; this keeps the colours as they were drawn. */
+:root[data-platform=android] { color-scheme:only light; }
+:root[data-platform=android][data-theme=dark] { color-scheme:dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-weight: 800; line-height: 1.12; letter-spacing: -.012em; text-wrap: balance; }
+h2 { font-size: 1.625rem; }
+h3 { font-size: 1.1875rem; }
+strong, b { font-weight: 700; }
+small { font-size: .875rem; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+a { color: inherit; }
+/* Opening a window focuses its first button. The ring only helps with a keyboard, so it waits for one (season.mjs). */
+:focus-visible { outline: 0; }
+:root[data-keys] :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.haptic-switch { position: fixed; left: -100px; top: 0; width: 1px; height: 1px; opacity: .001; pointer-events: none; }
+
+/* ---------- Buttons ---------- */
+/* The one coloured button. The darker foot makes it feel like a real key; it sinks when you press it. */
+.big, .primary {
+  display: grid; place-items: center; width: 100%; min-height: 56px; padding: 8px 20px 12px;
+  border-radius: 19px; background: var(--accent); color: var(--on-accent);
+  font-size: 1.1875rem; font-weight: 800; letter-spacing: -.005em; text-align: center; text-decoration: none;
+  box-shadow: inset 0 -5px 0 var(--accent-deep);
+  transition: transform .12s ease, box-shadow .12s ease, opacity .2s;
+}
+.big:not(:disabled):active, .primary:not(:disabled):active { transform: translateY(2px); box-shadow: inset 0 -2px 0 var(--accent-deep); padding-block: 10px; }
+.big:disabled, .primary:disabled { background: var(--tint); color: var(--ink-soft); box-shadow: none; padding-block: 10px; }
+/* Everything that is not the main thing to do here. */
+.big.violet, .ghost {
+  display: grid; place-items: center; width: 100%; min-height: 48px; padding: 8px 18px; border-radius: 16px;
+  background: var(--tint); color: var(--ink); box-shadow: none; font-size: 1.0625rem; font-weight: 700; text-align: center; text-decoration: none;
+}
+.big.violet:not(:disabled):active, .ghost:active { padding-block: 8px; box-shadow: none; transform: scale(.98); }
+/* Gold: something of yours is waiting. */
+.claim {
+  flex: none; min-width: 64px; min-height: 44px; padding: 6px 16px 9px; border-radius: 15px;
+  background: var(--gold); color: var(--on-gold); box-shadow: inset 0 -3px 0 var(--gold-deep); font-size: 1rem; font-weight: 800;
+}
+.claim:not(:disabled):active { transform: translateY(1px); box-shadow: inset 0 -1px 0 var(--gold-deep); }
+.claim:disabled { opacity: .6; }
+.round {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--float); color: var(--ink); font-size: 1.25rem; font-weight: 800; line-height: 1; text-decoration: none;
+  transition: transform .12s ease;
+}
+.round:active { transform: scale(.92); }
+.round svg, .icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.link { min-height: 44px; padding: 0 4px; color: var(--accent); font-weight: 700; text-decoration: none; }
+:root[data-theme="dark"] .link { color: color-mix(in srgb, var(--accent) 60%, #fff); }
+/* An amount: muntjes, points, fish. */
+.chip, .coins {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 15px 0 11px; border-radius: 22px;
+  background: var(--float); color: var(--ink); font-size: 1.0625rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.coins img { width: 22px; height: 22px; }
+
+/* ---------- Tabs ---------- */
+.tabs { display: flex; gap: 4px; padding: 4px; border-radius: 18px; background: var(--tint); }
+.tabs button { flex: 1; min-height: 44px; padding: 0 10px; border-radius: 14px; color: var(--ink-soft); font-weight: 700; position: relative; }
+.tabs button[aria-pressed="true"], .tabs button[aria-selected="true"], .tabs button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(40 24 36 / .14); }
+[data-theme="dark"] .tabs { background: var(--card); }
+[data-theme="dark"] .tabs :is([aria-pressed="true"], [aria-selected="true"], .active) { background: color-mix(in srgb, var(--tint) 82%, #fff); }
+
+/* ---------- Windows: a sheet on phones, a card on larger screens ---------- */
+dialog {
+  width: min(480px, calc(100% - 32px)); max-width: none; max-height: min(88dvh, 860px); padding: 20px;
+  border: 0; border-radius: 30px; background: var(--paper); color: var(--ink);
+  overflow: auto; overscroll-behavior: contain;
+}
+dialog::backdrop { background: var(--veil); }
+dialog[open] { animation: window-in .3s cubic-bezier(.2, .9, .25, 1); }
+dialog[open]::backdrop { animation: fade-in .25s ease-out; }
+dialog > header {
+  position: sticky; z-index: 4; top: -20px; display: flex; align-items: center; gap: 12px;
+  margin: -20px -20px 8px; padding: 18px 20px 10px; background: var(--paper);
+}
+dialog > header h2 { flex: 1; min-width: 0; }
+dialog > header form { margin: 0; }
+dialog .close { background: var(--tint); }
+dialog p, dialog li { line-height: 1.42; }
+@media (max-width: 600px) {
+  dialog {
+    width: 100%; max-height: calc(100dvh - max(16px, env(safe-area-inset-top))); margin: auto 0 0;
+    padding-bottom: max(20px, env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0;
+  }
+  dialog[open] { animation-name: sheet-in; }
+}
+@keyframes sheet-in { from { transform: translateY(60%); } }
+@keyframes window-in { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* ---------- Small shared pieces ---------- */
+.toast {
+  position: fixed; z-index: 60; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 0;
+  width: max-content; max-width: min(88vw, 420px); padding: 12px 18px; border-radius: 18px;
+  background: var(--ink); color: var(--paper); font-weight: 700; text-align: center;
+}
+.confetti { position: fixed; z-index: 60; top: -14px; width: 10px; height: 14px; border-radius: 3px; pointer-events: none; animation: confetti-fall var(--t, 1.6s) cubic-bezier(.3, .6, .5, 1) forwards; }
+@keyframes confetti-fall { to { transform: translate(var(--dx, 0), 106vh) rotate(var(--r, 540deg)); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

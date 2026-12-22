@@ -8,7 +8,7 @@ export const questStart = '2026-12-14';
 import {claimQuest, questEvents} from './economy.mjs';
 
 export const questGroups = [
-  {id: 'tuin', name: 'Katten Tuin'},
+  {id: 'tuin', name: 'Puzzels'},
   {id: 'hoeve', name: 'Kattenhoeve', href: './boerderij/'},
   {id: 'blokken', name: 'Blokkendoos', href: './spellen/blokken/'},
   {id: 'renner', name: 'Tuinrenner', href: './spellen/renner/'},

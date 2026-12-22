@@ -6,7 +6,8 @@ const accessories={
   crown:[220,8,134,100], bow:[150,57,110,91], orange:[252,9,112,100],
   'star-glasses':[252,53,209,142], 'flower-wreath':[189,36,190,80],
   eikelhoed:[229,8,126,102], esdoornstrik:[153,49,99,94], oogstkroon:[210,14,160,105],
-  sterrenhaarspeld:[166,56,85,66], planeetbril:[252,54,216,137], noorderlichtkroon:[220,2,142,105]
+  sterrenhaarspeld:[166,56,85,66], planeetbril:[252,54,216,137], noorderlichtkroon:[220,2,142,105],
+  kerstmuts:[215,-62,215,165], 'warme-sjaal':[120,255,350,235], rendiergewei:[165,-90,250,190]
 };
 const effects={
   pet:{marks:['♡','♥','✦'],color:'#d56891'},
@@ -38,7 +39,8 @@ function html(tag,name,text) {
 }
 
 // A drawn icon when there is one, otherwise the item's own emoji in the same frame.
-export function iconFor(key,fallback='') {
+export function iconFor(id,fallback='') {
+  const key=plainId(id);
   const holder=html('span','ch-icon');
   holder.setAttribute('aria-hidden','true');
   if (icons[key]) holder.innerHTML=icons[key];
@@ -58,9 +60,12 @@ function art(file,symbol,box) {
   return svg;
 }
 
+// Battlepass prizes carry their week in the id; the drawings only know the thing itself.
+export const plainId=id=>id.replace(/^pass-\d{4}-\d{2}-\d{2}-/,'');
 function accessoryArt(item,small=false) {
   if (!item) return null;
-  const key=item.id.replace(/^pass-\d{4}-\d{2}-\d{2}-/,'');
+  const key=plainId(item.id);
+  if (small && icons[key]) return iconFor(key);
   if (Object.hasOwn(accessories,key)) return art('capy-accessories.svg',key,small?accessories[key]:[0,0,600,600]);
   return html('span','capy-pin'+(small?' thumb':''),item.icon);
 }
@@ -104,9 +109,9 @@ export function initCapyPresentation($,listItems) {
       }
       previousRoom=roomId;
     }
-    const owned=new Set(items.map(item=>item.id));
+    const owned=new Set(items.map(item=>plainId(item.id)));
     for (const drawn of strip.querySelectorAll('[data-item]')) drawn.classList.toggle('owned',owned.has(drawn.dataset.item));
-    const extras=items.filter(item=>!strip.querySelector('[data-item="'+item.id+'"]'));
+    const extras=items.filter(item=>!strip.querySelector('[data-item="'+plainId(item.id)+'"]'));
     const decor=$('capy-decor');
     const signature=extras.map(item=>item.id).join(',');
     if (decor.dataset.items===signature) return;
@@ -124,7 +129,7 @@ export function initCapyPresentation($,listItems) {
     for (const [key,need] of Object.entries(needs)) {
       if (!meters.has(key)) {
         const card=html('div','ch-need');
-        card.style.setProperty('--tint',needLook[key].color);
+        card.style.setProperty('--tint-need',needLook[key].color);
         const ring=html('span','ch-ring');
         ring.innerHTML='<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="ch-ring-track" cx="22" cy="22" r="18"/><circle class="ch-ring-fill" cx="22" cy="22" r="18" pathLength="100"/></svg>';
         ring.append(iconFor(needLook[key].icon,need.icon));

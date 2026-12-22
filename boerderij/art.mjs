@@ -1,9 +1,16 @@
-// Kattenhoeve drawings: sticker style with the cacao outline of Katten Tuin. Inline SVG strings, no requests.
-const ink = '#4a302b';
+// Kattenhoeve drawings. Animals have an ink outline; crops, products and buildings are plain shapes.
+// Inline SVG strings, no requests.
+const ink = '#3b2630';
 // Drawings are decorative: the text next to them always says what they are.
 const svg = (inner, box = 48) =>
   `<svg viewBox="0 0 ${box} ${box}" aria-hidden="true" focusable="false"><g stroke="${ink}" stroke-width="${box > 48 ? 3 : 2.4}" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
 
+// Without an outline only the parts that are a line by nature (stems, seams) still need a stroke.
+const plain = (inner, box = 48) => {
+  const body = inner.replace(/<(path|circle|ellipse|rect)\b([^>]*?)(\/?)>/g, (all, tag, attrs, end) =>
+    /fill="(?!none)|stroke="/.test(attrs) ? all : `<${tag}${attrs} stroke="#7a5f58"${end}>`);
+  return `<svg viewBox="0 0 ${box} ${box}" aria-hidden="true" focusable="false"><g stroke-width="${box > 48 ? 3 : 2.4}" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
+};
 const sack = band => `<path d="M14 15c2-5 18-5 20 0l4 25c0 5-28 5-28 0Z" fill="#ecd7b0"/>
   <path d="M15 15c3 3 15 3 18 0" fill="none"/><path d="M11 27h26v8H11Z" fill="${band}"/>
   <path d="M19 9c2 2 8 2 10 0l-1 6c-3 1-6 1-8 0Z" fill="#ecd7b0"/>`;
@@ -31,12 +38,12 @@ const itemArt = {
   kattenkruid: `<path d="M24 45V14" fill="none"/>
     <path d="M24 37c-9 0-13-5-13-11 8 0 12 5 13 11Zm0-9c9 0 13-5 13-11-8 0-12 5-13 11Z" fill="#7fc27a"/>
     <circle cx="19" cy="14" r="4" fill="#c9a6e8"/><circle cx="29" cy="14" r="4" fill="#c9a6e8"/><circle cx="24" cy="9" r="5" fill="#b58ad8"/>`,
-  ei: `<path d="M24 5c8 0 15 12 15 23s-7 15-15 15S9 39 9 28 16 5 24 5Z" fill="#fff4e0"/>
+  ei: `<path d="M24 5c8 0 15 12 15 23s-7 15-15 15S9 39 9 28 16 5 24 5Z" fill="#f5dfbd"/>
     <path d="M16 20c1-4 3-7 5-8" fill="none" stroke="#fff" stroke-width="3"/>`,
-  melk: `<path d="M18 5h12v7l6 8v20a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V20l6-8Z" fill="#fbfbff"/>
+  melk: `<path d="M18 5h12v7l6 8v20a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V20l6-8Z" fill="#dfe9f1"/>
     <path d="M12 25h24v9H12Z" fill="#7cc6e0"/><path d="M17 5h14" stroke-width="3.4"/>
     <circle cx="24" cy="29.5" r="2.3" fill="#fbfbff" stroke-width="1.6"/>`,
-  wol: `<circle cx="24" cy="25" r="17" fill="#f3eadc"/>
+  wol: `<circle cx="24" cy="25" r="17" fill="#e6d9c6"/>
     <path d="M10 19c9-2 19 2 26 10M8 28c10-2 21 2 27 11M13 37c6-4 15-4 21-1M18 10c4 7 6 15 4 26" fill="none" stroke-width="1.8"/>
     <path d="M37 37c4 2 6 6 3 9" fill="none"/>`,
   kippenvoer: sack('#f2c14e') + `<circle cx="20" cy="31" r="1.4" fill="${ink}" stroke="none"/><circle cx="24" cy="31" r="1.4" fill="${ink}" stroke="none"/><circle cx="28" cy="31" r="1.4" fill="${ink}" stroke="none"/>`,
@@ -49,7 +56,7 @@ const itemArt = {
   kaas: `<path d="M5 22 35 11l8 11Z" fill="#ffe27a"/><path d="M5 22h38v18H5Z" fill="#f6cf4a"/>
     <g fill="#e0b23a" stroke-width="1.6"><circle cx="15" cy="30" r="3.4"/><circle cx="31" cy="33" r="2.6"/><circle cx="25" cy="27" r="1.9"/></g>`,
   aardbeientaart: `<path d="M7 27h34v13a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3Z" fill="#f6dcc0"/>
-    <path d="M7 27c0-6 7-10 17-10s17 4 17 10c-3 3-6-2-8 1s-5-1-9 1-5-2-8 0-6-2-9-2Z" fill="#fff6f8"/>
+    <path d="M7 27c0-6 7-10 17-10s17 4 17 10c-3 3-6-2-8 1s-5-1-9 1-5-2-8 0-6-2-9-2Z" fill="#fbdce5"/>
     <path d="M7 34h34" stroke="#e8495a" stroke-width="3.4"/>
     <path d="M24 16c-4-3-5-7-2-9 1-1 3-1 4 0 3 2 2 6-2 9Z" fill="#e8495a"/>`,
   sjaal: `<path d="M9 11h30v10c-7 5-23 5-30 0Z" fill="#e8495a"/><path d="M27 19v20h9V17" fill="#e8495a"/>
@@ -82,7 +89,7 @@ const uiArt = {
     <path d="M35 34v-7" fill="none"/><circle cx="35" cy="20" r="7.5" fill="#5fae4a"/>`,
   barn: `<path d="M7 44V20L24 8l17 12v24Z" fill="#d0604c"/><path d="M17 44V30h14v14" fill="#fbe7cf"/>
     <path d="M17 30l14 14M31 30 17 44" fill="none" stroke-width="2"/><path d="M21 16h6v6h-6Z" fill="#fbe7cf"/>`,
-  orders: `<rect x="9" y="8" width="30" height="36" rx="3.5" fill="#fff6ea"/><rect x="16" y="4" width="16" height="8" rx="2.4" fill="#d98a6a"/>
+  orders: `<rect x="9" y="8" width="30" height="36" rx="3.5" fill="#e9d9c3"/><rect x="16" y="4" width="16" height="8" rx="2.4" fill="#d98a6a"/>
     <path d="M15 20h18M15 27h18M15 34h11" fill="none" stroke-width="2.2"/>`,
   make: `<path d="M8 44V22h32v22Z" fill="#f6e3c6"/><path d="M4 24 24 8l20 16Z" fill="#d98a6a"/>
     <path d="M20 44V33h8v11" fill="#a07050"/><path d="M33 13V6h5v11" fill="#b9b3bd"/>`,
@@ -91,7 +98,7 @@ const uiArt = {
     <circle cx="36" cy="15.5" r="1.5" fill="${ink}" stroke="none"/><path d="M18 42v4M26 42v4" fill="none" stroke="#e0a040" stroke-width="2.6"/>`,
   trash: `<path d="M12 15h24l-2 27H14Z" fill="#e6d6c4"/><path d="M8 15h32M19 15v-5h10v5M20 22v14M28 22v14" fill="none"/>`,
   lock: `<rect x="11" y="21" width="26" height="21" rx="4" fill="#e6d6c4"/><path d="M16 21v-5a8 8 0 0 1 16 0v5" fill="none"/>`,
-  clock: `<circle cx="24" cy="24" r="17" fill="#fff6ea"/><path d="M24 14v10l7 5" fill="none"/>`
+  clock: `<circle cx="24" cy="24" r="17" fill="#e3ebf2"/><path d="M24 14v10l7 5" fill="none"/>`
 };
 
 const animalArt = {
@@ -137,8 +144,8 @@ const buildingArt = {
 
 export const icon = id => {
   const inner = itemArt[id] || uiArt[id];
-  return inner ? svg(inner) : '';
+  return inner ? id === 'animals' ? svg(inner) : plain(inner) : '';
 };
 export const animal = id => svg(animalArt[id] || '', 64);
-export const building = id => svg(buildingArt[id] || '', 64);
+export const building = id => plain(buildingArt[id] || '', 64);
 export const has = id => Boolean(itemArt[id] || uiArt[id]);

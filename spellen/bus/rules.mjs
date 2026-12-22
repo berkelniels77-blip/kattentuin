@@ -7,8 +7,8 @@ import {rand} from '../kit.mjs';
 export const VERSION = 1;
 export const SLOTS = 5;
 export const COLORS = [
-  {id: 'oranje', fill: '#f4a94a'}, {id: 'groen', fill: '#8cc07a'}, {id: 'blauw', fill: '#7cc6e0'},
-  {id: 'roze', fill: '#f3a2b4'}, {id: 'paars', fill: '#a387c4'}, {id: 'geel', fill: '#f6d65a'}
+  {id: 'oranje', fill: '#f2943a'}, {id: 'groen', fill: '#5fb36a'}, {id: 'blauw', fill: '#4fa9d8'},
+  {id: 'roze', fill: '#ee86a0'}, {id: 'paars', fill: '#8f78c9'}, {id: 'geel', fill: '#f6c945'}
 ];
 // Arrow directions as steps on the grid (y grows downward on screen).
 export const DIRS = {N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0]};

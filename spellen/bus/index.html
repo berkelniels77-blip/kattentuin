@@ -3,60 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f6efe4">
-  <title>Kattenbus · Katten Tuin</title>
+  <meta name="theme-color" content="#eef5f8">
+  <title>Kattenbus · Kattentuin</title>
   <script>
+    // Same dark-mode setting as Kattentuin, applied before the first paint.
     try { if (JSON.parse(localStorage.getItem('kattentuin.v1.' + location.pathname.replace(/spellen\/bus\/[^/]*$/, '') + '.dark-mode'))) document.documentElement.dataset.theme = 'dark'; } catch {}
   </script>
   <link rel="icon" href="../../assets/cat.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="preload" href="../../fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../basis.css">
   <link rel="stylesheet" href="../spel.css">
   <link rel="stylesheet" href="./bus.css">
-  <link rel="stylesheet" href="../../season.css">
   <script type="module" src="./bus.mjs"></script>
 </head>
 <body>
   <header class="top">
-    <a class="back" href="../../" aria-label="Terug naar Katten Tuin">←</a>
-    <div class="title"><small>Katten Tuin</small><h1>Kattenbus</h1></div>
-    <span class="chip level-chip">Level <b id="level">1</b></span>
+    <a class="round" href="../../" aria-label="Terug naar Kattentuin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
+    <h1>Level <b id="level">1</b></h1>
+    <div class="top-end"><button id="restart" class="round" type="button" aria-label="Level opnieuw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7.5 7.5 0 1 0 2.6-5.7L5 8.5"/><path d="M5 4.5v4h4"/></svg></button><button id="help" class="round" type="button" aria-label="Zo speel je"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9.2a3.6 3.6 0 1 1 5.3 3.2c-1.2.7-1.8 1.3-1.8 2.5"/><path d="M12 18.7v.1" stroke-width="3.2"/></svg></button></div>
   </header>
   <div class="bar">
-    <img id="me" class="me" src="../../assets/skin-miso.svg" alt="Jouw kat" width="38" height="38">
+    <img id="me" class="me" src="../../assets/skin-miso.svg" alt="Jouw kat" width="40" height="40">
     <span class="meter" aria-hidden="true"><i id="progress"></i></span>
     <span id="left" class="left">0 katten</span>
-    <button id="restart" class="round small" type="button" aria-label="Level opnieuw">↺</button>
-    <button id="help" class="round small" type="button" aria-label="Zo speel je">?</button>
   </div>
   <canvas id="lot" class="lot" role="img" aria-label="Het parkeerterrein met bussen, de bushaltes en de rij wachtende katten."></canvas>
 
   <dialog id="intro" class="card-dialog" aria-labelledby="intro-title">
-    <svg class="card-art" viewBox="0 0 64 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="64" height="40" fill="#f6cdd8"/><rect y="31" width="64" height="9" fill="#cdb89e"/><path d="M4 35.5h8M20 35.5h8M36 35.5h8M52 35.5h8" stroke="#fffbf4" stroke-width="1.4" stroke-linecap="round"/><rect x="7" y="9" width="48" height="22" rx="5" fill="#f6c34f" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="7" y="23" width="48" height="3.5" fill="#f4a94a"/><path d="M7 23h48M7 26.5h48" fill="none" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="12" width="9" height="8" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="22.5" y="12" width="9" height="8" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="34" y="12" width="9" height="8" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="45.5" y="12" width="7" height="11" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 20c0-2.6 1.3-4 2.5-4s2.5 1.4 2.5 4M13.4 17l-.2-2.4 1.6 1.2M17.6 17l.2-2.4-1.6 1.2" fill="#8cc07a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 20c0-2.6 1.3-4 2.5-4s2.5 1.4 2.5 4M36.4 17l-.2-2.4 1.6 1.2M40.6 17l.2-2.4-1.6 1.2" fill="#a387c4" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="17" cy="31" r="4.2" fill="#4a302b"/><circle cx="17" cy="31" r="1.6" fill="#e6dccd"/><circle cx="45" cy="31" r="4.2" fill="#4a302b"/><circle cx="45" cy="31" r="1.6" fill="#e6dccd"/><circle cx="53" cy="27.5" r="1.3" fill="#fff6c8" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
-    <p class="eyebrow">Zo speel je</p>
+    <img class="card-art" src="../../assets/spel-bus.svg" alt="">
     <h2 id="intro-title">Kattenbus</h2>
     <ul class="how">
-      <li><span>👆</span>Tik op een bus. Hij rijdt rechtdoor, de kant op van zijn pijl.</li>
-      <li><span>🚧</span>Staat er iets in de weg? Dan kan hij er niet uit. Haal eerst de andere bus weg.</li>
-      <li><span>🚏</span>Een bus die eruit is, wacht bij een halte. Er zijn er maar 5.</li>
-      <li><span>🐱</span>De voorste kat stapt in een bus van haar eigen kleur. Een volle bus rijdt weg.</li>
-      <li><span>⚠️</span>Alle haltes vol en niemand kan instappen? Dan moet je opnieuw.</li>
-      <li><span>⭐</span>Haal een level zonder te botsen voor 3 sterren. Vullen bussen snel na elkaar? Dan maak je een combo!</li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(20 20) rotate(0)"><rect x="-13" y="-7.5" width="26" height="15" rx="4.5" fill="#4fa9d8"/><rect x="7.5" y="-5" width="3.6" height="10" rx="1.5" fill="#fff" opacity=".85"/><path d="M-7 0h8m-3.2-3.2L1 0l-3.2 3.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>Tik op een bus. Hij rijdt de kant op van zijn pijl.</span></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="7" width="11" height="26" rx="3.5" fill="none" stroke="#c4cfd8" stroke-width="2" stroke-dasharray="4 3"/><rect x="14" y="7" width="11" height="26" rx="3.5" fill="none" stroke="#c4cfd8" stroke-width="2" stroke-dasharray="4 3"/><rect x="27" y="7" width="11" height="26" rx="3.5" fill="none" stroke="#c4cfd8" stroke-width="2" stroke-dasharray="4 3"/><rect x="3" y="11" width="7" height="18" rx="2.5" fill="#f39a3d"/><rect x="16" y="11" width="7" height="18" rx="2.5" fill="#5fb36a"/></svg><span>Bij de haltes is plek voor vijf bussen.</span></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(12 22) scale(1)"><path d="M-7.5-3-6-9.5l4.2 2.4a9 9 0 0 1 3.6 0L6-9.5 7.5-3a7.7 7.7 0 1 1-15 0Z" fill="#ee86a0"/><circle cx="-2.7" cy="-1" r="1.1" fill="#35242f"/><circle cx="2.7" cy="-1" r="1.1" fill="#35242f"/></g><rect x="22" y="10" width="16" height="22" rx="5" fill="#ee86a0"/><rect x="25" y="13.5" width="10" height="4" rx="1.5" fill="#fff" opacity=".85"/></svg><span>De voorste kat stapt in een bus van haar eigen kleur. Een volle bus vertrekt.</span></li>
     </ul>
+    <p>Rijd zonder te botsen en verdien 3 sterren.</p>
     <form method="dialog" class="actions"><button class="primary">Spelen</button></form>
   </dialog>
   <dialog id="done" class="card-dialog" aria-labelledby="done-title">
-    <svg class="card-art" viewBox="0 0 64 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="64" height="40" fill="#f6cdd8"/><rect y="31" width="64" height="9" fill="#cdb89e"/><path d="M4 35.5h8M20 35.5h8M36 35.5h8M52 35.5h8" stroke="#fffbf4" stroke-width="1.4" stroke-linecap="round"/><rect x="7" y="9" width="48" height="22" rx="5" fill="#f6c34f" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="7" y="23" width="48" height="3.5" fill="#f4a94a"/><path d="M7 23h48M7 26.5h48" fill="none" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="12" width="9" height="8" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="22.5" y="12" width="9" height="8" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="34" y="12" width="9" height="8" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="45.5" y="12" width="7" height="11" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 20c0-2.6 1.3-4 2.5-4s2.5 1.4 2.5 4M13.4 17l-.2-2.4 1.6 1.2M17.6 17l.2-2.4-1.6 1.2" fill="#8cc07a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 20c0-2.6 1.3-4 2.5-4s2.5 1.4 2.5 4M36.4 17l-.2-2.4 1.6 1.2M40.6 17l.2-2.4-1.6 1.2" fill="#a387c4" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="17" cy="31" r="4.2" fill="#4a302b"/><circle cx="17" cy="31" r="1.6" fill="#e6dccd"/><circle cx="45" cy="31" r="4.2" fill="#4a302b"/><circle cx="45" cy="31" r="1.6" fill="#e6dccd"/><circle cx="53" cy="27.5" r="1.3" fill="#fff6c8" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
-    <p class="eyebrow">Alle katten zijn mee</p>
-    <h2 id="done-title">Level klaar!</h2>
     <p id="done-stars" class="stars" role="img" aria-label="3 sterren"></p>
+    <h2 id="done-title">Alle katten zijn mee!</h2>
     <p id="done-text"></p>
     <div class="actions"><button id="next" class="primary" type="button">Volgend level</button></div>
   </dialog>
   <dialog id="stuck" class="card-dialog" aria-labelledby="stuck-title">
-    <svg class="card-art" viewBox="0 0 64 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="64" height="40" fill="#f6cdd8"/><rect y="31" width="64" height="9" fill="#cdb89e"/><path d="M4 35.5h8M20 35.5h8M36 35.5h8M52 35.5h8" stroke="#fffbf4" stroke-width="1.4" stroke-linecap="round"/><rect x="7" y="9" width="48" height="22" rx="5" fill="#f6c34f" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="7" y="23" width="48" height="3.5" fill="#f4a94a"/><path d="M7 23h48M7 26.5h48" fill="none" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="12" width="9" height="8" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="22.5" y="12" width="9" height="8" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="34" y="12" width="9" height="8" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="45.5" y="12" width="7" height="11" rx="2" fill="#bfe3ee" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 20c0-2.6 1.3-4 2.5-4s2.5 1.4 2.5 4M13.4 17l-.2-2.4 1.6 1.2M17.6 17l.2-2.4-1.6 1.2" fill="#8cc07a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 20c0-2.6 1.3-4 2.5-4s2.5 1.4 2.5 4M36.4 17l-.2-2.4 1.6 1.2M40.6 17l.2-2.4-1.6 1.2" fill="#a387c4" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="17" cy="31" r="4.2" fill="#4a302b"/><circle cx="17" cy="31" r="1.6" fill="#e6dccd"/><circle cx="45" cy="31" r="4.2" fill="#4a302b"/><circle cx="45" cy="31" r="1.6" fill="#e6dccd"/><circle cx="53" cy="27.5" r="1.3" fill="#fff6c8" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
-    <p class="eyebrow">Alle haltes vol</p>
-    <h2 id="stuck-title">Oeps!</h2>
-    <p>Geen enkele bus heeft de kleur van de voorste kat. Kijk goed welke kleur er vooraan staat voordat je een bus naar de halte stuurt.</p>
+    <img class="card-art" src="../../assets/spel-bus.svg" alt="">
+    <h2 id="stuck-title">De haltes zijn vol</h2>
+    <p>Geen bus heeft de kleur van de voorste kat. Kijk wie er vooraan staat voordat je een bus laat rijden.</p>
     <div class="actions"><button id="retry" class="primary" type="button">Opnieuw proberen</button></div>
   </dialog>
   <p id="toast" class="toast" role="status" hidden></p>

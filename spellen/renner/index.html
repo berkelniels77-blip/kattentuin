@@ -3,60 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#bfe3ee">
-  <title>Tuinrenner · Katten Tuin</title>
+  <meta name="theme-color" content="#eef5f8">
+  <title>Tuinrenner · Kattentuin</title>
   <script>
+    // Same dark-mode setting as Kattentuin, applied before the first paint.
     try { if (JSON.parse(localStorage.getItem('kattentuin.v1.' + location.pathname.replace(/spellen\/renner\/[^/]*$/, '') + '.dark-mode'))) document.documentElement.dataset.theme = 'dark'; } catch {}
   </script>
   <link rel="icon" href="../../assets/cat.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../assets/icon-180.png">
+  <link rel="preload" href="../../fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../basis.css">
   <link rel="stylesheet" href="../spel.css">
   <link rel="stylesheet" href="./renner.css">
-  <link rel="stylesheet" href="../../season.css">
   <script type="module" src="./renner.mjs"></script>
 </head>
 <body>
   <canvas id="run" class="run" role="img" aria-label="Tuinrenner: een kat rent over een tuinpad. Veeg naar links of rechts om van baan te wisselen, omhoog om te springen en omlaag om te bukken."></canvas>
   <header class="top">
-    <a class="back" href="../../" aria-label="Terug naar Katten Tuin">←</a>
-    <div class="title"><small>Katten Tuin</small><h1>Tuinrenner</h1></div>
-    <button id="pause" class="round" type="button" aria-label="Pauze">❚❚</button>
+    <a class="round" href="../../" aria-label="Terug naar Kattentuin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
+    <h1 class="sr-only">Tuinrenner</h1>
+    <p class="score"><b id="score">0</b><span class="sr-only"> punten</span></p>
+    <div class="top-end"><button id="pause" class="round" type="button" aria-label="Pauze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12" stroke-width="3.6"/></svg></button></div>
   </header>
-  <div class="hud">
-    <span class="chip"><svg class="fish-ico" viewBox="0 0 28 18" aria-hidden="true"><path d="M3 9c3-5 9-6 14-3l6-4-1 7 1 7-6-4C12 15 6 14 3 9Z" fill="#f6c34f" stroke="#4a302b" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.4" fill="#4a302b"/></svg><b id="fish">0</b><span class="sr-only"> vissen</span></span>
-    <span class="chip score-chip"><b id="score">0</b><span class="sr-only"> punten</span></span>
-  </div>
+  <p class="fish"><svg viewBox="0 0 28 18" aria-hidden="true"><path d="M2.5 9c3-5.2 9.5-6.7 15-3.5l5.2-3.6a1 1 0 0 1 1.5 1L23.3 9l.9 6.1a1 1 0 0 1-1.5 1L17.5 12.5C12 15.7 5.5 14.2 2.5 9Z" fill="#f6b23c"/><circle cx="8" cy="8" r="1.5" fill="#35242f"/></svg><b id="fish">0</b><span class="sr-only"> vissen</span></p>
   <div id="powers" class="powers" aria-live="polite"></div>
   <p id="hint" class="hint" hidden></p>
 
   <dialog id="intro" class="card-dialog" aria-labelledby="intro-title">
-    <svg class="card-art" viewBox="0 0 64 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="64" height="40" fill="#9fd8ef"/><path d="M0 22Q16 16 32 20T64 18V40H0Z" fill="#a9d18e"/><rect y="22" width="64" height="18" fill="#9fd08a"/><path d="M28 22h8l16 18H12Z" fill="#e8c890" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 24v2M32 29v3M32 35v4" stroke="#fffbf4" stroke-width="1.6" stroke-linecap="round"/><path d="M6 20c0-3 2-4 4-4s4 1 4 4Z" fill="#fbe7cf" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="54" cy="16" r="4.5" fill="#6fae5c" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 28c1.5-1.5 3.5-1.5 5 0-1.5 1.5-3.5 1.5-5 0Zm-1.6 0 -1.4-1.2v2.4Z" fill="#f6c34f" stroke="#4a302b" stroke-width="1"/><path d="M36 30c3-1 4-4 3-7" fill="none" stroke="#4a302b" stroke-width="2.6" stroke-linecap="round"/><path d="M36 30c3-1 4-4 3-7" fill="none" stroke="#f4a94a" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="32" cy="32" rx="5" ry="4.6" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M27.6 26.5 27.4 21l3 2.4h3.2l3-2.4-.2 5.5" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="26" r="4" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M28.6 21.6 28.4 19l2 1.5M35.4 21.6l.2-2.6-2 1.5" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
-    <p class="eyebrow">Zo speel je</p>
+    <img class="card-art" src="../../assets/spel-renner.svg" alt="">
     <h2 id="intro-title">Tuinrenner</h2>
     <ul class="how">
-      <li><span>👈</span>Veeg naar links of rechts om van baan te wisselen.</li>
-      <li><span>👆</span>Veeg omhoog om over een heg te springen.</li>
-      <li><span>👇</span>Veeg omlaag om onder een waslijn door te bukken.</li>
-      <li><span>🛒</span>Om een kar moet je heen.</li>
-      <li><span>🐟</span>Pak visjes voor 10 punten extra.</li>
-      <li><span>🫧</span>Pak een bubbel voor een power-up: een magneet, een schild of dubbele vis.</li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#d8ecf6"/><path d="M14 13 8 20l6 7M26 13l6 7-6 7M9 20h22" fill="none" stroke="#35242f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Veeg opzij om van baan te wisselen.</span></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#d8ecf6"/><path d="M13 14l7-6 7 6M13 26l7 6 7-6M20 9v22" fill="none" stroke="#35242f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Omhoog om te springen, omlaag om te bukken.</span></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#d8ecf6"/><g transform="translate(6 11)"><path d="M2.5 9c3-5.2 9.5-6.7 15-3.5l5.2-3.6a1 1 0 0 1 1.5 1L23.3 9l.9 6.1a1 1 0 0 1-1.5 1L17.5 12.5C12 15.7 5.5 14.2 2.5 9Z" fill="#f6a52c"/><circle cx="8" cy="8" r="1.7" fill="#35242f"/></g></svg><span>Pak vissen en bubbels, en kijk uit voor de karren.</span></li>
     </ul>
     <p id="intro-best" class="best-line"></p>
     <div class="actions"><button id="go" class="primary" type="button">Rennen!</button></div>
   </dialog>
   <dialog id="over" class="card-dialog" aria-labelledby="over-title">
-    <svg class="card-art" viewBox="0 0 64 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="64" height="40" fill="#9fd8ef"/><path d="M0 22Q16 16 32 20T64 18V40H0Z" fill="#a9d18e"/><rect y="22" width="64" height="18" fill="#9fd08a"/><path d="M28 22h8l16 18H12Z" fill="#e8c890" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 24v2M32 29v3M32 35v4" stroke="#fffbf4" stroke-width="1.6" stroke-linecap="round"/><path d="M6 20c0-3 2-4 4-4s4 1 4 4Z" fill="#fbe7cf" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="54" cy="16" r="4.5" fill="#6fae5c" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 28c1.5-1.5 3.5-1.5 5 0-1.5 1.5-3.5 1.5-5 0Zm-1.6 0 -1.4-1.2v2.4Z" fill="#f6c34f" stroke="#4a302b" stroke-width="1"/><path d="M36 30c3-1 4-4 3-7" fill="none" stroke="#4a302b" stroke-width="2.6" stroke-linecap="round"/><path d="M36 30c3-1 4-4 3-7" fill="none" stroke="#f4a94a" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="32" cy="32" rx="5" ry="4.6" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M27.6 26.5 27.4 21l3 2.4h3.2l3-2.4-.2 5.5" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="26" r="4" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M28.6 21.6 28.4 19l2 1.5M35.4 21.6l.2-2.6-2 1.5" fill="#f4a94a" stroke="#4a302b" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
-    <p class="eyebrow" id="over-why">Botsing!</p>
     <h2 id="over-title">Au, mijn snorharen!</h2>
+    <p id="over-why">Botsing!</p>
     <p class="big-number" id="over-score">0</p>
-    <div class="stats"><span><b id="over-m">0</b> meter</span><span><b id="over-f">0</b> visjes</span></div>
+    <p class="stats"><span><b id="over-m">0</b> meter</span><span><b id="over-f">0</b> vissen</span></p>
     <p id="over-best" class="best-line"></p>
-    <div class="actions"><button id="again" class="primary" type="button">Nog een keer</button><a class="ghost link" href="../../">Naar het menu</a></div>
+    <div class="actions"><button id="again" class="primary" type="button">Nog een keer</button><a class="ghost" href="../../">Naar het menu</a></div>
   </dialog>
   <dialog id="paused" class="card-dialog" aria-labelledby="paused-title">
-    <p class="eyebrow">Even uitrusten</p>
     <h2 id="paused-title">Pauze</h2>
-    <div class="actions"><button id="resume" class="primary" type="button">Verder rennen</button><a class="ghost link" href="../../">Naar het menu</a></div>
+    <div class="actions"><button id="resume" class="primary" type="button">Verder rennen</button><a class="ghost" href="../../">Naar het menu</a></div>
   </dialog>
 </body>
 </html>
