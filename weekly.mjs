@@ -13,9 +13,9 @@ import {readLog} from './questlog.mjs';
 const key='weekly.004';
 const $=id=>document.getElementById(id);
 const dayMs=86400000;
-const weekday=new Intl.DateTimeFormat('nl-NL',{weekday:'short',timeZone:'UTC'});
-const longDay=new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'long',timeZone:'UTC'});
-const amount=value=>value.toLocaleString('nl-NL');
+const weekday=new Intl.DateTimeFormat(globalThis.Language?.locale || 'nl-NL',{weekday:'short',timeZone:'UTC'});
+const longDay=new Intl.DateTimeFormat(globalThis.Language?.locale || 'nl-NL',{day:'numeric',month:'long',timeZone:'UTC'});
+const amount=value=>value.toLocaleString(globalThis.Language?.locale || 'nl-NL');
 const text=(tag,content,className)=>{
   const node=document.createElement(tag);
   if (content) node.textContent=content;

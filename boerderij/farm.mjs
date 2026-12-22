@@ -204,7 +204,7 @@ function render() {
   if (sheetBuild && $('sheet').open) $('sheet-body').replaceChildren(sheetBuild(t));
 }
 function renderTop() {
-  $('coins').textContent = state.coins.toLocaleString('nl-NL');
+  $('coins').textContent = state.coins.toLocaleString(globalThis.Language?.locale || 'nl-NL');
   $('level-num').textContent = state.level;
   const low = R.levels[state.level - 1], high = R.levels[state.level];
   $('xp-fill').style.width = high === undefined ? '100%' : Math.min(100, (state.xp - low) / (high - low) * 100) + '%';

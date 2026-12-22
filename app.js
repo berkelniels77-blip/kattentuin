@@ -18,7 +18,7 @@ const byId = id => document.getElementById(id);
 const board = byId('board');
 const colors = ['#eabd49','#eb91ba','#67b9d9','#a78ada','#8ec66f','#48a9a4','#f4a877','#b1c6da','#ad7958','#f5b8ce','#91a88a','#d6c0ec'];
 const colorNames = ['geel','roze','blauw','paars','groen','turkoois','oranje','grijsblauw','bruin','lichtroze','saliegroen','lichtlila'];
-const scoreText = value => value.toLocaleString('nl-NL');
+const scoreText = value => value.toLocaleString(globalThis.Language?.locale || 'nl-NL');
 const prefix = 'kattentuin.v1.' + new URL('./', import.meta.url).pathname + '.';
 let lastTap = null;
 let stroke = null;
@@ -664,6 +664,10 @@ function applyTheme(dark) {
   byId('theme-toggle').checked = dark;
 }
 applyTheme(read('dark-mode', false));
+for (const button of document.querySelectorAll('[data-language]')) {
+  button.setAttribute('aria-pressed', button.dataset.language === (globalThis.Language?.current || 'nl'));
+  button.onclick = () => { if (button.getAttribute('aria-pressed') !== 'true') globalThis.Language?.set(button.dataset.language); };
+}
 byId('theme-toggle').onchange = event => {
   applyTheme(event.target.checked);
   write('dark-mode', event.target.checked);
@@ -723,7 +727,7 @@ followScene(byId('scene'));
 for (const garden of document.querySelectorAll('[data-garden]')) followScene(garden, {falling:garden.matches('.game-scene, .wheel-yard .scene')});
 const news = byId('news-dialog');
 byId('news-open').onclick = () => { byId('help-dialog').close(); news.showModal(); };
-news.addEventListener('close', () => write('seen-news-007', true));
+news.addEventListener('close', () => write('seen-news-009', true));
 
 const rankingUrl = location.origin === 'https://berkelniels77-blip.github.io'
   ? 'https://kattentuin-klassement.kattentuin-berkelniels77.workers.dev/api/leaderboard'
@@ -814,7 +818,9 @@ function boardLine(board, player) {
   cat.className = 'rank-cat';
   cat.setAttribute('aria-hidden', 'true');
   if (me) { const picture = document.createElement('img'); picture.src = chosenCat().art; picture.alt = ''; cat.append(picture); }
-  name.textContent = player.name + (me ? ' (jij)' : '');
+  // A name someone typed is never translated.
+  name.translate = false;
+  name.textContent = player.name + (me ? globalThis.Language?.current === 'nl' ? ' (jij)' : ' (you)' : '');
   if (board === 'puzzel') {
     const details = document.createElement('small');
     details.textContent = 'Level ' + player.currentLevel;
@@ -987,7 +993,7 @@ try {
   }
   byId('play').disabled = false;
   showHome(false);
-  if (!read('seen-news-007', false)) news.showModal();
+  if (!read('seen-news-009', false)) news.showModal();
   updateSleep();
   visitWheel();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));

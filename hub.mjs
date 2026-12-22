@@ -4,7 +4,7 @@ const root = new URL('./', import.meta.url).pathname;
 const read = key => {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
 };
-const number = value => Number(value).toLocaleString('nl-NL');
+const number = value => Number(value).toLocaleString(globalThis.Language?.locale || 'nl-NL');
 const progress = {
   'farm.001': save => Number.isInteger(save?.level) ? 'level ' + save.level : '',
   'blokken.001': save => save?.best > 0 ? 'record ' + number(save.best) : '',

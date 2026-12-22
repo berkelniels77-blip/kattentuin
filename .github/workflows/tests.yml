@@ -32,5 +32,7 @@ jobs:
         run: node tools/test-games.mjs
       - name: The update list of the app is complete (service worker)
         run: node tools/test-sw.mjs
+      - name: Everything on screen has an English text
+        run: node tools/test-language.mjs
       - name: JSON catalogs parse
         run: node -e "for (const f of ['campaign.json','levels.json','world-catalog.json','themes.json','manifest.webmanifest']) JSON.parse(require('fs').readFileSync(f,'utf8'))"

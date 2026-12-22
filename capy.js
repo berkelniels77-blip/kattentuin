@@ -140,6 +140,7 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
     $('capy-options').hidden = !pet;
     $('capy-shop').disabled = view === 'shop';
     dialog.dataset.view = view;
+    $('capy-title').translate = !pet || view !== 'room';
     $('capy-title').textContent = !pet ? 'Je capibara' : view === 'shop' ? 'Huiswinkel' : view === 'setup' ? 'Uiterlijk' : pet.name;
     $('capy-mood').textContent = '';
     if (!pet) return;

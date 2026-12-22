@@ -77,7 +77,7 @@ function show(tab){
   if(tab==='debug')renderDebug();
 }
 document.querySelectorAll('[data-tab]').forEach(button=>button.onclick=()=>show(button.dataset.tab));
-const percent=new Intl.NumberFormat('nl-NL',{style:'percent',maximumFractionDigits:2});
+const percent=new Intl.NumberFormat(globalThis.Language?.locale || 'nl-NL',{style:'percent',maximumFractionDigits:2});
 // Ten slices in two shades of night. The slice you got lights up like the moon.
 function renderWheel(current,selected,animate=false) {
   const sectors=wheelSectors(current), wheel=$('wheel');
@@ -104,7 +104,7 @@ function renderWheel(current,selected,animate=false) {
 }
 // Monday to Sunday: a moon for every night you won.
 function renderWeek() {
-  const names=['ma','di','wo','do','vr','za','zo'], full=new Intl.DateTimeFormat('nl-NL',{weekday:'long',timeZone:'UTC'});
+  const names=['ma','di','wo','do','vr','za','zo'], full=new Intl.DateTimeFormat(globalThis.Language?.locale || 'nl-NL',{weekday:'long',timeZone:'UTC'});
   const won=new Set(remote.completed.map(item=>item.day));
   $('calendar').replaceChildren(...names.map((name,i)=>{
     const date=new Date(remote.week+'T12:00:00Z');

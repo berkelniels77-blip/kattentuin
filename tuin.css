@@ -297,7 +297,7 @@
 .quest-head { display: flex; align-items: center; gap: 11px; min-height: 44px; }
 .quest-head img { width: 36px; height: 36px; border-radius: 28%; }
 .quest-head h3 { flex: 1; }
-.quest-head .link { display: grid; place-items: center; }
+.quest-head .link { min-width: 44px; display: grid; place-items: center; }
 .quest { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 13px; min-height: 58px; padding: 7px 0; }
 .quest + .quest { border-top: 1px solid var(--line); }
 .quest-dot { --p: 0; width: 30px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--paper) 72%, transparent 75%), conic-gradient(var(--good) calc(var(--p) * 1turn), var(--tint) 0); }
@@ -399,6 +399,10 @@
 .settings input:checked::before { transform: translateX(22px); }
 .settings label { justify-content: flex-start; gap: 14px; }
 .settings input { margin-left: auto; }
+.setting-row { display: flex; align-items: center; gap: 14px; min-height: 62px; border-top: 1px solid var(--line); font-size: 1.0625rem; font-weight: 700; }
+.language-pick { margin-left: auto; }
+.language-pick button { padding: 0 13px; font-size: .9375rem; }
+@media (max-width: 350px) { .setting-row { flex-wrap: wrap; padding: 9px 0; } .language-pick { width: 100%; } }
 .sign { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--sign, var(--tint)); }
 .sign svg { width: 24px; height: 24px; fill: none; stroke: #3b2630; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 /* A strip of the garden with your own cat, at the top of a plain window. */
@@ -475,6 +479,10 @@ dialog.rules .key { width: 38px; height: 38px; }
 @media (max-width: 350px) {
   .games a { font-size: .8125rem; }
   .pass-row-text small { white-space: normal; line-height: 1.2; }
+  .pass-row { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 9px; padding-inline: 8px 10px; }
+  .pass-row .ring { width: 48px; }
+  .pass-row-text strong { font-size: 1.0625rem; }
+  .pass-row-ready { padding-inline: 10px; }
   dialog > header h2 { font-size: 1.375rem; }
   #wheel-spin:disabled { padding-inline: 8px; font-size: 1.0625rem; }
 }

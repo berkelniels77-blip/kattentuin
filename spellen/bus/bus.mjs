@@ -297,6 +297,7 @@ function draw(time) {
 
 // ---------- Little effects: stars and words ----------
 function burst(x, y, word) {
+  if (word) word = globalThis.Language?.t(word) ?? word;
   const now = performance.now();
   if (word) fx.push({kind: 'word', x, y, word, start: now, dur: 900});
   if (calm()) return;
@@ -363,6 +364,7 @@ function drawFx(ctx, time) {
 }
 const night = () => dark();
 function word(x, y, text, color, size = 26) {
+  text = globalThis.Language?.t(text) ?? text;
   fx.push({kind: 'word', x, y, word: text, color, size, start: performance.now(), dur: 900});
 }
 function hearts(x, y, color) {

@@ -108,6 +108,7 @@ export function createView({canvas, getState, now, onTap, calm, insets = () => (
     ctx.fillText(String(count), x, y + 0.5);
   }
   function pill(x, y, text, img, fill = '#fff') {
+    text = globalThis.Language?.t(text) ?? text;
     ctx.font = '800 14px Gabarito, ui-rounded, system-ui, sans-serif';
     const w = ctx.measureText(text).width + (img ? 33 : 22), h = 30, x0 = x - w / 2, y0 = y - h;
     ctx.beginPath();

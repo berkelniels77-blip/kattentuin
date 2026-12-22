@@ -79,7 +79,7 @@ export function dailyQuests(day) {
   return Object.entries(dailyPools).flatMap(([group, pool]) => pool.map(([event, targets, label], i) => {
     const target = targets[(index + i) % targets.length];
     return {id: 'd-' + day + '-' + event + '-' + target, group, day, event, target, xp: dailyXp,
-      label: label.replace('{n}', target.toLocaleString('nl-NL'))};
+      label: label.replace('{n}', target.toLocaleString(globalThis.Language?.locale || 'nl-NL'))};
   }));
 }
 // A finished challenge that was not claimed in time is paid out by itself on a later day.

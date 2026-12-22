@@ -1053,7 +1053,7 @@ function burst(color, count = 14, speed = 3.2) {
   }
 }
 // A big word in the middle of the screen: "Rennen!", "500 m!", "Magneet!".
-function banner(text, color = '#ffd873') { world.banner = {text, color, life: 0}; }
+function banner(text, color = '#ffd873') { world.banner = {text: globalThis.Language?.t(text) ?? text, color, life: 0}; }
 function drawWord(ctx, text, color, t, size, y = view.h * 0.36) {
   const {w} = view;
   const pop = calm() ? 1 : t < 0.15 ? 0.55 + t / 0.15 * 0.6 : t < 0.28 ? 1.15 - (t - 0.15) * 1.15 : 1;
@@ -1245,7 +1245,7 @@ function update(dt) {
   c.phase += dt * world.speed * 1.1;
   // Every 250 metres a cheer, and one when you pass your best score.
   if (world.dist >= world.nextMile) {
-    banner(world.nextMile.toLocaleString('nl-NL') + ' m!', '#fffbf4');
+    banner(world.nextMile.toLocaleString(globalThis.Language?.locale || 'nl-NL') + ' m!', '#fffbf4');
     sfx.milestone();
     world.nextMile += 250;
   }
@@ -1352,10 +1352,10 @@ function gameOver() {
   const titles = {heg: 'Au, mijn snorharen!', lijn: 'Verstrikt in de sokken!', kar: winter() ? 'Cadeaus overal!' : 'Pompoenen overal!'};
   $('over-why').textContent = why[world.why] || 'Botsing!';
   $('over-title').textContent = titles[world.why] || 'Au!';
-  $('over-score').textContent = points.toLocaleString('nl-NL');
-  $('over-m').textContent = Math.floor(world.dist).toLocaleString('nl-NL');
+  $('over-score').textContent = points.toLocaleString(globalThis.Language?.locale || 'nl-NL');
+  $('over-m').textContent = Math.floor(world.dist).toLocaleString(globalThis.Language?.locale || 'nl-NL');
   $('over-f').textContent = world.caught;
-  $('over-best').textContent = record ? 'Je nieuwe record!' : 'Je record is ' + best.toLocaleString('nl-NL');
+  $('over-best').textContent = record ? 'Je nieuwe record!' : 'Je record is ' + best.toLocaleString(globalThis.Language?.locale || 'nl-NL');
   $('over-best').classList.toggle('record', record);
   $('over').showModal();
   if (record) { confetti(50); sfx.record(); }
@@ -1364,7 +1364,7 @@ let shownScore = -1, shownPowers = '';
 function hud() {
   $('fish').textContent = world.caught;
   const points = R.score(world.dist, world.fish);
-  if (points !== shownScore) { shownScore = points; $('score').textContent = points.toLocaleString('nl-NL'); }
+  if (points !== shownScore) { shownScore = points; $('score').textContent = points.toLocaleString(globalThis.Language?.locale || 'nl-NL'); }
   // The power-ups that are on, each with a bar that runs down.
   const active = R.POWER_KINDS.filter(kind => world.powers[kind] > 0), key = active.join();
   const box = $('powers');
@@ -1451,7 +1451,7 @@ function loop(time) {
 // For tests: the world and a way to steer.
 canvas.runner = {world: () => world, state: () => state, move, begin};
 spawn();
-$('intro-best').textContent = best ? 'Je record is ' + best.toLocaleString('nl-NL') : '';
+$('intro-best').textContent = best ? 'Je record is ' + best.toLocaleString(globalThis.Language?.locale || 'nl-NL') : '';
 $('intro').showModal();
 $('intro').addEventListener('cancel', event => event.preventDefault());
 requestAnimationFrame(loop);

@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#8dbfe0">
-  <meta name="description" content="Een kattenpuzzel met 650 levels.">
+  <meta name="description" content="A cozy cat puzzle game with 650 levels.">
+  <script src="./language.js"></script>
   <title>Kattentuin</title>
 
   <script>
@@ -115,6 +116,7 @@
     <header><h2 id="news-title">Vrolijk kerstfeest!</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
     <div class="news-gift"><img src="./assets/skin-doemsnor.svg" alt=""><p><strong>Cadeau: Keizer Doemsnor</strong>De eindbaas van vorige week is nu van jou. Je vindt hem bij Katten.</p></div>
     <ul class="news-list">
+      <li><img src="./assets/skin-miso.svg" alt=""><div><strong>Nu in het Engels</strong>Liever Nederlands? Kies je taal bij Instellingen.</div></li>
       <li><img src="./assets/skin-nova.svg" alt=""><div><strong>Vrijgespeeld!</strong>Alles wat je krijgt komt nu groot in beeld. Katten hebben een zeldzaamheid, van Gewoon tot Legendarisch.</div></li>
       <li><img src="./assets/spel-tuin.svg" alt=""><div><strong>Meer leven in de tuin</strong>Je kat kijkt mee bij de puzzels, het rad staat buiten en de top drie krijgt een podium.</div></li>
       <li><img src="./assets/skin-kerstman.svg" alt=""><div><strong>Battlepass Kerstnacht</strong>Negen kerstkatten onderweg en de Kerstman op level 40. Tot en met zondag 27 december.</div></li>
@@ -288,6 +290,8 @@
       <label><span class="sign" style="--sign:#9ed3ee" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 10v4h3.5L13 18V6L8.5 10Z"/><path d="M16.5 9.5q2 2.5 0 5M19 7q4 5 0 10"/></svg></span>Geluid<input type="checkbox" id="sound-enabled" role="switch"></label>
       <label><span class="sign" style="--sign:#f6c3a0" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="4.5" width="8" height="15" rx="2"/><path d="M4.5 9v6m15-6v6"/></svg></span>Trillingen<input type="checkbox" id="haptics-enabled" switch></label>
       <label><span class="sign" style="--sign:#cdb9ee" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 14.5A8 8 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg></span>Donkere modus<input type="checkbox" id="theme-toggle" role="switch"></label>
+      <div class="setting-row"><span class="sign" style="--sign:#b9e3c6" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5q-7.5 8.5 0 17 7.5-8.5 0-17"/></svg></span><span id="language-label">Taal</span>
+        <div class="tabs language-pick" role="group" aria-labelledby="language-label" translate="no"><button type="button" data-language="en" lang="en">English</button><button type="button" data-language="nl" lang="nl">Nederlands</button></div></div>
     </div>
     <details class="more" id="how-to" open><summary>Zo speel je</summary>
       <ul>

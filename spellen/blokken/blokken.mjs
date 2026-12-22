@@ -84,8 +84,8 @@ function drawTray(dealt = false) {
 }
 
 function drawScore(bump) {
-  $('score').textContent = game.score.toLocaleString('nl-NL');
-  $('best').textContent = best.toLocaleString('nl-NL');
+  $('score').textContent = game.score.toLocaleString(globalThis.Language?.locale || 'nl-NL');
+  $('best').textContent = best.toLocaleString(globalThis.Language?.locale || 'nl-NL');
   if (bump && !calm()) { $('score').classList.remove('bump'); void $('score').offsetWidth; $('score').classList.add('bump'); }
 }
 
@@ -230,8 +230,8 @@ function mood(name, ms) {
   if (name && ms) moodTimer = setTimeout(() => { delete crate.dataset.mood; }, ms);
 }
 function gameOver() {
-  $('over-score').textContent = game.score.toLocaleString('nl-NL');
-  $('over-best').textContent = game.score >= best && game.score > 0 ? 'Je nieuwe record!' : 'Je record is ' + best.toLocaleString('nl-NL');
+  $('over-score').textContent = game.score.toLocaleString(globalThis.Language?.locale || 'nl-NL');
+  $('over-best').textContent = game.score >= best && game.score > 0 ? 'Je nieuwe record!' : 'Je record is ' + best.toLocaleString(globalThis.Language?.locale || 'nl-NL');
   if (game.score >= best && game.score > 0) confetti(50);
   if (!$('over').open) $('over').showModal();
 }

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Kattentuin",
   "short_name": "Kattentuin",
-  "lang": "nl",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
