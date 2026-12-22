@@ -97,9 +97,10 @@ body[data-view="playing"] > :is(.top, .tabs) { display: none; }
 }
 .board.double { width: min(100%, calc((100dvh - 314px) / 2)); min-width: 172px; }
 .cell {
-  --t: 0px; --r: 0px; --b: 0px; --l: 0px; --fill: color-mix(in srgb, var(--tile) 86%, #1d1642);
+  --t: 0px; --r: 0px; --b: 0px; --l: 0px; --fill: var(--tile);
   position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; color: #35242f; font-weight: 800; line-height: 1;
 }
+@supports (color: color-mix(in srgb, red, red)) { .cell { --fill: color-mix(in srgb, var(--tile) 86%, #1d1642); } }
 .cell::before {
   content: ""; position: absolute; inset: var(--t) var(--r) var(--b) var(--l); background: var(--fill) center / 58% no-repeat;
   box-shadow: inset -1px -1px 0 rgb(255 255 255 / .17), inset 1px 1px 0 rgb(255 255 255 / .17);

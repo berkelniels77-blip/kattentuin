@@ -14,15 +14,16 @@
 
 :root {
   --accent: var(--season-accent, #d8702c);
-  --accent-deep: color-mix(in srgb, var(--accent) 74%, #1d0a14);
+  --accent-deep: var(--season-deep, #8a3f1c);
   --on-accent: #fff;
-  --paper: color-mix(in srgb, var(--season-bg, #dcebcf) 36%, #fff);
+  --paper: #f1f6f4;
   --card: #fff;
-  --tint: color-mix(in srgb, var(--season-bg, #dcebcf) 62%, #fff);
+  --tint: #e1ebe8;
   --float: rgb(255 255 255 / .82);
   --ink: #35242f;
   --ink-soft: #6a5865;
   --line: rgb(53 36 47 / .12);
+  --faint: rgb(53 36 47 / .2);
   --gold: #f9c04a;
   --gold-deep: #d6921f;
   --on-gold: #3b2608;
@@ -43,18 +44,34 @@
   text-rendering: optimizeLegibility;
 }
 :root[data-theme="dark"] {
-  --accent: color-mix(in srgb, var(--season-accent, #e08a4a) 88%, #fff);
-  --paper: color-mix(in srgb, var(--season-bg, #dcebcf) 7%, #131a2d);
-  --card: color-mix(in srgb, var(--season-bg, #dcebcf) 12%, #1b2339);
-  --tint: color-mix(in srgb, var(--season-bg, #dcebcf) 17%, #222b45);
+  --accent: var(--season-accent, #e08a4a);
+  --paper: #202839;
+  --card: #31394e;
+  --tint: #404a63;
   --float: rgb(19 26 45 / .66);
   --ink: #f6f1ea;
   --ink-soft: #b5bbce;
   --line: rgb(255 255 255 / .13);
+  --faint: rgb(255 255 255 / .22);
   --good: #6cc497;
   --bad: #ff8b83;
   --veil: rgb(6 9 20 / .66);
   color-scheme: dark;
+}
+/* With color-mix() all of it leans towards the colour of the week. Older phones (iOS before 16.2) do not know it
+   and keep the plain colours above. */
+@supports (color: color-mix(in srgb, red, red)) {
+  :root {
+    --accent-deep: color-mix(in srgb, var(--accent) 74%, #1d0a14);
+    --paper: color-mix(in srgb, var(--season-bg, #dcebcf) 36%, #fff);
+    --tint: color-mix(in srgb, var(--season-bg, #dcebcf) 62%, #fff);
+  }
+  :root[data-theme="dark"] {
+    --accent: color-mix(in srgb, var(--season-accent, #e08a4a) 88%, #fff);
+    --paper: color-mix(in srgb, var(--season-bg, #dcebcf) 7%, #131a2d);
+    --card: color-mix(in srgb, var(--season-bg, #dcebcf) 12%, #1b2339);
+    --tint: color-mix(in srgb, var(--season-bg, #dcebcf) 17%, #222b45);
+  }
 }
 /* A dark story week (Doemsdag): green light on dark ground, on every page. */
 :root[data-season-mood="doom"] {
@@ -129,7 +146,8 @@ a { color: inherit; }
 .tabs button { flex: 1; min-height: 44px; padding: 0 10px; border-radius: 14px; color: var(--ink-soft); font-weight: 700; position: relative; }
 .tabs button[aria-pressed="true"], .tabs button[aria-selected="true"], .tabs button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(40 24 36 / .14); }
 [data-theme="dark"] .tabs { background: var(--card); }
-[data-theme="dark"] .tabs :is([aria-pressed="true"], [aria-selected="true"], .active) { background: color-mix(in srgb, var(--tint) 82%, #fff); }
+[data-theme="dark"] .tabs :is([aria-pressed="true"], [aria-selected="true"], .active) { background: var(--tint); }
+@supports (color: color-mix(in srgb, red, red)) { [data-theme="dark"] .tabs :is([aria-pressed="true"], [aria-selected="true"], .active) { background: color-mix(in srgb, var(--tint) 82%, #fff); } }
 [data-theme="dark"] .tabs :is([aria-pressed="true"], [aria-selected="true"], .active) small { color: var(--ink); }
 
 /* ---------- Windows: a sheet on phones, a card on larger screens ---------- */

@@ -13,7 +13,7 @@ body.in-world { overflow: hidden; }
 .stats { display: flex; gap: 8px; margin-left: auto; }
 .chip { padding: 0 14px 0 9px; font-size: 1rem; }
 .level { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; padding: 0 15px; line-height: 1; }
-.xpbar { width: 58px; height: 5px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 16%, transparent); overflow: hidden; }
+.xpbar { width: 58px; height: 5px; border-radius: 5px; background: var(--faint); overflow: hidden; }
 .xpbar i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--good); transition: width .5s ease; }
 main { position: relative; z-index: 2; pointer-events: none; }
 main > * { pointer-events: auto; }

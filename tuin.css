@@ -154,7 +154,7 @@
 .cell.miss::before { box-shadow: inset 0 0 0 3px var(--bad); }
 :root[data-keys] .cell:focus-visible { outline: 0; z-index: 2; }
 :root[data-keys] .cell:focus-visible::before { box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 5px var(--edge); }
-[data-theme="dark"] .cell, [data-theme="dark"] .region-strip span { --fill: color-mix(in srgb, var(--tile) 84%, #1b2036); }
+@supports (color: color-mix(in srgb, red, red)) { [data-theme="dark"] .cell, [data-theme="dark"] .region-strip span { --fill: color-mix(in srgb, var(--tile) 84%, #1b2036); } }
 [data-theme="dark"] .cell::before { box-shadow: inset -1px -1px 0 rgb(255 255 255 / .16), inset 1px 1px 0 rgb(255 255 255 / .16); }
 :root[data-platform=android][data-theme=dark] .cell, :root[data-platform=android][data-theme=dark] .region-strip span { --fill: var(--android-dark-tile, var(--tile)); }
 @keyframes plant { from { opacity: 0; transform: scale(.7); } }
@@ -261,7 +261,7 @@
 .stop.won .stop-art { animation: ring-up .7s cubic-bezier(.2, .8, .3, 1.4); }
 /* The trail itself: the level in a circle, paws on both sides. */
 .stop-path { --paws: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 26'%3E%3Cpath d='M4 9.6c0-2.6 2-4.2 4.6-4.2 2.2 0 3.9 1.5 3.9 3.9s-1.7 4-3.9 4C6 13.3 4 12 4 9.6Z'/%3E%3Ccircle cx='11.2' cy='3.1' r='1.9'/%3E%3Ccircle cx='15' cy='6.2' r='1.9'/%3E%3Ccircle cx='15.2' cy='11.1' r='1.9'/%3E%3Ccircle cx='11.6' cy='15' r='1.9'/%3E%3Cg transform='translate(24 9)'%3E%3Cpath d='M4 9.6c0-2.6 2-4.2 4.6-4.2 2.2 0 3.9 1.5 3.9 3.9s-1.7 4-3.9 4C6 13.3 4 12 4 9.6Z'/%3E%3Ccircle cx='11.2' cy='3.1' r='1.9'/%3E%3Ccircle cx='15' cy='6.2' r='1.9'/%3E%3Ccircle cx='15.2' cy='11.1' r='1.9'/%3E%3Ccircle cx='11.6' cy='15' r='1.9'/%3E%3C/g%3E%3C/svg%3E"); position: relative; display: grid; place-items: center; width: 100%; height: 34px; }
-.stop-path::before, .stop-path::after { content: ""; position: absolute; top: 5px; width: calc(50% - 15px); height: 26px; background: color-mix(in srgb, var(--ink) 20%, transparent); mask: var(--paws) center / 46px 26px no-repeat; -webkit-mask: var(--paws) center / 46px 26px no-repeat; }
+.stop-path::before, .stop-path::after { content: ""; position: absolute; top: 5px; width: calc(50% - 15px); height: 26px; background: var(--faint); mask: var(--paws) center / 46px 26px no-repeat; -webkit-mask: var(--paws) center / 46px 26px no-repeat; }
 .stop-path::before { left: 0; }
 .stop-path::after { right: 0; }
 .stop:first-child .stop-path::before, .stop:last-child .stop-path::after { display: none; }
@@ -350,7 +350,7 @@
 .settings { display: grid; }
 .settings label { display: flex; align-items: center; justify-content: space-between; min-height: 58px; font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
 .settings label + label { border-top: 1px solid var(--line); }
-.settings input { appearance: none; -webkit-appearance: none; position: relative; width: 56px; height: 34px; margin: 0; border-radius: 17px; background: color-mix(in srgb, var(--ink) 22%, transparent); cursor: pointer; transition: background .2s; }
+.settings input { appearance: none; -webkit-appearance: none; position: relative; width: 56px; height: 34px; margin: 0; border-radius: 17px; background: var(--faint); cursor: pointer; transition: background .2s; }
 .settings input::before { content: ""; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff; transition: transform .22s cubic-bezier(.2, .8, .3, 1.2); }
 .settings input:checked { background: var(--good); }
 .settings input:checked::before { transform: translateX(22px); }
