@@ -24,11 +24,11 @@ function sky(id, x, y, w, h, arch) {
 }
 
 const living = `
-  <rect y="-300" width="400" height="522" fill="#f3d6bd"/>
-  <path d="M14 -300v522M42 -300v522M70 -300v522M98 -300v522M126 -300v522M154 -300v522M182 -300v522M210 -300v522M238 -300v522M266 -300v522M294 -300v522M322 -300v522M350 -300v522M378 -300v522" stroke="#f8e2cd" stroke-width="9"/>
+  <rect y="-900" width="400" height="1122" fill="#f3d6bd"/>
+  <path d="M14 -900v1122M42 -900v1122M70 -900v1122M98 -900v1122M126 -900v1122M154 -900v1122M182 -900v1122M210 -900v1122M238 -900v1122M266 -900v1122M294 -900v1122M322 -900v1122M350 -900v1122M378 -900v1122" stroke="#f8e2cd" stroke-width="9"/>
   <rect y="222" width="400" height="140" fill="#d59b6d"/>
   <path d="M0 246h400M0 272h400M60 222v24M190 222v24M320 222v24M120 246v26M260 246v26M30 272v28M170 272v28M350 272v28" stroke="#c58a5e" stroke-width="2"/>
-  <g class="ch-ceiling"><path d="M318 -300v262" stroke="#8d6955" stroke-width="2.4"/><path d="M296 -14q0-26 22-26t22 26Z" fill="#9cc6a8" ${soft}/><circle class="ch-glow" cx="318" cy="-6" r="46" fill="url(#ch-glow)"/><path d="M310 -14h16" stroke="#ffe8a8" stroke-width="5" stroke-linecap="round"/>
+  <g class="ch-ceiling"><path d="M318 -900v862" stroke="#8d6955" stroke-width="2.4"/><path d="M296 -14q0-26 22-26t22 26Z" fill="#9cc6a8" ${soft}/><circle class="ch-glow" cx="318" cy="-6" r="46" fill="url(#ch-glow)"/><path d="M310 -14h16" stroke="#ffe8a8" stroke-width="5" stroke-linecap="round"/>
     <circle cx="150" cy="-92" r="26" fill="#fff4e2" ${soft}/><path d="M150 -110v18l11 8" fill="none" ${ink}/></g>
   <rect y="214" width="400" height="10" fill="#fff1df" ${soft}/>
   ${sky('living', 38, 40, 104, 124, true)}
@@ -66,13 +66,13 @@ const living = `
   <g data-item="treintje" transform="translate(12 250)"><path d="M0 38h112" stroke="#8d6955" stroke-width="4" stroke-linecap="round"/><rect x="4" y="14" width="38" height="17" rx="4" fill="#58a5c9"/><path d="M8 14h30v-3q0-4-4-4H12q-4 0-4 4Z" fill="#f9c04a"/><path d="M42 26h12" stroke="#8d6955" stroke-width="3"/><path d="M54 31V6q0-3 3-3h18q3 0 3 3v8h20q8 0 8 9v8Z" fill="#d8404a"/><rect x="60" y="8" width="12" height="9" rx="2" fill="#fff0cf"/><path d="M88 14V3h11v11Z" fill="#3b2630"/><path d="M85 1h17v5H85Z" fill="#f9c04a"/><g fill="#3b2630"><circle cx="14" cy="33" r="6.5"/><circle cx="33" cy="33" r="6.5"/><circle cx="65" cy="32" r="8"/><circle cx="86" cy="33" r="6.5"/><circle cx="101" cy="33" r="6.5"/></g><g fill="#f9c04a"><circle cx="14" cy="33" r="2"/><circle cx="33" cy="33" r="2"/><circle cx="65" cy="32" r="2.6"/><circle cx="86" cy="33" r="2"/><circle cx="101" cy="33" r="2"/></g></g>`;
 
 const kitchen = `
-  <rect y="-300" width="400" height="522" fill="#dbe9d2"/>
+  <rect y="-900" width="400" height="1122" fill="#dbe9d2"/>
   <rect y="112" width="400" height="110" fill="#cfe1c4"/>
   <path d="M0 136h400M0 160h400M0 184h400M0 208h400M24 112v110M48 112v110M72 112v110M96 112v110M120 112v110M144 112v110M168 112v110M192 112v110M216 112v110M240 112v110M264 112v110M288 112v110M312 112v110M336 112v110M360 112v110M384 112v110" stroke="#b9d2ac" stroke-width="1.6"/>
   <rect y="222" width="400" height="140" fill="#ecd7aa"/>
   <path d="M0 248h400M0 274h400" stroke="#d8bd86" stroke-width="2"/>
   <path d="M0 222h40v26H0Zm80 0h40v26H80Zm80 0h40v26h-40Zm80 0h40v26h-40Zm80 0h40v26h-40ZM40 248h40v26H40Zm80 0h40v26h-40Zm80 0h40v26h-40Zm80 0h40v26h-40Zm80 0h40v26h-40ZM0 274h40v26H0Zm80 0h40v26H80Zm80 0h40v26h-40Zm80 0h40v26h-40Zm80 0h40v26h-40Z" fill="#dfc591"/>
-  <g class="ch-ceiling"><path d="M240 -300v250m120 -250v250" stroke="#8d6955" stroke-width="2.4"/><rect x="226" y="-52" width="148" height="10" rx="4" fill="#c98f63" ${soft}/>
+  <g class="ch-ceiling"><path d="M240 -900v850m120 -850v850" stroke="#8d6955" stroke-width="2.4"/><rect x="226" y="-52" width="148" height="10" rx="4" fill="#c98f63" ${soft}/>
     <path d="M250 -42v18m30 -18v24m34 -24v16m34 -24v26" stroke="#8d6955" stroke-width="2"/>
     <path d="M240 -24q10-6 20 0l-4 14h-12Zm28 -2q12 0 12 12-12 2-12-12Zm38 -6q8 8 0 18-8-10 0-18Zm32 6h20l-3 16h-14Z" fill="#8cc07a" ${soft}/></g>
   <rect y="214" width="400" height="10" fill="#fff3dc" ${soft}/>
@@ -103,11 +103,11 @@ const kitchen = `
   <g data-item="cadeauberg"><rect x="296" y="246" width="50" height="42" rx="5" fill="#58a5c9"/><path d="M317 246h9v42h-9Z" fill="#fff"/><rect x="342" y="236" width="54" height="52" rx="5" fill="#d8404a"/><path d="M364 236h10v52h-10ZM342 256h54v9h-54Z" fill="#f9c04a"/><rect x="308" y="212" width="40" height="35" rx="5" fill="#3f9468"/><path d="M324 212h8v35h-8ZM308 225h40v7h-40Z" fill="#ffe9b0"/><path d="M369 236q-19-3-19-13 1-8 10-5 7 4 9 18 2-14 9-18 9-3 10 5 0 10-19 13Z" fill="#e0a12f"/><path d="M328 212q-14-2-14-10 1-6 7-4 5 3 7 14 2-11 7-14 6-2 7 4 0 8-14 10Z" fill="#fff4d6"/></g>`;
 
 const bath = `
-  <rect y="-300" width="400" height="522" fill="#d3e6ec"/>
-  <path d="M0 -286h400M0 -260h400M0 -234h400M0 -208h400M0 -182h400M0 -156h400M0 -130h400M0 -104h400M0 -78h400M0 -52h400M0 -26h400M0 0h400M0 26h400M0 52h400M0 78h400M0 104h400M0 130h400M0 156h400M0 182h400M0 208h400M26 -300v522M52 -300v522M78 -300v522M104 -300v522M130 -300v522M156 -300v522M182 -300v522M208 -300v522M234 -300v522M260 -300v522M286 -300v522M312 -300v522M338 -300v522M364 -300v522M390 -300v522" stroke="#bfd8e0" stroke-width="1.6"/>
+  <rect y="-900" width="400" height="1122" fill="#d3e6ec"/>
+  <path d="M0 -884h400M0 -858h400M0 -832h400M0 -806h400M0 -780h400M0 -754h400M0 -728h400M0 -702h400M0 -676h400M0 -650h400M0 -624h400M0 -598h400M0 -572h400M0 -546h400M0 -520h400M0 -494h400M0 -468h400M0 -442h400M0 -416h400M0 -390h400M0 -364h400M0 -338h400M0 -312h400M0 -286h400M0 -260h400M0 -234h400M0 -208h400M0 -182h400M0 -156h400M0 -130h400M0 -104h400M0 -78h400M0 -52h400M0 -26h400M0 0h400M0 26h400M0 52h400M0 78h400M0 104h400M0 130h400M0 156h400M0 182h400M0 208h400M26 -900v1122M52 -900v1122M78 -900v1122M104 -900v1122M130 -900v1122M156 -900v1122M182 -900v1122M208 -900v1122M234 -900v1122M260 -900v1122M286 -900v1122M312 -900v1122M338 -900v1122M364 -900v1122M390 -900v1122" stroke="#bfd8e0" stroke-width="1.6"/>
   <rect y="222" width="400" height="140" fill="#a8cbd5"/>
   <path d="M0 248h400M0 274h400M50 222v78M100 222v78M150 222v78M200 222v78M250 222v78M300 222v78M350 222v78" stroke="#8fb7c3" stroke-width="2"/>
-  <g class="ch-ceiling"><path d="M186 -300v240m28 -240v240" stroke="#8d6955" stroke-width="2"/><path d="M180 -60h40l-6 24h-28Z" fill="#e08f68" ${soft}/>
+  <g class="ch-ceiling"><path d="M186 -900v840m28 -840v840" stroke="#8d6955" stroke-width="2"/><path d="M180 -60h40l-6 24h-28Z" fill="#e08f68" ${soft}/>
     <path d="M186 -36q-10 20-6 44m14-44q0 26 6 40m12-40q10 16 4 34" fill="none" stroke="#5f9a52" stroke-width="3" stroke-linecap="round"/>
     <g fill="#8cc07a" ${soft}><ellipse cx="181" cy="-14" rx="5" ry="3"/><ellipse cx="197" cy="-2" rx="5" ry="3"/><ellipse cx="215" cy="-12" rx="5" ry="3"/><ellipse cx="183" cy="4" rx="5" ry="3"/></g></g>
   <rect y="214" width="400" height="10" fill="#f6fbfb" ${soft}/>
@@ -130,15 +130,15 @@ const bath = `
   <g fill="#ffffff" ${soft}><circle cx="226" cy="138" r="9"/><circle cx="242" cy="130" r="12"/><circle cx="260" cy="139" r="8"/><circle cx="372" cy="138" r="7"/></g>
   <g data-item="duck"><path d="M300 140q-2-14 12-16 10 0 10 10l8 1-7 5q2 8-6 10h-14q-6 0-3-10Z" fill="#ffd45c" ${soft}/>
     <circle cx="314" cy="130" r="1.8" fill="#4a302b"/></g>
-  <g data-item="kerstbal"><path d="M262-300V-28" stroke="#8d6955" stroke-width="2"/><rect x="255" y="-32" width="14" height="10" rx="3" fill="#e0a12f"/><circle cx="262" cy="0" r="25" fill="#d8404a"/><path d="M237.5-6q24.5 13 49 0v11q-24.5 13-49 0Z" fill="#f9c04a"/><path d="M247-11q3-7 10-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></g>
+  <g data-item="kerstbal"><path d="M262 -900V-28" stroke="#8d6955" stroke-width="2"/><rect x="255" y="-32" width="14" height="10" rx="3" fill="#e0a12f"/><circle cx="262" cy="0" r="25" fill="#d8404a"/><path d="M237.5-6q24.5 13 49 0v11q-24.5 13-49 0Z" fill="#f9c04a"/><path d="M247-11q3-7 10-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></g>
   <g data-item="sneeuwbol" transform="translate(118 142)"><circle cy="-19" r="19" fill="#d9eef8"/><path d="M-17.5-11q8-5 17.5-2t17.5 1Q14 1 0 1t-17.5-12Z" fill="#fff"/><path d="m0-34 8 11h-4l6 9h-20l6-9h-4Z" fill="#3f9468"/><g fill="#fff"><circle cx="-10" cy="-26" r="1.7"/><circle cx="10" cy="-29" r="1.7"/><circle cx="12" cy="-19" r="1.4"/><circle cx="-12" cy="-17" r="1.4"/></g><path d="M-16-2h32l3 10q-19 5-38 0Z" fill="#b9604c"/></g>`;
 
 const bedroom = `
-  <rect y="-300" width="400" height="522" fill="#ddd3ee"/>
+  <rect y="-900" width="400" height="1122" fill="#ddd3ee"/>
   <g fill="#ebe4f7"><path d="M30 20l2 5 5 1-4 3 1 5-4-3-5 3 1-5-4-3 5-1Z"/><path d="M190 30l2 5 5 1-4 3 1 5-4-3-5 3 1-5-4-3 5-1Z"/><path d="M360 26l2 5 5 1-4 3 1 5-4-3-5 3 1-5-4-3 5-1Z"/><path d="M170 150l2 5 5 1-4 3 1 5-4-3-5 3 1-5-4-3 5-1Z"/><path d="M240 100l2 5 5 1-4 3 1 5-4-3-5 3 1-5-4-3 5-1Z"/></g>
   <rect y="222" width="400" height="140" fill="#b49fcb"/>
   <path d="M0 246h400M0 272h400M80 222v24M220 222v24M350 222v24M140 246v26M290 246v26M40 272v28M190 272v28M330 272v28" stroke="#9883b3" stroke-width="2"/>
-  <g class="ch-ceiling ch-mobile"><path d="M300 -300v236" stroke="#8d6955" stroke-width="2"/><path d="M260 -64h80" ${ink}/>
+  <g class="ch-ceiling ch-mobile"><path d="M300 -900v836" stroke="#8d6955" stroke-width="2"/><path d="M260 -64h80" ${ink}/>
     <path d="M262 -64v26m76 -26v34m-38 0v14" stroke="#8d6955" stroke-width="1.6"/>
     <path d="M262 -38l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#ffe08a" ${soft}/>
     <path d="M338 -30a10 10 0 1 0 8 15 8 8 0 0 1-8-15Z" fill="#fff0c2" ${soft}/><circle cx="300" cy="-44" r="7" fill="#f6a9c0" ${soft}/></g>
@@ -159,7 +159,7 @@ const bedroom = `
   <path d="M250 150q0-12 14-12h40q12 0 12 12v14h-66Z" fill="#fffaf2" ${soft}/>
   <path d="M236 206v10m160-10v10" ${ink} stroke-width="5"/>
   <g data-item="pillow"><path d="M346 126l6 13 14 1-11 9 4 14-13-8-12 8 4-14-11-9 14-1Z" fill="#ffd45c" ${soft}/></g>
-  <g data-item="sterrenlamp"><path d="M206-300V-84" stroke="#8d6955" stroke-width="2"/><circle cx="206" cy="-52" r="74" fill="url(#ch-glow)"/><path d="m206-90 11 23.5 25.7 3.3-18.9 17.7 4.9 25.5L206-32.5l-22.7 12.5 4.9-25.5-18.9-17.7 25.7-3.3Z" fill="#ffd873"/><path d="m206-90 11 23.5 25.7 3.3-18.9 17.7 4.9 25.5L206-32.5Z" fill="#f9c04a"/></g>
+  <g data-item="sterrenlamp"><path d="M206 -900V-84" stroke="#8d6955" stroke-width="2"/><circle cx="206" cy="-52" r="74" fill="url(#ch-glow)"/><path d="m206-90 11 23.5 25.7 3.3-18.9 17.7 4.9 25.5L206-32.5l-22.7 12.5 4.9-25.5-18.9-17.7 25.7-3.3Z" fill="#ffd873"/><path d="m206-90 11 23.5 25.7 3.3-18.9 17.7 4.9 25.5L206-32.5Z" fill="#f9c04a"/></g>
   <g data-item="arrenslee" transform="translate(296 232)"><path d="M10 54h74q14 0 14-12" fill="none" stroke="#e0a12f" stroke-width="5" stroke-linecap="round"/><path d="M26 42v12m44-12v12" stroke="#e0a12f" stroke-width="5"/><path d="M2 2q12-4 16 8l5 12q3 7 11 7h26q10 0 13-10l3-9q4-9 14-7 9 3 6 13l-5 14q-5 14-20 14H28q-14 0-18-14Z" fill="#d8404a"/><path d="M12 30h73q-5 14-14 14H28q-11 0-16-14Z" fill="#b52f39"/><path d="M24 20q14-9 32 1 6 4 2 8H34q-7 0-10-9Z" fill="#fff4e2"/></g>`;
 
 export const houseSvg = `<svg class="ch-house-art" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">

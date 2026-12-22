@@ -147,10 +147,10 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     const advanced=lastPaint!==stamp;
     lastPaint=stamp;
     const list=$('tiers'), scroll=list.scrollLeft;
-    // Only the levels with something on them; a week without its own prizes shows every fifth level.
+    // Only the levels with something on them. A week without its own prizes has no trail, just one line about it.
     const all=Array.from({length:stageCount},(_,i)=>i+1);
-    const prized=all.filter(stage=>stageReward(week,stage) || (stage===stageCount && skin));
-    const stops=prized.length?prized:all.filter(stage=>stage===1 || stage%5===0);
+    const stops=all.filter(stage=>stageReward(week,stage) || (stage===stageCount && skin));
+    list.hidden=!stops.length;
     const ready=stops.filter(stage=>stageClaimStatus(current,week,stage)==='ready');
     if (advanced || !stops.includes(pickedStage)) pickedStage=null;
     list.replaceChildren(...stops.map((stage,index)=>{
@@ -199,9 +199,10 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
       if (stop) list.scrollLeft=stop.offsetLeft-list.offsetLeft-(list.clientWidth-stop.offsetWidth)/2;
     }
     if (pickedStage) select(pickedStage);
-    else $('stage-info').textContent=ready.length?(ready.length===1?'Er ligt 1 beloning voor je klaar.':'Er liggen '+ready.length+' beloningen voor je klaar.'):'';
+    else $('stage-info').textContent=!stops.length?(active?'Deze week zijn er geen prijzen. Je verdient wel gewoon XP met elk spel.':'Deze week waren er geen prijzen.'):
+      ready.length?(ready.length===1?'Er ligt 1 beloning voor je klaar.':'Er liggen '+ready.length+' beloningen voor je klaar.'):'';
     const here=ready[0] || stops.find(stage=>stage>level) || stops.at(-1);
-    if (advanced) jump(here);
+    if (advanced && here) jump(here);
     else list.scrollLeft=scroll;
     renderQuests(week,pickedWeek,pickedWeek===latest);
   }
