@@ -113,17 +113,23 @@
   </main>
 
   <dialog id="news-dialog" class="news-dialog" aria-labelledby="news-title">
-    <header><h2 id="news-title">Vrolijk kerstfeest!</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
-    <div class="news-gift"><img src="./assets/skin-doemsnor.svg" alt=""><p><strong>Cadeau: Keizer Doemsnor</strong>De eindbaas van vorige week is nu van jou. Je vindt hem bij Katten.</p></div>
+    <header><h2 id="news-title">Het nieuwe capibarahuis</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
+    <div class="news-gift"><img src="./capy-portrait.webp" alt=""><p><strong>Helemaal opnieuw gebouwd</strong>Je capibara leeft nu echt. Aai hem, voer hem, gooi een bal en stapel mandarijnen op zijn hoofd.</p></div>
     <ul class="news-list">
-      <li><img src="./assets/skin-miso.svg" alt=""><div><strong>Nu in het Engels</strong>Liever Nederlands? Kies je taal bij Instellingen.</div></li>
-      <li><img src="./assets/skin-nova.svg" alt=""><div><strong>Vrijgespeeld!</strong>Alles wat je krijgt komt nu groot in beeld. Katten hebben een zeldzaamheid, van Gewoon tot Legendarisch.</div></li>
-      <li><img src="./assets/spel-tuin.svg" alt=""><div><strong>Meer leven in de tuin</strong>Je kat kijkt mee bij de puzzels, het rad staat buiten en de top drie krijgt een podium.</div></li>
-      <li><img src="./assets/skin-kerstman.svg" alt=""><div><strong>Battlepass Kerstnacht</strong>Negen kerstkatten onderweg en de Kerstman op level 40. Tot en met zondag 27 december.</div></li>
-      <li><img src="./assets/ster.svg" alt=""><div><strong>Dagelijkse en wekelijkse challenges</strong>Elke dag 20 korte, elke week 13 zware. Doe je met allebei mee, dan is level 40 haalbaar.</div></li>
+      <li><img src="./assets/ster.svg" alt=""><div><strong>Je spullen doen nu iets</strong>Tik op meubels en lampen, trek kleding aan en geef elke kamer eigen behang.</div></li>
+      <li><img src="./assets/skin-mochi.svg" alt=""><div><strong>Hartjes en levels</strong>Goed verzorgen levert muntjes en nieuwe kleuren op. Slapen houdt je spel niet meer tegen.</div></li>
+      <li><img src="./assets/skin-doemsnor.svg" alt=""><div><strong>Cadeau: Keizer Doemsnor</strong>De eindbaas van vorige week is nu van jou. Je vindt hem bij Katten.</div></li>
     </ul>
-    <form method="dialog"><button class="big">Verder spelen</button></form>
+    <form method="dialog" class="news-go"><button class="big" value="house">Kijk in het huis</button><button class="ghost">Later</button></form>
     <details class="more"><summary>Eerdere updates</summary>
+      <h3>0.07</h3>
+      <ul>
+        <li><strong>Nu in het Engels</strong> Liever Nederlands? Kies je taal bij Instellingen.</li>
+        <li><strong>Vrijgespeeld!</strong> Alles wat je krijgt komt nu groot in beeld. Katten hebben een zeldzaamheid, van Gewoon tot Legendarisch.</li>
+        <li><strong>Meer leven in de tuin</strong> Je kat kijkt mee bij de puzzels, het rad staat buiten en de top drie krijgt een podium.</li>
+        <li><strong>Battlepass Kerstnacht</strong> Negen kerstkatten onderweg en de Kerstman op level 40. Tot en met zondag 27 december.</li>
+        <li><strong>Dagelijkse en wekelijkse challenges</strong> Elke dag 20 korte, elke week 13 zware. Doe je met allebei mee, dan is level 40 haalbaar.</li>
+      </ul>
       <h3>0.06</h3>
       <ul>
         <li><strong>Kattenhoeve</strong> Je eigen boerderij als 3D-eiland: zaaien, oogsten, dieren verzorgen, producten maken en bestellingen leveren. Met tips, een zeilboot met kat, vlinders, vuurvliegjes en gouden avondlicht.</li>
@@ -196,74 +202,32 @@
     <details class="more"><summary>Prijzen en kansen</summary><ul id="wheel-odds"></ul><p>Win je een katje of accessoire opnieuw, dan krijg je 65 muntjes.</p></details>
   </dialog>
 
-  <dialog id="capy-sleep-screen" aria-labelledby="capy-sleep-title">
-    <div class="sleep-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <svg class="sleep-moon" viewBox="0 0 64 64" aria-hidden="true"><path d="M40 8a24 24 0 1 0 16 34A20 20 0 0 1 40 8Z" fill="#fff0c2"/><circle cx="27" cy="36" r="3" fill="#f0d68f"/><circle cx="34" cy="48" r="2" fill="#f0d68f"/></svg>
-    <h2 id="capy-sleep-title">De capibara slaapt</h2>
-    <p>Alle behoeften staan stil zolang je capibara slaapt.</p>
-    <p class="sleep-time">Wordt vanzelf wakker over <strong id="capy-sleep-time"></strong></p>
-    <button id="capy-wake" class="big violet" type="button">Maak wakker</button>
-  </dialog>
+  <!-- The capybara house. The scene, the tray and the sheets are filled by capy.js and capy-house.mjs. -->
   <dialog id="capy-dialog" aria-labelledby="capy-title">
     <div class="capy-house">
+      <div id="capy-scene" class="ch-scene"></div>
       <header class="ch-top">
         <form method="dialog"><button id="capy-back" class="round" aria-label="Terug"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button></form>
-        <div class="ch-name"><h2 id="capy-title">Het capibarahuis</h2><span id="capy-mood"></span></div>
+        <button id="capy-me" class="ch-me" type="button"><span class="ch-heart" data-capy-icon="heart"><b id="capy-level">1</b></span><span class="ch-me-text"><strong id="capy-title" translate="no">Kattentuin</strong><i id="capy-bar" class="ch-bar"></i></span></button>
         <span class="coins"><img src="./assets/coin.svg" alt=""><strong id="capy-wallet">0</strong><span class="sr-only">muntjes</span></span>
       </header>
-      <form id="capy-setup" class="ch-setup">
-        <div class="ch-setup-stage" aria-hidden="true">
-          <span id="capy-preview" class="capy-avatar">
-            <img class="capy-portrait" src="./capy-portrait.webp" alt="" loading="lazy" decoding="async">
-            <span class="capy-markings"></span>
-            <span id="capy-preview-accessory" class="capy-worn"></span>
-          </span>
-        </div>
-        <p class="ch-setup-intro">Geef je huisgenootje een naam en een eigen look.</p>
-        <label class="ch-field"><span>Naam</span><input id="capy-name" required maxlength="20" placeholder="Bijvoorbeeld Nootje" autocomplete="off"></label>
-        <fieldset class="ch-pick"><legend>Vacht</legend><div class="ch-swatches" data-picker="capy-color"></div>
-          <select id="capy-color" class="sr-only" tabindex="-1" aria-hidden="true"><option value="honey">Honing</option><option value="cocoa">Cacao</option><option value="cream">Vanille</option><option value="rose">Roze</option></select></fieldset>
-        <fieldset class="ch-pick"><legend>Patroon</legend><div class="ch-chips" data-picker="capy-pattern"></div>
-          <select id="capy-pattern" class="sr-only" tabindex="-1" aria-hidden="true"><option value="plain">Effen</option><option value="spots">Vlekjes</option><option value="socks">Sokjes</option></select></fieldset>
-        <fieldset class="ch-pick"><legend>Accessoire</legend><div class="ch-wardrobe" data-picker="capy-accessory"></div>
-          <select id="capy-accessory" class="sr-only" tabindex="-1" aria-hidden="true"><option value="">Geen</option></select></fieldset>
-        <button class="big ch-save" type="submit">Opslaan</button>
-      </form>
-      <section id="capy-room" class="ch-room" hidden>
-        <div id="capy-scene" class="ch-scene" data-room="living" data-daypart="day">
-          <div id="capy-furniture" class="ch-strip" aria-hidden="true"></div>
-          <div class="ch-night" aria-hidden="true"></div>
-          <h3 id="capy-room-name" class="sr-only"></h3>
-          <div id="capy-options" class="ch-options" hidden>
-            <button id="capy-shop" class="ch-round" type="button" aria-label="Huiswinkeltje"><span class="ch-icon" data-icon="shop"></span></button>
-            <button id="capy-edit" class="ch-round" type="button" aria-label="Uiterlijk aanpassen"><span class="ch-icon" data-icon="outfit"></span></button>
-          </div>
-          <div id="capy-decor" class="ch-souvenirs" aria-hidden="true"></div>
-          <p id="capy-message" class="ch-bubble" role="status"></p>
-          <button id="capy-pet" class="ch-pet" type="button" aria-label="Aai je capibara">
-            <span id="capy-avatar" class="capy-avatar">
-              <img class="capy-portrait" src="./capy-portrait.webp" alt="" decoding="async">
-              <span class="capy-markings" aria-hidden="true"></span>
-              <svg class="capy-blink" viewBox="0 0 600 600" aria-hidden="true">
-                <path d="M276 153q9-31 31-29 17 3 17 27-23 21-48 2Zm138-61q7-8 17 4l11 13q-17 4-28-17Z"/>
-                <path d="M282 151q14 8 28-3m109-46 11 5" fill="none" stroke="#946142" stroke-width="4" stroke-linecap="round"/>
-              </svg>
-              <span id="capy-accessory-model" class="capy-worn" aria-hidden="true"></span>
-              <span id="capy-sleep-model" aria-hidden="true" hidden><i>z</i><i>Z</i><i>Z</i></span>
-            </span>
-          </button>
-          <div id="capy-fx" aria-hidden="true"></div>
-        </div>
-        <div class="ch-panel">
-          <div id="capy-needs" class="ch-needs"></div>
-          <div id="capy-actions" class="ch-actions"></div>
-          <nav id="capy-rooms" class="ch-rooms" aria-label="Kamers"></nav>
-        </div>
-      </section>
-      <section id="capy-store" class="ch-store" hidden>
-        <nav id="capy-shop-filters" class="ch-filters" aria-label="Winkelcategorieën"></nav>
-        <p id="capy-shop-status" role="status"></p>
-        <div id="capy-products" class="ch-products"></div>
+      <nav class="ch-side" aria-label="Meer in het huis">
+        <button id="capy-closet" class="ch-round" type="button" aria-label="Kleding" data-capy-icon="outfit"></button>
+        <button id="capy-decor" class="ch-round" type="button" aria-label="Inrichten" data-capy-icon="living"></button>
+        <button id="capy-shop" class="ch-round" type="button" aria-label="Winkel" data-capy-icon="shop"></button>
+        <button id="capy-present" class="ch-round present" type="button" aria-label="Cadeautje van je capibara" data-capy-icon="gift" hidden></button>
+      </nav>
+      <nav class="ch-turn" aria-label="Kamers"><button id="capy-previous" class="round" type="button" aria-label="Vorige kamer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button id="capy-next" class="round" type="button" aria-label="Volgende kamer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button></nav>
+      <div id="capy-game" class="ch-game" hidden></div>
+      <div class="ch-foot">
+        <div id="capy-tray" class="ch-tray"></div>
+        <nav id="capy-rooms" class="ch-tabs" aria-label="Kamers"></nav>
+      </div>
+      <section id="capy-sheet" class="ch-sheet" aria-labelledby="capy-sheet-title" hidden>
+        <header><h3 id="capy-sheet-title"></h3><span id="capy-sheet-note"></span><button id="capy-sheet-close" class="round" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+        <nav id="capy-sheet-tabs" class="tabs" aria-label="Soorten"></nav>
+        <div id="capy-sheet-body" class="ch-sheet-body"></div>
+        <footer id="capy-sheet-foot" class="ch-sheet-foot" hidden></footer>
       </section>
     </div>
   </dialog>

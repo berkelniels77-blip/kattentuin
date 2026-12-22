@@ -27,7 +27,7 @@ for (const theme of JSON.parse(read('themes.json')).themes) {
 const {dailyQuests, gameQuests} = await import('../battle-quests.mjs');
 for (let day = 21; day < 28; day++) for (const quest of dailyQuests('2026-12-' + day)) check(quest.label, 'battle-quests.mjs');
 for (const week of ['2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04']) for (const quest of gameQuests(week)) check(quest.label, 'battle-quests.mjs');
-for (const file of ['economy.mjs', 'pass-items.mjs', 'solver.mjs', 'worlds.mjs', 'rarity.mjs', 'boerderij/rules.mjs', 'nightmare-test/rules.mjs', 'spellen/renner/rules.mjs', 'capy.js', 'app.js']) {
+for (const file of ['economy.mjs', 'pass-items.mjs', 'solver.mjs', 'worlds.mjs', 'rarity.mjs', 'boerderij/rules.mjs', 'nightmare-test/rules.mjs', 'spellen/renner/rules.mjs', 'capy.js', 'capy-items.mjs', 'capy-rooms.mjs', 'app.js']) {
   for (const [, value] of read(file).matchAll(/\b(?:label|one|description|name|help|explain|short): ?'((?:[^'\\]|\\.)+)'/g)) if (!/^(heg|waslijn|kar)$/.test(value)) check(value, file);
 }
 for (const [, value] of read('boerderij/rules.mjs').matchAll(/fail\('((?:[^'\\]|\\.)+)'\)/g)) check(value, 'boerderij/rules.mjs');

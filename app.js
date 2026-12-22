@@ -551,7 +551,7 @@ function coins(wardrobe = inventory()) {
     if (!saved.completed && (item.world || !runScore(item,read('best.'+item.id,null)))) return total;
     return total + (saved.coinReward ?? 10);
   }, 0);
-  return earned + weekly.coins() + (read('wheel', {}).coins || 0) - Object.values(wardrobe.paid).reduce((sum, amount) => sum + amount, 0) - (read('capybara', null)?.spent || 0);
+  return earned + weekly.coins() + (read('wheel', {}).coins || 0) - Object.values(wardrobe.paid).reduce((sum, amount) => sum + amount, 0) + (read('capybara', null)?.earned || 0) - (read('capybara', null)?.spent || 0);
 }
 function refreshWallet() {
   const amount = coins();
@@ -698,12 +698,12 @@ const weekly=initWeekly({read,write,transact,refreshWallet,openPuzzle() {
 }, wear(id) {
   const skin = allSkins().find(item => item.id === id);
   if (skin) chooseSkin(skin);
-}, feedback});
-const updateSleep = initCapybara({read, write, coins, refreshWallet, transact, feedback, rewards:weekly});
+}, useItem:item => capy.use(item), feedback});
+const capy = initCapybara({read, write, coins, refreshWallet, transact, feedback, rewards:weekly});
 const visitWheel = initWheel({read, write, transact, refreshWallet, feedback, onSpin:weekly.spin, wear(id) {
   const skin = allSkins().find(item => item.id === id);
   if (skin) chooseSkin(skin);
-}});
+}, useItem:item => capy.use(item)});
 // Your own cat sits in the garden on the home screen, next to the hero of the week.
 function showCat() {
   const id = selectedSkin(), skin = allSkins().find(item => item.id === id);
@@ -727,7 +727,11 @@ followScene(byId('scene'));
 for (const garden of document.querySelectorAll('[data-garden]')) followScene(garden, {falling:garden.matches('.game-scene, .wheel-yard .scene')});
 const news = byId('news-dialog');
 byId('news-open').onclick = () => { byId('help-dialog').close(); news.showModal(); };
-news.addEventListener('close', () => write('seen-news-009', true));
+news.addEventListener('close', () => {
+  write('seen-news-010', true);
+  if (news.returnValue === 'house') byId('capy-open').click();
+  news.returnValue = '';
+});
 
 const rankingUrl = location.origin === 'https://berkelniels77-blip.github.io'
   ? 'https://kattentuin-klassement.kattentuin-berkelniels77.workers.dev/api/leaderboard'
@@ -993,8 +997,8 @@ try {
   }
   byId('play').disabled = false;
   showHome(false);
-  if (!read('seen-news-009', false)) news.showModal();
-  updateSleep();
+  if (!read('seen-news-010', false)) news.showModal();
+  capy.nudge();
   visitWheel();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));
   setInterval(speedMeter,120);

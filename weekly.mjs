@@ -6,7 +6,7 @@ import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageReward,trackSkin,st
 import {speedProfile} from './world-ui.mjs';
 import {timeLeft} from './pass-doom.mjs';
 import {mountScene} from './scene.mjs';
-import {icons} from './capy-art.mjs';
+import {itemArt} from './capy-art.mjs';
 import {allQuests,applyQuestLog,dailyQuests,gameQuests,settleDays,questGroups,questState} from './battle-quests.mjs';
 import {readLog} from './questlog.mjs';
 
@@ -24,7 +24,7 @@ const text=(tag,content,className)=>{
 };
 const rewardText=reward=>[reward?.coins && amount(reward.coins)+' muntjes',reward?.item && itemLabels[reward.item]].filter(Boolean).join(' + ');
 
-export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,feedback}) {
+export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,useItem,feedback}) {
   const pass=$('pass-dialog'), wheel=$('wheel-dialog');
   const stored=()=>read(key,null);
   const data=()=>stored() || createState();
@@ -210,14 +210,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,fe
     renderQuests(week,pickedWeek,pickedWeek===latest);
   }
 
-  // A drawn picture when there is one, otherwise the emoji of the prize.
-  function prizeArt(prize) {
-    const key=prize?.id?.replace(/^pass-\d{4}-\d{2}-\d{2}-/,'');
-    const holder=text('span','','prize-art');
-    if (icons[key]) holder.innerHTML=icons[key];
-    else holder.textContent=prize?.icon || '✦';
-    return holder;
-  }
+  const prizeArt=prize=>itemArt({id:prize?.id || '',icon:prize?.icon},'prize-art');
   const whereIs=(prize,skin)=>skin?'Je kiest hem bij Katten.':prize?.type==='Accessoire'?'Je capibara kan het dragen.':'Het staat in je capibarahuis.';
 
   // Challenges, grouped per game.
@@ -322,7 +315,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,fe
     feedback?.('speed');
     unlock(receipt.skin
       ? {name,art:'./assets/'+receipt.skin.art,rarity:rarityOf(receipt.skin.id),detail:'Een nieuwe kat voor je verzameling.',action:{label:'Kies '+name.replace(/^De /,'de '),run:()=>wear?.('pass-'+receipt.skin.id)}}
-      : {name,art:prizeArt(receipt.item),detail:whereIs(receipt.item)});
+      : {name,art:prizeArt(receipt.item),detail:whereIs(receipt.item),action:{label:receipt.item.type==='Accessoire'?'Trek aan':'Zet neer',run:()=>useItem?.(receipt.item)}});
   }
 
   function renderDaily(current) {
@@ -386,6 +379,13 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,fe
     care:()=>change(current=>event(current,config,dutchDay(Date.now()),'care')),
     coins:()=>data().coins,
     items:()=>Object.values(data().passItems || {}).map(item=>({...item,passExclusive:true})),
+    // What this week's pass still has for the capybara; the shop of its house shows it.
+    coming() {
+      const current=stored(), week=current?.weeks[isoDay(current.latestWeek)];
+      if (!week) return [];
+      return Array.from({length:stageCount-1},(_,i)=>i+1).map(stage=>({prize:stageReward(week,stage),stage}))
+        .filter(({prize})=>prize && !prize.skin && !current.passItems?.[prize.id]).map(({prize,stage})=>({...prize,stage}));
+    },
     skins:()=>Object.values(data().passSkins || {}).map(skin=>({...skin,id:'pass-'+skin.id,description:'Verdiend met de Battlepass.'})),
     skinArt:id=>id.startsWith('pass-') ? data().passSkins?.[id.slice(5)]?.art : undefined,
     hasItem:item=>Boolean(data().items[item]),

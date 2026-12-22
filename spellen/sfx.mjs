@@ -26,7 +26,7 @@ function wake() {
 for (const type of ['pointerup', 'touchend', 'keydown']) addEventListener(type, () => wake(), {capture: true, passive: true});
 
 // One note: a wave that starts at `freq`, may glide to `to`, with a quick fade in and out.
-function tone(freq, {type = 'sine', at = 0, dur = 0.14, vol = 0.18, to = null, attack = 0.008, filter = 0, q = 1, vibrato = 0} = {}) {
+export function tone(freq, {type = 'sine', at = 0, dur = 0.14, vol = 0.18, to = null, attack = 0.008, filter = 0, q = 1, vibrato = 0} = {}) {
   const a = wake();
   if (!a) return;
   const start = a.currentTime + at, osc = a.createOscillator(), gain = a.createGain();
@@ -57,7 +57,7 @@ function tone(freq, {type = 'sine', at = 0, dur = 0.14, vol = 0.18, to = null, a
   osc.stop(start + dur + 0.02);
 }
 // A puff of noise through a filter: whooshes, thuds and rustles.
-function noise({at = 0, dur = 0.2, vol = 0.2, freq = 1200, to = null, type = 'bandpass', q = 0.8} = {}) {
+export function noise({at = 0, dur = 0.2, vol = 0.2, freq = 1200, to = null, type = 'bandpass', q = 0.8} = {}) {
   const a = wake();
   if (!a) return;
   if (!noiseBuffer) {

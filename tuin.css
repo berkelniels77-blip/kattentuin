@@ -419,6 +419,7 @@
 .news-list { display: grid; gap: 14px; margin: 0 0 22px; padding: 0; list-style: none; }
 .news-list strong { display: block; font-size: 1.0625rem; }
 .news-dialog form { margin-bottom: 14px; }
+.news-go { display: grid; gap: 8px; }
 .news-dialog > header form { margin: 0; }
 .news-dialog .more ul { font-size: .9375rem; }
 #update { width: min(340px, calc(100% - 40px)); margin: auto; padding: 26px 22px 22px; border-radius: 30px; text-align: center; }

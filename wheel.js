@@ -1,7 +1,7 @@
 import {dutchDay,nextMidnight} from './economy.mjs';
 import {rarityOf} from './rarity.mjs';
 import {unlock} from './unlock.mjs';
-import {icons} from './capy-art.mjs';
+import {itemArt} from './capy-art.mjs';
 
 export const wheelCats = [
   {id:'aurora', name:'Aurora'},
@@ -51,7 +51,7 @@ export function drawPrize(state, now = Date.now(), random = crypto) {
   }
 }
 
-export function initWheel({read, write, transact, refreshWallet, feedback, onSpin, wear}) {
+export function initWheel({read, write, transact, refreshWallet, feedback, onSpin, wear, useItem}) {
   const $ = id => document.getElementById(id);
   const dialog = $('wheel-dialog');
   const disk = $('wheel-disk');
@@ -143,10 +143,8 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
     if (prize?.cat) return unlock({name:label, art:'./skin-' + prize.cat + '.svg', rarity:rarityOf(prize.cat), detail:'Een nieuwe kat voor je verzameling.',
       action:{label:'Kies ' + label, run:() => wear?.(prize.cat)}});
     if (prize?.accessory) {
-      const art = document.createElement('span');
-      if (icons[prize.accessory]) art.innerHTML = icons[prize.accessory];
-      else art.textContent = prize.icon;
-      return unlock({name:label, art, detail:'Je capibara kan het dragen.'});
+      const item = {id:prize.accessory, icon:prize.icon};
+      return unlock({name:label, art:itemArt(item), detail:'Je capibara kan het dragen.', action:{label:'Trek aan', run:() => useItem?.(item)}});
     }
     unlock({name:prize ? label : '65 muntjes', art:'./assets/coin.svg', detail:prize ? 'Gewonnen met het prijzenrad.' : 'Deze prijs had je al, dus krijg je muntjes.'});
   }
