@@ -293,6 +293,7 @@ export function initCapyPresentation($,listItems) {
       const shortfall=Math.max(0,item.cost-balance);
       const card=html('article','ch-product'+(owned?' owned':''));
       const image=html('span','ch-product-art');
+      image.dataset.kind=item.type;
       image.append(item.type==='Accessoire' ? (accessoryArt(item,true) || iconFor(item.id,item.icon)) : iconFor(item.id,item.icon));
       if (item.effect && amount) image.append(html('span','ch-count',String(amount)));
       const effect=item.effect?({food:'Honger',water:'Dorst',clean:'Hygiëne'})[item.effect]+' +'+item.gain:
@@ -317,5 +318,6 @@ export function initCapyPresentation($,listItems) {
       (control && !control.disabled ? control : filterButtons.get(shopFilter)).focus({preventScroll:true});
     }
   }
-  return {portrait,room,stats,updatePreview,react,toss,tile,roomTab,purchase,shop,shopCategory};
+  const picture=item=>(item.type==='Accessoire' && accessoryArt(item,true)) || iconFor(item.id,item.icon);
+  return {picture,portrait,room,stats,updatePreview,react,toss,tile,roomTab,purchase,shop,shopCategory};
 }

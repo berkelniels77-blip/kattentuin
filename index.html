@@ -72,6 +72,7 @@
       <p id="load-error" role="alert" hidden>De puzzels zijn niet geladen. Controleer je verbinding en open de pagina opnieuw.</p>
     </section>
     <section id="game" class="game" aria-labelledby="game-title" hidden>
+      <div class="scene game-scene" data-garden aria-hidden="true"></div>
       <header class="game-bar">
         <button id="back" class="round" type="button" aria-label="Terug naar menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
         <h2 id="game-title">Level <span id="level-number"></span></h2>
@@ -94,8 +95,9 @@
       </ul>
       <div class="puzzle">
         <div class="puzzle-fit">
-          <div id="region-strip" class="region-strip" aria-hidden="true"></div>
+          <div id="board-cat" class="board-cat" aria-hidden="true"><span><img data-my-cat alt=""></span><svg viewBox="0 0 90 22"><path d="M4 20V13a9 9 0 0 1 18 0v7Zm64 0v-7a9 9 0 0 1 18 0v7Z" fill="var(--fur, #f4a94a)" stroke="#3b2630" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 13v4m6-4v4m58-4v4m6-4v4" stroke="#3b2630" stroke-width="1.6" stroke-linecap="round"/></svg></div>
           <div id="board" class="board" role="group" aria-label="Puzzelbord"></div>
+          <div id="region-strip" class="region-strip" aria-hidden="true"></div>
           <p id="feedback" class="feedback" role="status"></p>
           <button id="puzzle-rules" class="puzzle-rules" type="button" hidden></button>
         </div>
@@ -113,9 +115,10 @@
     <header><h2 id="news-title">Vrolijk kerstfeest!</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
     <div class="news-gift"><img src="./assets/skin-doemsnor.svg" alt=""><p><strong>Cadeau: Keizer Doemsnor</strong>De eindbaas van vorige week is nu van jou. Je vindt hem bij Katten.</p></div>
     <ul class="news-list">
-      <li><strong>Alles in een nieuw jasje</strong>Rustiger en duidelijker. Het hele hoofdmenu past nu op één scherm.</li>
-      <li><strong>Battlepass Kerstnacht</strong>Negen kerstkatten onderweg en de Kerstman op level 40. Tot en met zondag 27 december.</li>
-      <li><strong>Dagelijkse en wekelijkse challenges</strong>Elke dag 20 korte, elke week 13 zware. Doe je met allebei mee, dan is level 40 haalbaar.</li>
+      <li><img src="./assets/skin-nova.svg" alt=""><div><strong>Vrijgespeeld!</strong>Alles wat je krijgt komt nu groot in beeld. Katten hebben een zeldzaamheid, van Gewoon tot Legendarisch.</div></li>
+      <li><img src="./assets/spel-tuin.svg" alt=""><div><strong>Meer leven in de tuin</strong>Je kat kijkt mee bij de puzzels, het rad staat buiten en de top drie krijgt een podium.</div></li>
+      <li><img src="./assets/skin-kerstman.svg" alt=""><div><strong>Battlepass Kerstnacht</strong>Negen kerstkatten onderweg en de Kerstman op level 40. Tot en met zondag 27 december.</div></li>
+      <li><img src="./assets/ster.svg" alt=""><div><strong>Dagelijkse en wekelijkse challenges</strong>Elke dag 20 korte, elke week 13 zware. Doe je met allebei mee, dan is level 40 haalbaar.</div></li>
     </ul>
     <form method="dialog"><button class="big">Verder spelen</button></form>
     <details class="more"><summary>Eerdere updates</summary>
@@ -185,7 +188,7 @@
       <button id="daily-claim" type="button" class="claim">Haal op</button>
       <ol id="daily-calendar" aria-label="Afgelopen zeven dagen"></ol>
     </section>
-    <div class="wheel-stage" aria-hidden="true"><div id="wheel-disk"></div><span class="wheel-pointer"></span><img class="wheel-hub" src="./assets/cat.svg" alt=""></div>
+    <div class="wheel-yard" aria-hidden="true"><div class="scene" data-garden></div><svg class="hill" viewBox="0 0 390 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24Q62 8 128 7t130-1 132 15v28H0Z"/></svg><div class="wheel-stage"><div id="wheel-disk"></div><div class="wheel-lamps"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i></div><span class="wheel-pointer"></span><img class="wheel-hub" data-my-cat alt=""></div></div>
     <p id="wheel-result" class="wheel-result" role="status"></p>
     <button id="wheel-spin" class="big" type="button">Draai aan het rad</button>
     <details class="more"><summary>Prijzen en kansen</summary><ul id="wheel-odds"></ul><p>Win je een katje of accessoire opnieuw, dan krijg je 65 muntjes.</p></details>
@@ -266,7 +269,7 @@
   <dialog id="shop-dialog" class="shop-dialog" aria-labelledby="shop-title">
     <header><h2 id="shop-title">Katjeswinkel</h2><span class="coins"><img src="./assets/coin.svg" alt=""><strong id="shop-coins">0</strong><span class="sr-only">muntjes</span></span><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
     <section class="shop-stage" aria-live="polite">
-      <img id="shop-preview" alt="">
+      <div id="shop-light" class="podium-light"><i></i><i></i><i></i><i></i><svg class="hill" viewBox="0 0 390 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24Q62 8 128 7t130-1 132 15v28H0Z"/></svg><img id="shop-preview" alt=""></div>
       <h3 id="shop-name"></h3>
       <span id="shop-rarity" class="rarity"></span>
       <p id="shop-text"></p>
@@ -279,11 +282,12 @@
 
   <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
     <header><h2 id="help-title">Instellingen</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
+    <div class="yard" aria-hidden="true"><div class="scene" data-garden></div><img data-my-cat alt=""><svg class="hill" viewBox="0 0 390 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24Q62 8 128 7t130-1 132 15v28H0Z"/></svg></div>
     <button id="restart" class="big violet" type="button" hidden>Level opnieuw beginnen</button>
     <div class="settings">
-      <label>Geluid<input type="checkbox" id="sound-enabled" role="switch"></label>
-      <label>Trillingen<input type="checkbox" id="haptics-enabled" switch></label>
-      <label>Donkere modus<input type="checkbox" id="theme-toggle" role="switch"></label>
+      <label><span class="sign" style="--sign:#9ed3ee" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 10v4h3.5L13 18V6L8.5 10Z"/><path d="M16.5 9.5q2 2.5 0 5M19 7q4 5 0 10"/></svg></span>Geluid<input type="checkbox" id="sound-enabled" role="switch"></label>
+      <label><span class="sign" style="--sign:#f6c3a0" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="4.5" width="8" height="15" rx="2"/><path d="M4.5 9v6m15-6v6"/></svg></span>Trillingen<input type="checkbox" id="haptics-enabled" switch></label>
+      <label><span class="sign" style="--sign:#cdb9ee" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 14.5A8 8 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg></span>Donkere modus<input type="checkbox" id="theme-toggle" role="switch"></label>
     </div>
     <details class="more" id="how-to" open><summary>Zo speel je</summary>
       <ul>

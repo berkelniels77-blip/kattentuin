@@ -2,6 +2,8 @@
 import * as R from './rules.mjs';
 import {store, buzz, calm, toast, confetti, chosenCat} from '../kit.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
+import {followScene} from '../../scene.mjs';
+followScene(document.getElementById('garden'));
 // The cat looking over the box is the cat you chose in Kattentuin.
 const cat = chosenCat();
 document.getElementById('peek').src = cat.art;

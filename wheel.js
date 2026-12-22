@@ -1,4 +1,7 @@
 import {dutchDay,nextMidnight} from './economy.mjs';
+import {rarityOf} from './rarity.mjs';
+import {unlock} from './unlock.mjs';
+import {icons} from './capy-art.mjs';
 
 export const wheelCats = [
   {id:'aurora', name:'Aurora'},
@@ -48,7 +51,7 @@ export function drawPrize(state, now = Date.now(), random = crypto) {
   }
 }
 
-export function initWheel({read, write, transact, refreshWallet, feedback, onSpin}) {
+export function initWheel({read, write, transact, refreshWallet, feedback, onSpin, wear}) {
   const $ = id => document.getElementById(id);
   const dialog = $('wheel-dialog');
   const disk = $('wheel-disk');
@@ -86,6 +89,7 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
     $('wheel-streak').textContent = days + (days === 1 ? ' dag' : ' dagen') + ' op rij gespeeld';
     const remaining = remainingTime(state);
     const minutes = Math.ceil(remaining / 60000);
+    dialog.classList.toggle('spinning', spinning);
     $('wheel-spin').disabled = spinning || !!remaining;
     $('wheel-spin').textContent = spinning ? 'Het rad draait…' : remaining
       ? 'Volgende draai over ' + (minutes >= 60 ? Math.floor(minutes / 60) + 'u ' : '') + (minutes % 60) + 'm'
@@ -132,7 +136,20 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
     feedback('coin');
     update();
     $('wheel-result').textContent = 'Gewonnen: ' + next.last.label.replace(' · ', ', ') + '!';
+    if (dialog.open) showPrize(next.last.label);
   };
+  function showPrize(label) {
+    const prize = prizes.find(item => item.label === label);
+    if (prize?.cat) return unlock({name:label, art:'./skin-' + prize.cat + '.svg', rarity:rarityOf(prize.cat), detail:'Een nieuwe kat voor je verzameling.',
+      action:{label:'Kies ' + label, run:() => wear?.(prize.cat)}});
+    if (prize?.accessory) {
+      const art = document.createElement('span');
+      if (icons[prize.accessory]) art.innerHTML = icons[prize.accessory];
+      else art.textContent = prize.icon;
+      return unlock({name:label, art, detail:'Je capibara kan het dragen.'});
+    }
+    unlock({name:prize ? label : '65 muntjes', art:'./assets/coin.svg', detail:prize ? 'Gewonnen met het prijzenrad.' : 'Deze prijs had je al, dus krijg je muntjes.'});
+  }
   setInterval(() => {
     if (dialog.open) {
       // Keep focus on the same control while the countdown updates.

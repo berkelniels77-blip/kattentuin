@@ -728,6 +728,7 @@ function showLevelUp(info) {
   $('levelup-coins').replaceChildren('Cadeau: ', priceTag(info.coins));
   const list = info.unlocks.map(unlock => {
     const row = el('li');
+    row.style.setProperty('--i', info.unlocks.indexOf(unlock));
     const drawing = unlock.kind === 'animal' ? animalSvg(unlock.id) : unlock.kind === 'shop' ? buildingSvg(unlock.id) : icon(unlock.id);
     row.append(art(drawing, 'unlock-art'), el('span', '', kinds[unlock.kind] + ': ' + unlock.label));
     return row;

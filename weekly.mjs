@@ -1,4 +1,5 @@
 import {rarityOf} from './rarity.mjs';
+import {unlock} from './unlock.mjs';
 import {giveGift,questEvents,activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,isoDay,itemLabels,nextMidnight,
   recordWeekPuzzle,takeBonusXp,validateThemes,visit,weekStart} from './economy.mjs';
 import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
@@ -23,7 +24,7 @@ const text=(tag,content,className)=>{
 };
 const rewardText=reward=>[reward?.coins && amount(reward.coins)+' muntjes',reward?.item && itemLabels[reward.item]].filter(Boolean).join(' + ');
 
-export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
+export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,feedback}) {
   const pass=$('pass-dialog'), wheel=$('wheel-dialog');
   const stored=()=>read(key,null);
   const data=()=>stored() || createState();
@@ -318,6 +319,10 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
     const stop=$('tiers').querySelector('[data-stage="'+receipt.stage+'"]')?.parentElement;
     stop?.classList.add('won');
     $('stage-info').textContent=name+' is van jou! '+whereIs(receipt.item,receipt.skin);
+    feedback?.('speed');
+    unlock(receipt.skin
+      ? {name,art:'./assets/'+receipt.skin.art,rarity:rarityOf(receipt.skin.id),detail:'Een nieuwe kat voor je verzameling.',action:{label:'Kies '+name.replace(/^De /,'de '),run:()=>wear?.('pass-'+receipt.skin.id)}}
+      : {name,art:prizeArt(receipt.item),detail:whereIs(receipt.item)});
   }
 
   function renderDaily(current) {
@@ -346,7 +351,13 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
   $('week-picker').onchange=event=>{ pickedWeek=event.target.value; render(); };
   $('daily-claim').onclick=async()=>{
     const reward=await change(current=>claimDaily(current,config,dutchDay(Date.now())));
-    if (reward) refreshWallet();
+    if (!reward) return;
+    refreshWallet();
+    feedback?.('coin');
+    for (const part of [reward.base,reward.bonus]) if (part) {
+      unlock({name:rewardText(part),art:part.item?prizeArt({id:part.item,icon:'🎁'}):'./assets/coin.svg',
+        detail:part===reward.bonus?'Extra, omdat je '+data().daily.streak+' dagen op rij speelt.':'Je dagcadeau. Morgen ligt er weer iets.'});
+    }
   };
   new MutationObserver(records=>{
     for (const {target} of records) if (target instanceof HTMLDialogElement && target.open) order.set(target,++orderId);

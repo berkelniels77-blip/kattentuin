@@ -185,6 +185,13 @@
 .ch-products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; padding-top: 14px; }
 .ch-product { display: grid; grid-template-rows: auto auto 1fr auto; gap: 3px; min-width: 0; text-align: center; }
 .ch-product-art { position: relative; display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 5px; border-radius: 24px; background: var(--card); }
+.ch-product-art { background: radial-gradient(circle at 50% 38%, rgb(255 255 255 / .8), rgb(255 255 255 / 0) 70%) var(--shelf, var(--card)); }
+.ch-product-art[data-kind="Eten"] { --shelf: #f9cfa6; }
+.ch-product-art[data-kind="Drinken"] { --shelf: #a9dcef; }
+.ch-product-art[data-kind="Verzorging"] { --shelf: #bfe5cf; }
+.ch-product-art[data-kind="Speelgoed"] { --shelf: #f8d779; }
+.ch-product-art[data-kind="Meubel"] { --shelf: #d8c4f1; }
+.ch-product-art[data-kind="Accessoire"] { --shelf: #f7bfd0; }
 .ch-product-art .ch-icon { width: 60px; height: 60px; }
 .ch-product-art .ch-emoji { font-size: 2.4rem; }
 .ch-product-art > svg { width: 72%; height: 60%; }

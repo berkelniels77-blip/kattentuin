@@ -1,4 +1,5 @@
 import {initCapyPresentation} from './capy-house.mjs';
+import {unlock} from './unlock.mjs';
 const rooms = {
   living: {label:'Woonkamer', icon:'🛋️', actions:['pet','play']},
   kitchen: {label:'Keuken', icon:'🥕', actions:[]},
@@ -230,6 +231,8 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
         $('capy-shop-status').textContent = pet.name + ' is blij met ' + item.label + '!';
         house.purchase(item);
         render();
+        // Food and soap are everyday shopping; everything that stays gets the big moment.
+        if (!item.effect) unlock({name:item.label, art:house.picture(item), detail:item.type === 'Accessoire' ? pet.name + ' draagt het meteen.' : 'Het staat in de ' + rooms[item.room].label.toLowerCase() + '.'});
       }
     });
   }

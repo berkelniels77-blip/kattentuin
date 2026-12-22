@@ -1,11 +1,6 @@
 /* Kattentuin main game. Shared colours, buttons and windows live in basis.css. */
 
 /* ---------- The painted garden (scene.mjs) ---------- */
-.scene { position: relative; overflow: hidden; pointer-events: none; }
-.scene-art, .scene-snow { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.scene .bulb:nth-of-type(3n) { animation: bulb 4s ease-in-out infinite; }
-.scene .bulb:nth-of-type(3n + 1) { animation: bulb 4s 2s ease-in-out infinite; }
-@keyframes bulb { 50% { opacity: .45; } }
 /* The hill in front is the page itself: everything you can tap stands on it. */
 .hill { display: block; width: 100%; height: 48px; fill: var(--paper); pointer-events: none; }
 
@@ -119,8 +114,29 @@
   /* Room for the pictures of the special rules under the board. */
   .puzzle-fit:has(.puzzle-rules:not([hidden])) { width: min(100cqw, calc(100cqh - 138px)); }
 }
+/* The garden at the foot of the puzzle, fading into the page. */
+.game { position: relative; isolation: isolate; }
+.game-scene { position: fixed; z-index: -1; inset: auto 0 0; height: clamp(110px, 21dvh, 220px); -webkit-mask: linear-gradient(transparent, #000 62%); mask: linear-gradient(transparent, #000 62%); }
+.game-scene .scene-art { height: 150%; top: auto; }
+@media (max-height: 640px) { .game-scene { opacity: .5; } }
+@media (min-height: 740px) { .game-actions { min-height: 108px; align-content: end; } }
+/* Your cat looks over the edge of the board, when there is room. Happy with a cat, sad about a mistake. */
+.board-cat { display: none; position: relative; z-index: 0; width: 100%; height: 76px; pointer-events: none; }
+.board-cat span { position: absolute; inset: 0; clip-path: inset(-60px 0 0); }
+.board-cat img { position: absolute; top: 0; left: 50%; width: 92px; height: 92px; margin-left: -46px; transform-origin: 50% 80%; animation: peek 5s ease-in-out infinite; }
+.board-cat svg { position: absolute; z-index: 2; bottom: -9px; left: 50%; width: 84px; height: 21px; margin-left: -42px; }
+.board-cat.happy img { animation: peek-hop .55s cubic-bezier(.3, .7, .3, 1); }
+.board-cat.sad img { animation: none; transform: translateY(11px) rotate(-7deg); transition: transform .4s; }
+.board-cat.won img { animation: peek-hop .7s cubic-bezier(.3, .7, .3, 1) 4; }
+@keyframes peek { 0%, 100% { transform: translateY(3px); } 50% { transform: translateY(-2px); } }
+@keyframes peek-hop { 20% { transform: scale(1.08, .9); } 50% { transform: translateY(-15px) scale(.97, 1.05); } }
+@container (max-aspect-ratio: 16/25) {
+  .board-cat { display: block; }
+  .puzzle .puzzle-fit { width: min(100cqw, calc(100cqh - 168px)); }
+  .puzzle .puzzle-fit:has(.puzzle-rules:not([hidden])) { width: min(100cqw, calc(100cqh - 214px)); }
+}
 /* One little head per colour; it wakes up once that colour has its cat. */
-.region-strip { display: flex; justify-content: center; gap: 5px; padding-bottom: 9px; }
+.region-strip { display: flex; justify-content: center; gap: 5px; padding-top: 13px; }
 .region-strip span { --fill: var(--tile); width: clamp(15px, 5vw, 24px); aspect-ratio: 1; background: var(--fill); mask: url("./assets/cat.svg") center / contain no-repeat; -webkit-mask: url("./assets/cat.svg") center / contain no-repeat; opacity: .42; transition: opacity .3s, transform .35s cubic-bezier(.2, .8, .3, 1.6); }
 .region-strip .placed { opacity: 1; transform: translateY(-3px) scale(1.12); }
 
@@ -192,7 +208,7 @@
 .key .around { fill: var(--ink); }
 .key .around-text { fill: var(--paper); }
 .key-head { fill: var(--ink); }
-.feedback { min-height: 2.7em; padding-top: 12px; font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--ink-soft); text-align: center; text-wrap: balance; }
+.feedback { min-height: 2.7em; padding-top: 9px; font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--ink-soft); text-align: center; text-wrap: balance; }
 .feedback.won { color: var(--ink); font-size: 1.5rem; font-weight: 800; }
 .game-actions { display: grid; justify-items: center; gap: 12px; width: 100%; max-width: 420px; margin-inline: auto; }
 /* What this win brought in. */
@@ -276,7 +292,8 @@
 .tabs small { margin-left: 6px; color: var(--ink-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
 .tabs .has-ready::after { content: ""; position: absolute; top: 8px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold-deep); }
 .claim-all { width: 100%; min-height: 54px; margin-top: 12px; border-radius: 18px; font-size: 1.125rem; }
-.quest-group { margin-top: 20px; }
+.quest-group { margin-top: 14px; padding: 8px 14px 6px; border-radius: 24px; background: var(--card); }
+.quest-group .quest-dot { background: radial-gradient(closest-side, var(--card) 72%, transparent 75%), conic-gradient(var(--good) calc(var(--p) * 1turn), var(--tint) 0); }
 .quest-head { display: flex; align-items: center; gap: 11px; min-height: 44px; }
 .quest-head img { width: 36px; height: 36px; border-radius: 28%; }
 .quest-head h3 { flex: 1; }
@@ -302,12 +319,24 @@
 #daily-calendar li { display: grid; justify-items: center; gap: 4px; color: var(--ink-soft); font-size: .875rem; font-weight: 600; }
 #daily-calendar i { display: block; width: 28px; height: 28px; border-radius: 50%; background: var(--tint); }
 #daily-calendar .active i { background: var(--good) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 19px no-repeat; }
-.wheel-stage { position: relative; width: min(74vw, 292px, 42dvh); aspect-ratio: 1; margin: 26px auto 6px; }
-#wheel-disk { width: 100%; height: 100%; border: 9px solid var(--card); border-radius: 50%; box-sizing: border-box; }
-#wheel-disk span { position: absolute; inset: 7% 0 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--edge); font-size: 1rem; font-weight: 800; line-height: 1; transform: rotate(var(--at)); transform-origin: 50% 46.3%; }
+/* The wheel stands in the garden, with little lamps along its rim. */
+.wheel-yard { position: relative; display: grid; place-items: center; margin: 14px -20px 0; padding: 26px 0 30px; overflow: hidden; }
+.wheel-yard > .scene { position: absolute; inset: 0; }
+.wheel-yard > .hill { position: absolute; inset: auto 0 -1px; height: 36px; }
+.wheel-yard::before { content: ""; position: absolute; z-index: 1; bottom: 12px; left: 50%; width: 190px; height: 46%; translate: -50% 0; background: var(--accent-deep); clip-path: polygon(43% 0, 57% 0, 100% 100%, 88% 100%, 50% 22%, 12% 100%, 0 100%); }
+.wheel-stage { position: relative; z-index: 2; width: min(72vw, 286px, 40dvh); aspect-ratio: 1; }
+#wheel-disk { width: 100%; height: 100%; border: 15px solid var(--accent); border-radius: 50%; box-sizing: border-box; background-clip: padding-box !important; background-origin: padding-box !important; }
+.wheel-lamps { position: absolute; z-index: 1; inset: 0; }
+.wheel-lamps i { position: absolute; inset: 0; rotate: calc(var(--i) * 22.5deg); }
+.wheel-lamps i::before { content: ""; position: absolute; top: 3px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #fff3c4; animation: lamp 1.8s steps(1) infinite; }
+.wheel-lamps i:nth-child(even)::before { animation-delay: -.9s; }
+.wheel-dialog.spinning .wheel-lamps i::before { animation-duration: .36s; }
+.wheel-dialog.spinning .wheel-lamps i:nth-child(even)::before { animation-delay: -.18s; }
+@keyframes lamp { 50% { background: #ffc23d; box-shadow: 0 0 9px 2px rgb(255 214 110 / .9); } }
+#wheel-disk span { position: absolute; inset: 8.5% 0 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--edge); font-size: 1rem; font-weight: 800; line-height: 1; transform: rotate(var(--at)); transform-origin: 50% 45.4%; }
 #wheel-disk span img { width: clamp(16px, 6.5vw, 26px); height: auto; }
-.wheel-pointer { position: absolute; z-index: 2; top: -12px; left: 50%; width: 32px; height: 36px; translate: -50% 0; background: var(--accent); clip-path: path("M4 0h24a4 4 0 0 1 3.5 6L19.4 33a4 4 0 0 1-6.8 0L.5 6A4 4 0 0 1 4 0Z"); }
-.wheel-hub { position: absolute; z-index: 2; inset: 0; width: 62px; height: 62px; margin: auto; padding: 10px; border-radius: 50%; background: var(--card); box-sizing: border-box; }
+.wheel-pointer { position: absolute; z-index: 3; top: -14px; left: 50%; width: 32px; height: 36px; translate: -50% 0; background: var(--gold); clip-path: path("M4 0h24a4 4 0 0 1 3.5 6L19.4 33a4 4 0 0 1-6.8 0L.5 6A4 4 0 0 1 4 0Z"); }
+.wheel-hub { position: absolute; z-index: 2; inset: 0; width: 72px; height: 72px; margin: auto; padding: 8px; border-radius: 50%; background: var(--card); box-sizing: border-box; }
 [data-theme="dark"] .wheel-hub { background: #f3f0ea; }
 #wheel-spin { margin-bottom: 16px; }
 .wheel-result { min-height: 1.5em; margin: 10px 0 14px; font-size: 1.0625rem; font-weight: 700; text-align: center; }
@@ -315,9 +344,19 @@
 
 /* ---------- Katjeswinkel: one cat on the hill, all cats below ---------- */
 .shop-stage { display: grid; justify-items: center; margin: 0 -20px; padding: 0 20px 18px; text-align: center; }
-.shop-stage img { width: 168px; height: 168px; }
+/* The cat stands in the light of its rarity. */
+.podium-light { position: relative; display: grid; justify-items: center; align-items: end; justify-self: stretch; height: 214px; margin: 0 -20px; overflow: hidden; background: radial-gradient(circle at 50% 58%, rgb(255 255 255 / .75), rgb(255 255 255 / 0) 62%) var(--rarity); transition: background-color .3s; }
+.podium-light::before { content: ""; position: absolute; top: 58%; left: 50%; width: 720px; height: 720px; margin: -360px; background: repeating-conic-gradient(rgb(255 255 255 / .34) 0 11deg, transparent 0 30deg); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent 78%); mask: radial-gradient(closest-side, #000 20%, transparent 78%); animation: turn 70s linear infinite; }
+.podium-light img { position: relative; width: 174px; height: 174px; margin-bottom: 12px; }
+.podium-light .hill { position: absolute; inset: auto 0 -1px; height: 34px; }
+.podium-light i { position: absolute; width: 16px; height: 16px; background: #fff; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); animation: twinkle 3s ease-in-out infinite; }
+.podium-light i:nth-of-type(1) { top: 22%; left: 16%; }
+.podium-light i:nth-of-type(2) { top: 14%; right: 20%; animation-delay: 1.1s; scale: .7; }
+.podium-light i:nth-of-type(3) { top: 54%; right: 12%; animation-delay: 1.9s; }
+.podium-light i:nth-of-type(4) { top: 60%; left: 11%; animation-delay: .6s; scale: .6; }
 .shop-stage img.fresh { animation: hop .6s cubic-bezier(.3, .7, .3, 1); transform-origin: 50% 100%; }
 .shop-stage h3 { margin-top: 8px; font-size: 1.5rem; }
+.shop-stage .rarity { margin-top: 6px; }
 .shop-stage p { min-height: 1.45em; margin: 2px 0 14px; color: var(--ink-soft); }
 #shop-dialog[data-view="mine"] > header .coins { display: none; }
 .shop-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; padding: 18px 0; border-top: 1px solid var(--line); }
@@ -327,14 +366,8 @@
 .skin-art img { width: 82%; height: 82%; }
 .skin[aria-pressed="true"] .skin-art { box-shadow: 0 0 0 3px var(--accent); }
 .skin.unowned .skin-art { background: var(--tint); }
-/* Rarity (rarity.mjs): grey, green, blue, purple, orange, the same in every theme. */
-[data-rarity="gewoon"] { --rarity: #c3ccd3; }
-[data-rarity="ongewoon"] { --rarity: #98d47c; }
-[data-rarity="zeldzaam"] { --rarity: #7cc3f0; }
-[data-rarity="episch"] { --rarity: #c899f0; }
-[data-rarity="legendarisch"] { --rarity: #f8a653; }
-.rarity { margin-top: 6px; padding: 3px 13px 4px; border-radius: 14px; background: var(--rarity); color: var(--edge); font-size: .9375rem; font-weight: 700; }
-.skin[data-rarity] .skin-art { background: var(--rarity); }
+/* The colours of the rarities are in basis.css. */
+.skin[data-rarity] .skin-art { background: radial-gradient(circle at 50% 30%, rgb(255 255 255 / .55), rgb(255 255 255 / 0) 68%) var(--rarity); }
 .skin[data-rarity][aria-pressed="true"] .skin-art { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--accent); }
 .stop-art[data-rarity] { box-shadow: inset 0 0 0 4px var(--rarity); }
 .skin-label { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: .8125rem; }
@@ -364,6 +397,17 @@
 .settings input::before { content: ""; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff; transition: transform .22s cubic-bezier(.2, .8, .3, 1.2); }
 .settings input:checked { background: var(--good); }
 .settings input:checked::before { transform: translateX(22px); }
+.settings label { justify-content: flex-start; gap: 14px; }
+.settings input { margin-left: auto; }
+.sign { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--sign, var(--tint)); }
+.sign svg { width: 24px; height: 24px; fill: none; stroke: #3b2630; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+/* A strip of the garden with your own cat, at the top of a plain window. */
+.yard { position: relative; height: 128px; margin: 0 -20px 6px; overflow: hidden; }
+.yard > .scene { position: absolute; inset: 0; }
+.yard > .hill { position: absolute; inset: auto 0 -1px; height: 26px; }
+.yard > img { position: absolute; bottom: 9px; left: 50%; width: 100px; height: 100px; margin-left: -50px; transform-origin: 50% 100%; animation: breathe 4.6s ease-in-out infinite; }
+.news-list li { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; column-gap: 14px; }
+.news-list li > img { grid-row: span 2; width: 58px; height: 58px; border-radius: 28%; }
 .help-dialog .big.violet { margin-bottom: 8px; }
 .news-gift { display: flex; align-items: center; gap: 14px; margin: 4px 0 20px; padding: 14px 18px 14px 14px; border-radius: 24px; background: var(--gold); color: var(--on-gold); }
 .news-gift img { flex: none; width: 82px; height: 82px; }
@@ -399,6 +443,26 @@ dialog.rules .key { width: 38px; height: 38px; }
 .ranking-list strong { font-weight: 800; font-variant-numeric: tabular-nums; }
 .ranking-list .me { position: relative; margin-inline: -12px; padding-inline: 12px; border-radius: 18px; background: var(--card); border-color: transparent; }
 .ranking-list .me + li { border-color: transparent; }
+/* The first three stand on a podium; the rest of the list goes on below it. */
+.ranking-list.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; column-gap: 6px; margin-top: 26px; }
+.podium li:nth-child(n + 4) { grid-column: 1 / -1; order: 4; }
+.podium li:nth-child(-n + 3) { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 1px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; text-align: center; animation: rise-up .5s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+.podium li:nth-child(1) { --medal: #f9c04a; --high: 92px; order: 2; animation-delay: .24s !important; }
+.podium li:nth-child(2) { --medal: #cfd6e0; --high: 66px; order: 1; animation-delay: .12s !important; }
+.podium li:nth-child(3) { --medal: #e6a97c; --high: 46px; order: 3; }
+.podium li:nth-child(4) { border-top: 0; margin-top: 12px; }
+.podium li:nth-child(-n + 3)::before { order: 5; width: 100%; height: var(--high); margin-top: 7px; border-radius: 16px 16px 6px 6px; background: linear-gradient(rgb(255 255 255 / .35), rgb(255 255 255 / 0) 60%) var(--medal); font-size: 1.75rem; }
+.podium li:nth-child(-n + 3) .rank-name { max-width: 100%; font-weight: 700; }
+.podium li:nth-child(-n + 3) strong { font-size: .9375rem; }
+.rank-cat { display: none; position: relative; width: 62px; height: 62px; }
+.podium li:nth-child(-n + 3) .rank-cat { display: block; }
+.podium li:nth-child(1) .rank-cat { width: 78px; height: 78px; }
+.rank-cat::before { content: ""; position: absolute; inset: 0; background: var(--medal); -webkit-mask: url("./assets/cat.svg") center / contain no-repeat; mask: url("./assets/cat.svg") center / contain no-repeat; }
+.rank-cat:has(img)::before { display: none; }
+.rank-cat img { width: 100%; height: 100%; }
+.podium li:nth-child(1) .rank-cat::after { content: ""; position: absolute; top: -13px; left: 50%; width: 34px; height: 24px; translate: -50% 0; background: var(--gold-deep); clip-path: polygon(8% 100%, 0 18%, 28% 52%, 50% 0, 72% 52%, 100% 18%, 92% 100%); }
+.podium li:nth-child(1) .rank-cat:has(img)::after { display: none; }
+@keyframes rise-up { from { opacity: 0; transform: translateY(46px); } }
 #ranking-form { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 #ranking-form label { font-weight: 700; }
 #ranking-form p { margin-top: 10px; color: var(--ink-soft); font-size: .9375rem; }

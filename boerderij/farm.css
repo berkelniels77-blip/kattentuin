@@ -141,13 +141,17 @@ body.in-world .toast { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 138
 .help-row p { color: var(--ink-soft); }
 
 /* ---------- A new level ---------- */
-.levelup { width: min(370px, calc(100% - 36px)); margin: auto; padding: 28px 24px 22px; border-radius: 34px; text-align: center; }
-.levelup h2 { font-size: 2.25rem; }
-.levelup-coins { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; color: var(--ink-soft); }
-.levelup ul { display: grid; gap: 12px; margin: 20px 0 22px; padding: 0; list-style: none; text-align: left; }
-.levelup li { display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: center; gap: 14px; font-weight: 600; }
-.levelup li:only-child:not(:has(.unlock-art)) { display: block; text-align: center; }
-.unlock-art { width: 54px; height: 54px; }
+/* A new level fills the screen, with everything it opens (the look: "Unlock" in basis.css). */
+dialog.levelup { grid-template-rows: 1fr auto auto 1fr auto; }
+.levelup > :not(.unlock-rays) { position: relative; }
+.levelup h2 { grid-row: 2; font-size: 3.5rem; animation: words-in .5s .1s cubic-bezier(.2, .9, .3, 1.3) backwards; }
+.levelup-coins { grid-row: 3; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; font-size: 1.125rem; font-weight: 700; }
+.levelup ul { grid-row: 4; align-self: start; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px 18px; margin: 30px 0 22px; padding: 0; list-style: none; }
+.levelup li { display: grid; justify-items: center; gap: 6px; width: min(38vw, 150px); font-size: 1.0625rem; font-weight: 700; line-height: 1.2; animation: words-in .5s calc(.45s + var(--i, 0) * .16s) cubic-bezier(.2, .9, .3, 1.4) backwards; }
+.levelup li:only-child { width: min(70vw, 280px); }
+.levelup li:only-child .unlock-art { width: min(52vw, 210px); height: min(52vw, 210px); }
+.levelup form { grid-row: 5; width: 100%; max-width: 400px; margin: 0; }
+.levelup .unlock-art { width: min(30vw, 116px); height: min(30vw, 116px); }
 
 .flyer { position: fixed; z-index: 30; width: 36px; height: 36px; pointer-events: none; }
 .pop-star, .pop-heart { position: fixed; z-index: 31; width: 18px; height: 18px; pointer-events: none; background: center / contain no-repeat; }

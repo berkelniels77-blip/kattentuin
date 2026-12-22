@@ -47,6 +47,13 @@ export function sceneSvg({mood = '', night = false} = {}) {
   const trim = winter ? [[-14, -22, 0], [10, -17, 1], [26, -14, 2], [-28, -13, 3], [-9, -52, 2], [12, -56, 3], [-19, -48, 1], [4, -84, 0], [-8, -92, 1]].map(([x, y, k]) =>
     (night ? `<circle cx="${x}" cy="${y}" r="8" fill="${bulbs[k]}" opacity=".25"/>` : '') + `<circle class="bulb" cx="${x}" cy="${y}" r="3.1" fill="${bulbs[k]}"/>`).join('') +
     '<path d="m0-134 3.4 7.2 7.9 1-5.8 5.5 1.5 7.8-7-3.9-7 3.9 1.5-7.8-5.8-5.5 7.9-1Z" fill="#ffd05a"/>' : '';
+  const cloud = (x, y, s) => `<g class="cloud"><g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity="${night ? .1 : .72}"><circle cx="-26" cy="0" r="14"/><circle cx="-6" cy="-9" r="20"/><circle cx="19" cy="-3" r="16"/><rect x="-42" y="-4" width="80" height="18" rx="9"/></g></g>`;
+  const clouds = cloud(560, 92, .9) + cloud(676, 60, .62) + cloud(330, 70, .8) + cloud(930, 88, .95);
+  // Two reindeer and a sleigh with a sack; birds by day; a falling star by night.
+  const deer = x => `<g transform="translate(${x} 0)"><path d="M0 0q9-4 19-1l7-8q5-3 7 1l3 3-7 3-5 7-3 3 5 8-2 1-7-8H8l-6 7-2-1 3-8q-5-2-3-7Z"/><path d="m28-9-3-8m0 4-4-2m9 6 2-8m0 4 4-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></g>`;
+  const flight = winter ? `<g class="flight" fill="currentColor" color="${night ? '#e9d9b0' : '#5b4a63'}">${deer(84)}${deer(46)}<path d="M112 3 24 6" stroke="currentColor" stroke-width="1"/><path d="M-26-9q-2 14 10 15h30q9-1 10-12l-7 2q-2 5-9 4-9-1-11-7Z"/><path d="M-28 12h48q7 0 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M-22-9q-4-15 9-15 11 1 9 15Z"/><path d="M5-4q0-11 6-11t6 10Z"/><circle cx="11" cy="-18" r="4"/><path d="m7-20 5-7 5 6 3 4-5-2Z"/></g>`
+    : night ? '' : '<g class="flight" fill="none" stroke="#5b4a63" stroke-width="2.4" stroke-linecap="round"><path d="M0 0q7-8 12 0 6-8 13 0M34 14q6-7 10 0 5-7 11 0M30-16q5-6 9 0 5-6 9 0"/></g>';
+  const star = night ? '<path class="falling" d="m500 40-44-20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>' : '';
   const back = [[300, 282, .5], [336, 290, .62], [516, 270, .44], [646, 264, .42], [672, 268, .52], [820, 270, .5], [852, 276, .62], [1010, 268, .5]];
   return `<svg class="scene-art" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <defs><linearGradient id="${id}a" x2="0" y2="1"><stop stop-color="${c.sky[0]}"/><stop offset=".55" stop-color="${c.sky[1]}"/><stop offset="1" stop-color="${c.sky[2]}"/></linearGradient>
@@ -55,11 +62,12 @@ export function sceneSvg({mood = '', night = false} = {}) {
 <rect y="-700" width="1200" height="701" fill="${c.sky[0]}"/><rect width="1200" height="420" fill="url(#${id}a)"/>` +
   (night ? `<g fill="#fff" opacity=".85">${starSpots.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g><circle cx="722" cy="112" r="80" fill="url(#${id}b)"/><circle cx="722" cy="112" r="24" fill="${c.moon}"/><circle cx="714" cy="106" r="4.5" fill="#efdcae"/><circle cx="729" cy="120" r="3" fill="#efdcae"/>`
     : `<circle cx="716" cy="176" r="125" fill="url(#${id}b)"/><circle cx="716" cy="176" r="26" fill="${c.sun}"/>`) +
+clouds + star + flight +
 `<path d="M0 292q120-60 270-28t250-20 240 6 220-22 220 40v170H0Z" fill="${c.far}"/>` +
   back.map(([x, y, s]) => tree(x, y, s, c.back[0], c.back[1], winter ? c.mid : '')).join('') +
 `<path d="M0 330q170-54 360-26t330-10 280 4 230 6v116H0Z" fill="${c.mid}"/>
 <g transform="translate(578 312) scale(.78)"><circle cx="-15" cy="-31" r="92" fill="url(#${id}c)"/><g class="smoke" fill="#fff" opacity="${night ? .16 : .55}"><circle cx="38" cy="-100" r="6"/><circle cx="44" cy="-114" r="8"/><circle cx="53" cy="-131" r="10"/></g><path d="M30-86h15v30H30Z" fill="${c.wall2}"/>` + (winter ? `<path d="M27-90h21v7q-10 3-21 0Z" fill="${snow}"/>` : '') +
-`<path d="M-46 2v-54L0-88l46 36V2Z" fill="${c.wall}"/><path d="M0-88 46-52V2H8Z" fill="${c.wall2}" opacity=".5"/><path d="M-60-46 0-96l60 50q-6 9-13 4L0-80l-47 38q-7 5-13-4Z" fill="${c.roof}"/><rect x="-27" y="-43" width="24" height="24" rx="4" fill="${c.window}"/><path d="M-15-43v24M-27-31h24" stroke="${c.wall2}" stroke-width="2.6"/><path d="M8 2v-32q0-9 9-9t9 9V2Z" fill="${c.door}"/><circle cx="22" cy="-14" r="1.9" fill="${c.window}"/></g>` +
+`<path d="M-46 2v-54L0-88l46 36V2Z" fill="${c.wall}"/><path d="M0-88 46-52V2H8Z" fill="${c.wall2}" opacity=".5"/><path d="M-60-46 0-96l60 50q-6 9-13 4L0-80l-47 38q-7 5-13-4Z" fill="${c.roof}"/><rect class="window" x="-27" y="-43" width="24" height="24" rx="4" fill="${c.window}"/><path d="M-15-43v24M-27-31h24" stroke="${c.wall2}" stroke-width="2.6"/><path d="M8 2v-32q0-9 9-9t9 9V2Z" fill="${c.door}"/><circle cx="22" cy="-14" r="1.9" fill="${c.window}"/></g>` +
   tree(352, 346, .9, c.tree[1], c.tree[0], snow) + tree(440, 346, 1.55, c.tree[0], c.tree[1], snow) + `<g transform="translate(440 346) scale(1.55)">${trim}</g>` + tree(812, 344, 1.1, c.tree[0], c.tree[1], snow) + tree(884, 348, .8, c.tree[1], c.tree[0], snow) +
 `<path d="M0 352q200-34 420-14t380-6 400 8v80H0Z" fill="${c.near}"/><path d="M0 340h1200v6H0ZM0 358h1200v6H0Z" fill="${c.rail}"/>${pickets}${lights}</svg>`.replace(/(\.\d*?[1-9])0+(?=[^\d])/g, '$1');
 }

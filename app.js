@@ -6,6 +6,9 @@ import { initWeekly } from './weekly.mjs';
 import { speedPoints, speedWindow } from './economy.mjs';
 import * as worldUi from './world-ui.mjs';
 import {rarityOf} from './rarity.mjs';
+import {unlock} from './unlock.mjs';
+import {worlds, worldColors} from './worlds.mjs';
+import {chosenCat} from './season.mjs';
 import {applySeason, tintBar} from './season.mjs';
 import {followScene} from './scene.mjs';
 applySeason();
@@ -164,6 +167,7 @@ function openLevel(next, reset = false) {
   clearTimeout(flash);
   byId('celebration').replaceChildren();
   board.classList.remove('won');
+  catMood();
   byId('gains').hidden = true;
   level = next;
   worldUi.clearClues();
@@ -388,6 +392,7 @@ function placeCat(index) {
       if (profile) syncRanking(profile, false).catch(() => {});
     }
   }
+  catMood(state.won ? 'won' : hit ? 'happy' : 'sad', !state.lives);
   render(hit ? '' : 'Daar kan geen kat zitten. Je bent een visje kwijt.');
   if (hit) bounce(cells[index].firstElementChild, true);
   else {
@@ -403,6 +408,7 @@ function placeCat(index) {
     refreshWallet();
     celebrate();
     feedback('win');
+    if (awardedCoins) newWorld(level);
     if (awardedCoins) setTimeout(() => feedback('coin'), 330);
     if (speedBonus) setTimeout(() => feedback('speed'), 600);
   }
@@ -413,6 +419,28 @@ function placeCat(index) {
     cell.classList.add('miss');
     flash = setTimeout(() => cell.classList.remove('miss'), 360);
   }
+}
+// Your cat on the edge of the board: happy or sad for a moment. It stays sad when all lives are gone.
+let moodTimer;
+function catMood(mood, stay) {
+  const cat = byId('board-cat');
+  clearTimeout(moodTimer);
+  cat.className = 'board-cat';
+  if (!mood) return;
+  void cat.offsetWidth;
+  cat.classList.add(mood);
+  if (!stay) moodTimer = setTimeout(() => cat.classList.remove(mood), mood === 'won' ? 2900 : mood === 'sad' ? 1500 : 600);
+}
+// Every fifty levels a new world opens.
+function newWorld(done) {
+  const world = done.campaign && done.id % 50 === 0 && worlds[done.id / 50];
+  if (!world) return;
+  const art = document.createElement('div'), tints = worldColors(world), beds = [0, 0, 1, 2, 0, 1, 2, 3, 3];
+  art.className = 'world-art';
+  art.innerHTML = '<svg viewBox="0 0 96 96">' + beds.map((bed, i) => '<rect x="' + (4 + i % 3 * 30) + '" y="' + (4 + Math.floor(i / 3) * 30) + '" width="28" height="28" rx="8" fill="' + tints[bed] + '"/>').join('') + '</svg>';
+  setTimeout(() => {
+    if (level === done && !byId('game').hidden) unlock({name:world.name, art, detail:'Een nieuwe wereld is open: level ' + (done.id + 1) + ' tot en met ' + (done.id + 50) + '.'});
+  }, 1700);
 }
 function renderCell(index) {
   const mark = marks[index];
@@ -569,7 +597,7 @@ function renderShop() {
   }
   byId('shop-name').textContent = shown.name;
   byId('shop-rarity').textContent = rarityOf(shown.id).label;
-  byId('shop-rarity').dataset.rarity = rarityOf(shown.id).key;
+  byId('shop-rarity').dataset.rarity = byId('shop-light').dataset.rarity = rarityOf(shown.id).key;
   byId('shop-text').textContent = list.length ? shown.description : 'Je hebt alle katten uit de winkel.';
   const action = byId('shop-action'), active = wardrobe.selected === shown.id, short = (shown.price ?? 0) - balance;
   action.textContent = active ? 'Dit is je kat' : has(shown) ? 'Kies ' + shown.name : shown.wheel ? 'Naar het prijzenrad'
@@ -616,7 +644,10 @@ async function chooseSkin(skin) {
     try {
       localStorage.setItem(prefix + 'wardrobe', JSON.stringify(wardrobe));
       byId('shop-status').textContent = skin.name + ' is gekozen.';
-      if (!owned) feedback('coin');
+      if (!owned) {
+        feedback('speed');
+        unlock({name:skin.name, art:skin.file, rarity:rarityOf(skin.id), detail:'Dit is nu jouw kat.'});
+      }
     } catch {
       byId('shop-status').textContent = 'Opslaan lukte niet. Probeer het nog eens.';
     }
@@ -660,13 +691,22 @@ const weekly=initWeekly({read,write,transact,refreshWallet,openPuzzle() {
   if (!item) return false;
   openLevel(item);
   return true;
-}});
+}, wear(id) {
+  const skin = allSkins().find(item => item.id === id);
+  if (skin) chooseSkin(skin);
+}, feedback});
 const updateSleep = initCapybara({read, write, coins, refreshWallet, transact, feedback, rewards:weekly});
-const visitWheel = initWheel({read, write, transact, refreshWallet, feedback, onSpin:weekly.spin});
+const visitWheel = initWheel({read, write, transact, refreshWallet, feedback, onSpin:weekly.spin, wear(id) {
+  const skin = allSkins().find(item => item.id === id);
+  if (skin) chooseSkin(skin);
+}});
 // Your own cat sits in the garden on the home screen, next to the hero of the week.
 function showCat() {
   const id = selectedSkin(), skin = allSkins().find(item => item.id === id);
-  if (skin) document.querySelector('.mascot').src = skin.file;
+  if (skin) {
+    for (const picture of document.querySelectorAll('.mascot, [data-my-cat]')) picture.src = skin.file;
+    byId('board-cat').style.setProperty('--fur', chosenCat().fur);
+  }
   const hero = byId('home-hero');
   // Wearing the hero yourself? Then once is enough.
   hero.hidden = !hero.dataset.art || skin?.file.endsWith('/' + hero.dataset.art);
@@ -680,6 +720,7 @@ byId('home-cat').onclick = () => {
   cat.classList.add('hop');
 };
 followScene(byId('scene'));
+for (const garden of document.querySelectorAll('[data-garden]')) followScene(garden, {falling:garden.matches('.game-scene, .wheel-yard .scene')});
 const news = byId('news-dialog');
 byId('news-open').onclick = () => { byId('help-dialog').close(); news.showModal(); };
 news.addEventListener('close', () => write('seen-news-007', true));
@@ -768,13 +809,18 @@ function boardLine(board, player) {
   points.textContent = scoreText(player.score) + (board === 'hoeve' ? ' XP' : board === 'bus' ? (player.score === 1 ? ' level' : ' levels') : '');
   const name = document.createElement('span');
   name.className = 'rank-name';
+  // On the podium: your own cat for you, a cat in the colour of the medal for the others.
+  const cat = document.createElement('span');
+  cat.className = 'rank-cat';
+  cat.setAttribute('aria-hidden', 'true');
+  if (me) { const picture = document.createElement('img'); picture.src = chosenCat().art; picture.alt = ''; cat.append(picture); }
   name.textContent = player.name + (me ? ' (jij)' : '');
   if (board === 'puzzel') {
     const details = document.createElement('small');
     details.textContent = 'Level ' + player.currentLevel;
     name.append(details);
   }
-  li.append(name, points);
+  li.append(cat, name, points);
   return li;
 }
 function showBoard(board, picked) {
@@ -790,6 +836,7 @@ function showBoard(board, picked) {
   // An older server only knows the puzzle list.
   const players = rankingData.boards ? rankingData.boards[board] || [] : board === 'puzzel' ? rankingData.players : null;
   byId('ranking-list').replaceChildren(...(players || []).map(player => boardLine(board, player)));
+  byId('ranking-list').classList.toggle('podium', (players?.length || 0) > 2);
   byId('ranking-status').textContent = (!picked && rankingMessage) || (players === null
     ? 'Dit klassement komt eraan zodra de klassementserver is bijgewerkt.'
     : players.length ? '' : 'Hier staan nog geen scores. Speel ' + boardInfo[board].name + ' om de eerste te zijn!');

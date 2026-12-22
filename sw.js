@@ -1,12 +1,12 @@
 const scope = self.registration.scope;
 const prefix = 'kattentuin:' + scope + ':';
-const cacheName = prefix + 'v54-zeldzaamheid';
+const cacheName = prefix + 'v55-vrijgespeeld';
 const absolute = path => new URL(path, scope).href;
 const entry = absolute('./index.html');
 const assets = new Set([
   // Every file here must exist: one missing file and the whole update is refused (tools/test-sw.mjs checks it).
   './index.html', './manifest.webmanifest', './basis.css', './tuin.css', './capy-house.css', './fonts/gabarito.woff2',
-  './app.js', './game.js', './effects.js', './wheel.js', './hub.mjs', './scene.mjs', './season.mjs', './ranking-sync.mjs', './rarity.mjs',
+  './app.js', './game.js', './effects.js', './wheel.js', './hub.mjs', './scene.mjs', './season.mjs', './ranking-sync.mjs', './rarity.mjs', './unlock.mjs', './worlds.mjs',
   './weekly.mjs', './economy.mjs', './pass-items.mjs', './pass-doom.mjs', './pass-track.mjs', './battle-quests.mjs', './questlog.mjs',
   './capy.js', './capy-house.mjs', './capy-art.mjs', './world-ui.mjs', './palettes.mjs', './solver.mjs',
   './campaign.json', './levels.json', './world-catalog.json', './themes.json',
