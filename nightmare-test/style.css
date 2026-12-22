@@ -55,7 +55,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 #daily { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .wheel-wrap { position: relative; width: min(82vw, 330px, 43dvh); margin: 26px 0 22px; pointer-events: none; }
 /* Moonlight behind the wheel. */
-.wheel-wrap::before { content: ""; position: absolute; inset: -26%; border-radius: 50%; background: radial-gradient(closest-side, rgb(247 215 116 / .3), rgb(247 215 116 / 0)); }
+.wheel-wrap::before { content: ""; position: absolute; inset: -26% max(-26%, -9vw + 1px); background: radial-gradient(circle min(62vw, 250px, 32dvh), rgb(247 215 116 / .3), rgb(247 215 116 / 0)); }
 .wheel { position: relative; display: block; width: 100%; border-radius: 50%; transition: transform 4s cubic-bezier(.13, .75, .14, 1); }
 .wheel .slice { fill: #3a3074; }
 .wheel .slice:nth-child(even) { fill: #483d8b; }
