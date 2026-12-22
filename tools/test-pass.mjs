@@ -84,22 +84,22 @@ if (kerst) {
   check(!giveGift(state), 'Het cadeau werd twee keer gegeven.');
 }
 
-// 4c. Daily challenges: five a day, counted per day, and enough XP for level 40.
+// 4c. Daily challenges: twenty a day, counted per day, and enough XP for level 40.
 {
   const day = '2026-12-22', next = '2026-12-23', id = '2026-12-21', list = dailyQuests(day);
-  check(!dailyQuests('2026-12-20').length && list.length === 5, 'Verwacht 5 challenges per dag vanaf de kerstweek.');
+  check(!dailyQuests('2026-12-20').length && list.length === 20 && new Set(list.map(q => q.id)).size === 20, 'Verwacht 20 challenges per dag vanaf de kerstweek.');
   check(JSON.stringify(list.map(q => q.event + q.target)) !== JSON.stringify(dailyQuests(next).map(q => q.event + q.target)), 'Twee dagen op rij zijn gelijk.');
   for (let i = 0; i < 24; i++) check(dailyQuests(new Date(Date.parse(day) + i * 86400000).toISOString().slice(0, 10))
     .every(q => q.label.length <= 70 && !/punten$|run$/.test(q.event)), 'Een challenge is ongeldig.');
   const state = createState(), week = activeWeek(state, config, dayOf(id)), counts = {};
-  for (const quest of list) if (quest.event !== 'puzzle') counts[quest.event] = quest.target;
+  for (const quest of list) if (quest.group !== 'tuin') counts[quest.event] = Math.max(counts[quest.event] || 0, quest.target);
   applyQuestLog(week, id, {week: id, counts, days: {[day]: counts, '2027-02-01': counts}});
   check(!week.days['2027-02-01'], 'Een dag buiten de week telde mee.');
-  check(list.filter(q => questState(week, q) === 'ready').length === 4, 'De spellen tellen niet mee voor vandaag.');
+  check(list.filter(q => questState(week, q) === 'ready').length === 16, 'De spellen tellen niet mee voor vandaag.');
   check(dailyQuests(next).every(q => questState(week, q) === 'open'), 'Voortgang van gisteren telde mee voor vandaag.');
   for (let i = 0; i < 8; i++) event(state, config, dayOf(day), 'puzzle');
-  check(claimQuest(week, list[0].id, list) && week.xp === 30 && !claimQuest(week, list[0].id, list), 'De puzzelchallenge werkt niet precies één keer.');
-  check(settleDays(week, day) === 0 && settleDays(week, next) === 120 && settleDays(week, next) === 0, 'Niet-geclaimde challenges zijn niet één keer uitbetaald.');
+  check(claimQuest(week, list[0].id, list) && week.xp === 8 && !claimQuest(week, list[0].id, list), 'De puzzelchallenge werkt niet precies één keer.');
+  check(settleDays(week, day) === 0 && settleDays(week, next) === 17 * 8 && settleDays(week, next) === 0, 'Niet-geclaimde challenges zijn niet één keer uitbetaald.');
   for (const id2 of ['2026-12-21', '2026-12-28', '2027-01-04']) for (const quest of gameQuests(id2)) for (let i = 0; i < 7; i++)
     for (const small of dailyQuests(new Date(Date.parse(id2) + i * 86400000).toISOString().slice(0, 10)))
       if (small.event === quest.event) check(quest.target >= 5 * small.target && quest.xp > small.xp, quest.label + ': weekdoel is niet veel zwaarder dan het dagdoel.');

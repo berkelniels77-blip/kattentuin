@@ -8,7 +8,6 @@ export const questStart = '2026-12-14';
 import {claimQuest, questEvents} from './economy.mjs';
 
 export const questGroups = [
-  {id: 'dag', name: 'Vandaag'},
   {id: 'tuin', name: 'Katten Tuin'},
   {id: 'hoeve', name: 'Kattenhoeve', href: './boerderij/'},
   {id: 'blokken', name: 'Blokkendoos', href: './spellen/blokken/'},
@@ -56,28 +55,32 @@ const hard = {
 };
 const hardXp = 60;
 
-// Daily challenges: one short but hard goal per game, every day. All of them on five days plus the weekly quests
-// is enough for level 40 (tools/test-pass.mjs checks that). Only running totals, no "in one game" records.
+// Daily challenges: twenty short goals, four per game, every day, for a little XP each. All of them on
+// five days plus the weekly quests is enough for level 40 (tools/test-pass.mjs checks that).
+// Only running totals, no "in one game" records. Each goal walks through its targets day by day.
 export const dailyStart = '2026-12-21';
-export const dailyXp = 30;
-const dailyPools = [
-  [{event: 'puzzle', target: 4, label: 'Katten Tuin: los 4 puzzels op'}, {event: 'puzzle', target: 5, label: 'Katten Tuin: los 5 puzzels op'},
-    {event: 'puzzle', target: 6, label: 'Katten Tuin: los 6 puzzels op'}],
-  [{event: 'hoeve-oogst', target: 40, label: 'Kattenhoeve: oogst 40 gewassen'}, {event: 'hoeve-lever', target: 4, label: 'Kattenhoeve: lever 4 bestellingen'},
-    {event: 'hoeve-dier', target: 10, label: 'Kattenhoeve: haal 10 eieren, melk of wol op'}, {event: 'hoeve-maak', target: 7, label: 'Kattenhoeve: maak 7 producten'}],
-  [{event: 'blokken-rijen', target: 25, label: 'Blokkendoos: maak 25 rijen vol'}, {event: 'blokken-dubbel', target: 5, label: 'Blokkendoos: ruim 5 keer twee rijen tegelijk op'}],
-  [{event: 'renner-vis', target: 80, label: 'Tuinrenner: vang 80 vissen'}, {event: 'renner-meters', target: 2500, label: 'Tuinrenner: ren samen 2.500 meter'}],
-  [{event: 'bus-levels', target: 4, label: 'Kattenbus: speel 4 levels uit'}, {event: 'bus-katten', target: 110, label: 'Kattenbus: breng 110 katten naar de bus'},
-    {event: 'bus-bussen', target: 18, label: 'Kattenbus: laat 18 volle bussen vertrekken'}]
-];
+export const dailyXp = 8;
+const dailyPools = {
+  tuin: [['puzzle', [2], 'Los {n} puzzels op'], ['puzzle', [5, 6, 4], 'Los {n} puzzels op'],
+    ['care', [4, 3], 'Verzorg je capibara {n} keer'], ['daily', [1], 'Haal je dagcadeau op']],
+  hoeve: [['hoeve-oogst', [30, 40, 35], 'Oogst {n} gewassen'], ['hoeve-lever', [3, 4], 'Lever {n} bestellingen'],
+    ['hoeve-dier', [10, 8, 12], 'Haal {n} eieren, melk of wol op'], ['hoeve-maak', [5, 7, 6], 'Maak {n} producten']],
+  blokken: [['blokken-rijen', [10, 12], 'Maak {n} rijen vol'], ['blokken-rijen', [25, 30], 'Maak {n} rijen vol'],
+    ['blokken-dubbel', [5, 4, 6], 'Ruim {n} keer twee rijen tegelijk op'], ['blokken-potjes', [2, 3], 'Speel {n} potjes tot de doos vol is']],
+  renner: [['renner-vis', [30, 40], 'Vang {n} vissen'], ['renner-vis', [80, 100, 90], 'Vang {n} vissen'],
+    ['renner-meters', [2500, 3000, 2000], 'Ren samen {n} meter'], ['renner-runs', [4, 5], 'Doe {n} runs door de tuin']],
+  bus: [['bus-levels', [2], 'Speel {n} levels uit'], ['bus-levels', [4, 5], 'Speel {n} levels uit'],
+    ['bus-katten', [100, 120], 'Breng {n} katten naar de bus'], ['bus-bussen', [18, 20, 15], 'Laat {n} volle bussen vertrekken']]
+};
 const isDay = day => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day);
 export function dailyQuests(day) {
   if (!isDay(day) || day < dailyStart) return [];
   const index = Math.floor(Date.parse(day + 'T00:00:00Z') / 86400000);
-  return dailyPools.map((pool, i) => {
-    const quest = pool[(index + i) % pool.length];
-    return {id: 'd-' + day + '-' + quest.event, group: 'dag', day, xp: dailyXp, ...quest};
-  });
+  return Object.entries(dailyPools).flatMap(([group, pool]) => pool.map(([event, targets, label], i) => {
+    const target = targets[(index + i) % targets.length];
+    return {id: 'd-' + day + '-' + event + '-' + target, group, day, event, target, xp: dailyXp,
+      label: label.replace('{n}', target.toLocaleString('nl-NL'))};
+  }));
 }
 // A finished challenge that was not claimed in time is paid out by itself on a later day.
 export function settleDays(week, today) {

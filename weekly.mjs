@@ -23,7 +23,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
   const pass=$('pass-dialog'), wheel=$('wheel-dialog');
   const stored=()=>read(key,null);
   const data=()=>stored() || createState();
-  let config, pickedWeek, pickedStage, displayedWeek, displayedLevel, lastPaint, lastPassData, toastTimer;
+  let config, pickedWeek, pickedStage, displayedWeek, displayedLevel, lastPaint, lastPassData, toastTimer, questTab='dag';
 
   const today=()=>isoDay(dutchDay(Date.now()));
   // Quests outside the theme that can be claimed now: this week's game quests and today's challenges.
@@ -226,17 +226,28 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
       try { await change(state=>ready.map(quest=>claimQuest(state.weeks[weekId],quest.id,extraQuests(weekId)))); }
       finally { all.disabled=false; }
     };
-    const daily=quests.some(quest=>quest.group==='dag');
-    $('quests').replaceChildren(...questGroups.flatMap(group=>{
-      const items=quests.filter(quest=>quest.group===group.id);
-      if (!items.length) return [];
-      const heading=!daily?'':group.id==='dag'?'Dagelijkse challenges':group.id==='tuin'?'Wekelijkse challenges':'';
+    // Two tabs: the short daily challenges and the long weekly ones.
+    const hasDaily=quests.some(quest=>quest.day), tab=hasDaily?questTab:'week';
+    const inTab=quest=>(quest.day?'dag':'week')===tab;
+    const tabs=text('div','','quest-tabs');
+    for (const [id,name] of hasDaily?[['dag','Dagelijks'],['week','Wekelijks']]:[]) {
+      const own=quests.filter(quest=>(quest.day?'dag':'week')===id);
+      const button=text('button',name+' '+own.filter(quest=>status.get(quest)==='claimed').length+'/'+own.length);
+      button.type='button';
+      button.setAttribute('aria-pressed',String(id===tab));
+      if (own.some(quest=>status.get(quest)==='ready')) button.classList.add('has-ready');
+      button.onclick=()=>{ questTab=id; renderQuests(week,weekId,active); };
+      tabs.append(button);
+    }
+    const hint=text('p',tab==='dag'?'Morgen staan hier 20 nieuwe.':'Hier heb je de hele week voor.','quest-summary');
+    $('quests').replaceChildren(...(hasDaily?[tabs,hint]:[]),...questGroups.map(group=>{
+      const items=quests.filter(quest=>quest.group===group.id && inTab(quest));
+      if (!items.length) return null;
       const box=text('section','','quest-group');
       box.dataset.group=group.id;
       const head=text('div','','quest-head');
       const finished=items.filter(quest=>status.get(quest)==='claimed').length;
       head.append(groupIcon(group.id),text('strong',group.name),text('span',finished+'/'+items.length,'quest-count'));
-      if (group.id==='dag') head.append(text('span','Morgen 5 nieuwe','quest-new'));
       if (group.href && active) {
         const play=text('a','Speel','quest-play');
         play.href=group.href;
@@ -265,8 +276,8 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle}) {
         row.append(info,claim);
         return row;
       }));
-      return heading?[text('h3',heading,'quest-title'),box]:[box];
-    }));
+      return box;
+    }).filter(Boolean));
   }
 
   // The big Battlepass card on the home screen.
