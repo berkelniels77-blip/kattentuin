@@ -60,9 +60,8 @@ html { overflow-x: hidden; }
 @keyframes shine { 0%, 72% { transform: translateX(0) skewX(-14deg); } 100% { transform: translateX(520%) skewX(-14deg); } }
 
 /* The story stands beside the normal levels: the same height, in a quiet colour. */
-.play-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.play-row:has(.story-open:not([hidden])) { grid-template-columns: minmax(0, 1fr) 92px; }
-.story-open { display: grid; place-content: center; justify-items: center; gap: 1px; min-height: 64px; padding: 3px 4px 5px; border-radius: 22px; background: var(--card); font-size: .9375rem; font-weight: 700; line-height: 1.1; text-decoration: none; transition: transform .14s ease; }
+.play-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 10px; }
+.story-open { position: relative; display: grid; place-content: center; justify-items: center; gap: 1px; min-height: 64px; padding: 3px 4px 5px; border-radius: 22px; background: var(--card); font-size: .9375rem; font-weight: 700; line-height: 1.1; text-decoration: none; transition: transform .14s ease; }
 .story-open img { width: 40px; height: 36px; object-fit: contain; }
 .story-open:active { transform: scale(.96); }
 .games { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
@@ -96,6 +95,9 @@ html { overflow-x: hidden; }
   content: ""; position: absolute; top: 0; left: calc(50% + 11px); width: 14px; height: 14px; border: 3px solid var(--paper); border-radius: 50%; background: var(--gold); box-sizing: content-box;
 }
 .games .has-gift::after { top: -5px; left: calc(50% + 16px); }
+/* New this week. It takes the place of the gold dot, so there is never more than one thing over a picture. */
+.is-new::before { content: "NEW"; position: absolute; z-index: 1; top: -14px; left: 50%; translate: -50% 0; padding: 2px 8px 3px; border-radius: 10px; background: #d9262f; color: #fff; font-size: .8125rem; font-weight: 800; line-height: 1.1; letter-spacing: .03em; box-shadow: 0 0 0 2.5px var(--paper); }
+.games .is-new.has-gift::after { display: none; }
 .notice, #load-error { max-width: 460px; margin: 10px auto; padding: 12px 18px; border-radius: 18px; background: var(--card); text-align: center; }
 #load-error { grid-area: 3 / 1; }
 

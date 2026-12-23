@@ -7,8 +7,6 @@
   <script src="../language.js"></script>
   <title>Verhaal · Kattentuin</title>
   <script>
-    // Still being tested: only for who came in through the secret door (hub.mjs).
-    try { if (localStorage.getItem('kattentuin.v1.' + location.pathname.replace(/verhaal\/[^/]*$/, '') + '.story-test') !== 'true') location.replace('../'); } catch { location.replace('../'); }
     // Same dark-mode setting as Kattentuin, applied before the first paint.
     try { if (JSON.parse(localStorage.getItem('kattentuin.v1.' + location.pathname.replace(/verhaal\/[^/]*$/, '') + '.dark-mode'))) document.documentElement.dataset.theme = 'dark'; } catch {}
   </script>

@@ -51,14 +51,14 @@
       <div class="home-actions">
         <div class="play-row">
           <button id="play" class="big" type="button" disabled>Laden…</button>
-          <a id="story-open" class="story-open" hidden href="./verhaal/" data-save="verhaal.001" data-name="Verhaal"><img src="./assets/spel-verhaal.svg" alt=""><span>Verhaal</span></a>
+          <a id="story-open" class="story-open" href="./verhaal/" data-save="verhaal.001" data-name="Verhaal"><img src="./assets/spel-verhaal.svg" alt=""><span>Verhaal</span></a>
         </div>
         <nav class="games" aria-label="Spellen">
           <a href="./boerderij/" data-save="farm.001" data-name="Kattenhoeve"><img src="./assets/spel-hoeve.svg" alt=""><span>Hoeve</span></a>
           <a href="./spellen/blokken/" data-save="blokken.001" data-name="Blokkendoos"><img src="./assets/spel-blokken.svg" alt=""><span>Blokken</span></a>
           <a href="./spellen/renner/" data-save="renner.001" data-name="Tuinrenner"><img src="./assets/spel-renner.svg" alt=""><span>Renner</span></a>
           <a href="./spellen/bus/" data-save="bus.001" data-name="Kattenbus"><img src="./assets/spel-bus.svg" alt=""><span>Bus</span></a>
-          <a href="./spellen/nacht/" id="nightmare-open" data-save="nacht.001" data-name="Daily Nightmare"><img src="./assets/spel-nacht.svg" alt=""><span>Nightmare</span></a>
+          <a href="./spellen/post/" id="post-open" data-save="nacht.001" data-name="Kattenpost"><img src="./assets/spel-post.svg" alt=""><span>Post</span></a>
         </nav>
         <button id="pass-open" class="pass-row" type="button" aria-haspopup="dialog" aria-label="Battlepass">
           <span id="bp-ring" class="ring"><b id="bp-level">1</b></span>
@@ -116,13 +116,14 @@
   </main>
 
   <dialog id="news-dialog" class="news-dialog" aria-labelledby="news-title">
-    <header><h2 id="news-title">Een nieuwe nacht</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
-    <div class="news-gift"><img src="./assets/spel-nacht.svg" alt=""><p><strong>Nieuwe Daily Nightmare</strong>Schuif slapende katten naar hun deur en haal een hoge score. Elke dag een andere nacht.</p></div>
+    <header><h2 id="news-title">Alle katten zijn weg!</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
+    <div class="news-gift"><img src="./assets/skin-warrel.svg" alt=""><p><strong>Er is een verhaal</strong>Zoek je vrienden in twee hoofdstukken, met stripjes en twee eindbazen. Tik op Verhaal, naast de speelknop.</p></div>
     <ul class="news-list">
+      <li><img src="./assets/spel-post.svg" alt=""><div><strong>Kattenpost</strong>De nieuwe dagpuzzel: schuif dozen met katten naar het juiste luik. Elke dag nieuwe post.</div></li>
       <li><img src="./assets/skin-oliebol.svg" alt=""><div><strong>Battlepass Oud en Nieuw</strong>Vanaf 28 december: zes feestkatten, extra's voor op je bord en Vader Tijd op level 40.</div></li>
       <li><img src="./assets/spel-tuin.svg" alt=""><div><strong>Muziek!</strong>Elk spel heeft een eigen liedje. Bij Instellingen zet je muziek en geluidjes harder of zachter.</div></li>
     </ul>
-    <form method="dialog" class="news-go"><button class="big" value="play">Spelen</button><button class="ghost">Later</button></form>
+    <form method="dialog" class="news-go"><button class="big" value="story">Naar het verhaal</button><button class="ghost">Later</button></form>
     <details class="more"><summary>Eerdere updates</summary>
       <h3>0.09</h3>
       <ul>

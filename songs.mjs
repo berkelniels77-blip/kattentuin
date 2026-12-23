@@ -144,33 +144,33 @@ export const songs = {
       for (const at of [4, 12]) play('brush', 0, at, 2, .2, -.2);
       for (const at of [6, 14]) for (const tone of [1, 2, 3]) play('pizz', up(tone), at, 2, .17, -.35);
     }},
-  // Nightmare: soft bells in the dark.
-  nacht: {bpm: 74, beats: 4, loud: 1.15, lead: ['bell', 'box'], leadVol: .4,
+  // Cat Mail: a cheerful round with the mail van. The second layer comes in when it gets busy.
+  post: {bpm: 108, beats: 4, swing: .58, loud: .9, lead: ['pizz', 'kalimba'], leadVol: .6,
     parts: {
-      a: [chords('Dm Bb Gm A Dm F Bb A7'), bars(`a5/6 f5/2 d5/8
-        f5/6 d5/2 bb4/8
-        g5/4 d5/4 bb4/4 d5/4
-        a4/8 c#5/4 e5/4
-        d5/4 f5/4 a5/8
-        c6/6 a5/2 f5/8
-        d5/4 f5/4 bb5/4 f5/4
-        e5/8 c#5/8`)],
-      b: [chords('Gm Dm Bb F Gm Dm Bb A7'), bars(`bb5/8 g5/4 d5/4
-        a5/12 f5/4
-        f5/8 d5/4 bb4/4
-        c5/12 -/4
-        g5/4 bb5/4 d6/8
-        a5/8 f5/4 d5/4
-        d5/4 bb4/4 d5/4 f5/4
-        e5/12 -/4`)]
-    }, order: ['a', 'a*', 'b', 'a', 'b*'],
-    band: ({low, up, play, bar}) => {
-      for (const tone of [0, 1, 2]) play('pad', up(tone) - 12, 0, 18, .13, tone * .5 - .5);
-      play('bass', low, 0, 8, .42); play('bass', low, 11, 4, .2);
-      for (const [at, tone] of [[2, 0], [5, 1], [8, 2], [11, 3], [14, 2]]) play('guitar', up(tone), at, 6, .17, at % 2 ? .5 : -.5);
-      if (bar % 4 === 3) play('shaker', 0, 14, 2, .1, .6);
-      for (const at of [0, 8]) play('drum', 0, at, 3, .3, 0, 'spannend');
-      for (let at = 0; at < 16; at += 2) play('pizz', low + 12 + (at % 8 === 6 ? 7 : 0), at, 2, .22, 0, 'spannend');
+      a: [chords('C Am F G C Em F G'), bars(`g4/2 c5/2 e5/2 c5/2 g5/4 e5/4
+        e5/2 c5/2 a4/2 c5/2 e5/8
+        f5/2 c5/2 a4/2 c5/2 f5/4 a5/4
+        g5/4 d5/4 b4/8
+        g4/2 c5/2 e5/2 c5/2 g5/4 e5/4
+        e5/2 g5/2 b5/2 g5/2 e5/8
+        a5/4 f5/4 c5/4 a4/4
+        b4/4 d5/4 g5/8`)],
+      b: [chords('F G Em Am F G C C'), bars(`a5/6 f5/2 c5/8
+        b5/6 g5/2 d5/8
+        g5/4 e5/4 b4/4 e5/4
+        c5/4 e5/4 a5/8
+        f5/4 a5/4 c6/8
+        b5/4 g5/4 d5/4 g5/4
+        e5/4 g5/4 c6/8
+        c5/12 -/4`)]
+    }, order: ['a', 'a', 'b', 'a*', 'b', 'a'],
+    band: ({low, up, play}) => {
+      play('bass', low, 0, 5, .4); play('bass', low + 7, 8, 5, .32);
+      for (const at of [4, 12]) for (const tone of [0, 1, 2]) play('guitar', up(tone), at, 3, .2, tone * .3 - .3);
+      for (const at of [2, 6, 10, 14]) play('brush', 0, at, 1, .12, .3);
+      play('block', 0, 14, 1, .1, -.4);
+      for (const at of [0, 8]) play('kick', 0, at, 3, .3, 0, 'spannend');
+      for (let at = 0; at < 16; at += 2) play('shaker', 0, at, 1, .16, .3, 'spannend');
     }},
   // The capybara house: a music box at bedtime.
   capi: {bpm: 66, beats: 3, loud: 1, lead: ['box', 'box'], leadVol: .4,

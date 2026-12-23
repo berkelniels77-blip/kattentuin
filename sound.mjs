@@ -185,7 +185,7 @@ function tick() {
 export const music = {
   get name() { return wanted; },
   // The key of the song, so the sounds can sing along: a pitch between 60 and 71.
-  get key() { return wanted ? 60 + ({tuin: 7, hoeve: 2, renner: 0, blokken: 5, bus: 10, nacht: 5, capi: 3, verhaal: 7, baas: 3}[wanted] ?? 0) : 60; },
+  get key() { return wanted ? 60 + ({tuin: 7, hoeve: 2, renner: 0, blokken: 5, bus: 10, post: 0, capi: 3, verhaal: 7, baas: 3}[wanted] ?? 0) : 60; },
   start(name) { if (!songs[name] || wanted === name) return; wanted = name; pace = 1; layers.clear(); player.wake(); },
   stop(time = .8) { wanted = null; player.rest(time); },
   tempo(value) { pace = Math.max(.6, Math.min(1.7, value)); },

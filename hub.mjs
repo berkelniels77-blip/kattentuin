@@ -1,5 +1,5 @@
 // The games on the home screen. The label says how far you got in each game (read only, from the game's
-// own save); Nightmare gets a gold dot until you reached the goal of today.
+// own save); Cat Mail gets a gold dot until you reached the goal of today.
 const root = new URL('./', import.meta.url).pathname;
 const read = key => {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
@@ -21,25 +21,13 @@ function refresh() {
     link.setAttribute('aria-label', name + (text ? ', ' + text : ''));
   }
   const day = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Amsterdam', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
-  // Before the new Nightmare the prize of the day was kept somewhere else.
+  // Before Cat Mail the prize of the day was kept somewhere else.
   const done = Boolean(read('kattentuin.v1.' + root + '.nacht.001')?.paid?.[day] || read('kattentuin.nightmare.live.v1')?.rewarded?.[day]);
-  document.getElementById('nightmare-open')?.classList.toggle('has-gift', !done);
-}
-
-// The story is still being tested. Seven quick taps on the name of the game open it, and from then on its button is
-// there on this device. When it is ready for everybody: take this away, and the check in verhaal/index.html.
-const secret = 'kattentuin.v1.' + root + '.story-test', story = document.getElementById('story-open');
-if (story) {
-  story.hidden = !read(secret);
-  let taps = [];
-  document.getElementById('brand').addEventListener('click', () => {
-    taps = [...taps, Date.now()].filter(time => Date.now() - time < 4000);
-    if (taps.length < 7) return;
-    taps = [];
-    try { localStorage.setItem(secret, 'true'); } catch {}
-    story.hidden = false;
-    location.href = story.href;
-  });
+  const mail = document.getElementById('post-open'), story = document.getElementById('story-open');
+  mail?.classList.toggle('has-gift', !done);
+  // A red NEW over what came this week, until Monday.
+  const fresh = Date.now() < Date.parse('2026-12-28T00:00:00+01:00');
+  for (const link of [story, mail]) link?.classList.toggle('is-new', fresh);
 }
 
 refresh();

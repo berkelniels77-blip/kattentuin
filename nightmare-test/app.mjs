@@ -632,11 +632,11 @@ $('reset-test').onclick=async()=>{remote=await api('debug/reset',{});local={};si
 $('simulate-pass').onclick=()=>{local.passTest=Math.min(40,(local.passTest||0)+2);persist();renderDebug();};
 catalog=(await(await fetch('../campaign.json')).json()).puzzles;
 if(live){
-  // For the players this page is only for practising; the night of today is in ../spellen/nacht.
-  document.title='Nightmare · Kattentuin';
+  // For the players this page is only for practising; the night of today is in ../spellen/post.
+  document.title='Oefenen · Kattentuin';
   document.querySelector('.test-badge').textContent='';
-  document.querySelector('.return-link').href='../spellen/nacht/';
-  document.querySelector('.return-link').setAttribute('aria-label','Terug naar Nightmare');
+  document.querySelector('.return-link').href='../spellen/post/';
+  document.querySelector('.return-link').setAttribute('aria-label','Terug naar Kattenpost');
   document.querySelector('#menu-top h1').textContent='Oefenen';
   $('menu-tabs').hidden=true;
 }
