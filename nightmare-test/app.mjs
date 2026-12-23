@@ -632,10 +632,13 @@ $('reset-test').onclick=async()=>{remote=await api('debug/reset',{});local={};si
 $('simulate-pass').onclick=()=>{local.passTest=Math.min(40,(local.passTest||0)+2);persist();renderDebug();};
 catalog=(await(await fetch('../campaign.json')).json()).puzzles;
 if(live){
+  // For the players this page is only for practising; the night of today is in ../spellen/nacht.
   document.title='Nightmare · Kattentuin';
   document.querySelector('.test-badge').textContent='';
-  document.querySelector('.return-link').href='../';
-  document.querySelector('[data-tab="debug"]').hidden=true;
+  document.querySelector('.return-link').href='../spellen/nacht/';
+  document.querySelector('.return-link').setAttribute('aria-label','Terug naar Nightmare');
+  document.querySelector('#menu-top h1').textContent='Oefenen';
+  $('menu-tabs').hidden=true;
 }
-renderWheel(weights([]));renderModes();show('daily');loadCat(chosenCat().art);snoring=setTimeout(snore,1600);
+renderWheel(weights([]));renderModes();show(live?'practice':'daily');loadCat(chosenCat().art);if(!live)snoring=setTimeout(snore,1600);
 music.start('nacht');

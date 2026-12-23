@@ -1,5 +1,5 @@
 // The games on the home screen. The label says how far you got in each game (read only, from the game's
-// own save); Nightmare gets a gold dot until today's challenge is done.
+// own save); Nightmare gets a gold dot until you reached the goal of today.
 const root = new URL('./', import.meta.url).pathname;
 const read = key => {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
@@ -9,7 +9,8 @@ const progress = {
   'farm.001': save => Number.isInteger(save?.level) ? 'level ' + save.level : '',
   'blokken.001': save => save?.best > 0 ? 'record ' + number(save.best) : '',
   'renner.001': save => save?.best > 0 ? 'record ' + number(save.best) : '',
-  'bus.001': save => save?.level > 0 ? 'level ' + save.level : ''
+  'bus.001': save => save?.level > 0 ? 'level ' + save.level : '',
+  'nacht.001': save => save?.best > 0 ? 'record ' + number(save.best) : ''
 };
 
 function refresh() {
@@ -19,7 +20,8 @@ function refresh() {
     link.setAttribute('aria-label', name + (text ? ', ' + text : ''));
   }
   const day = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Amsterdam', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
-  const done = Boolean(read('kattentuin.nightmare.live.v1')?.completions?.[day]);
+  // Before the new Nightmare the prize of the day was kept somewhere else.
+  const done = Boolean(read('kattentuin.v1.' + root + '.nacht.001')?.paid?.[day] || read('kattentuin.nightmare.live.v1')?.rewarded?.[day]);
   document.getElementById('nightmare-open')?.classList.toggle('has-gift', !done);
 }
 

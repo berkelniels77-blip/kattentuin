@@ -18,6 +18,7 @@ const assets = new Set([
   './spellen/renner/index.html', './spellen/renner/renner.css', './spellen/renner/renner.mjs', './spellen/renner/rules.mjs',
   './boerderij/index.html', './boerderij/farm.css', './boerderij/farm.mjs', './boerderij/rules.mjs', './boerderij/art.mjs', './boerderij/scene3d.mjs',
   './boerderij/world3d.mjs', './boerderij/view3d.mjs', './boerderij/mesh.mjs', './boerderij/gl3d.mjs', './boerderij/world-gl.mjs', './boerderij/view-gl.mjs',
+  './spellen/nacht/index.html', './spellen/nacht/nacht.css', './spellen/nacht/nacht.mjs', './spellen/nacht/rules.mjs',
   './nightmare-test/index.html', './nightmare-test/style.css', './nightmare-test/app.mjs', './nightmare-test/rules.mjs', './nightmare-test/show.mjs',
   // Drawings: signs, app icons and every cat
   './assets/cat.svg', './assets/coin.svg', './assets/ster.svg', './assets/bliksem.svg', './assets/fish.png', './assets/mascot.webp', './capy-portrait.webp',
