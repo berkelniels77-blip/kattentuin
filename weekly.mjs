@@ -407,6 +407,9 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
       return change(current=>recordWeekPuzzle(current,config,dutchDay(Date.now()),
         (level.campaign?'campaign.005.':level.world && !level.legacy?'world.004.':'level.')+level.id,puzzleXp(speedProfile(level))));
     },
+    // For the trophies: days in a row, and the passes that were played to the end.
+    trophies:()=>({streak:data().daily?.streak || 0,passes:Object.values(data().weeks || {}).filter(week=>week.xp>=requiredXp(stageCount)).length}),
+    level:()=>{ const week=data().weeks?.[isoDay(weekStart(dutchDay(Date.now())))]; return week?currentPassLevel(week):0; },
     solvedToday:()=>data().weeks?.[isoDay(weekStart(dutchDay(Date.now())))]?.days?.[today()]?.puzzle || 0,
     spin:()=>change(),
     refresh:()=>change(),

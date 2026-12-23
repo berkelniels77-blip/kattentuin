@@ -49,7 +49,7 @@ async function pack(text) {
 }
 
 // ---------- Talking to the server ----------
-async function ask(method, path, {json, body, headers = {}, time = 12000, raw = false, keepalive = false} = {}) {
+export async function ask(method, path, {json, body, headers = {}, time = 12000, raw = false, keepalive = false} = {}) {
   let answer;
   try {
     answer = await fetch(api + path, {method, keepalive: keepalive && (body?.byteLength || 0) < 60000, signal: AbortSignal.timeout(time), body: json ? JSON.stringify(json) : body, cache: 'no-store',

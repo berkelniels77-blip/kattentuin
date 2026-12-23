@@ -5,5 +5,6 @@
   "workers_dev": true,
   "observability": {"enabled": true},
   "vars": {"GAME_ORIGIN": "https://berkelniels77-blip.github.io"},
-  "d1_databases": [{"binding": "DB", "database_name": "kattentuin-accounts", "database_id": "a3ac04b3-b120-4eb4-8926-8dd516f042de"}]
+  "d1_databases": [{"binding": "DB", "database_name": "kattentuin-accounts", "database_id": "a3ac04b3-b120-4eb4-8926-8dd516f042de"},
+    {"binding": "RANK", "database_name": "kattentuin-klassement", "database_id": "b18ba062-1c9a-441a-a37d-0e3c47c3210c"}]
 }

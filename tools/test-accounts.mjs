@@ -2,15 +2,17 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import worker, {handle} from '../cloudflare/accounts/worker.js';
+import {gameTableSql} from '../cloudflare/score-store.js';
 import {localD1} from './d1-local.mjs';
 
 const db = localD1(readFileSync(new URL('../cloudflare/accounts/schema.sql', import.meta.url), 'utf8')), day = 86400000;
+const rank = localD1(readFileSync(new URL('../cloudflare/schema.sql', import.meta.url), 'utf8') + ';' + gameTableSql);
 let now = Date.parse('2026-12-23T12:00:00Z');
 async function call(what, {token, json, body, card = {level: 5, coins: 90}, device = 'iPad', ip = '1.2.3.4', packed = '1'} = {}) {
   const [method, path] = what.split(' ');
   const request = new Request('https://example.test/account' + path, {method, body: json ? JSON.stringify(json) : body, duplex: 'half',
     headers: {'CF-Connecting-IP': ip, 'X-Card': encodeURIComponent(JSON.stringify(card)), 'X-Device': device, 'X-Packed': packed, ...(token ? {Authorization: 'Bearer ' + token} : {})}});
-  try { return await handle(request, db, now, 'https://spel.test'); } catch (error) { if (!error.status) throw error; return {status: error.status, error: error.message, ...error.more}; }
+  try { return await handle(request, db, now, 'https://spel.test', rank); } catch (error) { if (!error.status) throw error; return {status: error.status, error: error.message, ...error.more}; }
 }
 const k = letter => letter.repeat(64), text = value => new TextEncoder().encode(value);
 // Signing up and in. Capitals do not matter, the password does.
@@ -119,6 +121,18 @@ assert.equal((await call('POST /delete', {token: poes.token, json: await extra.s
 assert.deepEqual(await call('POST /delete', {token: poes.token, json: await mine.sign()}), {});
 assert.equal((await call('POST /passkey/login', {json: await mine.sign()})).error, 'no-passkey');
 
+// Profiles: only for who is on the leaderboard, and found by name and score. Two players with one name are kept apart.
+const {createHash} = await import('node:crypto'), id = token => createHash('sha256').update(token).digest('hex'), [t1, t2, t3] = ['1', '2', '3'].map(letter => letter.repeat(32));
+rank.sqlite.exec(`INSERT INTO players VALUES ('${id(t1)}', 'Sanne'), ('${id(t2)}', 'Sanne'), ('${id(t3)}', 'Bram');
+  INSERT INTO scores VALUES ('${id(t1)}', 1, 160), ('${id(t1)}', 2, 140), ('${id(t2)}', 1, 160); INSERT INTO game_scores VALUES ('${id(t1)}', 'bus', 4), ('${id(t2)}', 'bus', 9)`);
+const put = (token, profile) => call('POST /profile', {json: {token, profile}}), see = (name, board, score) => call('POST /profile/see', {json: {name, board, score}});
+assert.equal((await put('4'.repeat(32), {})).error, 'no-player');
+assert.deepEqual(await put(t1, {cat: 'pass-croupier', level: 64, cats: 31, pass: 22, trophies: {puzzels: 2, bus: 1}, email: 'weg@ermee.nl'}), {});
+await put(t2, {cat: '../../x', level: -4, trophies: {'<b>': 3, katten: 9, trouw: 1}});
+assert.deepEqual((await see('Sanne', 'puzzel', 300)).profile, {cat: 'pass-croupier', level: 64, cats: 31, pass: 22, trophies: {puzzels: 2, bus: 1}});
+assert.deepEqual((await see('Sanne', 'bus', 9)).profile, {cat: 'miso', level: 0, cats: 0, pass: 0, trophies: {trouw: 1}});
+assert.deepEqual([(await see('Sanne', 'algemeen', 304)).profile.level, (await see('Sanne', 'algemeen', 5)).profile, (await see('Bram', 'bus', 1)).profile, (await see('Niemand', 'bus', 1)).profile], [64, null, null, null]);
+
 // Signing out and deleting everything.
 await call('POST /logout', {token: phone.token});
 assert.equal((await call('POST /delete', {token: back.token, json: {key: k('7')}})).error, 'wrong');
@@ -130,4 +144,4 @@ assert.equal((await ask('https://ander.test')).status, 403);
 const options = await ask('https://spel.test', 'OPTIONS');
 assert.deepEqual([options.status, options.headers.get('Access-Control-Allow-Origin')], [204, 'https://spel.test']);
 assert.equal((await ask('https://spel.test')).status, 401);
-console.log('Accounts kloppen: inloggen, om de beurt spelen, botsing, oude versies, reddingscode, Face ID, uitloggen en verwijderen.');
+console.log('Accounts kloppen: inloggen, om de beurt spelen, botsing, oude versies, reddingscode, Face ID, profielen, uitloggen en verwijderen.');

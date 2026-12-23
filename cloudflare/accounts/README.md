@@ -7,6 +7,7 @@ Een eigen Worker (`kattentuin-accounts`) met een eigen D1-database (`kattentuin-
 - **Eerdere versies:** de laatste stand van elke vorige dag en elke stand die bewust is vervangen, hoogstens 8.
 - **Vergeten wachtwoord:** alleen met de reddingscode. Daarna moet elk apparaat opnieuw inloggen.
 - **Face ID en Touch ID:** met een passkey. De telefoon bewaart het geheim, hier staat alleen de openbare helft. Zo'n account heeft pas een wachtwoord als de speler er een maakt.
+- **Profielen:** de kat, een paar cijfers en de trofeeën van spelers die op het klassement staan. De database van het klassement (`RANK`) wordt hiervoor alleen gelezen.
 - **Raden:** na 10 foute pogingen moet je een kwartier wachten.
 
 Testen: `node tools/test-accounts.mjs`. De tabellen staan in `schema.sql`. De kant van het spel staat in `start.mjs`, `account.mjs` en `account-ui.mjs`.

@@ -3,6 +3,8 @@ import { catsNow } from './wheel-table.mjs';
 import { chipSpot, takeChip } from './casino.mjs';
 import { initPoker } from './poker.mjs';
 import { initAccount } from './account-ui.mjs';
+import { initProfile } from './profile.mjs';
+import { hands } from './casino.mjs';
 import { earnedStyles, initProvinces } from './provinces.mjs';
 import { catOf, shelves, styleFile, styleOf, styles, stylesOf } from './locker.mjs';
 import { initCapybara } from './capy.js';
@@ -99,7 +101,7 @@ function speedMeter() {
   const text=byId('puzzle-speed-label');
   if (text.textContent!==label) text.textContent=label;
 }
-let accounts;
+let accounts, profiles;
 function transact(change) {
   return navigator.locks ? navigator.locks.request(prefix + 'shop', change) : change();
 }
@@ -153,6 +155,7 @@ function showHome(moveFocus = true) {
   play.disabled = !next;
   play.onclick = () => { if (next) curtain(play, () => openLevel(next)); };
   refreshWallet();
+  profiles?.again();
   if (moveFocus) { play.focus(); openDay(); }
 }
 // What waits for you on the home screen, one thing at a time: the cat of the new year, a cat of a new country, the wheel.
@@ -1081,6 +1084,7 @@ function boardLine(board, player) {
     name.append(details);
   }
   li.append(cat, name, points);
+  profiles?.decorate(li, board, player);
   return li;
 }
 function showBoard(board, picked) {
@@ -1097,6 +1101,7 @@ function showBoard(board, picked) {
   const players = rankingData.boards ? rankingData.boards[board] || [] : board === 'puzzel' ? rankingData.players : null;
   byId('ranking-list').replaceChildren(...(players || []).map(player => boardLine(board, player)));
   byId('ranking-list').classList.toggle('podium', (players?.length || 0) > 2);
+  profiles?.podium(byId('ranking-list'), board, players || []);
   byId('ranking-status').textContent = ((!picked || rankingOld) && rankingMessage) || (players === null
     ? 'Dit klassement komt eraan zodra de klassementserver is bijgewerkt.'
     : players.length ? '' : 'Hier staan nog geen scores. Speel ' + boardInfo[board].name + ' om de eerste te zijn!');
@@ -1117,6 +1122,7 @@ byId('ranking-open').onclick = async () => {
   rankingData = null;
   showBoard(rankingBoard);
   byId('nickname').value = profile?.name ?? '';
+  profiles?.mine();
   byId('ranking-dialog').showModal();
   try {
     const result = profile ? await syncRanking() : await rankingRequest();
@@ -1147,6 +1153,21 @@ byId('ranking-form').onsubmit = async event => {
     button.disabled = false;
   }
 };
+// Everything the trophies look at (trophies.mjs), from the saves of all games.
+let speedy = {size:-1, count:0};
+function trophyFacts() {
+  const {owned} = inventory(), wheel = read('wheel', {}), poker = read('poker', {});
+  // Only a new level can have a new speed bonus.
+  if (speedy.size !== best.size) speedy = {size:best.size, count:levels.reduce((sum, item) => sum + (best.has(item.id) && read(levelKey(item), {}).speedBonus > 0 ? 1 : 0), 0)};
+  return {
+    puzzles:best.size, flawless:[...best.values()].filter(run => run.score >= 160).length, speedy:speedy.count,
+    cats:owned.filter(id => !styleOf(id)).length, styles:owned.filter(id => styleOf(id)).length, ...weekly.trophies(), coins:Math.max(0, coins()),
+    story:Object.keys(read('verhaal.001', {}).done || {}).length, farm:read('farm.001', {}).level, blocks:read('blokken.001', {}).best, runner:read('renner.001', {}).best, bus:read('bus.001', {}).level,
+    mail:read('nacht.001', {}).best, capybara:read('capybara', {}).level, provinces:Object.keys(read('provinces', {}).visits || {}).length, countries:travelCats(read('travel', null)).length,
+    newYear:owned.includes('pass-' + yearCat.id), luckyCat:!!wheel.cats?.includes('gelukskat'), poker:hands.findIndex(hand => hand.id === poker.best) >= 4
+  };
+}
+const profileCard = () => { const {owned, selected} = inventory(); return {name:profile?.name, token:profile?.token, cat:selected, art:skinFile(selected), level:nextLevel()?.id ?? levels.length, cats:owned.filter(id => !styleOf(id)).length, pass:weekly.level()}; };
 window.addEventListener('online', () => { if (profile) syncRanking(profile, false).catch(() => {}); });
 // A tap next to a window closes it, just like the cross.
 for (const id of ['news-dialog', 'wheel-dialog', 'shop-dialog', 'help-dialog', 'ranking-dialog', 'pass-dialog', 'poker-dialog', 'account-dialog']) {
@@ -1291,6 +1312,7 @@ try {
   }
   byId('play').disabled = false;
   accounts = initAccount({card:() => ({level:nextLevel()?.id ?? levels.length, coins:Math.max(0, coins())}), home:() => !byId('home').hidden && !document.querySelector('dialog[open]'), nickname:() => read('ranking', null)?.name});
+  profiles = initProfile({read, write, facts:trophyFacts, me:profileCard, today, feedback, home:() => !byId('home').hidden && !document.querySelector('dialog[open], .midnight')});
   showHome(false);
   if (!read('seen-news-016', false)) news.showModal();
   capy.nudge();

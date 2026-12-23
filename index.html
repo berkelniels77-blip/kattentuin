@@ -315,6 +315,16 @@
     <button id="news-open" class="row-button" type="button">Wat is er nieuw?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
   </dialog>
 
+  <dialog id="profile-dialog" class="profile-dialog" aria-labelledby="profile-name">
+    <form method="dialog" class="profile-close"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
+    <div class="yard" aria-hidden="true"><div class="scene" data-garden></div><img id="profile-cat" alt=""><svg class="hill" viewBox="0 0 390 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24Q62 8 128 7t130-1 132 15v28H0Z"/></svg></div>
+    <h2 id="profile-name"></h2>
+    <div id="profile-cups"></div>
+    <ul id="profile-stats" class="profile-stats"></ul>
+    <p id="profile-info" class="profile-info" role="status"></p>
+    <ul id="profile-trophies" class="trophies" aria-label="Trofeeën"></ul>
+  </dialog>
+
   <dialog id="account-dialog" class="account-dialog" aria-labelledby="account-title">
     <header><h2 id="account-title">Account</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
     <div id="account-body"></div>
@@ -330,6 +340,7 @@
       <button type="button" role="tab" data-board="renner" aria-selected="false" tabindex="-1" aria-label="Tuinrenner"><img src="./assets/spel-renner.svg" alt=""></button>
       <button type="button" role="tab" data-board="bus" aria-selected="false" tabindex="-1" aria-label="Kattenbus"><img src="./assets/spel-bus.svg" alt=""></button>
     </div>
+    <button id="profile-open" class="profile-row" type="button"><img src="./assets/skin-miso.svg" alt=""><span class="profile-row-text"><strong>Mijn trofeeën</strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
     <h3 id="ranking-name"></h3>
     <p id="ranking-explain"></p>
     <p id="ranking-status" role="status"></p>
@@ -340,7 +351,7 @@
         <input id="nickname" maxlength="24" required autocomplete="nickname">
         <button type="submit">Meedoen</button>
       </div>
-      <p>Je beste scores in alle spellen tellen mee. Je deelt ook je huidige level en muntjessaldo.</p>
+      <p>Je beste scores in alle spellen tellen mee. Je deelt ook je huidige level, je muntjes en je profiel met je kat en trofeeën.</p>
     </form>
   </dialog>
 

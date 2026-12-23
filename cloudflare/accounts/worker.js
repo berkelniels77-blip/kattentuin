@@ -84,6 +84,26 @@ async function passkeyOwner(db, {id, clientData, authData, signature}, origin, n
   return row.account;
 }
 
+// ---------- Profiles ----------
+// What a player shows to the others: the cat, a few numbers and the trophies. It belongs to a player of the leaderboard;
+// that database is only read here. Nobody sees the id of a player, so you ask for the name with the score beside it.
+function tidyProfile(raw) {
+  const number = value => Number.isInteger(value) && value >= 0 && value < 1e6 ? value : 0;
+  const trophies = Object.fromEntries(Object.entries(raw?.trophies || {}).filter(([id, tier]) => /^[a-z0-9-]{2,24}$/.test(id) && [1, 2, 3].includes(tier)).slice(0, 60));
+  return {cat: /^[a-z0-9-]{1,40}$/.test(raw?.cat) ? raw.cat : 'miso', level: number(raw?.level), cats: number(raw?.cats), pass: number(raw?.pass), trophies};
+}
+async function playerOf(rank, {name, board, score}) {
+  if (typeof name !== 'string' || !name || name.length > 24 || typeof score !== 'number') return '';
+  const {results} = await rank.prepare('SELECT p.id, (SELECT COALESCE(SUM(points), 0) FROM scores WHERE player = p.id) AS puzzel FROM players p WHERE p.name = ? LIMIT 20').bind(name).all();
+  if (results.length < 2) return results[0]?.id || '';
+  for (const row of results) {
+    const games = (await rank.prepare('SELECT game, points FROM game_scores WHERE player = ?').bind(row.id).all()).results, points = game => games.find(item => item.game === game)?.points || 0;
+    const now = board === 'puzzel' ? row.puzzel : board === 'algemeen' ? row.puzzel + games.reduce((sum, item) => sum + item.points, 0) : points(board);
+    if (now === score) return row.id;
+  }
+  return '';
+}
+
 async function newSession(db, account, now) {
   const token = random(32);
   await db.batch([
@@ -112,7 +132,7 @@ function details(request) {
     packed: request.headers.get('X-Packed') === '1' ? 1 : 0};
 }
 
-export async function handle(request, db, now = Date.now(), origin = '') {
+export async function handle(request, db, now = Date.now(), origin = '', rank = null) {
   const url = new URL(request.url), what = request.method + ' ' + url.pathname.replace(/^.*\/account(?=\/)/, ''), quarter = 15 * minute;
   if (what === 'POST /new') {
     const {name, key, recover} = await readJson(request), visitor = 'new:' + await hash('kattentuin' + (request.headers.get('CF-Connecting-IP') || ''));
@@ -168,6 +188,17 @@ export async function handle(request, db, now = Date.now(), origin = '') {
     if (!added?.meta.changes) { if (!mine && account) await db.prepare('DELETE FROM accounts WHERE id = ?').bind(account).run(); throw new Refused(409, 'taken'); }
     await tried(db, visitor, 1440 * minute, now);
     return mine ? {} : {name: called, token: await newSession(db, account, now), version: 0, password: false, passkey: true};
+  }
+
+  if (what === 'POST /profile') {
+    const {token, profile} = await readJson(request), player = typeof token === 'string' && /^[a-f0-9]{32}$/.test(token) ? await hash(token) : '';
+    if (!player || !await rank.prepare('SELECT 1 AS yes FROM players WHERE id = ?').bind(player).first()) throw new Refused(404, 'no-player');
+    await db.prepare('INSERT INTO profiles (player, body, saved) VALUES (?1, ?2, ?3) ON CONFLICT(player) DO UPDATE SET body = ?2, saved = ?3 WHERE body IS NOT ?2').bind(player, JSON.stringify(tidyProfile(profile)), now).run();
+    return {};
+  }
+  if (what === 'POST /profile/see') {
+    const player = await playerOf(rank, await readJson(request)), row = player && await db.prepare('SELECT body FROM profiles WHERE player = ?').bind(player).first();
+    return {profile: row ? JSON.parse(row.body) : null};
   }
 
   const {account, token} = await whose(db, request);
@@ -237,7 +268,7 @@ export default {
     if (origin) Object.assign(headers, {'Access-Control-Allow-Origin': origin, 'Access-Control-Expose-Headers': 'X-Version, X-Packed'});
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: {...headers, 'Access-Control-Allow-Methods': 'GET, POST, PUT', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Card, X-Device, X-Packed', 'Access-Control-Max-Age': '7200'}});
     try {
-      const answer = await handle(request, env.DB, Date.now(), env.GAME_ORIGIN);
+      const answer = await handle(request, env.DB, Date.now(), env.GAME_ORIGIN, env.RANK);
       if (!(answer instanceof Response)) return Response.json(answer, {headers});
       for (const [name, value] of Object.entries(headers)) answer.headers.set(name, value);
       return answer;
