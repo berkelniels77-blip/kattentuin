@@ -6,7 +6,7 @@ import {calm} from './cat-life.mjs';
 import {createSky} from './capy-fx.mjs';
 import {createCups, rgb} from './trophy3d.mjs';
 import {aim, doneText, tiers, trophyArt} from './trophies.mjs';
-import {hit, ladder, noise} from './sound.mjs';
+import {hit, ladder, play} from './sound.mjs';
 
 const TAU = Math.PI * 2, clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value)), out = x => 1 - (1 - clamp(x)) ** 3, smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const el = (tag, className, content) => { const node = document.createElement(tag); if (className) node.className = className; if (content !== undefined) node.textContent = content; return node; };
@@ -105,7 +105,7 @@ export function createCase(root, {pick}) {
     if (opened) return;
     opened = true;
     root.classList.add('open');
-    if (!calm()) { noise({dur: .5, vol: .05, freq: 300, to: 900, q: .7}); hit('wood', 55, {vol: .12}); hit('wood', 50, {vol: .1, at: .1}); }
+    if (!calm()) play('cabinet', {vol: .6}) || hit('wood', 52, {vol: .12});
     let i = 0;
     for (const place of places) if (inView.has(place) && place.begins === null) enter(place, (quick ? .1 : .34) + i++ * .08);
     if (!calm()) idle();
@@ -229,8 +229,7 @@ export function createHand({feedback, opened, closed}) {
     // A tap on metal sounds like metal, on glass like glass.
     const full = now.cup.fill >= 1;
     feedback('tap');
-    hit(full ? 'bell' : 'box', full ? [0, 67, 72, 76][now.cup.tier] : 88, {vol: full ? .26 : .16});
-    if (full) hit('bell', [0, 74, 79, 83][now.cup.tier], {vol: .08, at: .015});
+    play(full ? 'cup' : 'glass', {vol: full ? 1 : .5, pitch: full ? [0, 0, 3, 7][now.cup.tier] : 5}) || hit('bell', full ? [0, 67, 72, 76][now.cup.tier] : 88, {vol: .2});
     spin.glow = full ? 1.1 : .3;
     spin.way += (Math.random() < .5 ? -1 : 1) * 2.2;
     shine(full ? 8 : 3);
@@ -283,7 +282,7 @@ export function winCup(id, tier) {
     if (seen && canvas.start === undefined) canvas.start = time;
     const age = calm() ? 9 : time - (canvas.start ?? time), full = smooth((age - .45) / 1.05);
     if (canvas.isConnected) print(canvas, {id, tier, size: canvas.clientHeight * .86, fill: full >= .995 ? 1 : full * .97, turn: -.3 + out((age - 1.45) / 1.7) * (TAU + .3) + Math.sin(Math.max(0, age - 3.2) * .8) * .4, glow: age > 1.45 ? Math.exp(-(age - 1.45) * 3) * 1.2 : 0, stretch: 1 + .07 * Math.exp(-Math.max(0, age - 1.45) * 5) * Math.sin(Math.max(0, age - 1.45) * 16)}, time);
-    if (!rang && age > .45 && age < 3) { rang = true; for (let i = 0; i < 6; i++) hit('box', ladder(i), {vol: .06 + i * .012, at: i * .15}); hit('bell', ladder(5 + tier), {vol: .24, at: 1}); }
+    if (!rang && age > .45 && age < 3) { rang = true; play('pour', {vol: .7}); for (let i = 0; i < 6; i++) hit('box', ladder(i), {vol: .06 + i * .012, at: i * .15}); hit('bell', ladder(5 + tier), {vol: .24, at: 1}); }
     if (!calm() || !seen) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);

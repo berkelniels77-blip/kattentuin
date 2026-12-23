@@ -2,6 +2,7 @@
 // of sparks, and then its name and what you can do with it. Several at once come one after the other.
 // Styling: "Unlock" in basis.css. Only a show; the thing itself is already saved when this opens.
 import {enliven} from './cat-life.mjs';
+import {sfx} from './spellen/sfx.mjs';
 
 const queue = [], afterwards = [];
 let dialog, showing = false;
@@ -14,7 +15,7 @@ const el = (tag, className, content) => {
 };
 
 // art: a picture address or a drawn element. rarity: {key, label} or nothing. action: {label, run} or nothing.
-// after: runs once this screen is gone.
+// after: runs once this screen is gone. quiet: it already has a sound of its own.
 export function unlock(prize) {
   queue.push(prize);
   if (prize.after) afterwards.push(prize.after);
@@ -75,4 +76,5 @@ function next() {
   // New nodes, so every animation starts again.
   dialog.replaceChildren(rays, stage, words, buttons);
   if (!dialog.open) dialog.showModal();
+  if (!prize.quiet) sfx.reveal();
 }

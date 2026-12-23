@@ -1,45 +1,48 @@
-// The sounds of the capybara house, made on the spot like the other little sounds (spellen/sfx.mjs), and the record
-// player with its records.
-import {hit, ladder, music as background, noise, soundOn, tone} from './sound.mjs';
+// The sounds of the capybara house, recorded like the other little sounds (spellen/sfx.mjs), and the record player with
+// its records.
+import {hit, ladder, music as background, noise, play, soundOn} from './sound.mjs';
 import {mew, sfx} from './spellen/sfx.mjs';
 
 const near = (low, high) => low + Math.random() * (high - low);
 const run = (voice, steps, step, {vol = .2, at = 0} = {}) => steps.forEach((note, i) => hit(voice, ladder(note), {at: at + i * step, vol}));
+// Never twice exactly the same. half: half tones up or down.
+const loose = (name, vol = 1, spread = .8, half = 0, long = 0) => play(name, {vol, long, pitch: half + near(-spread, spread)});
+const half = pitch => 12 * Math.log2(pitch);
 export const sounds = {
   tap: sfx.tap,
   // A capybara squeaks, clicks and purrs.
-  squeak: (pitch = 1) => { hit('chirp', 74 + 12 * Math.log2(pitch) + near(-.5, .5), {vol: .15}); hit('chirp', 78 + 12 * Math.log2(pitch), {at: .13, vol: .1}); },
-  purr: () => hit('purr', 60, {vol: .42}),
-  boing: () => { hit('bubble', 52, {vol: .3}); hit('pizz', 48, {vol: .24}); },
-  hop: () => hit('bubble', near(58, 61), {vol: .2}),
-  munch: () => { hit('brush', 60, {vol: .22, speed: 1.3}); hit('wood', 52, {at: .06, vol: .12}); },
-  gulp: () => { hit('boink', 55, {vol: .26, speed: 1.4}); hit('bubble', 52, {at: .1, vol: .24}); },
-  scrub: () => hit('shaker', 60, {vol: .26, speed: near(.8, 1.05)}),
-  pop: (pitch = 1) => hit('bubble', 64 + 12 * Math.log2(pitch) + near(-1, 1), {vol: .22}),
-  rain: () => noise({dur: .6, vol: .1, freq: 2200, q: .4}),
-  splash: () => { hit('whoosh', 60, {vol: .26, speed: .8}); hit('bubble', 62, {at: .05, vol: .14}); hit('bubble', 69, {at: .12, vol: .1}); },
-  bounce: (power = 1) => { hit('thud', 60, {vol: .14 + .2 * power}); hit('wood', 50, {vol: .1 * power}); },
-  whoosh: () => hit('whoosh', 60, {vol: .22}),
-  click: () => hit('block', 60, {vol: .22}),
-  bell: () => run('bell', [5, 7, 10], .08, {vol: .14}),
-  jingle: () => { for (let i = 0; i < 6; i++) { hit('box', i % 2 ? 93 : 90, {at: i * .11, vol: .07}); hit('hat', 60, {at: i * .11, vol: .07}); } },
+  squeak: (pitch = 1) => loose('capy', .6, 1, half(pitch)) || hit('chirp', 74 + half(pitch), {vol: .15}),
+  purr: () => play('purr', {vol: 1, long: .6}) || hit('purr', 60, {vol: .42}),
+  boing: () => loose('boing', .7, 1) || hit('bubble', 52, {vol: .3}),
+  hop: () => loose('jump', .35, 1, -2) || hit('bubble', 60, {vol: .2}),
+  munch: () => loose('munch', .6, 1.5) || hit('brush', 60, {vol: .22}),
+  gulp: () => loose('gulp', .6, 1) || hit('boink', 55, {vol: .26}),
+  scrub: () => loose('scrub', .38, 1.5) || hit('shaker', 60, {vol: .26}),
+  pop: (pitch = 1) => loose('pop', .55, 1, half(pitch)) || hit('bubble', 64 + half(pitch), {vol: .22}),
+  rain: () => play('rain', {vol: .4, long: 1.1}) || noise({dur: .6, vol: .1, freq: 2200, q: .4}),
+  splash: () => loose('splash', .75) || hit('whoosh', 60, {vol: .26}),
+  bounce: (power = 1) => loose('bounce', .25 + .75 * Math.min(1, power), 1) || hit('thud', 60, {vol: .14 + .2 * power}),
+  whoosh: () => loose('whoosh', .55, 1) || hit('whoosh', 60, {vol: .22}),
+  click: () => loose('click', .65) || hit('block', 60, {vol: .22}),
+  bell: () => play('bell', {vol: .6}) || run('bell', [5, 7, 10], .08, {vol: .14}),
+  jingle: () => loose('jingle', .55) || run('box', [12, 10, 12, 10], .11, {vol: .07}),
   gong: sfx.gong,
-  choo: () => { for (const at of [0, .34]) for (const note of [63, 66]) hit('flute', note, {at, vol: .16, long: .22}); for (let i = 0; i < 9; i++) hit('shaker', 60, {at: .75 + i * .17, vol: .16, speed: .7}); },
-  quack: () => { for (const at of [0, .15]) hit('reed', 56, {at, vol: .24, long: .06, speed: .95}); },
-  crackle: () => { for (let i = 0; i < 9; i++) hit('hat', 60, {at: Math.random() * .8, vol: near(.08, .2), speed: near(.4, .9)}); hit('whoosh', 60, {vol: .1, speed: .5}); },
-  toot: () => { hit('reed', 64, {vol: .3, long: .16}); hit('reed', 69, {at: .15, vol: .34, long: .42}); },
-  boom: () => { hit('drum', 60, {vol: .44}); hit('brush', 60, {vol: .24, speed: .8}); },
-  magic: () => run('box', [5, 7, 8, 10, 12], .055, {vol: .13}),
-  portal: () => { tone(180, {dur: .7, vol: .12, to: 720, vibrato: 7}); run('bell', [10, 7, 5], .09, {at: .45, vol: .1}); },
-  page: () => hit('shaker', 60, {vol: .28, speed: .8}),
+  choo: () => play('choo', {vol: .5}) || hit('flute', 63, {vol: .16, long: .3}),
+  quack: () => loose('quack', .5, 1) || hit('reed', 56, {vol: .24, long: .06}),
+  crackle: () => loose('crackle', 1.1) || hit('hat', 60, {vol: .2}),
+  toot: () => loose('toot', .5) || hit('reed', 69, {vol: .3, long: .4}),
+  boom: () => loose('boom', 1.1, 1.5) || hit('drum', 60, {vol: .44}),
+  magic: () => loose('sparkle', .8, 1) || run('box', [5, 7, 8, 10, 12], .055, {vol: .13}),
+  portal: () => play('portal', {vol: .7}) || run('bell', [5, 7, 10], .09, {vol: .1}),
+  page: () => loose('page', .5) || hit('shaker', 60, {vol: .28}),
   coin: sfx.coin,
   heart: () => run('kalimba', [5, 7], .07, {vol: .18}),
-  yawn: () => hit('mew', 58, {vol: .2, speed: .5}),
-  snore: () => hit('purr', 60, {vol: .24, speed: .7}),
-  morning: () => run('kalimba', [0, 2, 3, 5], .12, {vol: .26}),
-  level: () => { background.duck(1.8); sfx.levelUp(); },
-  oops: () => hit('boink', 53, {vol: .28}),
-  thud: () => hit('thud', 60, {vol: .36}), mew
+  yawn: () => play('yawn', {vol: .5}) || hit('mew', 58, {vol: .2, speed: .5}),
+  snore: () => loose('snore', .4) || hit('purr', 60, {vol: .24, speed: .7}),
+  morning: () => play('morning', {vol: .8, song: true}) || run('kalimba', [0, 2, 3, 5], .12, {vol: .26}),
+  level: sfx.levelUp,
+  oops: () => play('miss', {vol: .7}) || hit('boink', 53, {vol: .28}),
+  thud: () => hit('thud', 60, {vol: .3}), mew
 };
 
 // ---------- The record player ----------

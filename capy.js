@@ -311,7 +311,7 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
       badge.innerHTML = icons.heart;
       badge.append(el('b', '', String(level)));
       sounds.level();
-      unlock({name: 'Level ' + level + '!', art: badge, detail: current().pet.name + ' houdt nog meer van je. Je krijgt ' + amount + ' muntjes.'});
+      unlock({name: 'Level ' + level + '!', quiet: true, art: badge, detail: current().pet.name + ' houdt nog meer van je. Je krijgt ' + amount + ' muntjes.'});
       for (const {kind, id, label} of list) {
         const {pet} = current(), art = el('span', 'paper-art');
         if (kind === 'wall' || kind === 'floor') art.innerHTML = paperArt(kind, id);

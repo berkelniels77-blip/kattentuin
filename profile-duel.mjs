@@ -2,7 +2,7 @@
 // whoever has more. Whoever loses in the end is pulled over the line. Only for fun; tap to see it again.
 import {calm, hop, liveCat, loadCat, look, mood} from './cat-life.mjs';
 import {createFx} from './capy-fx.mjs';
-import {hit, ladder, noise} from './sound.mjs';
+import {hit, ladder, play} from './sound.mjs';
 
 const el = (tag, className, content) => { const node = document.createElement(tag); if (className) node.className = className; if (content !== undefined) node.textContent = content; return node; };
 const amount = value => (value || 0).toLocaleString(globalThis.Language?.locale || 'nl-NL'), smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
@@ -77,7 +77,7 @@ export function createDuel(root) {
     if (round > done && round < rounds.length) {
       done = round;
       const win = rounds[round];
-      hit('pizz', win ? 45 : 50, {vol: .24, pan: win * .4}); if (win) { hit('box', ladder(round * 2 + 2), {vol: .12, pan: win * .4}); mood(cats[win < 0 ? 0 : 1], 'glad', 700); mood(cats[win < 0 ? 1 : 0], 'small', 500); }
+      play('rope', {vol: .5, long: .3, pan: win * .4, pitch: win ? 0 : 3}) || hit('pizz', win ? 45 : 50, {vol: .24, pan: win * .4}); if (win) { hit('box', ladder(round * 2 + 2), {vol: .12, pan: win * .4}); mood(cats[win < 0 ? 0 : 1], 'glad', 700); mood(cats[win < 0 ? 1 : 0], 'small', 500); }
     }
     if (done < rounds.length && t > rounds.length * ROUND + .42) {
       done = rounds.length;
@@ -85,7 +85,7 @@ export function createDuel(root) {
       if (!win) { for (const cat of cats) { hop(cat, 12); mood(cat, 'glad', 1600); } hit('chirp', 67, {vol: .2}); }
       else {
         const winner = cats[win < 0 ? 0 : 1], loser = cats[win < 0 ? 1 : 0];
-        hit('thud', 60, {vol: .3, pan: -win * .3}); noise({dur: .25, vol: .07, freq: 500, q: .6}); hit('chirp', 70, {vol: .2, at: .3, pan: win * .4});
+        hit('thud', 60, {vol: .3, pan: -win * .3}); play('meow', {vol: .6, at: .3, pan: win * .4}); play('sad', {vol: .35, at: .8, pan: -win * .4});
         mood(winner, 'glad', 2200); mood(loser, 'small', 2200);
         fx.burst('bubble', w / 2 - win * w * .12, h - 16, 9, {speed: 95, up: 40, g: 60, size: .7, life: .8, color: '#ffffff'});
         fx.burst('confetti', w / 2 + win * w * .33, h * .4, 14, {speed: 150, up: 130, g: 260, size: .6, life: 1.3});

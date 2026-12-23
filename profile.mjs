@@ -50,9 +50,9 @@ export function initProfile({read, write, facts, me, today, home, feedback}) {
     const {winCup} = await import('./profile-case.mjs').catch(() => ({winCup: trophyArt}));
     if (list.length > 3 || list[0].all) {
       const count = list[0].all || list.length;
-      return unlock({name: count + ' trofeeën!', art: winCup('foutloos', best), rarity: {key: tiers[best].id, label: tiers[best].name}, detail: 'Voor alles wat je al gedaan hebt.', action});
+      return unlock({name: count + ' trofeeën!', quiet: true, art: winCup('foutloos', best), rarity: {key: tiers[best].id, label: tiers[best].name}, detail: 'Voor alles wat je al gedaan hebt.', action});
     }
-    for (const {id, tier} of list) { const trophy = trophyOf(id); unlock({name: trophy.name, art: winCup(id, tier), rarity: {key: tiers[tier].id, label: tiers[tier].name}, detail: doneText(trophy, tier), action}); }
+    for (const {id, tier} of list) { const trophy = trophyOf(id); unlock({name: trophy.name, quiet: true, art: winCup(id, tier), rarity: {key: tiers[tier].id, label: tiers[tier].name}, detail: doneText(trophy, tier), action}); }
   }
   setInterval(() => {
     if (document.hidden || !home()) return;

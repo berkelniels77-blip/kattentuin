@@ -1,6 +1,7 @@
 // All sound of Kattentuin goes through here: one volume for the music and one for the sounds, a little room around
 // everything, and nothing that is ever loud. A phone only allows sound after the first tap, so everything waits for that.
 //
+//   play('meow', {vol: .8})            a recorded sound (assets/geluid.bin); false as long as it is not there yet
 //   hit('kalimba', 72, {vol: .3})      one note or sound (voices.mjs)
 //   music.start('hoeve')               the song of this page (songs.mjs); music.tempo(1.2), music.layer('combo', true)
 //   levels.music, levels.sound         from 0 to 1, kept between visits
@@ -81,20 +82,71 @@ function sample(voice, pitch) {
   }
   return [buffer, free ? 1 : 2 ** ((pitch - near) / 12)];
 }
-function sound(bus, voice, pitch, {when, vol = .3, long = 0, pan = 0, speed = 1}) {
-  const [buffer, tune] = sample(voice, pitch), source = audio.createBufferSource(), gain = audio.createGain();
+function start(bus, buffer, rate, {when, vol = .3, long = 0, pan = 0, from = 0}) {
+  const source = audio.createBufferSource(), gain = audio.createGain();
   source.buffer = buffer;
-  source.playbackRate.value = tune * speed;
+  source.playbackRate.value = rate;
   gain.gain.setValueAtTime(vol, when);
-  if (long) gain.gain.setTargetAtTime(0, when + long, .075);
+  if (long) gain.gain.setTargetAtTime(0, when + long, Math.min(.075, long * .6));
   source.connect(gain);
   if (pan && audio.createStereoPanner) { const side = audio.createStereoPanner(); side.pan.value = pan; gain.connect(side).connect(bus); } else gain.connect(bus);
-  source.start(when);
+  source.start(when, from);
   if (long) source.stop(when + long + .5);
 }
+function sound(bus, voice, pitch, options) {
+  const [buffer, tune] = sample(voice, pitch);
+  start(bus, buffer, tune * (options.speed || 1), options);
+}
+
+// ---------- Recorded sounds ----------
+// They come in one file: how long the list is, the list [name, bytes], and then every sound as an mp3. They are read
+// before the first tap. Until then, or without the file, the instruments of voices.mjs play instead.
+const recorded = new Map();
+async function record() {
+  const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!Offline) return;
+  const data = await (await fetch(new URL('./assets/geluid.bin', root))).arrayBuffer(), size = new DataView(data).getUint32(0, true);
+  const list = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, size))), reader = new Offline(1, 1, 44100);
+  let at = 4 + size;
+  for (const [name, bytes] of list) {
+    const part = data.slice(at, at += bytes);
+    try {
+      const buffer = await new Promise((done, fail) => reader.decodeAudioData(part, done, fail)), wave = buffer.getChannelData(0);
+      // Some phones put a little silence in front of an mp3, and then every tap would sound late.
+      let quiet = 0;
+      while (quiet < wave.length && Math.abs(wave[quiet]) < .003) quiet++;
+      recorded.set(name, {buffer, from: Math.max(0, quiet - 40) / buffer.sampleRate});
+    } catch {}
+  }
+}
+// The page itself goes first.
+if (typeof window !== 'undefined') { const load = () => record().catch(() => {}); if (document.readyState === 'complete') load(); else addEventListener('load', load, {once: true}); }
+// The songs are in different keys; a recorded tune moves along with them.
+const tuned = () => (music.key - 60 + 6) % 12 - 6;
+// pitch: half tones up or down. long: stop after so many seconds. song: a little tune, so in the key of the music.
+export function play(name, {at = 0, vol = 1, pitch = 0, long = 0, pan = 0, song = false} = {}) {
+  const found = recorded.get(name);
+  if (!found) return false;
+  if (!volume.sound || !wake() || audio.state === 'suspended' && document.hidden) return true;
+  try {
+    const {buffer, from} = found, rate = 2 ** ((pitch + (song ? tuned() : 0)) / 12);
+    start(soundBus, buffer, rate, {when: audio.currentTime + at + .003, vol, long, pan, from});
+  } catch {}
+  return true;
+}
+// Which recorded sound takes the place of an instrument: [name, its own pitch, how much louder, how far it follows the pitch, stop after].
+const instead = {
+  kalimba: ['marimba', 72, 2.8, 1], wood: ['marimba', 72, 2.2, 1, .07], box: ['glock', 91, 2.4, 1], bell: ['glock', 91, 2.4, 1], bubble: ['pop', 62, 2.6, 1],
+  boink: ['miss', 54, 2.4, 1], mew: ['meow', 69, 2.8, .5], chirp: ['trill', 69, 3, .5], thud: ['thud', 60, 4, 0], block: ['click', 60, 3, 0],
+  whoosh: ['whoosh', 60, 2.6, 0], purr: ['purr', 60, 2.2, 0], shaker: ['flap', 60, 2.6, 0, .08], brush: ['slide', 60, 1.8, 0, .2]
+};
+
 // pitch: a number like on a piano (60 is the middle C). at: seconds from now.
 export function hit(voice, pitch = 60, {at = 0, vol = .3, long = 0, pan = 0, speed = 1} = {}) {
   if (!volume.sound || !wake() || audio.state === 'suspended' && document.hidden) return;
+  // A low bell is a gong.
+  const [name, own, loud, follow, stop] = voice === 'bell' && pitch < 60 ? ['gong', 61, 2, 1] : instead[voice] || [];
+  if (name && play(name, {at, vol: vol * loud, pan, long: long || stop, pitch: (pitch - own) * follow + 12 * Math.log2(speed)})) return;
   try { sound(soundBus, voice, pitch, {when: audio.currentTime + at + .003, vol, long, pan, speed}); } catch {}
 }
 export const pitchFrom = freq => 69 + 12 * Math.log2(freq / 440);

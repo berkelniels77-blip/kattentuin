@@ -10,7 +10,7 @@ import {createCups, rgb} from './trophy3d.mjs';
 import {backPainters, frontPainters} from './stage-paint.mjs';
 import {sets} from './stage-decor.mjs';
 import {trophyArt} from './trophies.mjs';
-import {hit, ladder, noise} from './sound.mjs';
+import {hit, ladder, play} from './sound.mjs';
 
 const TAU = Math.PI * 2, clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); }, over = x => { x = clamp(x) - 1; return 1 + 2.2 * x * x * x + 1.2 * x * x; };
@@ -131,8 +131,8 @@ export function createStage(host, {pick, land}) {
   // What happens once, on its moment.
   function happen(from, to) {
     const past = moment => from < moment && to >= moment && to - from < 2;
-    if (past(LIGHTS)) { hit('block', 60, {vol: .22}); hit('thud', 60, {vol: .12, at: .02}); }
-    if (past(OPENS)) { noise({dur: .95, vol: .1, freq: 420, to: 1500, q: .5}); hit('whoosh', 60, {vol: .2, at: .12}); }
+    if (past(LIGHTS)) play('light', {vol: .9}) || hit('block', 60, {vol: .22});
+    if (past(OPENS)) play('curtain', {vol: .6}) || hit('whoosh', 60, {vol: .2});
     if (!landed && to >= LANDS) {
       landed = true;
       land?.();
