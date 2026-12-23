@@ -49,6 +49,6 @@ assert.deepEqual(wrong, [], 'Deze noten wringen met hun akkoord');
 for (const voice of Object.keys(voices)) { const out = voices[voice](hertz(unpitched.has(voice) ? 60 : 72), rate), top = out.reduce((most, value) => Math.max(most, Math.abs(value)), 0); assert(top > .05 && top < 1.6 && out.every(Number.isFinite), voice + ' is te hard of te zacht: ' + top.toFixed(2)); }
 // Every sound the game asks for exists.
 const asked = new Set();
-for (const file of ['sound.mjs', 'spellen/sfx.mjs', 'capy-sound.mjs', 'profile-stage.mjs', 'profile-case.mjs', 'profile-duel.mjs']) for (const [, name] of readFileSync(new URL('../' + file, import.meta.url), 'utf8').matchAll(/(?:\bplay|\bloose)\('(\w+)'/g)) asked.add(name);
+for (const file of ['sound.mjs', 'spellen/sfx.mjs', 'capy-sound.mjs', 'profile-stage.mjs', 'profile-case.mjs', 'profile-duel.mjs', 'verhaal/verhaal.mjs', 'verhaal/bazen.mjs', 'verhaal/strips.mjs']) for (const [, name] of readFileSync(new URL('../' + file, import.meta.url), 'utf8').matchAll(/(?:\bplay|\bloose|\bsound)\('(\w+)'/g)) asked.add(name);
 for (const name of asked) assert(sounds.has(name), name + ' staat niet in geluid.bin');
 console.log('Muziek: ' + Object.keys(songs).length + ' liedjes op ' + band.size + ' opgenomen instrumenten, elke noot past. ' + sounds.size + ' opgenomen geluiden.');

@@ -28,7 +28,7 @@ for (const [day, id, from, until] of [['2026-12-01', 'winter2026', '2026-12-01',
 }
 const names = list => list.map(shelf => shelf.id);
 let now = shelves(['miso', 'pass-doemsnor', 'pass-pompoenpoot', 'doemsnor-goud'], '2026-12-23');
-assert.deepEqual([names(now.season), names(now.always), names(now.before), now.weeks], [['kerst', 'helden'], ['tuin', 'reis'], ['herfst2026'], 10]);
+assert.deepEqual([names(now.season), names(now.always), names(now.before), now.weeks], [['kerst', 'helden'], ['tuin', 'reis', 'verhaal'], ['herfst2026'], 10]);
 assert.deepEqual([now.season[1].cats, now.season[1].total], [['pass-doemsnor'], 5]);
 now = shelves(['miso', 'pass-doemsnor'], '2026-12-28');
 assert.deepEqual([names(now.season), names(now.before)], [['feest', 'helden'], []], 'Een oude pass zonder katten hoort weg te blijven');

@@ -300,6 +300,8 @@
     "Versla {t}": "Defeat $1", "Eindbaas: {t}": "Final boss: $1", "Eindbaas: {t}, opgelost": "Final boss: $1, defeated", "Eindbaas: {t}, nog op slot": "Final boss: $1, still locked", "Nog {n} katten tot je wint": "$1 cats to go", "Verslagen!": "Defeated!", "Grrr!": "Grrr!", "Vonk!": "Spark!", "Spreuk!": "Spell!",
     "Rij {n}, kolom {n}, kleur {n}, {t}": "Row $1, column $2, color $3, $4", "Pootafdruk": "Paw print", "Opnieuw beginnen": "Start over",
     "Eén kat in elke rij, elke kolom en elke kleur.": "One cat in every row, every column and every color.", "Katten raken elkaar niet, ook niet schuin.": "Cats never touch, not even diagonally.", "Tik voor een kruisje, tik twee keer voor een kat.": "Tap for a cross, tap twice for a cat.",
+    "Verhaalkatten": "Story Cats", "Mosbaard": "Mossbeard", "Rimpel": "Ripple", "Dwaallicht": "Will-o'-the-Wisp", "Espresso": "Espresso", "Burgemeester Stempel": "Mayor Stamp", "Warrel de uitvinder": "Scruffy the Inventor", "Donderstaart op zijn wolk": "Thunder Tail on His Cloud", "Niemand": "Nobody", "Sterre": "Stella", "Iemand": "Somebody",
+    "Op zijn wolk": "On His Cloud", "Met zijn eigen donder terug.": "He got his own thunder back.", "Uitvinder": "Inventor", "Hij helpt. Hij geeft het zelfs toe.": "He's helping. He even admits it.", "Eén ster was genoeg.": "One star was enough.", "Sterrenreiziger": "Star Traveler",
     "De stille tuin": "The Quiet Garden", "Het IJzeren Kasteel": "The Iron Castle", "Warrel met sjaal": "Scruffy with Scarf", "Doemsnor zonder masker": "Doomwhisker Unmasked", "Verdiend in het verhaal.": "Earned in the story.", "Gekregen in de eerste dagen van 2027.": "A gift from the first days of 2027.", "Deze kat krijg je alleen in het verhaal.": "You can only get this cat in the story.",
     "Goedemorgen… Hé. Waar is iedereen?": "Good morning… Hey. Where is everybody?", "Alle kussens zijn leeg. En overal staan zwarte pootafdrukken.": "All the cushions are empty. And there are black paw prints everywhere.", "Ik was het niet.": "It wasn't me.", "Help je mij zoeken?": "Will you help me look?", "Ik help je níét. Ik loop toevallig dezelfde kant op.": "I'm NOT helping you. I just happen to be going the same way.",
     "Die bloempot heeft oren.": "That flowerpot has ears.", "Is hij weg?": "Is he gone?", "Mochi! Wie is weg?": "Mochi! Is who gone?", "Alles werd zwart en iedereen was weg. Volg de kruimels van Peperkoekkat!": "Everything went black and everyone was gone. Follow Gingerbread Cat's crumbs!", "Handig, zo’n kat van koek.": "Handy, a cat made of cookie.",
@@ -346,19 +348,22 @@
   try { if (localStorage.getItem(store) === 'nl') lang = 'nl'; } catch {}
 
   const english = new Map(), patterns = [], seen = new Map();
-  for (const [dutch, text] of Object.entries(words)) {
-    const key = dutch.trim();
-    if (!/\{[ntx]\}/.test(key)) { english.set(key, text); continue; }
-    const kinds = [];
-    const source = key.split(/(\{[ntx]\})/).map(part => {
-      if (!/^\{[ntx]\}$/.test(part)) return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      kinds.push(part[1]);
-      return part === '{n}' ? '(\\d[\\d.,:/]*(?:×|u \\d+m)?)' : '(.+?)';
-    }).join('');
-    // The more fixed letters a sentence has, the earlier it is tried.
-    patterns.push({regex: new RegExp('^' + source + '$'), kinds, text, fixed: key.replace(/\{[ntx]\}/g, '').length});
+  function learn(list) {
+    for (const [dutch, text] of Object.entries(list)) {
+      const key = dutch.trim();
+      if (!/\{[ntx]\}/.test(key)) { english.set(key, text); continue; }
+      const kinds = [];
+      const source = key.split(/(\{[ntx]\})/).map(part => {
+        if (!/^\{[ntx]\}$/.test(part)) return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        kinds.push(part[1]);
+        return part === '{n}' ? '(\\d[\\d.,:/]*(?:×|u \\d+m)?)' : '(.+?)';
+      }).join('');
+      // The more fixed letters a sentence has, the earlier it is tried.
+      patterns.push({regex: new RegExp('^' + source + '$'), kinds, text, fixed: key.replace(/\{[ntx]\}/g, '').length});
+    }
+    patterns.sort((a, b) => b.fixed - a.fixed);
   }
-  patterns.sort((a, b) => b.fixed - a.fixed);
+  learn(words);
 
   const upper = text => text.charAt(0).toUpperCase() + text.slice(1), lower = text => text.charAt(0).toLowerCase() + text.slice(1);
   // The English for one text, or null when it is not in the list.
@@ -399,6 +404,8 @@
 
   const api = globalThis.Language = {
     current: lang, locale: lang === 'nl' ? 'nl-NL' : 'en-US', t: translate, find, words,
+    // More words, that only one page needs (verhaal/taal.js).
+    add(more) { Object.assign(words, more); learn(more); seen.clear(); },
     set(next) {
       try { if (next === 'nl') localStorage.setItem(store, 'nl'); else localStorage.removeItem(store); } catch {}
       location.reload();

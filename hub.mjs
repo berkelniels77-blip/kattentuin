@@ -10,7 +10,7 @@ const progress = {
   'blokken.001': save => save?.best > 0 ? 'record ' + number(save.best) : '',
   'renner.001': save => save?.best > 0 ? 'record ' + number(save.best) : '',
   'bus.001': save => save?.level > 0 ? 'level ' + save.level : '',
-  'verhaal.001': save => { const count = Object.keys(save?.done || {}).length; return count ? count + ' van 20' : ''; },
+  'verhaal.001': save => { const count = Object.keys(save?.done || {}).length; return count ? count + ' van 150' : ''; },
   'nacht.001': save => save?.best > 0 ? 'record ' + number(save.best) : ''
 };
 

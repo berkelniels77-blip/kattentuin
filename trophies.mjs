@@ -13,6 +13,7 @@ export const trophies = [
   {id: 'pass', name: 'Passkampioen', help: 'Haal level 40 in {n} Battlepasses', steps: [1, 3, 6], value: f => f.passes},
   {id: 'trouw', name: 'Vaste gast', help: 'Speel {n} dagen op rij', steps: [7, 30, 100], value: f => f.streak},
   {id: 'verhaal', name: 'Held van het verhaal', help: 'Speel {n} puzzels van het verhaal uit', steps: [5, 10, 20], value: f => f.story},
+  {id: 'sterrenreis', name: 'Sterrenreiziger', help: 'Speel {n} puzzels van het verhaal uit', steps: [50, 100, 150], value: f => f.story},
   {id: 'hoeve', name: 'Boerenkat', help: 'Haal level {n} op de Kattenhoeve', steps: [4, 7, 10], value: f => f.farm},
   {id: 'blokken', name: 'Blokkenbaas', help: 'Haal {n} punten in Blokkendoos', steps: [1000, 3000, 8000], value: f => f.blocks},
   {id: 'renner', name: 'Sprinter', help: 'Haal {n} punten in Tuinrenner', steps: [1500, 5000, 12000], value: f => f.runner},
@@ -51,7 +52,8 @@ export const metal = {0: ['#c9ccd6', '#a9adbb', '#dfe1e8', '#8f93a3'], 1: ['#e09
 export const signs = {
   puzzels: '<path d="M4 4h7v7H4Zm9 0h7v7h-7ZM4 13h7v7H4Zm9 0h7v7h-7Z"/>', foutloos: '<path d="M12 2.5 14.9 9l7 .7-5.3 4.7 1.6 6.9L12 17.7l-6.2 3.6 1.6-6.9L2.1 9.7l7-.7Z"/>', snel: '<path d="M14 1.5 4.5 13.5h6L9 22.5 19.5 10h-6.3Z"/>',
   katten: '<path d="M4 10 3.7 3.5q0-1.5 1.3-.6L9 6q3-1 6 0l4-3.1q1.3-.9 1.3.6L20 10q2 3.5.3 7Q18.5 21 12 21T3.7 17Q2 13.5 4 10Z"/>', stijlen: '<path d="M3 19 2 7l5.5 4.5L12 4l4.5 7.5L22 7l-1 12Z"/>', pass: '<path d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4Zm12 1.5v9h2v-9Z" fill-rule="evenodd"/>',
-  trouw: '<path d="M12.5 1.5q1 4.5 4.5 7.5 3 2.7 3 6a8 8 0 0 1-16 0q0-3.5 3-6 .5 2 2 2.5-.5-6 3.5-10Z"/>', verhaal: '<path d="M2 5q5-2 9.3.7V20Q7 17.5 2 19Zm20 0q-5-2-9.3.7V20q4.3-2.5 9.3-1Z"/>', hoeve: '<path d="M12 2 21.5 9v12H15v-7H9v7H2.5V9Z"/>',
+  trouw: '<path d="M12.5 1.5q1 4.5 4.5 7.5 3 2.7 3 6a8 8 0 0 1-16 0q0-3.5 3-6 .5 2 2 2.5-.5-6 3.5-10Z"/>', verhaal: '<path d="M2 5q5-2 9.3.7V20Q7 17.5 2 19Zm20 0q-5-2-9.3.7V20q4.3-2.5 9.3-1Z"/>',
+  sterrenreis: '<path d="M15.5 1.5l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8ZM8.5 13.5 1.5 20.5 3 22l7-7ZM5.5 9 1 13.5 2.5 15 7 10.5ZM13.5 17 9 21.5 10.5 23 15 18.5Z"/>', hoeve: '<path d="M12 2 21.5 9v12H15v-7H9v7H2.5V9Z"/>',
   blokken: '<path d="M3 3h8v8h10v10H3Zm10 0h8v6h-8Z"/>', renner: '<path d="M12 11q4.5 0 6.3 4.3Q19.5 20 15.5 20q-1.7 0-3.5-1-1.8 1-3.5 1-4 0-2.8-4.7Q7.5 11 12 11ZM4.5 7.5a2.3 3 0 1 0 .1 0ZM9.2 3a2.3 3 0 1 0 .1 0Zm5.5 0a2.3 3 0 1 0 .1 0Zm4.8 4.5a2.3 3 0 1 0 .1 0Z"/>', bus: '<path d="M4 3h16q2 0 2 2v12h-2a2.5 2.5 0 0 1-5 0H9a2.5 2.5 0 0 1-5 0H2V5q0-2 2-2Zm0 3v5h7V6Zm9 0v5h7V6Z" fill-rule="evenodd"/>',
   post: '<path d="M2 5h20l-10 8Zm0 2.7 10 8 10-8V19H2Z"/>', capibara: '<path d="M12 21Q-1 12 2.5 5.5 6.5 1 12 6q5.5-5 9.5-.5Q25 12 12 21Z"/>', spaarpot: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm-1 3v8h2V8Z" fill-rule="evenodd"/>', nederland: '<path d="M12 22.5q-7.5-8-7.5-13a7.5 7.5 0 0 1 15 0q0 5-7.5 13Zm0-16.5a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 0 0 12 6Z" fill-rule="evenodd"/>',
   wereld: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 2.5V11H6.5Q7 6.5 11 4.5Zm2 0q4 2 4.5 6.5H13Zm-6.5 8.5H11v6.5Q7 17.5 6.5 13Zm6.5 0h4.5q-.5 4.5-4.5 6.5Z" fill-rule="evenodd"/>', jaar2027: '<path d="M11 2h2v6h-2Zm0 14h2v6h-2ZM2 11h6v2H2Zm14 0h6v2h-6ZM5 6.5 6.5 5l4 4L9 10.5Zm8.5 8.5 1.5-1.5 4 4-1.5 1.5ZM5 17.5l4-4 1.5 1.5-4 4ZM13.5 9l4-4L19 6.5l-4 4Z"/>',

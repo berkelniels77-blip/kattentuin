@@ -12,6 +12,8 @@ export function chordOf(name) {
 }
 const bars = text => text.trim().split('\n').map(line => line.trim().split(/\s+/).map(word => { const [name, long] = word.split('/'); return [name === '-' ? null : pitchOf(name), Number(long)]; }));
 const chords = text => text.trim().split(/\s+/);
+// The little bells only sound well high up.
+const bell = pitch => pitch < 64 ? pitch + 24 : pitch + 12;
 
 // parts: the pieces of the song, each with its chords and its tune. order: how they follow each other; a part with a
 // star has no tune, so there is some rest for the ears. lead: who sings the tune, in turns. second: who plays along
@@ -241,6 +243,89 @@ export const songs = {
       for (const [at, vol] of [[0, .3], [6, .15], [10, .2]]) play('frame', 0, at, 4, vol);
       if (full) for (const at of [4, 12]) play('tamb', 0, at, 1, .1, .3);
       for (let at = 0; at < 16; at += 2) play('cello', low + 12, at, 2, at % 8 ? .14 : .24, -.3, 'spannend');
+    }},
+  // Chapter 3 of the story: the wood at night, where somebody is always just out of sight.
+  bos: {bpm: 96, beats: 3, loud: .95, lead: ['clar', 'vibes'], leadVol: .44, second: 'harp',
+    parts: {
+      a: [chords('Am Em F C Dm Am Bb E7'), bars(`a4/4 c5/4 e5/4
+        b4/6 g4/2 e4/4
+        a4/4 c5/4 f5/4
+        e5/8 g4/4
+        f5/6 e5/2 d5/4
+        c5/6 b4/2 a4/4
+        bb4/4 d5/4 f5/4
+        e5/8 g#4/4`)],
+      b: [chords('F G C Am Dm E7 Am Am'), bars(`a5/6 g5/2 f5/4
+        g5/6 d5/2 b4/4
+        c5/4 e5/4 g5/4
+        e5/8 c5/4
+        d5/4 f5/4 a5/4
+        g#5/6 e5/2 b4/4
+        a4/4 c5/4 e5/4
+        a4/8 -/4`)]
+    }, order: ['a*', 'a', 'b', 'a*', 'a', 'b'],
+    band: ({low, up, play, bar, full, chance}) => {
+      play('bass', low, 0, 9, .46);
+      for (const [at, tone] of [[0, 0], [2, 2], [4, 1], [6, 3], [8, 2], [10, 4]]) if (full || at % 4 === 0) play('harp', up(tone), at, 8, at ? .22 : .3, at % 4 ? .4 : -.4);
+      for (const tone of [0, 1, 2]) play('strings', up(tone), 0, 12, full ? .08 : .11, tone * .4 - .4);
+      play('frame', 0, 0, 4, .22); if (bar % 2) play('frame', 0, 8, 3, .12);
+      // Fireflies.
+      if (chance(1) < (full ? .3 : .75)) play('glock', bell(up(Math.floor(chance(2) * 4))), 2 + Math.floor(chance(3) * 8), 6, .07, chance(4) - .5);
+    }},
+  // Chapter 4: a city where the coffee houses never close.
+  stad: {bpm: 108, beats: 4, swing: .62, loud: .95, lead: ['clar', 'vibes'], leadVol: .46, second: 'piano',
+    parts: {
+      a: [chords('Dm7 G7 Cmaj7 Am7 Dm7 G7 Cmaj7 A7'), bars(`d5/2 f5/2 a5/4 g5/2 f5/2 d5/4
+        b4/6 d5/2 f5/4 d5/4
+        e5/6 g5/2 b5/4 g5/4
+        e5/4 c5/4 a4/8
+        f5/2 a5/2 c6/4 a5/4 f5/4
+        g5/6 f5/2 d5/4 b4/4
+        c5/4 e5/4 g5/4 e5/4
+        c#5/8 e5/4 g5/4`)],
+      b: [chords('Fmaj7 Fm Em7 A7 Dm7 G7 C6 C6'), bars(`a5/6 g5/2 f5/4 e5/4
+        ab5/6 g5/2 f5/4 c5/4
+        g5/4 e5/4 b4/4 d5/4
+        c#5/4 e5/4 g5/4 a5/4
+        f5/6 e5/2 d5/4 a4/4
+        b4/4 d5/4 f5/8
+        e5/4 g5/4 a5/4 g5/4
+        c5/10 -/6`)]
+    }, order: ['a*', 'a', 'b', 'a', 'a*', 'b'],
+    band: ({chord, low, up, play, next, full, chance, bar}) => {
+      // The bass walks, and steps to the next chord from one key beside it.
+      play('bass', low, 0, 4, .5); play('bass', low + chord.tones[1] - chord.tones[0], 4, 4, .38); play('bass', low + 7, 8, 4, .44); play('bass', next + (chance(1) < .5 ? 1 : -1), 12, 4, .38);
+      for (const at of bar % 2 ? [6, 14] : [2, 10]) for (const tone of [0, 1, 2, 3]) play('piano', up(tone), at, 2, .13, tone * .2 - .3);
+      for (const [at, vol] of [[0, .12], [4, .1], [6, .08], [8, .12], [12, .1], [14, .08]]) play(at % 8 === 4 ? 'snare' : 'hat', 0, at, 2, vol, .2);
+      if (!full) for (const [at, tone] of [[4, 2], [6, 3], [10, 1]]) play('vibes', up(tone) + 12, at, 4, .15, .3);
+    }},
+  // Chapter 5: high above the clouds, where it is almost quiet.
+  sterren: {bpm: 68, beats: 4, loud: 1, lead: ['vibes', 'flute'], leadVol: .46, second: 'glock',
+    parts: {
+      a: [chords('Cmaj7 D Bm7 Em7 Cmaj7 D G G'), bars(`g5/8 e5/4 b4/4
+        f#5/8 a5/8
+        d5/6 f#5/2 b5/8
+        g5/8 e5/8
+        e5/4 g5/4 b5/8
+        a5/6 f#5/2 d5/8
+        b4/4 d5/4 g5/8
+        d5/12 -/4`)],
+      b: [chords('Am7 Bm7 Cmaj7 D Am7 Bm7 Cmaj7 D'), bars(`c5/4 e5/4 a5/8
+        b5/6 a5/2 f#5/8
+        g5/4 b5/4 e5/8
+        a5/8 d5/8
+        e5/6 g5/2 c6/8
+        b5/4 f#5/4 d5/8
+        e5/4 g5/4 c5/8
+        d5/12 -/4`)]
+    }, order: ['a*', 'a', 'b', 'a*', 'a', 'b'],
+    band: ({low, up, play, bar, full, chance}) => {
+      play('bass', low, 0, 14, .38);
+      for (const tone of [0, 1, 2, 3]) play('strings', up(tone), 0, 16, full ? .1 : .12, tone * .3 - .45);
+      for (const [at, tone] of [[0, 0], [4, 2], [8, 4], [12, 3]]) play('harp', up(tone), at, 10, .24, at % 8 ? .35 : -.35);
+      if (bar % 2) play('cello', low + 12, 8, 8, .12, -.2);
+      // Stars, here and there.
+      for (const seed of [1, 2, 3]) if (chance(seed) < (full ? .3 : .6)) play('glock', bell(up(Math.floor(chance(seed + 9) * 5))), Math.floor(chance(seed + 20) * 8) * 2, 8, .07, chance(seed + 30) * 1.4 - .7);
     }},
   // A boss: low strings that never stop. The second layer comes in for the last round.
   baas: {bpm: 130, beats: 4, loud: .9, lead: ['clar', 'violin'], leadVol: .5, second: 'fagot',

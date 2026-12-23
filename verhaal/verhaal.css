@@ -7,7 +7,7 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .map-bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
 .map-bar h1 { font-size: 1.375rem; text-align: center; }
 .map-bar .round { background: var(--tint); }
-.map .tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.map .tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
 .map .tabs button:disabled { opacity: .6; }
 .map .tabs svg { width: 17px; height: 17px; }
 .chart { flex: 1; display: grid; place-items: center; min-height: 0; container-type: size; }
@@ -15,6 +15,13 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 @supports (width: 1cqh) { .chart-sheet { width: auto; height: min(100cqh, 100cqw * 520 / 360); } }
 .chart-sheet > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .chart-sheet > svg:first-child { border-radius: 30px; }
+/* From chapter 3 on the map is longer than the screen: you walk up. */
+.chart.long { display: block; overflow: hidden auto; border-radius: 30px; overscroll-behavior: contain; scrollbar-width: none; }
+.chart.long::-webkit-scrollbar { display: none; }
+.chart.long .chart-sheet { width: 100%; height: auto; aspect-ratio: 360 / var(--high); overflow: hidden; }
+.chart.long .chart-sheet > svg:first-child { border-radius: 0; }
+.area-sign { position: absolute; z-index: 1; left: 50%; padding: 5px 16px 7px; border-radius: 17px; background: #fff; color: var(--edge); font-size: 1rem; font-weight: 800; line-height: 1.2; white-space: nowrap; translate: -50% -50%; }
+.area-sign.ahead { background: #c9c6d3; color: #6a6478; }
 .road { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1 13; }
 .road path { opacity: .5; }
 .road .gone { opacity: 1; stroke: var(--gold); }
@@ -29,26 +36,43 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .spot.boss { width: 84px; height: 84px; }
 .spot.boss .cat-live { width: 72px; height: 72px; margin-top: -6px; pointer-events: none; }
 .spot.boss.locked .cat-live { filter: brightness(0) opacity(.5); }
+.spot.boss.halfway { width: 72px; height: 72px; } .spot.boss.halfway .cat-live { width: 62px; height: 62px; margin-top: -5px; }
 .spot.boss.done { background: #fff; box-shadow: 0 0 0 4px #3c9a68, 0 6px 0 4px rgb(30 18 34 / .32); }
 .walker, .friend { position: absolute; width: 58px; height: 58px; }
 .walker { z-index: 3; transform: translate(-50%, -92%); pointer-events: none; }
 .walker .cat-live, .friend .cat-live, .actor .cat-live, .option-art .cat-live, .passer .cat-live, .helper .cat-live { display: block; width: 100%; height: 100%; }
+.walker.pal { z-index: 2; width: 44px; height: 44px; margin: 9px 0 0 -31px; }
 .walker > .cat-live { transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
 .friend { z-index: 2; width: 46px; height: 46px; translate: -50% -100%; }
 .map-foot { display: grid; gap: 9px; text-align: center; }
 .map-foot h2 { font-size: 1.375rem; }
 
 /* ---------- The comics ---------- */
+/* Your own cat in the water: the other way round, and blue. */
+.mirrored { filter: sepia(.4) hue-rotate(165deg) saturate(1.7) brightness(1.04); }
+.mirrored > svg { scale: -1 1; }
+.backwards, .board-cat.backwards .says { direction: rtl; unicode-bidi: bidi-override; }
 .strip { width: 100%; max-width: none; height: 100dvh; max-height: none; padding: max(12px, env(safe-area-inset-top)) max(16px, 50vw - 264px) max(14px, env(safe-area-inset-bottom)); border-radius: 0; background: #f6efe0; color: #3b2630; overflow: hidden; }
 .strip[open] { display: grid; grid-template-rows: 44px minmax(0, 1fr) auto; gap: 8px; }
-.skip { justify-self: end; min-width: 44px; min-height: 44px; padding: 0 6px; color: #75606c; font-weight: 700; }
-.pages { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(118px, 1fr); gap: 10px; min-height: 0; overflow: hidden auto; padding: 4px; margin: -4px; cursor: pointer; scrollbar-width: none; align-content: center; align-self: center; height: 100%; max-height: 940px; }
+.strip-bar { display: flex; align-items: center; justify-content: space-between; }
+.leaf { display: flex; gap: 6px; padding-left: 4px; }
+.leaf i { width: 9px; height: 9px; border-radius: 50%; background: #d6c9b4; }
+.leaf .on { background: #3b2630; }
+.skip { min-width: 44px; min-height: 44px; padding: 0 6px; color: #75606c; font-weight: 700; }
+.pages { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(118px, 1fr); gap: 10px; min-height: 0; overflow: hidden auto; padding: 4px; margin: -4px; cursor: pointer; scrollbar-width: none; align-content: center; align-self: center; height: 100%; max-height: calc(var(--rows, 3) * 316px); }
 .pages::-webkit-scrollbar { display: none; }
-.pages[data-count="1"] { grid-auto-rows: min(100%, 420px); }
+/* Next to a question there is less room: then the pictures you already read scroll up. */
+.asks .pages { grid-auto-rows: minmax(158px, 1fr); }
+.pages[data-count="1"] { grid-auto-rows: min(100%, 420px); max-height: none; }
 .panel { position: relative; grid-column: span 2; min-height: 118px; margin: 0; border: 3px solid #3b2630; border-radius: 16px; background: #cfc6b4; overflow: hidden; visibility: hidden; opacity: 0; }
 .panel.half { grid-column: span 1; }
 .panel.shown { visibility: visible; opacity: 1; }
 .panel-back, .panel-front, .panel-cast { position: absolute; inset: 0; }
+/* The strange light took the colours; and long ago looks like an old photo. */
+.grey :is(.panel-back, .panel-front, .panel-cast) { filter: grayscale(1); }
+.past :is(.panel-back, .panel-front, .panel-cast) { filter: sepia(.42) saturate(.9); }
+.panel.past { border-style: dashed; border-radius: 30px; }
+.panel.past::after { content: ""; position: absolute; z-index: 1; inset: 0; box-shadow: inset 0 0 26px 8px rgb(255 240 205 / .55); pointer-events: none; }
 .panel :is(.panel-back, .panel-front) > svg { display: block; width: 100%; height: 100%; }
 .panel-cast { container-type: size; }
 .actor { --size: min(62cqh, 44cqw, 150px); position: absolute; bottom: calc(var(--up) * 1cqh - 2px); left: calc(var(--x) * 1%); width: var(--size); height: var(--size); margin-left: calc(var(--size) / -2); }
@@ -57,6 +81,8 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .many .actor { --size: min(50cqh, 25cqw, 116px); }
 .actor.giant { --size: min(76cqh, 62cqw, 200px); }
 .half .actor.giant { --size: min(70cqh, 88cqw, 180px); }
+.two .actor.giant { --size: min(62cqh, 52cqw, 170px); }
+@media (max-height: 700px) { .two .actor { --size: min(45cqh, 38cqw); } .told .actor { --size: min(50cqh, 38cqw); } .two.told .actor { --size: min(42cqh, 34cqw); } .two .actor.giant { --size: min(54cqh, 46cqw); } }
 /* A cat that is only a head sinks a little below the edge. */
 .actor.head .cat-live { transform: translateY(9%); }
 .panel figcaption { position: absolute; z-index: 3; top: 0; left: 0; max-width: calc(100% - 22px); padding: 5px 12px 7px 11px; border: solid #3b2630; border-width: 0 3px 3px 0; border-radius: 0 0 14px 0; background: #ffe9a8; font-size: .9375rem; font-weight: 700; line-height: 1.22; }
@@ -65,8 +91,8 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .half .bubble { max-width: calc(100% - 16px); padding-inline: 9px; }
 .bubble::after { content: ""; position: absolute; top: calc(100% - 1px); left: var(--tail); width: 15px; height: 12px; margin-left: -7px; background: #3b2630; clip-path: path("M0 0H15Q10 4 7 12 5 4 0 0Z"); }
 .bubble::before { content: ""; position: absolute; z-index: 1; top: calc(100% - 2px); left: var(--tail); width: 15px; height: 12px; margin-left: -7px; background: #fff; clip-path: path("M2.5 0H12Q8.5 3 7 7.5 5.5 3 2.5 0Z"); }
-.shout { position: absolute; z-index: 3; top: 38%; left: 0; width: 100%; color: #ffd34f; font-size: clamp(1.75rem, 9vw, 2.750rem); font-weight: 900; text-align: center; transform: rotate(-8deg); -webkit-text-stroke: 8px #3b2630; paint-order: stroke fill; }
-.half .shout { top: 58%; font-size: clamp(1.375rem, 7vw, 2.250rem); }
+.shout { position: absolute; z-index: 3; top: 38%; left: 0; width: 100%; color: #ffd34f; font-size: clamp(1.75rem, 9vw, 2.75rem); font-weight: 900; text-align: center; transform: rotate(-8deg); -webkit-text-stroke: 8px #3b2630; paint-order: stroke fill; }
+.half .shout { top: 58%; font-size: clamp(1.375rem, 7vw, 2.25rem); }
 .strip .big { max-width: 420px; margin-inline: auto; }
 .choice h2 { margin-bottom: 10px; font-size: 1.1875rem; text-align: center; text-wrap: balance; }
 .choice > div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -80,7 +106,8 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 /* ---------- The puzzles ---------- */
 .backdrop { position: fixed; z-index: -1; inset: auto 0 0; height: clamp(150px, 30dvh, 300px); opacity: .55; -webkit-mask: linear-gradient(transparent, #000 62%); mask: linear-gradient(transparent, #000 62%); }
 .backdrop svg { display: block; width: 100%; height: 100%; }
-.rule { min-height: 1.350em; color: var(--ink-soft); font-size: 1rem; font-weight: 600; text-align: center; text-wrap: balance; }
+.rule > span { display: block; }
+.rule { min-height: 1.35em; color: var(--ink-soft); font-size: 1rem; font-weight: 600; text-align: center; text-wrap: balance; }
 .table { position: relative; width: 100%; }
 .cover { position: absolute; z-index: 3; inset: 0; display: grid; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); pointer-events: none; }
 .cover > i { display: grid; place-items: center; min-width: 0; min-height: 0; }
@@ -88,8 +115,80 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .on-ketting > svg { width: 92% !important; height: 92% !important; }
 .on-poot > svg { opacity: .78; width: 74% !important; height: 74% !important; }
 .on-sneeuw > svg { width: 98% !important; height: 98% !important; }
+.on-klimop > svg { width: 104% !important; height: 104% !important; } .on-papier > svg, .on-lichtje > svg { width: 88% !important; height: 88% !important; } .on-gat > svg { width: 98% !important; height: 98% !important; }
+.on-lint.down > svg { rotate: 90deg; } .on-lint > svg { width: 101% !important; height: 101% !important; }
+.on-papier .seal { opacity: 0; } .on-papier.half .seal { opacity: 1; animation: stamped .22s ease-in; }
+@keyframes stamped { from { opacity: 0; transform: scale(2.2); transform-origin: 31px 34px; } }
+.on-net.half { opacity: .55; }
+.on-lichtje > svg { animation: dance 1.6s ease-in-out infinite alternate; }
+@keyframes dance { from { transform: translateY(5%) rotate(-7deg); } to { transform: translateY(-9%) rotate(7deg) scale(1.06); } }
+.piece > svg { filter: drop-shadow(0 1.5px 0 rgb(40 24 40 / .28)); }
+.on-wijzer > svg, .on-muis > svg { width: 84% !important; height: 84% !important; } .on-schroei > svg { width: 82% !important; height: 82% !important; }
 .dark { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .9; transition: opacity .6s; }
+.dark.storm { opacity: .94; }
 .board.won ~ .cover { opacity: 0; transition: opacity .4s; }
+
+/* The rules of chapter 3, 4 and 5 on the board (borden.mjs). */
+:root { --fog: #d2dbe2; }
+.cell.hole { visibility: hidden; }
+.cell.fogged::before { background-image: radial-gradient(circle at 30% 20%, rgb(255 255 255 / .42), transparent 72%); box-shadow: none; }
+.cell.fogged:nth-child(3n)::before { background-image: radial-gradient(circle at 80% 90%, rgb(255 255 255 / .5), transparent 80%); }
+.cell.fogged:nth-child(5n + 1)::before { background-image: radial-gradient(circle at 100% 30%, rgb(108 132 150 / .16), transparent 75%); }
+.cell.fogged:nth-child(7n + 4)::before { background-image: radial-gradient(circle at 10% 100%, rgb(108 132 150 / .17), transparent 80%); }
+.waves .cell::before { transition: background-color .45s var(--wave, 0ms) ease-out; }
+.wire path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wire-dark { stroke: #35242f; stroke-width: 5.5px; } .wire-light { stroke: #ffd34f; stroke-width: 2.2px; }
+.bulb { fill: #fff6c4; stroke: #35242f; stroke-width: 1.8px; vector-effect: non-scaling-stroke; } .bulb-glow { fill: #fff3b0; opacity: .55; }
+.wire.full { opacity: .6; } .wire.full :is(.wire-light, .bulb-glow) { opacity: 0; } .wire.full .bulb { fill: #8d8792; }
+.sign path { stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.sign-dark { fill: none; stroke: rgb(35 30 70 / .8); stroke-width: 5px; } .sign-light { fill: none; stroke-width: 2.4px; }
+.sign-star { stroke: #2b2550; stroke-width: 1.8px; } .sign-tag { stroke: #2b2550; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.sign-count { fill: #2b2550; font-size: .32px; font-weight: 800; text-anchor: middle; }
+.lamps .cell::before { background-image: radial-gradient(circle at 50% 44%, rgb(255 250 214 / .85), rgb(255 240 170 / .28) 46%, transparent 72%); transition: filter .35s; }
+.lamps .cell:is([data-mark="2"], [data-mark="3"])::before { background-image: none; filter: brightness(.46) saturate(.75); }
+.lamps .cell[data-mark="2"] .cross { stroke: #fff; opacity: .34; }
+.deep > .cat-live, .cat-live.deep { rotate: 180deg; }
+.water { position: absolute; z-index: 1; inset: 50% 0 0; border-radius: 0 0 10px 10px; background: linear-gradient(rgb(78 150 235 / .28), rgb(32 74 176 / .38)); }
+.water svg { position: absolute; bottom: calc(100% - 1px); left: 0; width: 100%; height: 7px; fill: rgb(78 150 235 / .28); }
+.water i { position: absolute; height: 2.5px; border-radius: 2px; background: #fff; opacity: .4; animation: ripple 4.5s ease-in-out infinite alternate; }
+.water i:nth-of-type(1) { top: 24%; left: 8%; width: 24%; } .water i:nth-of-type(2) { top: 55%; left: 56%; width: 30%; animation-delay: -1.5s; } .water i:nth-of-type(3) { top: 82%; left: 26%; width: 20%; animation-delay: -3s; }
+@keyframes ripple { to { transform: translateX(26%) scaleX(.7); opacity: .16; } }
+.lit { position: absolute; z-index: 1; inset: 12%; border-radius: 30%; box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px rgb(53 36 47 / .5); background: rgb(255 255 255 / .42); pointer-events: none; }
+.liar > svg { filter: drop-shadow(0 1.5px 0 #d8303f) drop-shadow(0 -1.5px 0 #d8303f) drop-shadow(1.5px 0 0 #d8303f) drop-shadow(-1.5px 0 0 #d8303f); }
+.mini-piece { position: absolute; z-index: 1; inset: 8%; } .mini-piece > svg { display: block; width: 100%; height: 100%; }
+.says.busted { position: absolute; z-index: 5; top: 0; left: 50%; white-space: nowrap; }
+
+/* The lesson the first time you meet a rule. */
+.lesson { text-align: center; }
+.lesson p { margin: 12px 0 0; font-size: 1.125rem; font-weight: 700; text-wrap: balance; }
+.lesson small { display: block; margin: 6px 0 18px; color: var(--ink-soft); font-size: 1rem; text-wrap: balance; }
+.lesson-board { width: min(100%, 250px); margin: 14px auto 0; }
+.lesson-board.row { display: flex; justify-content: center; width: auto; } .lesson-board.row > * { width: 58px; height: 58px; margin-inline: -3px; }
+.board.mini { --path: 2px; --round: 10px; grid-template: repeat(var(--high), minmax(0, 1fr)) / repeat(var(--wide), minmax(0, 1fr)); aspect-ratio: var(--wide) / var(--high); }
+.board.mini .water { inset-block-start: 50%; }
+.mini .comes { animation: comes .5s .55s cubic-bezier(.3, .7, .3, 1.4) backwards; } .mini .later { animation-delay: 1s; }
+.mini .stays { animation: comes .4s 1s backwards; } .mini.lamps .goes-out::before { animation: goes-out .3s 1s backwards; }
+@keyframes comes { from { opacity: 0; transform: scale(.2); } }
+@keyframes goes-out { from { filter: none; } }
+
+/* Espresso's cup fills up. */
+.rush { flex: none; width: 44px; height: 35px; margin-left: auto; overflow: visible; }
+.rush-coffee { transform: translateY(calc((1 - var(--full, 0)) * 22px)); transition: transform .25s linear; }
+.rush.almost { animation: heartbeat .7s ease-in-out infinite; }
+/* All your friends, in the last fight. */
+.crowd { position: fixed; z-index: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) * .5 - 12px); left: 0; display: flex; justify-content: center; pointer-events: none; }
+.crowd[hidden] { display: none; }
+.crowd .cat-live { flex: 0 1 62px; min-width: 0; height: 62px; margin-inline: -9px; animation: breathe 3.4s calc(var(--i) * -.37s) ease-in-out infinite; transform-origin: 50% 100%; }
+.crowd .cat-live:nth-child(even) { translate: 0 -13px; z-index: -1; }
+.last-fight .game-actions { z-index: 1; padding-bottom: 54px; min-height: 0; }
+.falling { position: fixed; z-index: 7; top: 0; left: 0; width: 64px; height: 64px; padding: 6px; cursor: pointer; touch-action: none; }
+.falling svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 7px #ffe27a); }
+/* In the story somebody always looks over the edge, even when that makes the board a touch smaller. */
+@media (min-height: 740px) { .game-actions { min-height: 84px; } }
+@container (max-aspect-ratio: 18/25) {
+  .board-cat { display: block; }
+  .puzzle .puzzle-fit { width: min(100cqw, calc(100cqh - 167px)); }
+}
 .boss-bar { --p: 1; position: relative; flex: 0 1 210px; height: 22px; border-radius: 11px; background: var(--tint); overflow: hidden; }
 .boss-bar i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(#ee6a5c, #c93b43); transform: translateX(calc((var(--p) - 1) * 100%)); transition: transform .6s cubic-bezier(.3, .7, .3, 1); }
 #boss-dots { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 7px; }
@@ -101,6 +200,8 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .fight .board-cat > span:first-child > .cat-live { width: 128px; height: 128px; margin-left: -64px; }
 .fight .board-cat > svg { width: 112px; height: 28px; margin-left: -56px; bottom: -11px; }
 .puzzle .fight, .fight .puzzle .puzzle-fit { width: min(100cqw, calc(100cqh - 172px)); }
+.last-fight .board-cat > span:first-child > .cat-live { width: 168px; height: 168px; margin-left: -84px; margin-top: -30px; }
+.last-fight .board-cat::before { width: 420px; margin-left: -210px; }
 .fight .board-cat.fallen .cat-live { animation: fallen 1.5s .3s cubic-bezier(.5, 0, .7, .4) forwards; }
 .fight .board-cat.fallen > svg { animation: let-go .4s 1s ease-in forwards; }
 @keyframes fallen { 20% { transform: rotate(-10deg); } 40% { transform: rotate(9deg); } 58% { transform: translateY(-14px) rotate(-5deg); } 100% { transform: translateY(150px) rotate(16deg); } }
@@ -124,8 +225,8 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
   .map { gap: 7px; } .map-foot h2 { display: none; } .rule { font-size: .9375rem; }
   .fight .board-cat { height: 74px; } .fight .board-cat > span:first-child > .cat-live { width: 94px; height: 94px; margin-left: -47px; }
   .fight .puzzle .puzzle-fit { width: min(100cqw, calc(100cqh - 128px)); } .fight .feedback { min-height: 1.4em; padding-top: 5px; }
-  .pages { gap: 7px; grid-auto-rows: minmax(150px, 1fr); } .panel { min-height: 150px; } .bubble, .panel figcaption { font-size: .8125rem; }
-  .half .actor { --size: min(54cqh, 60cqw); } .two .actor { --size: min(46cqh, 36cqw); }
+  :is(.strip, .asks) .pages { gap: 7px; grid-auto-rows: minmax(170px, 1fr); } .panel { min-height: 150px; } .bubble, .panel figcaption { font-size: .8125rem; }
+  .half .actor { --size: min(54cqh, 60cqw); } .two .actor { --size: min(46cqh, 36cqw); } .told .actor { --size: min(44cqh, 34cqw); } .two.told .actor { --size: min(38cqh, 32cqw); }
   .option { grid-template-rows: 52px auto; } .option-art { height: 52px; } .option-art .cat-live { width: 56px; height: 56px; }
 }
 /* On its side: the map or the board on the left, the rest next to it. */

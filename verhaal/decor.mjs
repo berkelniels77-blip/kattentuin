@@ -1,30 +1,12 @@
-// The scenery of the story: the backgrounds of the comics (360 × 200) and the two maps (360 × 520). Plain shapes without
-// an outline, so the cats are what you see first. A decor can have a front: that stands before the cats.
+// The scenery of the story: the backgrounds of the comics (360 × 200) and the maps. Here the places of chapter 1 and 2,
+// made of the pieces in verf.mjs; the other chapters have a file of their own. A decor can have a front: that stands
+// before the cats.
+import {stars, nightSky, sky, glow, paw, crumb, pickets, cushion, house, tree, bricks, snowOn, castle, bars, garden, cave, gate} from './verf.mjs';
+import {scenes3} from './decor3.mjs';
+import {scenes4} from './decor4.mjs';
+import {scenes5} from './decor5.mjs';
+
 let serial = 0;
-const stars = (list, color = '#fff') => `<g fill="${color}">` + list.map(([x, y, r = 1.5]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('') + '</g>';
-const nightSky = [[24, 22], [61, 48, 1.1], [98, 18, 1.8], [142, 40, 1.1], [188, 20], [226, 52, 1.2], [262, 16, 1.7], [334, 58, 1.2], [310, 24, 1.1], [352, 14], [12, 74, 1.1], [118, 70, 1]];
-const sky = (id, top, end) => `<linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${end}"/></linearGradient>`;
-const glow = (id, color, strong = .8) => `<radialGradient id="${id}"><stop stop-color="${color}" stop-opacity="${strong}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
-export const paw = (x, y, turn = 0, size = 1, color = '#1d1a24') => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size})" fill="${color}"><path d="M0-1c4.5 0 7 3.5 6 6.6-.9 2.5-3.8 1.2-6 1.2s-5.1 1.3-6-1.2C-7 2.5-4.5-1 0-1Z"/><ellipse cx="-7.5" cy="-2.5" rx="2.2" ry="2.9"/><ellipse cx="-2.8" cy="-6.3" rx="2.3" ry="3.1"/><ellipse cx="2.8" cy="-6.3" rx="2.3" ry="3.1"/><ellipse cx="7.5" cy="-2.5" rx="2.2" ry="2.9"/></g>`;
-const crumb = (x, y, size = 1) => `<path transform="translate(${x} ${y}) scale(${size})" d="M-6-2-1-6 5-4 7 2 2 6-5 4Z" fill="#c4813f"/><circle cx="${x + size}" cy="${y - size}" r="${1.3 * size}" fill="#8a5426"/>`;
-const pickets = (y, color, from = -6, to = 372) => { let all = ''; for (let x = from; x < to; x += 24) all += `M${x} ${y + 34}V${y + 7}l7-7 7 7v27Z`; return `<path d="M${from} ${y + 12}H${to}v5H${from}ZM${from} ${y + 24}H${to}v5H${from}Z" fill="${color}"/><path d="${all}" fill="${color}"/>`; };
-const cushion = (x, y, color, dent) => `<ellipse cx="${x}" cy="${y + 7}" rx="37" ry="12" fill="#000" opacity=".13"/><path d="M${x - 36} ${y}q0-14 36-14t36 14-36 15-36-15Z" fill="${color}"/><ellipse cx="${x}" cy="${y - 3}" rx="21" ry="6.5" fill="${dent}"/>`;
-const house = (x, y, wall, roof, light, size = 1) => `<g transform="translate(${x} ${y}) scale(${size})"><path d="M-34 0v-36h68V0Z" fill="${wall}"/><path d="M18-58h12v24H18Z" fill="${wall}"/><path d="M-42-32 0-64l42 32-5 6L0-54l-37 28Z" fill="${roof}"/><path d="M-20-24h15v14h-15Z" fill="${light}"/><path d="M8 0v-20q0-7 7-7t7 7V0Z" fill="#4a3245"/></g>`;
-const tree = (x, y, size, leaf, trunk = '#6b5145') => `<g transform="translate(${x} ${y}) scale(${size})"><path d="M-4 0v-26h8V0Z" fill="${trunk}"/><path d="M0-78q26 4 26 28 0 24-26 24t-26-24q0-24 26-28Z" fill="${leaf}"/></g>`;
-const bricks = (color, rows = 9, step = 24) => { let all = ''; for (let r = 0; r < rows; r++) { all += `M0 ${r * step + .5}H360`; for (let c = 0; c < 9; c++) all += `M${c * 48 + (r % 2 ? 24 : 0)} ${r * step}v${step}`; } return `<path d="${all}" stroke="${color}" stroke-width="2" fill="none"/>`; };
-const snowOn = (y, amp = 7) => `<path d="M-5 ${y}q22-${amp} 46 0t48 0 48 0 48 0 48 0 48 0 48 0 46 0v12H-5Z" fill="#f4f8ff"/>`;
-const castle = (x, y, size, wall, dark, light) => `<g transform="translate(${x} ${y}) scale(${size})"><path d="M-70 0v-58h16v-34h-6v-9h6v5h6v-5h6v5h6v-5h6v9h-6v34h18v-62h-7v-10h7v5h8v-5h8v5h8v-5h8v10h-7v62h18v-34h-6v-9h6v5h6v-5h6v5h6v-5h6v9h-6v34h16V0Z" fill="${wall}"/><path d="M-9-120v-26l20 7-16 7v12Z" fill="${dark}"/><path d="M-13 0v-24q0-14 13-14t13 14V0Z" fill="${dark}"/><g fill="${light}"><path d="M-46-76h7v11h-7Zm86 0h7v11h-7ZM-9-96h7v12h-7Zm12 0h7v12H3ZM-36-36h7v10h-7Zm66 0h7v10h-7Z"/></g></g>`;
-const bars = (from, to, top, color) => { let all = ''; for (let x = from; x <= to; x += 19) all += `M${x} ${top}V200`; return `<path d="${all}" stroke="${color}" stroke-width="6"/><path d="M${from - 6} ${top + 38}H${to + 6}" stroke="${color}" stroke-width="7"/>`; };
-
-const garden = (night, more = '') => night
-  ? `<defs>${sky('s', '#1c2450', '#5a4a86')}${glow('g', '#ffd98a', .7)}</defs><path d="M0 0h360v200H0Z" fill="url(#s)"/>${stars(nightSky)}<circle cx="302" cy="40" r="19" fill="#fbe9b4"/><path d="M0 118q70-34 160-14t200-10v106H0Z" fill="#35436f"/>${house(60, 128, '#8a4a4c', '#5c2f45', '#ffd66b', 1.05)}<circle cx="47" cy="110" r="38" fill="url(#g)"/>${tree(322, 142, 1, '#2d4a5e', '#3a2d40')}${pickets(112, '#8e93bd')}<path d="M0 142q90-12 180-4t180-2v64H0Z" fill="#3f6656"/>${more}`
-  : `<defs>${sky('s', '#a4c7df', '#f6e2cd')}${glow('g', '#fff4cf', .9)}</defs><path d="M0 0h360v200H0Z" fill="url(#s)"/><circle cx="292" cy="70" r="64" fill="url(#g)"/><circle cx="292" cy="70" r="20" fill="#fff0bd"/><path d="M0 116q70-34 160-14t200-10v108H0Z" fill="#a7c4b3"/>${house(60, 128, '#c9605a', '#7f3f4c', '#ffe6a3', 1.05)}${tree(318, 142, 1.05, '#7fae86')}${pickets(112, '#fdfaf4')}<path d="M0 142q90-12 180-4t180-2v64H0Z" fill="#8dbb82"/>${more}`;
-const cave = (wall, line, floor, more = '') => `<path d="M0 0h360v200H0Z" fill="${wall}"/>${bricks(line)}<path d="M0 164q180-10 360 0v36H0Z" fill="${floor}"/>${more}`;
-const gate = (open) => `<defs>${sky('s', '#16242b', '#2c4a4a')}${glow('g', '#7cf06a', .55)}</defs><path d="M0 0h360v200H0Z" fill="#4a5960"/>${bricks('#3d4a51')}<path d="M96 200V72q0-54 84-54t84 54v128Z" fill="#2b363c"/>` + (open
-  ? `<path d="M108 200V76q0-46 72-46t72 46v124Z" fill="url(#s)"/>${castle(180, 160, .72, '#20323a', '#101b20', '#7cf06a')}<path d="M108 200V76q0-22 16-34v158Zm144 0V76q0-22-16-34v158Z" fill="#7a868d"/>`
-  : `<path d="M108 200V76q0-46 72-46t72 46v124Z" fill="#7a868d"/><path d="M180 30v170M108 92h144M108 146h144" stroke="#5a666d" stroke-width="6"/><g fill="#e0b04a"><path d="M150 82h60v20h-60Zm0 54h60v20h-60Z"/></g><g fill="#c8d0d5"><circle cx="122" cy="80" r="3"/><circle cx="238" cy="80" r="3"/><circle cx="122" cy="120" r="3"/><circle cx="238" cy="120" r="3"/><circle cx="122" cy="176" r="3"/><circle cx="238" cy="176" r="3"/></g>`)
-  + [48, 312].map(x => `<circle cx="${x}" cy="66" r="44" fill="url(#g)"/><path d="M${x - 5} 82h10l-2 34h-6Z" fill="#2b363c"/><path d="M${x} 48q12 14 7 26t-7 10-7-10 7-26Z" fill="#a6ff8f"/>`).join('');
-
 const scenes = {
   tuin: () => garden(false, cushion(66, 176, '#e79fb2', '#d88299') + cushion(176, 186, '#8fb9e2', '#76a3d1') + cushion(292, 174, '#f0cb7b', '#deb35b')),
   spoor: () => garden(false, cushion(292, 168, '#f0cb7b', '#deb35b') + cushion(52, 172, '#e79fb2', '#d88299') + [[112, 192, 28], [138, 176, 34], [166, 186, 30], [190, 168, 36], [220, 176, 34], [240, 158, 40]].map(([x, y, turn], i) => paw(x, y, turn + 30, 1.25 - i * .07)).join('')),
@@ -71,9 +53,14 @@ scenes.kaart2 = () => `<defs>${sky('s', '#101b24', '#41706a')}${glow('g', '#8df2
 <path d="M0 392q90-12 180-2t180-4v134H0Z" fill="#223b3e"/><path d="M0 430q120-14 220-2t140-6v98H0Z" fill="#2b4a4a"/><path d="M160 520q-14-46 12-66 14-12 8-50" fill="none" stroke="#54706c" stroke-width="26" stroke-linecap="round" opacity=".55"/>
 ${[30, 330].map(x => `<circle cx="${x}" cy="392" r="42" fill="url(#g)"/><path d="M${x - 5} 404h10l-2 34h-6Z" fill="#131f22"/><path d="M${x} 372q12 14 7 26t-7 10-7-10 7-26Z" fill="#a6ff8f"/>`).join('')}`;
 
+Object.assign(scenes, scenes3, scenes4, scenes5);
+// Every map has its own height.
+const heights = {kaart1: 520, kaart2: 520, kaart3: 2124, kaart4: 2124, kaart5: 2124};
+
 // Gradients have a name; every drawing gets names of its own, so two on one page never share one.
 const own = text => { const tag = 'dec' + serial++; return text.replace(/ id="(\w+)"/g, ` id="${tag}$1"`).replace(/url\(#(\w+)\)/g, `url(#${tag}$1)`); };
 const picture = (inside, high) => `<svg viewBox="0 0 360 ${high}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${inside}</svg>`;
-export const decor = name => own(picture(scenes[name](), name.startsWith('kaart') ? 520 : 200));
+// state: only for the long maps: {done: the chapter is finished, count: how many of its first ten puzzles are solved}.
+export const decor = (name, state = {}) => own(picture(scenes[name](state), heights[name] || 200));
 export const front = name => fronts[name] ? own(picture(fronts[name](), 200)) : '';
 export const decors = Object.keys(scenes);

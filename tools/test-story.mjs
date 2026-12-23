@@ -1,32 +1,41 @@
 // Checks the story: does every puzzle have one solution without guessing, does what lies on the board tell the truth, and
-// is everything there that the comics and the map ask for?
+// is everything there that the comics, the map and the bosses ask for?
 import assert from 'node:assert/strict';
-import {existsSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {logicProfile, solvePuzzle} from '../solver.mjs';
-import {CAST, boardOf, chapters, choices, nodes, rounds, rules, strips, talk, valueOf} from '../verhaal/story.mjs';
-import {puzzels} from '../verhaal/puzzels.mjs';
+import {CAST, boardOf, chapters, choices, crowd, nodes, pagesOf, rules, strips, talk, valueOf, whoIs} from '../verhaal/story.mjs';
+import {puzzels as first} from '../verhaal/puzzels.mjs';
+import {puzzels3} from '../verhaal/puzzels3.mjs';
+import {across, honest, perLine, ray, taken} from '../verhaal/regels.mjs';
+import {answers, think} from './story-solver.mjs';
 import {decors} from '../verhaal/decor.mjs';
 import {giveStoryCats, storyCats} from '../verhaal/gifts.mjs';
+import {styleOf, families} from '../locker.mjs';
 
-const used = new Set(), seen = new Set();
-for (const route of ['dak', 'kelder']) for (const helper of ['vonkpoot', 'spreukpoot']) {
-  const choice = {route, helper};
-  for (const node of nodes) {
-    for (let round = 0; round < (node.rounds?.length || 1); round++) {
-      const id = boardOf(node, choice, round), rule = node.rounds ? 'baas-' + node.rounds[round].trick : valueOf(node.rule, choice);
-      assert(puzzels[id], 'Puzzel ' + id + ' ontbreekt');
-      assert(rules[rule], 'Regel ' + rule + ' ontbreekt');
-      used.add(id);
-    }
-    for (const tale of [node.before, valueOf(node.after, choice), node.needs].flat().filter(Boolean)) { assert(strips[tale], 'Strip ' + tale + ' ontbreekt'); seen.add(tale); }
-    const mate = node.boss || valueOf(node.mate, choice);
-    for (const part of ['start', 'hit', 'miss', 'think', 'last', 'won']) assert(talk[mate]?.[part]?.length, mate + ' zegt niks bij ' + part);
-    assert(CAST[mate].fur, mate + ' heeft geen vacht');
+const puzzels = {...first, ...puzzels3}, used = new Set(), seen = new Set(), art = who => existsSync(new URL('../assets/skin-' + (CAST[who]?.art || who) + '.svg', import.meta.url));
+const own = who => who === 'ik' || who === 'spiegel', source = readFileSync(new URL('../verhaal/verhaal.mjs', import.meta.url), 'utf8');
+// Every choice there is, on its own and with the others at their first answer.
+const keys = Object.values(choices).map(({key, options}) => [key, options.map(({id}) => id)]), base = Object.fromEntries(keys.map(([key, [one]]) => [key, one]));
+const ways = [{}, base, ...keys.map(([key, [, other]]) => ({...base, [key]: other})), Object.fromEntries(keys.map(([key, [, other]]) => [key, other]))];
+for (const choice of ways) for (const node of nodes) {
+  for (let round = 0; round < (node.rounds?.length || 1); round++) {
+    const id = boardOf(node, choice, round);
+    assert(puzzels[id], 'Puzzel ' + id + ' ontbreekt');
+    used.add(id);
+    const rule = node.rounds ? 'baas-' + node.rounds[round].trick : valueOf(node.rule, choice);
+    assert(rules[rule], 'Regel ' + rule + ' ontbreekt');
+    if (node.rounds) assert(new RegExp("\\b" + node.rounds[round].trick + "\\b").test(source), 'De truc ' + node.rounds[round].trick + ' doet niets');
   }
+  for (const tale of [node.before, valueOf(node.after, choice), node.needs].flat().filter(Boolean)) { assert(strips[tale], 'Strip ' + tale + ' ontbreekt'); seen.add(tale); }
+  if (node.needs) assert(choices[node.needs], node.id + ' wacht op een vraag die er niet is');
+  const mate = whoIs(valueOf(node.boss || node.mate, choice), choice), says = talk[node.talk || mate];
+  for (const part of ['start', 'hit', 'miss', 'think', 'last', 'won']) assert(says?.[part]?.length, (node.talk || mate) + ' zegt niks bij ' + part);
+  assert(own(mate) || CAST[mate].fur && art(mate), mate + ' heeft geen vacht of tekening');
+  if (node.place) assert(decors.includes(node.place), node.id + ': decor ' + node.place + ' ontbreekt');
 }
 assert.deepEqual([...used].sort(), Object.keys(puzzels).sort(), 'Een puzzel wordt niet gebruikt');
 assert.deepEqual([...seen].sort(), Object.keys(strips).sort(), 'Een strip wordt niet gebruikt');
-for (const [id, puzzle] of Object.entries(puzzels)) {
+for (const [id, puzzle] of Object.entries(first)) {
   const {n, regions, solution} = puzzle, full = {n, regions, solution, quota: 1, clues: []}, found = solvePuzzle(full, 2);
   assert(regions.length === n * n && new Set(regions).size === n, id + ' heeft niet ' + n + ' kleuren');
   assert.equal(found.count, 1, id + ' heeft niet precies één oplossing');
@@ -37,16 +46,45 @@ for (const [id, puzzle] of Object.entries(puzzels)) {
   // Every cat breaks two chains: there has to be a cat you can reach every time.
   if (puzzle.ketting) assert(solution.filter(cell => !puzzle.ketting.includes(cell)).length >= Math.ceil(puzzle.ketting.length / 2), id + ': je kunt vast komen te zitten');
 }
-for (const [id, panels] of Object.entries(strips)) for (const {decor, cast = [], say = []} of panels) {
+// From chapter 3 on a board has rules of its own; the solver of the story knows them all.
+for (const [id, puzzle] of Object.entries(puzzels3)) {
+  const {n, regions, solution} = puzzle, each = perLine(puzzle), same = list => [...list].sort((a, b) => a - b).join(), beds = [...new Set(regions)].filter(bed => bed !== '.');
+  assert(regions.length === n * n && beds.length === n && beds.every(bed => parseInt(bed, 36) < n), id + ' heeft niet ' + n + ' kleuren');
+  assert.equal(solution.length, n * each, id + ': niet genoeg katten');
+  const found = answers(puzzle, 2);
+  assert.equal(found.length, 1, id + ' heeft niet precies één oplossing');
+  assert.equal(same(found[0]), same(solution), id + ' heeft een andere oplossing');
+  assert.equal(think(puzzle).remaining, 0, id + ' kan niet zonder gokken');
+  for (const cell of taken(puzzle)) assert(!solution.includes(cell), id + ': een kat waar iets anders ligt');
+  for (const cell of puzzle.gaten || []) assert.equal(regions[cell], '.', id + ': een gat met een kleur');
+  for (const [post, way] of puzzle.wijzers || []) assert(ray(post, way, n).some(cell => solution.includes(cell)), id + ': een wegwijzer wijst nergens heen');
+  (puzzle.muizen || []).forEach((mouse, k) => assert.equal(honest(mouse, solution, n), k !== puzzle.leugen, id + ': muis ' + k));
+  for (const wire of puzzle.draden || []) assert.equal(wire.filter(cell => solution.includes(cell)).length, 1, id + ': een draad zonder precies één kat');
+  for (const [count, stars] of puzzle.beelden || []) assert.equal(stars.filter(cell => solution.includes(cell)).length, count, id + ': een sterrenbeeld telt verkeerd');
+  if (puzzle.spiegel) assert(solution.every(cell => solution.includes(across(cell, n))), id + ' is niet gespiegeld');
+}
+for (const id of Object.keys(strips)) for (const {decor, cast = [], say = [], caption, half} of pagesOf(id).flat()) {
   assert(decors.includes(decor), id + ': decor ' + decor + ' ontbreekt');
-  for (const {who} of cast) assert(who === 'ik' || existsSync(new URL('../assets/skin-' + who + '.svg', import.meta.url)), id + ': ' + who + ' heeft geen tekening');
+  for (const {who} of cast) assert(own(who) || who === 'maat' || art(who), id + ': ' + who + ' heeft geen tekening');
   for (const {who} of say) assert(cast.some(item => item.who === who), id + ': ' + who + ' praat maar staat er niet');
-  assert(say.length < 3, id + ': te veel tekst in één plaatje');
+  assert(say.length < 3 && !(half && say.length > 1), id + ': te veel tekst in één plaatje');
+  for (const text of [caption, ...say.map(item => item.text)]) if (typeof text === 'function') assert(text.all.length === 2 && text.all.every(Boolean), id + ': een tekst die van een keuze afhangt, mist een kant');
 }
 for (const {options} of Object.values(choices)) assert.equal(options.length, 2);
-for (const chapter of chapters) assert(decors.includes(chapter.map) && storyCats[chapter.prize.id] && chapter.nodes.length === 10, 'Hoofdstuk ' + chapter.id + ' klopt niet');
-assert.equal(rounds.length, nodes.at(-1).rounds.length);
+for (const {who, gives} of crowd) assert(art(who) && ['kruis', 'licht', 'vis'].includes(gives), who + ' helpt niet');
+for (const chapter of chapters) {
+  const bosses = chapter.nodes.filter(node => node.boss), count = chapter.nodes.length - bosses.length;
+  assert(decors.includes(chapter.map) && chapter.nodes.at(-1).final && bosses.every(({prize}) => storyCats[prize]), 'Hoofdstuk ' + chapter.id + ' klopt niet');
+  if (chapter.id > 2) assert(count >= 40 && bosses.length >= 3 && chapter.areas.length === 4, 'Hoofdstuk ' + chapter.id + ' is te kort');
+  // On the map nothing lies over something else.
+  const high = chapter.high || 520, spots = chapter.nodes.map(({at: [x, y], boss}) => [x * 3.6, y / 100 * high, boss ? 40 : 23]);
+  spots.forEach(([x, y, r], i) => { assert(x > r - 8 && x < 368 - r && y > r - 4 && y < high, chapter.nodes[i].id + ' ligt naast de kaart'); spots.slice(0, i).forEach(([a, b, s], k) => assert(Math.hypot(x - a, y - b) > r + s - 6, chapter.nodes[i].id + ' ligt over ' + chapter.nodes[k].id)); });
+}
+// Every cat you earn has a place in the locker, and comes exactly once.
+for (const {id} of Object.values(storyCats)) assert(art(id) && (styleOf('pass-' + id)?.story || families.some(({cats}) => cats.includes('pass-' + id))), id + ' heeft geen plek bij je katten');
+assert.deepEqual(Object.keys(storyCats).sort(), nodes.filter(node => node.prize).map(node => node.prize).sort());
 const state = {};
 assert(!giveStoryCats(state, null) && !giveStoryCats(state, {gifts: {}}) && giveStoryCats(state, {gifts: {warrelsjaal: true}}) && !giveStoryCats(state, {gifts: {warrelsjaal: true}}), 'De kat van het verhaal komt niet precies één keer');
 assert.deepEqual(Object.keys(state.passSkins), ['warrel', 'warrelsjaal']);
-console.log('Verhaal klopt: ' + chapters.length + ' hoofdstukken, ' + Object.keys(puzzels).length + ' puzzels, ' + Object.values(strips).flat().length + ' stripplaatjes.');
+assert(giveStoryCats(state, {gifts: {iemand: true, mosbaard: true}}) && ['niemand', 'iemand', 'mosbaard'].every(id => state.passSkins[id]));
+console.log('Verhaal klopt: ' + chapters.length + ' hoofdstukken, ' + nodes.length + ' plekken, ' + Object.keys(puzzels).length + ' puzzels, ' + Object.keys(strips).flatMap(id => pagesOf(id).flat()).length + ' stripplaatjes.');

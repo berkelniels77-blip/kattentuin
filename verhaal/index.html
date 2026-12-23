@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#eef5f8">
   <script src="../language.js"></script>
+  <script src="./taal.js"></script>
   <title>Verhaal · Kattentuin</title>
   <script>
     // Same dark-mode setting as Kattentuin, applied before the first paint.
@@ -40,6 +41,7 @@
     </header>
     <div class="status-row">
       <div id="lives" class="lives" role="img"></div>
+      <svg id="rush" class="rush" viewBox="0 0 40 32" aria-hidden="true" hidden><defs><clipPath id="cup"><path d="M5 5h24q0 22-12 22T5 5Z"/></clipPath></defs><path d="M5 5h24q0 22-12 22T5 5Z" fill="#fff"/><g clip-path="url(#cup)"><rect class="rush-coffee" x="0" y="5" width="34" height="24" fill="#6b3d22"/></g><path d="M5 5h24q0 22-12 22T5 5Z" fill="none" stroke="#3b2630" stroke-width="2.6" stroke-linejoin="round"/><path d="M28.5 9q8-1 7 5t-9 5" fill="none" stroke="#3b2630" stroke-width="2.6" stroke-linecap="round"/><path d="M4 30h26" stroke="#3b2630" stroke-width="2.6" stroke-linecap="round"/></svg>
       <div id="boss-bar" class="boss-bar" role="img" hidden><i></i><span id="boss-dots"></span></div>
     </div>
     <p id="rule" class="rule"></p>
@@ -51,6 +53,7 @@
         <p id="feedback" class="feedback" role="status"></p>
       </div>
     </div>
+    <div id="crowd" class="crowd" aria-hidden="true" hidden></div>
     <div class="game-actions">
       <button id="helper" class="helper" type="button" hidden></button>
       <button id="on" class="big" type="button" hidden>Verder</button>
@@ -59,7 +62,7 @@
   </section>
 
   <dialog id="strip" class="strip" aria-label="Strip">
-    <button id="skip" class="skip" type="button">Overslaan</button>
+    <div class="strip-bar"><span id="leaf" class="leaf" role="img"></span><button id="skip" class="skip" type="button">Overslaan</button></div>
     <div id="pages" class="pages"></div>
     <div id="choice" class="choice" hidden><h2></h2><div></div></div>
     <button id="turn" class="big" type="button">Volgende</button>
@@ -67,13 +70,18 @@
   <dialog id="help" class="card-window" aria-labelledby="help-title">
     <h2 id="help-title">Spelregels</h2>
     <ul class="plain">
-      <li>Eén kat in elke rij, elke kolom en elke kleur.</li>
+      <li id="help-count">Eén kat in elke rij, elke kolom en elke kleur.</li>
       <li>Katten raken elkaar niet, ook niet schuin.</li>
       <li>Tik voor een kruisje, tik twee keer voor een kat.</li>
-      <li id="help-rule"></li>
     </ul>
     <form method="dialog"><button class="big">Begrepen</button></form>
     <button id="restart" class="ghost" type="button">Opnieuw beginnen</button>
+  </dialog>
+  <dialog id="lesson" class="card-window lesson" aria-labelledby="lesson-title">
+    <h2 id="lesson-title"></h2>
+    <div class="lesson-board"></div>
+    <p></p><small></small>
+    <form method="dialog"><button class="big">Begrepen</button></form>
   </dialog>
   <p id="toast" class="toast" role="status" hidden></p>
 </body>

@@ -12,6 +12,7 @@ import {provinceStyles} from './provinces.mjs';
 export const families = [
   {id: 'tuin', name: 'Tuinkatten', cats: ['miso', 'pixel', 'mochi', 'luna', 'kaneel', 'mint', 'parel', 'nova', 'aurora', 'saffier']},
   {id: 'reis', name: 'Reiskatten', cats: ['delfje', 'wafel', 'leeuw', 'pretzel', 'baguette', 'skipoot', 'berenmuts']},
+  {id: 'verhaal', name: 'Verhaalkatten', cats: ['pass-mosbaard', 'pass-rimpel', 'pass-dwaallicht', 'pass-espresso', 'pass-stempel', 'pass-niemand', 'pass-sterre']},
   {id: 'pompoen', name: 'Pompoenen', start: '2026-11-02', cats: ['pass-pompoenpoot']},
   {id: 'helden', name: 'Helden', start: '2026-12-14', cats: ['pass-vonkpoot', 'pass-schildwacht', 'pass-donderstaart', 'pass-spreukpoot', 'pass-doemsnor']},
   {id: 'kerst', name: 'Kerstkatten', start: '2026-12-21', cats: ['pass-belletje', 'pass-peperkoek', 'pass-warrel', 'pass-sneeuwpop', 'pass-rinkel', 'pass-notenkraker', 'pass-kerstengel', 'pass-pegel', 'pass-roetsnor', 'pass-kerstman']},
@@ -26,6 +27,7 @@ export const styles = [
   {id: 'vonkpoot-neon', of: 'pass-vonkpoot', label: 'Neon', price: 250, description: 'Geeft licht in het donker.'},
   {id: 'schildwacht-goud', of: 'pass-schildwacht', label: 'Koninklijk', price: 350, description: 'Een gouden schild en een kroontje.'},
   {id: 'donderstaart-storm', of: 'pass-donderstaart', label: 'Storm', price: 450, description: 'Blauwe bliksem en een gouden hamer.'},
+  {id: 'pass-donderstaartwolk', of: 'pass-donderstaart', label: 'Op zijn wolk', story: true, description: 'Met zijn eigen donder terug.'},
   {id: 'spreukpoot-ijs', of: 'pass-spreukpoot', label: 'IJsmagie', price: 450, description: 'Zijn spreuken zijn ijskoud.'},
   {id: 'doemsnor-goud', of: 'pass-doemsnor', label: 'Gouden masker', price: 800, description: 'Een keizer hoort goud te dragen.'},
   {id: 'pass-doemsnorvrij', of: 'pass-doemsnor', label: 'Zonder masker', story: true, description: 'Hij valt best mee.'},
@@ -33,6 +35,7 @@ export const styles = [
   {id: 'peperkoek-choco', of: 'pass-peperkoek', label: 'Chocola', price: 250, description: 'Met roze glazuur en spikkels.'},
   {id: 'warrel-piraat', of: 'pass-warrel', label: 'Piraat', price: 350, description: 'Alle visjes zijn van hem.'},
   {id: 'pass-warrelsjaal', of: 'pass-warrel', label: 'Met sjaal', story: true, description: 'Zijn warmste sjaal, voor in de sneeuw.'},
+  {id: 'pass-warreluitvinder', of: 'pass-warrel', label: 'Uitvinder', story: true, description: 'Hij helpt. Hij geeft het zelfs toe.'},
   {id: 'sneeuwpop-strand', of: 'pass-sneeuwpop', label: 'Strand', price: 350, description: 'Dat gaat vast goed in de zon.'},
   {id: 'rinkel-lichtjes', of: 'pass-rinkel', label: 'Lichtjes', price: 350, description: 'Zijn gewei is de kerstboom.'},
   {id: 'notenkraker-parade', of: 'pass-notenkraker', label: 'Parade', price: 450, description: 'Zijn netste pak, met een pluim.'},
@@ -48,6 +51,7 @@ export const styles = [
   {id: 'pokerface-koning', of: 'pass-pokerface', label: 'Hartenkoning', price: 450, description: 'De hoogste kaart van de tafel.'},
   {id: 'casinobaas-diamant', of: 'pass-casinobaas', label: 'Diamant', price: 800, description: 'Rijker dan rijk.'},
   {id: 'casinobaas-blut', of: 'pass-casinobaas', label: 'Blut', price: 200, description: 'Eén muntje over. Morgen wint hij alles terug.'},
+  {id: 'pass-iemand', of: 'pass-niemand', label: 'Iemand', story: true, description: 'Eén ster was genoeg.'},
   ...provinceStyles
 ];
 export const styleFile = id => './assets/skin-' + id.replace(/^pass-/, '') + '.svg';
