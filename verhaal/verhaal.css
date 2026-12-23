@@ -49,9 +49,9 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 
 /* ---------- The comics ---------- */
 /* Your own cat in the water: the other way round, and blue. */
-.mirrored { filter: sepia(.4) hue-rotate(165deg) saturate(1.7) brightness(1.04); }
+.mirrored, .board-cat.backwards > svg { filter: sepia(.4) hue-rotate(165deg) saturate(1.7) brightness(1.04); }
 .mirrored > svg { scale: -1 1; }
-.backwards, .board-cat.backwards .says { direction: rtl; unicode-bidi: bidi-override; }
+.backwards:not(.board-cat), .board-cat.backwards .says { direction: rtl; unicode-bidi: bidi-override; }
 .strip { width: 100%; max-width: none; height: 100dvh; max-height: none; padding: max(12px, env(safe-area-inset-top)) max(16px, 50vw - 264px) max(14px, env(safe-area-inset-bottom)); border-radius: 0; background: #f6efe0; color: #3b2630; overflow: hidden; }
 .strip[open] { display: grid; grid-template-rows: 44px minmax(0, 1fr) auto; gap: 8px; }
 .strip-bar { display: flex; align-items: center; justify-content: space-between; }
