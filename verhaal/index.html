@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#eef5f8">
+  <script src="../language.js"></script>
+  <title>Verhaal · Kattentuin</title>
+  <script>
+    // Same dark-mode setting as Kattentuin, applied before the first paint.
+    try { if (JSON.parse(localStorage.getItem('kattentuin.v1.' + location.pathname.replace(/verhaal\/[^/]*$/, '') + '.dark-mode'))) document.documentElement.dataset.theme = 'dark'; } catch {}
+  </script>
+  <link rel="icon" href="../assets/cat.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icon-180.png">
+  <link rel="preload" href="../fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../basis.css">
+  <link rel="stylesheet" href="../tuin.css">
+  <link rel="stylesheet" href="../show.css">
+  <link rel="stylesheet" href="./verhaal.css">
+  <script type="module" src="./verhaal.mjs"></script>
+</head>
+<body>
+  <section id="map" class="map" aria-labelledby="map-title">
+    <header class="map-bar">
+      <a class="round" href="../" aria-label="Terug naar Kattentuin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>
+      <h1 id="map-title">Verhaal</h1><span></span>
+    </header>
+    <div id="chapters" class="tabs" role="group" aria-label="Hoofdstukken"></div>
+    <div class="chart"><div id="chart" class="chart-sheet"></div></div>
+    <div class="map-foot"><h2 id="chapter-name"></h2><button id="go" class="big" type="button"></button></div>
+  </section>
+
+  <section id="game" class="game" aria-labelledby="game-title" hidden>
+    <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+    <header class="game-bar">
+      <button id="back" class="round" type="button" aria-label="Terug naar de kaart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+      <h2 id="game-title"></h2>
+      <button id="game-help" class="round" type="button" aria-label="Spelregels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9.2a3.6 3.6 0 1 1 5.3 3.2c-1.2.700-1.8 1.3-1.8 2.5"/><path d="M12 18.7v.1" stroke-width="3.2"/></svg></button>
+    </header>
+    <div class="status-row">
+      <div id="lives" class="lives" role="img"></div>
+      <div id="boss-bar" class="boss-bar" role="img" hidden><i></i><span id="boss-dots"></span></div>
+    </div>
+    <p id="rule" class="rule"></p>
+    <div class="puzzle">
+      <div class="puzzle-fit">
+        <div id="board-cat" class="board-cat" aria-hidden="true"><span></span><svg viewBox="0 0 90 22"><g class="paw"><path d="M4 20V13a9 9 0 0 1 18 0v7Z" fill="var(--fur, #f4a94a)" stroke="#3b2630" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 13v4m6-4v4" stroke="#3b2630" stroke-width="1.6" stroke-linecap="round"/></g><g class="paw"><path d="M68 20V13a9 9 0 0 1 18 0v7Z" fill="var(--fur, #f4a94a)" stroke="#3b2630" stroke-width="2.6" stroke-linejoin="round"/><path d="M74 13v4m6-4v4" stroke="#3b2630" stroke-width="1.6" stroke-linecap="round"/></g></svg></div>
+        <div class="table"><div id="board" class="board" role="group" aria-label="Puzzelbord"></div><div id="cover" class="cover" aria-hidden="true"></div></div>
+        <div id="region-strip" class="region-strip" aria-hidden="true"></div>
+        <p id="feedback" class="feedback" role="status"></p>
+      </div>
+    </div>
+    <div class="game-actions">
+      <button id="helper" class="helper" type="button" hidden></button>
+      <button id="on" class="big" type="button" hidden>Verder</button>
+      <button id="retry" class="big" type="button" hidden>Opnieuw proberen</button>
+    </div>
+  </section>
+
+  <dialog id="strip" class="strip" aria-label="Strip">
+    <button id="skip" class="skip" type="button">Overslaan</button>
+    <div id="pages" class="pages"></div>
+    <div id="choice" class="choice" hidden><h2></h2><div></div></div>
+    <button id="turn" class="big" type="button">Volgende</button>
+  </dialog>
+  <dialog id="help" class="card-window" aria-labelledby="help-title">
+    <h2 id="help-title">Spelregels</h2>
+    <ul class="plain">
+      <li>Eén kat in elke rij, elke kolom en elke kleur.</li>
+      <li>Katten raken elkaar niet, ook niet schuin.</li>
+      <li>Tik voor een kruisje, tik twee keer voor een kat.</li>
+      <li id="help-rule"></li>
+    </ul>
+    <form method="dialog"><button class="big">Begrepen</button></form>
+    <button id="restart" class="ghost" type="button">Opnieuw beginnen</button>
+  </dialog>
+  <p id="toast" class="toast" role="status" hidden></p>
+</body>
+</html>

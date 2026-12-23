@@ -1125,5 +1125,10 @@ try {
   byId('load-error').hidden = false;
   console.error(error);
 }
+// At the end of a chapter of the story you can put the new cat on right away (verhaal/).
+try {
+  const wish = read('story-wear', null);
+  if (wish) { localStorage.removeItem(prefix + 'story-wear'); wear(wish); }
+} catch {}
 try { publishCat(); showCat(); } catch {}
 

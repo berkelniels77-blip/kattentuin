@@ -13,8 +13,8 @@ const cats = {
   gewoon: ['miso', 'pixel'],
   ongewoon: ['mochi', 'luna', 'belletje', 'peperkoek', 'vonkpoot', 'oliebol', 'sterretjes'],
   zeldzaam: ['kaneel', 'mint', 'warrel', 'sneeuwpop', 'rinkel', 'schildwacht', 'appelflap', 'vuurwerk', 'knalplof'],
-  episch: ['parel', 'aurora', 'saffier', 'notenkraker', 'kerstengel', 'pegel', 'roetsnor', 'donderstaart', 'spreukpoot', 'carbid', 'feestbeest', 'oudejaarstuin', 'middernachtfeest'],
-  legendarisch: ['nova', 'pompoenpoot', 'doemsnor', 'kerstman', 'vadertijd', 'kat2027'],
+  episch: ['parel', 'aurora', 'saffier', 'notenkraker', 'kerstengel', 'pegel', 'roetsnor', 'donderstaart', 'spreukpoot', 'carbid', 'feestbeest', 'oudejaarstuin', 'middernachtfeest', 'warrelsjaal'],
+  legendarisch: ['nova', 'pompoenpoot', 'doemsnor', 'kerstman', 'vadertijd', 'kat2027', 'doemsnorvrij'],
   reis: ['delfje', 'wafel', 'leeuw', 'pretzel', 'baguette', 'skipoot', 'berenmuts']
 };
 const byCat = Object.fromEntries(Object.entries(cats).flatMap(([rarity, ids]) => ids.map(id => [id, rarity])));

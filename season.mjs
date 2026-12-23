@@ -134,6 +134,8 @@ const CATS = {
   feestbeest: {fur: '#b08a62', stripe: '#6f5038'},
   vadertijd: {fur: '#fbd9b8', stripe: '#2f3a78'},
   kat2027: {fur: '#fffdf8', stripe: '#f2bf45'},
+  warrelsjaal: {fur: '#a88be0', stripe: '#d8404a'},
+  doemsnorvrij: {fur: '#c9c4cf', stripe: '#3f8a60'},
   vonkpoot: {fur: '#b9b3bd', stripe: '#c86f3c'},
   delfje: {fur: '#fbfdff', stripe: '#2f62b5'},
   wafel: {fur: '#f6c469', stripe: '#dd9a42'},

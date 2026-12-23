@@ -59,6 +59,11 @@ html { overflow-x: hidden; }
 :is(#play, #next)::after { content: ""; position: absolute; inset: -20% auto -20% -45%; width: 38%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .42), transparent); transform: skewX(-14deg); animation: shine 5.6s 2s ease-in-out infinite; }
 @keyframes shine { 0%, 72% { transform: translateX(0) skewX(-14deg); } 100% { transform: translateX(520%) skewX(-14deg); } }
 
+/* The story stands beside the normal levels: the same height, in a quiet colour. */
+.play-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 10px; }
+.story-open { display: grid; place-content: center; justify-items: center; gap: 1px; min-height: 64px; padding: 3px 4px 5px; border-radius: 22px; background: var(--card); font-size: .9375rem; font-weight: 700; line-height: 1.1; text-decoration: none; transition: transform .14s ease; }
+.story-open img { width: 40px; height: 36px; object-fit: contain; }
+.story-open:active { transform: scale(.96); }
 .games { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .games a { position: relative; display: grid; justify-items: center; gap: 6px; padding: 2px 0; text-decoration: none; font-size: .9375rem; font-weight: 700; line-height: 1.1; }
 .games img { width: min(60px, 100%); aspect-ratio: 1; border-radius: 28%; transition: transform .14s ease; }
@@ -97,6 +102,7 @@ html { overflow-x: hidden; }
 @media (max-height: 610px) {
   .home-actions { gap: 12px; }
   #play { min-height: 56px; font-size: 1.25rem; }
+  .story-open { min-height: 56px; } .story-open img { height: 29px; }
   .games img { width: min(52px, 100%); }
   .pass-row { padding-block: 7px; }
   .dock button { min-height: 46px; }

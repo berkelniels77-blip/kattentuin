@@ -19,6 +19,7 @@ const assets = new Set([
   './boerderij/index.html', './boerderij/farm.css', './boerderij/farm.mjs', './boerderij/rules.mjs', './boerderij/art.mjs', './boerderij/scene3d.mjs',
   './boerderij/world3d.mjs', './boerderij/view3d.mjs', './boerderij/mesh.mjs', './boerderij/gl3d.mjs', './boerderij/world-gl.mjs', './boerderij/view-gl.mjs',
   './spellen/nacht/index.html', './spellen/nacht/nacht.css', './spellen/nacht/nacht.mjs', './spellen/nacht/rules.mjs',
+  './verhaal/index.html', './verhaal/verhaal.css', './verhaal/verhaal.mjs', './verhaal/story.mjs', './verhaal/puzzels.mjs', './verhaal/decor.mjs', './verhaal/bazen.mjs', './verhaal/gifts.mjs',
   './nightmare-test/index.html', './nightmare-test/style.css', './nightmare-test/app.mjs', './nightmare-test/rules.mjs', './nightmare-test/show.mjs',
   // Drawings: signs, app icons and every cat
   './assets/cat.svg', './assets/coin.svg', './assets/ster.svg', './assets/bliksem.svg', './assets/fish.png', './assets/mascot.webp', './capy-portrait.webp',
@@ -26,7 +27,7 @@ const assets = new Set([
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable.png',
   './assets/skin-miso.svg', './assets/skin-pixel.svg', './assets/skin-mochi.svg', './assets/skin-luna.svg', './assets/skin-nova.svg', './assets/skin-parel.svg', './assets/skin-mint.svg', './assets/skin-kaneel.svg', './skin-aurora.svg', './skin-saffier.svg',
   './assets/skin-pompoenpoot.svg', './assets/skin-vonkpoot.svg', './assets/skin-schildwacht.svg', './assets/skin-donderstaart.svg', './assets/skin-spreukpoot.svg', './assets/skin-doemsnor.svg',
-  './assets/skin-belletje.svg', './assets/skin-warrel.svg', './assets/skin-peperkoek.svg', './assets/skin-sneeuwpop.svg', './assets/skin-rinkel.svg', './assets/skin-notenkraker.svg', './assets/skin-kerstengel.svg', './assets/skin-pegel.svg', './assets/skin-roetsnor.svg', './assets/skin-kerstman.svg', './assets/skin-oliebol.svg', './assets/skin-appelflap.svg', './assets/skin-vuurwerk.svg', './assets/skin-carbid.svg', './assets/skin-feestbeest.svg', './assets/skin-vadertijd.svg', './assets/skin-kat2027.svg',
+  './assets/skin-warrelsjaal.svg', './assets/skin-doemsnorvrij.svg', './assets/spel-verhaal.svg', './assets/skin-belletje.svg', './assets/skin-warrel.svg', './assets/skin-peperkoek.svg', './assets/skin-sneeuwpop.svg', './assets/skin-rinkel.svg', './assets/skin-notenkraker.svg', './assets/skin-kerstengel.svg', './assets/skin-pegel.svg', './assets/skin-roetsnor.svg', './assets/skin-kerstman.svg', './assets/skin-oliebol.svg', './assets/skin-appelflap.svg', './assets/skin-vuurwerk.svg', './assets/skin-carbid.svg', './assets/skin-feestbeest.svg', './assets/skin-vadertijd.svg', './assets/skin-kat2027.svg',
   './assets/skin-delfje.svg', './assets/skin-wafel.svg', './assets/skin-leeuw.svg', './assets/skin-pretzel.svg', './assets/skin-baguette.svg', './assets/skin-skipoot.svg', './assets/skin-berenmuts.svg'
 ].map(absolute));
 

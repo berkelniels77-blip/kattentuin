@@ -5,7 +5,7 @@ import {rarityOf} from './rarity.mjs';
 import {calm, pick} from './cat-life.mjs';
 import {createSky} from './capy-fx.mjs';
 
-export const yearCat = {id: 'kat2027', name: 'Kat van 2027', art: 'skin-kat2027.svg'};
+export const yearCat = {id: 'kat2027', name: 'Kat van 2027', art: 'skin-kat2027.svg', from: 'Gekregen in de eerste dagen van 2027.'};
 export const yearCatFrom = '2027-01-01', yearCatUntil = '2027-01-10';
 export const midnight = Date.parse('2027-01-01T00:00:00+01:00');
 

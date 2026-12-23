@@ -10,11 +10,12 @@ const progress = {
   'blokken.001': save => save?.best > 0 ? 'record ' + number(save.best) : '',
   'renner.001': save => save?.best > 0 ? 'record ' + number(save.best) : '',
   'bus.001': save => save?.level > 0 ? 'level ' + save.level : '',
+  'verhaal.001': save => { const count = Object.keys(save?.done || {}).length; return count ? count + ' van 20' : ''; },
   'nacht.001': save => save?.best > 0 ? 'record ' + number(save.best) : ''
 };
 
 function refresh() {
-  for (const link of document.querySelectorAll('.games a')) {
+  for (const link of document.querySelectorAll('.games a, .story-open')) {
     const {save, name} = link.dataset;
     const text = save ? progress[save]?.(read('kattentuin.v1.' + root + '.' + save)) : '';
     link.setAttribute('aria-label', name + (text ? ', ' + text : ''));

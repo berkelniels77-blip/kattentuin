@@ -34,6 +34,12 @@ jobs:
         run: node tools/test-farm.mjs
       - name: "Side games: Blokkendoos, Kattenbus (every level can be won) and Tuinrenner"
         run: node tools/test-games.mjs
+      - name: Nightmare: zestig nachten met een robot
+        run: node tools/test-nacht.mjs
+      - name: Verhaal: puzzels, stripjes en beloningen
+        run: node tools/test-story.mjs
+      - name: Muziek: elke maat en elk akkoord
+        run: node tools/test-music.mjs
       - name: The update list of the app is complete (service worker)
         run: node tools/test-sw.mjs
       - name: Everything on screen has an English text

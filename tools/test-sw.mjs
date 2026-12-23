@@ -17,7 +17,7 @@ const list = new Set(sandbox.list.map(url => url.slice(scope.length)));
 for (const path of list) assert.ok(exists(path), 'staat in sw.js maar bestaat niet: ' + path);
 assert.equal(list.size, sandbox.list.length, 'dubbele regel in sw.js');
 
-const pages = ['index.html', 'boerderij/index.html', 'nightmare-test/index.html', 'spellen/blokken/index.html', 'spellen/bus/index.html', 'spellen/renner/index.html', 'spellen/nacht/index.html'];
+const pages = ['index.html', 'boerderij/index.html', 'nightmare-test/index.html', 'spellen/blokken/index.html', 'spellen/bus/index.html', 'spellen/renner/index.html', 'spellen/nacht/index.html', 'verhaal/index.html'];
 const used = new Map();
 const add = (path, from) => {
   if (!path || used.has(path)) return;

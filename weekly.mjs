@@ -9,6 +9,7 @@ import {mountScene} from './scene.mjs';
 import {itemArt} from './capy-art.mjs';
 import {extraArt,extraFor,plainExtra,setExtra} from './extras.mjs';
 import {giveYearCat} from './newyear.mjs';
+import {giveStoryCats} from './verhaal/gifts.mjs';
 import {allQuests,applyQuestLog,dailyQuests,gameQuests,settleDays,questGroups,questState} from './battle-quests.mjs';
 import {readLog} from './questlog.mjs';
 
@@ -47,6 +48,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     visit(current,day);
     giveGift(current);
     giveYearCat(current,isoDay(day));
+    giveStoryCats(current,read('verhaal.001',null));
     const active=activeWeek(current,config,day);
     // Pass XP from the Kattenhoeve. Only reads the farm save; never writes it.
     const farm=read('farm.001',null);
@@ -394,7 +396,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
       return Array.from({length:stageCount-1},(_,i)=>i+1).map(stage=>({prize:stageReward(week,stage),stage}))
         .filter(({prize})=>prize && !prize.skin && prize.type!=='Extra' && !current.passItems?.[prize.id]).map(({prize,stage})=>({...prize,stage}));
     },
-    skins:()=>Object.values(data().passSkins || {}).map(skin=>({...skin,id:'pass-'+skin.id,description:'Verdiend met de Battlepass.'})),
+    skins:()=>Object.values(data().passSkins || {}).map(skin=>({...skin,id:'pass-'+skin.id,description:skin.from || 'Verdiend met de Battlepass.'})),
     skinArt:id=>id.startsWith('pass-') ? data().passSkins?.[id.slice(5)]?.art : undefined,
     // The extras you have, and the ones this week's pass still has: {id, stage}, without a stage when it is yours.
     extras() {
