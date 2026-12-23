@@ -45,7 +45,7 @@ export const strips = {
     {decor: 'bliksem', shout: 'KRAKABOEM!', caption: 'En daar was hij weer.'},
     {decor: 'donderwolk', half: true, cast: [{who: 'donderstaart', x: 50, feel: 'small'}], say: [{who: 'donderstaart', text: 'Ik schrik er zelf van.'}]},
     {decor: 'donderwolk', half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: 'Sorry van je donder.'}]},
-    {decor: 'donderwolk', cast: [{who: 'donderstaart', x: 28, feel: 'glad'}, {who: 'warreluitvinder', x: 80}], say: [{who: 'donderstaart', text: 'Zand erover. Roep me als je boven bent. Ik kom hard.'}]}
+    {decor: 'donderwolk', cast: [{who: 'donderstaart', x: 28, feel: 'glad'}, {who: 'warreluitvinder', x: 80}], say: [{who: 'donderstaart', text: 'Zand erover. Roep me als je boven bent. Dan laat ik van me horen.'}]}
   ]],
   weide: [[
     {decor: 'sterrenweide', cast: [{who: 'ik', x: 22}, {who: 'maat', x: 50}, {who: 'warreluitvinder', x: 80}], caption: 'De Sterrenweide. Alleen de lijntjes hingen er nog.'},

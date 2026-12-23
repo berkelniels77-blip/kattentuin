@@ -382,7 +382,7 @@ Language.add({
   "En daar was hij weer.": "And there it was again.",
   "Ik schrik er zelf van.": "Even I got a fright.",
   "Sorry van je donder.": "Sorry about your thunder.",
-  "Zand erover. Roep me als je boven bent. Ik kom hard.": "Water under the bridge. Call me when you're up there. I'll come in loud.",
+  "Zand erover. Roep me als je boven bent. Dan laat ik van me horen.": "Water under the bridge. Call me when you're up there. You'll be hearing from me.",
   "De Sterrenweide. Alleen de lijntjes hingen er nog.": "The Star Meadow. Only the lines were still up.",
   "Dat was de Grote Kat.": "That was the Great Cat.",
   "En dat daar?": "And that one?",
