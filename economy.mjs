@@ -217,11 +217,11 @@ export function validateThemes(config) {
       !theme.passItems.every(item=>safeId(item?.id) && safeInt(item.stage,39) &&
         typeof item.label==='string' && item.label.trim() && item.label.length<=45 &&
         typeof item.icon==='string' && item.icon.trim() && item.icon.length<=12 &&
-        (item.type==='Accessoire' || item.type==='Skin' || (['Speelgoed','Meubel'].includes(item.type) && ['living','kitchen','bath','bedroom'].includes(item.room)))) ||
+        (['Accessoire','Skin','Extra'].includes(item.type) || (['Speelgoed','Meubel'].includes(item.type) && ['living','kitchen','bath','bedroom'].includes(item.room)))) ||
       !unique(theme.passItems.map(item=>item.id)) || !unique(theme.passItems.map(item=>item.stage)))) {
       throw Error('Gebruik unieke item-ID’s en levels van 1 t/m 39. Kies een type en, voor meubels en speelgoed, een kamer.');
     }
-    if (theme.mood!==undefined && !['doom','kerst'].includes(theme.mood)) throw Error('Onbekende passstijl.');
+    if (theme.mood!==undefined && !['doom','kerst','oudjaar'].includes(theme.mood)) throw Error('Onbekende passstijl.');
     if (theme.image && (typeof theme.image!=='string' || !/^(?:custom\/)?[a-z0-9-]+\.(webp|svg|png|jpg|jpeg)$/.test(theme.image))) throw Error('Gebruik een lokale afbeelding, bijvoorbeeld mascot.webp of custom/mijn-thema.webp.');
     if (!Array.isArray(theme.tiers) || !theme.tiers.length || theme.tiers.length>12 ||
       !theme.tiers.every((tier,i)=>safeId(tier?.id) && safeInt(tier.xp,10000) &&

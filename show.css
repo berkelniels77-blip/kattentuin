@@ -23,6 +23,10 @@
 .cross.drawn { animation: cross-pop .2s calc(var(--late, 0ms) + .13s) ease-out; }
 .cross.drawn path { animation: draw .1s calc(var(--late, 0ms) + .02s) linear backwards; }
 .cross.drawn path + path { animation-delay: calc(var(--late, 0ms) + .1s); }
+.star-cross { width: 56%; height: 56%; stroke-width: 4; opacity: .62; }
+.star-cross circle { fill: #ffd34f; stroke-width: 2.2; }
+.cross.star-cross.drawn { animation: star-pop .34s calc(var(--late, 0ms)) cubic-bezier(.3, .7, .3, 1.4) backwards; }
+@keyframes star-pop { from { transform: scale(.1) rotate(-80deg); } 60% { transform: scale(1.4) rotate(12deg); } }
 .cross.wiped { animation: wiped .13s ease-in forwards; }
 .board.won .cross { opacity: 0; }
 @keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 12% { opacity: 1; } }
@@ -82,3 +86,7 @@
 .letters i { display: inline-block; font-style: normal; animation: letter .5s calc(var(--i) * 30ms + .12s) cubic-bezier(.3, .7, .3, 1.3) backwards, letter-wave 2.6s calc(var(--i) * 60ms + 1.3s) ease-in-out infinite; }
 @keyframes letter { from { opacity: 0; transform: translateY(26px) scale(.2) rotate(-30deg); } 60% { opacity: 1; transform: translateY(-9px) scale(1.18) rotate(5deg); } }
 @keyframes letter-wave { 0%, 26%, 100% { transform: none; } 12% { transform: translateY(-7px); } }
+
+/* ---------- Twelve o'clock on New Year's Eve ---------- */
+.midnight { position: fixed; z-index: 90; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0 20px 14vh; border: 0; background: none; box-sizing: border-box; color: #ffd34f; font-size: min(52vw, 300px); font-weight: 800; line-height: 1; text-align: center; text-shadow: .03em 0 #3b2630, -.03em 0 #3b2630, 0 .03em #3b2630, 0 -.03em #3b2630, .022em .022em #3b2630, -.022em .022em #3b2630, .022em -.022em #3b2630, -.022em -.022em #3b2630, 0 .07em #3b2630; pointer-events: none; overflow: hidden; }
+.midnight.hooray { font-size: min(17vw, 110px); background: radial-gradient(rgb(18 20 58 / .62), rgb(18 20 58 / .2)); }

@@ -3,6 +3,7 @@
 //
 // It is never quite the same: the board grows in another way every time, the cats say something else, now and then
 // somebody comes by (visitors.mjs), and every win is another party. The Daily Nightmare uses it too, with night: true.
+import {extraFor} from './extras.mjs';
 import {createSky} from './capy-fx.mjs';
 import {calm, catsIn, duck, hop, liveCat, lookAt, mood, pick, shake, stretch} from './cat-life.mjs';
 import {createVisitors} from './visitors.mjs';
@@ -69,8 +70,9 @@ const styles = ['pop', 'drop', 'flip', 'turn'];
 
 // ---------- Drawings ----------
 export function crossArt({drawn = false, wrong = false, late = 0} = {}) {
-  const holder = el('div');
-  holder.innerHTML = '<svg class="cross' + (wrong ? ' wrong-cross' : '') + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M12 12 28 28"/><path pathLength="1" d="M28 12 12 28"/></svg>';
+  const holder = el('div'), stars = !wrong && extraFor('cross') === 'sterretjes';
+  if (stars) holder.innerHTML = '<svg class="cross star-cross' + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M20 9.5V30.5"/><path pathLength="1" d="M9.5 20H30.5"/><path pathLength="1" d="M12.8 12.8 27.2 27.2"/><path pathLength="1" d="M27.2 12.8 12.8 27.2"/><circle cx="20" cy="20" r="3.2"/></svg>';
+  else   holder.innerHTML = '<svg class="cross' + (wrong ? ' wrong-cross' : '') + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M12 12 28 28"/><path pathLength="1" d="M28 12 12 28"/></svg>';
   if (late) holder.firstChild.style.setProperty('--late', late + 'ms');
   return holder.firstChild;
 }
@@ -190,6 +192,11 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
   }
   function press(index) {
     if (calm()) return;
+    if (marks[index] === 2 && extraFor('cross') === 'sterretjes') {
+      const {x, y, size} = box(cells[index]);
+      fx.burst('spark', x, y, 5, {color: ['#ffe27a', '#ffffff', '#ffb347'], speed: size * 2.4, up: size * .5, g: 120, size: size / 62, life: .5, drag: 2});
+      wake();
+    }
     cells[index].animate([{transform: 'scale(1)'}, {transform: 'scale(.86)', offset: .3}, {transform: 'scale(1.03)', offset: .7}, {transform: 'scale(1)'}], {duration: 210, delay: late, pseudoElement: '::before'});
   }
   // A cross that is wiped away shrinks for a moment.
@@ -254,6 +261,12 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
     fx.add({kind: 'ring', x, y, reach: size * 1.35, wide: 9 * scale, color: '#fff', life: .5});
     fx.burst('shard', x, y, 11 + Math.min(9, streak * 2), {color: [color, mix(color, '#ffffff', .68), mix(color, '#35242f', .78)], speed: 215 * scale, up: 170 * scale, g: 760, size: scale * .95, life: .95, drag: .5});
     fx.burst('spark', x, y, 7 + Math.min(8, streak), {color: ['#fff', '#ffe08a', '#fff6d8'], speed: 170 * scale, up: 40, g: 60, size: scale * .85, life: .75, drag: 2});
+    if (extraFor('bang') === 'knalplof') {
+      fx.add({kind: 'star', x, y, size: 3.4 * scale, grow: .9, life: .3, spin: 5, color: '#fff3b0'});
+      fx.add({kind: 'ring', x, y, reach: size * 2.3, wide: 13 * scale, color: '#ffd34f', life: .6});
+      fx.burst('confetti', x, y, 34, {color: ['#ffd34f', '#fff3b0', '#ef5d8a', '#4fb3e0', '#8cc152'], speed: 430 * scale, up: 210 * scale, g: 420, drag: 1.5, sway: 40, size: scale * .82, life: 1.6});
+      feedback('bang');
+    }
     const n = level.n, row = Math.floor(index / n), col = index % n, distance = i => Math.hypot(Math.floor(i / n) - row, i % n - col);
     const others = marks.flatMap((mark, i) => mark === 1 && i !== index && catIn(i) ? [[distance(i), catIn(i)]] : []).sort((a, b) => a[0] - b[0]);
     cells.forEach((other, i) => {
@@ -362,6 +375,25 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
         }});
       }
     },
+    // The clock counts down, and then everything goes off at once.
+    midnight({left, top, size}) {
+      const x = left + size / 2, y = top + size * .42;
+      ['3', '2', '1'].forEach((text, i) => {
+        fx.add({kind: 'words', text, x, y, size: 7, grow: .5, life: .42, age: -i * .36, color: '#ffcf3d', edge: '#3b2630'});
+        fx.add({kind: 'ring', x, y, reach: size * .34, wide: 10, color: '#ffe08a', life: .5, age: -i * .36});
+        setTimeout(() => { if (over) feedback(i < 2 ? 'tick' : 'gong'); }, i * 360);
+      });
+      setTimeout(() => {
+        if (!over || game.hidden) return;
+        for (let i = 0; i < 13; i++) {
+          const at = left + between(-.08, 1.08) * size, high = top + between(-.18, .62) * size, color = pick(['#ffd34f', '#ff7fa8', '#7fe3d4', '#9ab8ff', '#ffffff', '#c9a2ee']);
+          fx.add({kind: 'ring', x: at, y: high, reach: 96, wide: 7, color, life: .7, age: -i * .11});
+          setTimeout(() => { if (!over) return; fx.burst(pick(['spark', 'star', 'spark']), at, high, 22, {color: [color, '#fff', mix(color === '#ffffff' ? '#ffe08a' : color, '#ffffff', .5)], speed: 330, up: 10, g: 170, drag: 1.8, size: .8, life: 1.5}); if (i % 2 === 0) feedback('puff'); wake(); }, i * 110);
+        }
+        fx.pour(2.2, 34, () => ({kind: 'confetti', x: Math.random() * innerWidth, y: -16, vy: between(90, 200), g: 90, sway: 50, spin: 3, size: between(.8, 1.3), life: 3.6, color: pick(['#ffd34f', '#fff3b0', '#e9a93a', '#3f4fa8'])}));
+        wake();
+      }, 1080);
+    },
     fishRain() {
       fx.pour(1.7, 38, () => ({kind: Math.random() < .72 ? 'fish' : 'star', x: Math.random() * innerWidth, y: -22, vx: between(-30, 30), vy: between(120, 260), g: 300, turn: between(-2.6, -.6), spin: between(-3, 3), size: between(.75, 1.35), life: 3, color: pick(['#f3a63c', '#ffc76a', '#7cc6f0', '#ff9f5a'])}));
     },
@@ -424,7 +456,7 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
       setTimeout(() => cat.firstElementChild.animate([{transform: 'none'}, {transform: `translateY(-15%) rotate(${lean * 9}deg)`}, {transform: 'scale(1.09,.88)'}, {transform: `translateY(-15%) rotate(${lean * -9}deg)`}, {transform: 'scale(1.09,.88)'}, {transform: 'none'}], {duration: 860, iterations: 5, easing: 'ease-in-out'}), 420 + i * 55);
     });
     if (myCat()) mood(myCat(), 'glad', 5200);
-    if (guests) parties[another('party', night ? byNight : winter() ? [...byDay, 'gifts'] : byDay)]({left: all.left, top: all.top, size: all.size});
+    if (guests) parties[extraFor('party') === 'middernachtfeest' ? 'midnight' : another('party', night ? byNight : winter() ? [...byDay, 'gifts'] : document.documentElement.dataset.seasonMood === 'oudjaar' ? [...byDay, 'fireworks', 'cannons'] : byDay)]({left: all.left, top: all.top, size: all.size});
     wake();
   }
   // Big words that jump in letter by letter.

@@ -35,6 +35,8 @@ export const sounds = {
   morning: () => steps([523, 659, 784, 1047], .12, {type: 'triangle', dur: .26, vol: .1}),
   level: () => { steps([523, 659, 784, 1047, 1319, 1568], .08, {type: 'triangle', dur: .24, vol: .12}); steps([262, 392], .24, {dur: .5, vol: .1}); },
   oops: () => tone(260, {type: 'triangle', dur: .24, vol: .1, to: 150}),
+  toot: () => tone(392, {type: 'sawtooth', dur: .5, vol: .06, to: 440, filter: 1300, q: 3, vibrato: 22}),
+  boom: () => { tone(110, {dur: .34, vol: .2, to: 46}); noise({dur: .4, vol: .08, freq: 900, to: 260, q: .5}); },
   thud: () => { tone(120, {dur: .16, vol: .2, to: 60}); noise({dur: .06, vol: .08, freq: 400, type: 'lowpass'}); }
 };
 

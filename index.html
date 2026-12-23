@@ -240,8 +240,9 @@
 
   <dialog id="shop-dialog" class="shop-dialog" aria-labelledby="shop-title">
     <header><h2 id="shop-title">Katjeswinkel</h2><span class="coins"><img src="./assets/coin.svg" alt=""><strong id="shop-coins">0</strong><span class="sr-only">muntjes</span></span><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
+    <nav id="cat-tabs" class="tabs" aria-label="Mijn katten" hidden><button id="cats-tab" type="button">Katjes</button><button id="extras-tab" type="button">Extra’s</button></nav>
     <section class="shop-stage" aria-live="polite">
-      <div id="shop-light" class="podium-light"><i></i><i></i><i></i><i></i><svg class="hill" viewBox="0 0 390 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24Q62 8 128 7t130-1 132 15v28H0Z"/></svg><img id="shop-preview" alt=""></div>
+      <div id="shop-light" class="podium-light"><i></i><i></i><i></i><i></i><svg class="hill" viewBox="0 0 390 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24Q62 8 128 7t130-1 132 15v28H0Z"/></svg><img id="shop-preview" alt=""><div id="shop-extra" hidden></div></div>
       <h3 id="shop-name"></h3>
       <span id="shop-rarity" class="rarity"></span>
       <p id="shop-text"></p>

@@ -96,6 +96,15 @@ export const facts = {
   sterrenlamp: {zone: 'hang', at: [56, -322], lamp: true, short: 'Zet sterren op de muur in het donker.'},
   cadeauberg: {at: [338, 160], gift: {surprise: true}, short: 'Elke dag mag je een pakje openmaken.'},
   arrenslee: {at: [96, 172], drives: true, short: 'Maakt een ritje en strooit sterren.'},
+  oliebollenkraam: {at: [92, 44], lamp: true, gift: {food: 30}, short: 'Elke dag een warme oliebol.'},
+  dansvloer: {zone: 'mat', at: [200, 104], lamp: true, short: 'Zet de lichtjes aan en hij danst.'},
+  'staande-klok': {at: [44, 30], short: 'Loopt gelijk en telt af naar het nieuwe jaar.'},
+  slingers: {zone: 'wall', at: [200, -324], short: 'Geef ze een zwiep.'},
+  vuurwerkraam: {zone: 'wall', at: [70, -190], lamp: true, short: 'Buiten is het altijd oudejaarsavond.'},
+  kaarsentafel: {at: [334, 104], lamp: true, short: 'Geeft zacht kaarslicht in het donker.'},
+  roltoeter: {at: [300, 160], short: 'Toetert zo hard als hij kan.'},
+  ballonnen: {at: [362, 90], short: 'Laat ze dansen in de lucht.'},
+  confettikanon: {at: [60, 160], short: 'Boem! Overal confetti.'},
   doemsdagklok: {zone: 'wall', at: [348, -306], lamp: true, short: 'Loopt echt gelijk.'},
   noodvoorraad: {at: [346, 104], gift: {item: 'juice'}, short: 'Elke dag zit er een pakje appelsap in.'},
   portaalspiegel: {at: [348, 40], lamp: true, short: 'Stap erin en kijk waar je uitkomt.'},
@@ -111,6 +120,7 @@ export const facts = {
 // What flies around when you stroke a capybara that wears this.
 export const sparkles = {
   crown: ['star', '#ffd34f'], orange: ['leaf', '#8cc152'], 'flower-wreath': ['petal', '#f7a8c0'], eikelhoed: ['leaf', '#d98a45'], oogstkroon: ['leaf', '#eebb4a'], noorderlichtkroon: ['star', '#7fe3d4'],
+  sterrendiadeem: ['star', '#ffd34f'], 'bril-2027': ['confetti', ''], 'gouden-strik': ['star', '#ffe39b'],
   'ijzeren-kroon': ['spark', '#8dff7a'], kerstmuts: ['flake', '#ffffff'], rendiergewei: ['note', '#ffd05a'], strohoed: ['petal', '#fff6e0'], feesthoed: ['confetti', ''], koksmuts: ['heart', '#ff9a7a'], tovenaarshoed: ['star', '#b79bff'],
   bow: ['heart', '#c0a2ee'], esdoornstrik: ['leaf', '#e0632f'], sterrenhaarspeld: ['star', '#ff9ec4'], 'star-glasses': ['star', '#c9a2ee'], planeetbril: ['star', '#8fb7f0'], 'ronde-bril': ['heart', '#f0a35c'], zonnebril: ['note', '#4f6fae'], hartjesbril: ['heart', '#ff5f86'],
   'warme-sjaal': ['flake', '#ffffff'], smaragdcape: ['spark', '#4fe08a'], vlinderdas: ['heart', '#e8434f'], bloemenslinger: ['petal', '#c9a2ee'], poncho: ['confetti', '']

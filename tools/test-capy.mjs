@@ -9,7 +9,7 @@ import {drawRoom, floors, paperArt, wallpapers} from '../capy-rooms.mjs';
 
 const hour = 3600000, noon = new Date(2026, 11, 22, 12).getTime(), find = id => rules.items.find(item => item.id === id);
 const passes = JSON.parse(readFileSync(new URL('../themes.json', import.meta.url), 'utf8')).themes
-  .flatMap(theme => (theme.passItems || []).filter(item => item.type !== 'Skin').map(item => ({...item, id: 'pass-' + theme.start + '-' + item.id})));
+  .flatMap(theme => (theme.passItems || []).filter(item => !['Skin', 'Extra'].includes(item.type)).map(item => ({...item, id: 'pass-' + theme.start + '-' + item.id})));
 const older = ['eikelhoed', 'pompoenkussen', 'dennenappelspeeltje', 'paddenstoellamp', 'esdoornstrik', 'kastanjemand', 'eikenbladkleed', 'oogstkroon', 'sterrenhaarspeld', 'maankussen', 'komeetbal', 'melkweglamp', 'planeetbril', 'nachttelescoop', 'sterrenbadmat', 'noorderlichtkroon'];
 
 // ---------- Everything is drawn, has a place and says what it does ----------

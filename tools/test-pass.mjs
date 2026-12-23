@@ -1,7 +1,9 @@
 // Battlepass checks: theme file, upgrade of a week that was already started, skins along the track,
 // and the quests for every game.
 // Runs in Node (CI) and in a browser page served from the repository root.
-import {event,giveGift,activeWeek,claimQuest,createState,themeFor,validateThemes} from '../economy.mjs';
+import {extras, kinds} from '../extras.mjs';
+import {giveYearCat, midnight} from '../newyear.mjs';
+import {dutchDay, event,giveGift,activeWeek,claimQuest,createState,themeFor,validateThemes} from '../economy.mjs';
 import {allQuests,applyQuestLog,dailyQuests,settleDays,gameQuests,questStart,questState} from '../battle-quests.mjs';
 import {claimMilestone,requiredXp,stageClaimStatus,stageCount,stagePrize} from '../pass-track.mjs';
 import {itemForStage} from '../pass-items.mjs';
@@ -82,6 +84,23 @@ if (kerst) {
   // The present: once, and an earned skin stays as it was.
   check(giveGift(state) && state.passSkins.doemsnor?.art === 'skin-doemsnor.svg', 'Keizer Doemsnor werd niet cadeau gegeven.');
   check(!giveGift(state), 'Het cadeau werd twee keer gegeven.');
+}
+
+// 4b2. Oud en Nieuw: 6 cats, 4 extras, 12 things, and the cat of the new year for whoever comes by in time.
+const eve = config.themes.find(theme => theme.mood === 'oudjaar');
+check(eve?.start === '2026-12-28', 'De Oud-en-Nieuwpass begint niet op maandag 28 december.');
+if (eve) {
+  const state = createState(), week = activeWeek(state, config, dayOf(eve.start)), types = {};
+  week.xp = requiredXp(stageCount);
+  for (const item of eve.passItems) { types[item.type] = (types[item.type] || 0) + 1; check(claimMilestone(state, week, item.stage), 'Oud-en-Nieuwlevel ' + item.stage + ' kon niet geclaimd worden.'); }
+  check(claimMilestone(state, week, stageCount)?.skin?.id === 'vadertijd', 'Level 40 gaf niet Vader Tijd.');
+  check(Object.keys(state.passSkins).length === 6 && types.Extra === 4 && types.Meubel + types.Speelgoed + types.Accessoire === 12, 'Verwacht 6 katten, 4 extra’s en 12 spullen.');
+  for (const item of eve.passItems) if (item.type === 'Extra') check(extras[item.id] && kinds[extras[item.id].kind], item.id + ' doet niets.');
+  for (const [day, gets] of [['2026-12-31', false], ['2027-01-01', true], ['2027-01-10', true], ['2027-01-11', false]]) {
+    const other = createState();
+    check(giveYearCat(other, day) === gets && !!other.passSkins?.kat2027 === gets && !giveYearCat(other, day), 'De kat van 2027 klopt niet op ' + day + '.');
+  }
+  check(dutchDay(midnight) === dayOf('2027-01-01') && dutchDay(midnight - 1) === dayOf('2026-12-31'), 'Middernacht valt op het verkeerde moment.');
 }
 
 // 4c. Daily challenges: twenty a day, counted per day, and enough XP for level 40.

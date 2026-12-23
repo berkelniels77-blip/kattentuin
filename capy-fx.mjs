@@ -109,7 +109,7 @@ export function createFx(canvas, most = 260) {
         ctx.beginPath(); ctx.roundRect?.(-9, -7, 18, 16, 2.5); ctx.fill(); ctx.fillStyle = bit.ribbon || '#fff'; ctx.fillRect(-2, -7, 4, 16); ctx.fillRect(-9, -.5, 18, 3.4);
         ctx.beginPath(); ctx.ellipse(-4, -9.5, 4.4, 2.8, .5, 0, 6.29); ctx.ellipse(4, -9.5, 4.4, 2.8, -.5, 0, 6.29); ctx.fill();
       } else if (bit.kind === 'words') {
-        ctx.font = '800 17px Gabarito, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = bit.edge || '#fff'; ctx.strokeText(bit.text, 0, 0); ctx.fillText(bit.text, 0, 0);
+        ctx.font = '800 17px Gabarito, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5 / Math.max(1, bit.size / 2); ctx.lineJoin = 'round'; ctx.strokeStyle = bit.edge || '#fff'; ctx.strokeText(bit.text, 0, 0); ctx.fillText(bit.text, 0, 0);
       } else { ctx.beginPath(); ctx.arc(0, 0, 5, 0, 6.29); ctx.fill(); } // smoke
     }
     bits.length = kept;

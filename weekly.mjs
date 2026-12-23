@@ -7,6 +7,8 @@ import {speedProfile} from './world-ui.mjs';
 import {timeLeft} from './pass-doom.mjs';
 import {mountScene} from './scene.mjs';
 import {itemArt} from './capy-art.mjs';
+import {extraArt,extraFor,plainExtra,setExtra} from './extras.mjs';
+import {giveYearCat} from './newyear.mjs';
 import {allQuests,applyQuestLog,dailyQuests,gameQuests,settleDays,questGroups,questState} from './battle-quests.mjs';
 import {readLog} from './questlog.mjs';
 
@@ -44,6 +46,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     }
     visit(current,day);
     giveGift(current);
+    giveYearCat(current,isoDay(day));
     const active=activeWeek(current,config,day);
     // Pass XP from the Kattenhoeve. Only reads the farm save; never writes it.
     const farm=read('farm.001',null);
@@ -132,7 +135,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     const hero=$('pass-hero');
     for (const [name,color] of Object.entries(theme.colors)) hero.style.setProperty('--theme-'+name,color);
     // Every pass has the same garden; weeks without their own look get a wash of their colour.
-    hero.style.setProperty('--wash',theme.mood==='kerst'?0:.24);
+    hero.style.setProperty('--wash',theme.mood==='kerst' || theme.mood==='oudjaar'?0:.24);
     mountScene($('pass-scene'),{mood:theme.mood,night:document.documentElement.dataset.theme==='dark' || theme.mood==='doom',falling:false});
     const picture=$('theme-image');
     picture.hidden=!skin && !theme.image;
@@ -173,7 +176,10 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
         image.alt='';
         art.dataset.rarity=rarityOf(prizeSkin.id).key;
         art.append(image);
-      } else art.append(prizeArt(prize));
+      } else {
+        if (prize?.type==='Extra') art.dataset.rarity=rarityOf(plainExtra(prize.id)).key;
+        art.append(prizeArt(prize));
+      }
       button.append(art,text('span',status==='ready'?'Haal op':name,'stop-name'));
       button.onclick=()=>status==='ready'?collect(stage):select(stage);
       const path=text('span','','stop-path');
@@ -210,8 +216,8 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     renderQuests(week,pickedWeek,pickedWeek===latest);
   }
 
-  const prizeArt=prize=>itemArt({id:prize?.id || '',icon:prize?.icon},'prize-art');
-  const whereIs=(prize,skin)=>skin?'Je kiest hem bij Katten.':prize?.type==='Accessoire'?'Je capibara kan het dragen.':'Het staat in je capibarahuis.';
+  const prizeArt=prize=>prize?.type==='Extra'?extraArt(prize.id,'prize-art'):itemArt({id:prize?.id || '',icon:prize?.icon},'prize-art');
+  const whereIs=(prize,skin)=>skin?'Je kiest hem bij Katten.':prize?.type==='Extra'?'Je zet het aan bij Katten, onder Extra’s.':prize?.type==='Accessoire'?'Je capibara kan het dragen.':'Het staat in je capibarahuis.';
 
   // Challenges, grouped per game.
   const artFor={tuin:'tuin',hoeve:'hoeve',blokken:'blokken',renner:'renner',bus:'bus'};
@@ -315,6 +321,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     feedback?.('speed');
     unlock(receipt.skin
       ? {name,art:'./assets/'+receipt.skin.art,rarity:rarityOf(receipt.skin.id),detail:'Een nieuwe kat voor je verzameling.',action:{label:'Kies '+name.replace(/^De /,'de '),run:()=>wear?.('pass-'+receipt.skin.id)}}
+      : receipt.item.type==='Extra' ? {name,art:prizeArt(receipt.item),rarity:rarityOf(plainExtra(receipt.item.id)),detail:whereIs(receipt.item),action:{label:'Zet aan',run:()=>setExtra(plainExtra(receipt.item.id))}}
       : {name,art:prizeArt(receipt.item),detail:whereIs(receipt.item),action:{label:receipt.item.type==='Accessoire'?'Trek aan':'Zet neer',run:()=>useItem?.(receipt.item)}});
   }
 
@@ -376,18 +383,26 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
         (level.campaign?'campaign.005.':level.world && !level.legacy?'world.004.':'level.')+level.id,puzzleXp(speedProfile(level))));
     },
     spin:()=>change(),
+    refresh:()=>change(),
     care:()=>change(current=>event(current,config,dutchDay(Date.now()),'care')),
     coins:()=>data().coins,
-    items:()=>Object.values(data().passItems || {}).map(item=>({...item,passExclusive:true})),
+    items:()=>Object.values(data().passItems || {}).filter(item=>item.type!=='Extra').map(item=>({...item,passExclusive:true})),
     // What this week's pass still has for the capybara; the shop of its house shows it.
     coming() {
       const current=stored(), week=current?.weeks[isoDay(current.latestWeek)];
       if (!week) return [];
       return Array.from({length:stageCount-1},(_,i)=>i+1).map(stage=>({prize:stageReward(week,stage),stage}))
-        .filter(({prize})=>prize && !prize.skin && !current.passItems?.[prize.id]).map(({prize,stage})=>({...prize,stage}));
+        .filter(({prize})=>prize && !prize.skin && prize.type!=='Extra' && !current.passItems?.[prize.id]).map(({prize,stage})=>({...prize,stage}));
     },
     skins:()=>Object.values(data().passSkins || {}).map(skin=>({...skin,id:'pass-'+skin.id,description:'Verdiend met de Battlepass.'})),
     skinArt:id=>id.startsWith('pass-') ? data().passSkins?.[id.slice(5)]?.art : undefined,
+    // The extras you have, and the ones this week's pass still has: {id, stage}, without a stage when it is yours.
+    extras() {
+      const current=stored(), week=current?.weeks[isoDay(current.latestWeek)], own=Object.values(current?.passItems || {}).filter(item=>item.type==='Extra').map(item=>({id:plainExtra(item.id)}));
+      const coming=!week?[]:Array.from({length:stageCount-1},(_,i)=>i+1).map(stage=>({prize:stageReward(week,stage),stage})).filter(({prize})=>prize?.type==='Extra')
+        .map(({prize,stage})=>({id:plainExtra(prize.id),stage})).filter(({id})=>!own.some(item=>item.id===id));
+      return [...own,...coming];
+    },
     hasItem:item=>Boolean(data().items[item]),
     withStock(pet) {
       if (!pet) return pet;
@@ -399,7 +414,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
         pet.stock[item]=(pet.stock[item] || 0)+total-received;
         pet.weeklyGrants[item]=total;
       }
-      for (const item of Object.values(current.passItems || {})) pet.stock[item.id]=1;
+      for (const item of Object.values(current.passItems || {})) if (item.type!=='Extra') pet.stock[item.id]=1;
       return pet;
     }
   };

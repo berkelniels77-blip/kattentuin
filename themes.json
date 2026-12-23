@@ -533,6 +533,245 @@
           "label": "Draai 5 dagen aan het kerstrad"
         }
       ]
+    },
+    {
+      "start": "2026-12-28",
+      "name": "Oud en Nieuw",
+      "description": "De klok staat stil op één voor twaalf! Verzamel vijf feestbeesten en haal Vader Tijd op level 40, dan kan het nieuwe jaar beginnen.",
+      "note": "Vader Tijd op level 40.",
+      "mood": "oudjaar",
+      "colors": {
+        "accent": "#4a55b0",
+        "background": "#d9dcf2",
+        "end": "#f3e3c4"
+      },
+      "skin": {
+        "id": "vadertijd",
+        "name": "Vader Tijd",
+        "art": "skin-vadertijd.svg"
+      },
+      "passItems": [
+        {
+          "id": "sterrendiadeem",
+          "stage": 2,
+          "label": "Sterrendiadeem",
+          "icon": "🌟",
+          "type": "Accessoire"
+        },
+        {
+          "id": "oliebol",
+          "stage": 3,
+          "label": "Oliebollenkat",
+          "icon": "🍩",
+          "type": "Skin"
+        },
+        {
+          "id": "slingers",
+          "stage": 5,
+          "label": "Slingers",
+          "icon": "🎏",
+          "type": "Meubel",
+          "room": "living"
+        },
+        {
+          "id": "sterretjes",
+          "stage": 6,
+          "label": "Sterretjes-kruisjes",
+          "icon": "✨",
+          "type": "Extra"
+        },
+        {
+          "id": "roltoeter",
+          "stage": 8,
+          "label": "Roltoeter",
+          "icon": "🎉",
+          "type": "Speelgoed",
+          "room": "living"
+        },
+        {
+          "id": "appelflap",
+          "stage": 10,
+          "label": "Appelflapkat",
+          "icon": "🥟",
+          "type": "Skin"
+        },
+        {
+          "id": "kaarsentafel",
+          "stage": 12,
+          "label": "Kaarsentafel",
+          "icon": "🕯️",
+          "type": "Meubel",
+          "room": "kitchen"
+        },
+        {
+          "id": "knalplof",
+          "stage": 14,
+          "label": "Knalplof",
+          "icon": "💥",
+          "type": "Extra"
+        },
+        {
+          "id": "ballonnen",
+          "stage": 16,
+          "label": "Feestballonnen",
+          "icon": "🎈",
+          "type": "Speelgoed",
+          "room": "bedroom"
+        },
+        {
+          "id": "vuurwerk",
+          "stage": 18,
+          "label": "Vuurwerk Knal",
+          "icon": "🎆",
+          "type": "Skin"
+        },
+        {
+          "id": "oliebollenkraam",
+          "stage": 20,
+          "label": "Oliebollenkraam",
+          "icon": "🏪",
+          "type": "Meubel",
+          "room": "kitchen"
+        },
+        {
+          "id": "oudejaarstuin",
+          "stage": 22,
+          "label": "Oudejaarstuin",
+          "icon": "🌃",
+          "type": "Extra"
+        },
+        {
+          "id": "bril-2027",
+          "stage": 24,
+          "label": "2027-bril",
+          "icon": "👓",
+          "type": "Accessoire"
+        },
+        {
+          "id": "staande-klok",
+          "stage": 25,
+          "label": "Grote klok",
+          "icon": "🕰️",
+          "type": "Meubel",
+          "room": "living"
+        },
+        {
+          "id": "carbid",
+          "stage": 27,
+          "label": "Carbid Knal",
+          "icon": "🥛",
+          "type": "Skin"
+        },
+        {
+          "id": "dansvloer",
+          "stage": 29,
+          "label": "Dansvloer",
+          "icon": "🪩",
+          "type": "Meubel",
+          "room": "living"
+        },
+        {
+          "id": "gouden-strik",
+          "stage": 30,
+          "label": "Gouden strik",
+          "icon": "🎀",
+          "type": "Accessoire"
+        },
+        {
+          "id": "middernachtfeest",
+          "stage": 32,
+          "label": "Middernachtfeest",
+          "icon": "🎇",
+          "type": "Extra"
+        },
+        {
+          "id": "vuurwerkraam",
+          "stage": 34,
+          "label": "Vuurwerkraam",
+          "icon": "🪟",
+          "type": "Meubel",
+          "room": "bedroom"
+        },
+        {
+          "id": "feestbeest",
+          "stage": 36,
+          "label": "Feestbeest",
+          "icon": "🥳",
+          "type": "Skin"
+        },
+        {
+          "id": "confettikanon",
+          "stage": 38,
+          "label": "Confettikanon",
+          "icon": "🎊",
+          "type": "Speelgoed",
+          "room": "living"
+        }
+      ],
+      "tiers": [
+        {
+          "id": "sparks",
+          "xp": 20,
+          "label": "Vonkenmuntjes",
+          "reward": {
+            "coins": 25
+          }
+        },
+        {
+          "id": "ribbon",
+          "xp": 60,
+          "label": "Feeststrik",
+          "reward": {
+            "item": "bow"
+          }
+        },
+        {
+          "id": "gold",
+          "xp": 110,
+          "label": "Gouden muntjes",
+          "reward": {
+            "coins": 60
+          }
+        },
+        {
+          "id": "feast",
+          "xp": 170,
+          "label": "Oliebollen",
+          "reward": {
+            "item": "berry"
+          }
+        }
+      ],
+      "quests": [
+        {
+          "id": "ny-puzzle30",
+          "event": "puzzle",
+          "target": 30,
+          "xp": 90,
+          "label": "Los 30 puzzels op voor de klok twaalf slaat"
+        },
+        {
+          "id": "ny-care15",
+          "event": "care",
+          "target": 15,
+          "xp": 40,
+          "label": "Verwen je capibara 15 keer voor het feest"
+        },
+        {
+          "id": "ny-daily5",
+          "event": "daily",
+          "target": 5,
+          "xp": 50,
+          "label": "Open op 5 dagen je dagcadeau"
+        },
+        {
+          "id": "ny-spin5",
+          "event": "spin",
+          "target": 5,
+          "xp": 50,
+          "label": "Draai 5 dagen aan het gelukswiel"
+        }
+      ]
     }
   ]
 }

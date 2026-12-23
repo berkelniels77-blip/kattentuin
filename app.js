@@ -15,6 +15,9 @@ import {worlds, worldColors} from './worlds.mjs';
 import {chosenCat} from './season.mjs';
 import {applySeason, tintBar} from './season.mjs';
 import {followScene} from './scene.mjs';
+import {extraArt, extraFor, extras, kinds, setExtra, showGarden} from './extras.mjs';
+import {initNewYear, yearCat} from './newyear.mjs';
+showGarden();
 applySeason();
 import {applyRankingAcknowledgement, buildRankingChanges} from './ranking-sync.mjs';
 
@@ -141,8 +144,10 @@ function showHome(moveFocus = true) {
   play.disabled = !next;
   play.onclick = () => { if (next) curtain(play, () => openLevel(next)); };
   refreshWallet();
-  if (moveFocus) { play.focus(); if (!travel.visit()) visitWheel(); }
+  if (moveFocus) { play.focus(); openDay(); }
 }
+// What waits for you on the home screen, one thing at a time: the cat of the new year, a cat of a new country, the wheel.
+function openDay() { if (!newYear.visit() && !travel.visit()) visitWheel(); }
 function openLevel(next, reset = false) {
   show.leave();
   pauseClock();
@@ -568,7 +573,7 @@ function refreshWallet() {
 }
 // Every cat in one list: from the shop, from the wheel, from the Battlepass and from your travels. One window shows either
 // the cats you have ("Mijn katten") or the ones you can still get ("Katjeswinkel").
-let shownSkin = null, mine = false;
+let shownSkin = null, mine = false, shownExtra = null, inExtras = false;
 function allSkins() {
   const won = read('wheel', {}).cats || [];
   return [...skins.map(skin => ({...skin, file:'./assets/skin-' + skin.id + '.svg'})),
@@ -577,8 +582,63 @@ function allSkins() {
     ...wheelCats.map(cat => ({...cat, file:'./skin-' + cat.id + '.svg', wheel:true,
       description:won.includes(cat.id) ? 'Gewonnen met het prijzenrad.' : 'Te winnen met het prijzenrad.'}))];
 }
+// The second half of the locker: what you won for outside the capybara house (extras.mjs).
+function renderExtras() {
+  const list = weekly.extras(), shown = list.find(item => item.id === shownExtra) || list[0], stage = byId('shop-extra');
+  stage.hidden = !shown;
+  byId('shop-status').textContent = '';
+  byId('shop-items').setAttribute('aria-label', 'Jouw extra’s');
+  byId('shop-items').hidden = !list.length;
+  byId('shop-rarity').hidden = !shown;
+  const action = byId('shop-action');
+  action.hidden = !shown;
+  if (!shown) {
+    byId('shop-name').textContent = 'Nog geen extra’s';
+    byId('shop-text').textContent = 'Je verdient ze met de Battlepass.';
+    byId('shop-light').dataset.rarity = 'gewoon';
+    return;
+  }
+  const {label, description, kind} = extras[shown.id], on = extraFor(kind) === shown.id, rarity = rarityOf(shown.id);
+  if (stage.dataset.extra !== shown.id) { stage.dataset.extra = shown.id; stage.replaceChildren(extraArt(shown.id)); }
+  stage.classList.toggle('on', on);
+  byId('shop-name').textContent = label;
+  byId('shop-rarity').textContent = rarity.label;
+  byId('shop-rarity').dataset.rarity = byId('shop-light').dataset.rarity = rarity.key;
+  byId('shop-text').textContent = description;
+  action.textContent = shown.stage ? 'Battlepass level ' + shown.stage : on ? 'Zet uit' : 'Zet aan';
+  action.disabled = !!shown.stage;
+  action.onclick = () => {
+    setExtra(shown.id, !on);
+    feedback(on ? 'tap' : 'speed');
+    tintBar();
+    renderShop();
+  };
+  byId('shop-items').replaceChildren(...list.map(({id, stage:level}) => {
+    const tile = document.createElement('button'), art = document.createElement('span'), name = document.createElement('span'), worn = extraFor(extras[id].kind) === id && !level;
+    tile.type = 'button';
+    tile.className = 'skin' + (level ? ' unowned' : '') + (worn ? ' worn' : '');
+    tile.dataset.rarity = rarityOf(id).key;
+    tile.setAttribute('aria-pressed', id === shown.id);
+    tile.setAttribute('aria-label', extras[id].label + ', ' + (level ? 'Battlepass level ' + level : worn ? 'staat aan' : 'staat uit'));
+    art.className = 'skin-art';
+    art.append(extraArt(id));
+    name.className = 'skin-label';
+    name.textContent = level ? 'Level ' + level : kinds[extras[id].kind];
+    tile.append(art, name);
+    tile.onclick = () => { shownExtra = id; renderShop(); };
+    return tile;
+  }));
+}
+for (const [tab, extra] of [['cats-tab', false], ['extras-tab', true]]) byId(tab).onclick = () => { inExtras = extra; renderShop(); };
 function renderShop() {
   refreshWallet();
+  const extra = mine && inExtras;
+  byId('cat-tabs').hidden = !mine;
+  byId('cats-tab').setAttribute('aria-pressed', !extra);
+  byId('extras-tab').setAttribute('aria-pressed', extra);
+  byId('shop-dialog').classList.toggle('in-extras', extra);
+  byId('shop-extra').hidden = true;
+  byId('shop-rarity').hidden = byId('shop-action').hidden = false;
   const wardrobe = inventory(), balance = coins(wardrobe), all = allSkins();
   const has = skin => wardrobe.owned.includes(skin.id), list = all.filter(skin => has(skin) === mine);
   // Your collection starts with the rarest; the shop stays in the order of the prices.
@@ -589,6 +649,7 @@ function renderShop() {
   byId('shop-dialog').dataset.view = mine ? 'mine' : 'shop';
   byId('shop-items').setAttribute('aria-label', mine ? 'Jouw katten' : 'Katten die je nog kunt krijgen');
   byId('shop-items').hidden = !list.length;
+  if (extra) return renderExtras();
   travel.refresh();
   byId('shop-capy-label').textContent = mine ? 'Spullen van je capibara' : 'Spullen voor je capibara';
   // The stage: the cat you tapped, with the one button that fits.
@@ -682,6 +743,7 @@ function openCats(own) {
   byId('shop-status').textContent = '';
   shownSkin = null;
   mine = own;
+  inExtras = false;
   renderShop();
   byId('shop-dialog').showModal();
 }
@@ -712,7 +774,8 @@ const weekly=initWeekly({read,write,transact,refreshWallet,openPuzzle() {
 const capy = initCapybara({read, write, coins, refreshWallet, transact, feedback, rewards:weekly});
 // A new country goes first, then the prize wheel of the day.
 const travel = initTravel({read, write, feedback, wear, worn:selectedSkin, done:() => visitWheel()});
-const visitWheel = initWheel({read, write, transact, refreshWallet, feedback, onSpin:weekly.spin, wear, useItem:item => capy.use(item), busy:travel.busy});
+const visitWheel = initWheel({read, write, transact, refreshWallet, feedback, onSpin:weekly.spin, wear, useItem:item => capy.use(item), busy:() => newYear.busy() || travel.busy()});
+const newYear = initNewYear({read, write, feedback, wear, owns:() => weekly.skins().some(skin => skin.id === 'pass-' + yearCat.id), refresh:weekly.refresh, done:() => { if (!travel.visit()) visitWheel(); }});
 byId('travel-open').onclick = travel.open;
 // Your own cat sits in the garden on the home screen, next to the hero of the week.
 function showCat() {
@@ -1053,7 +1116,7 @@ try {
   showHome(false);
   if (!read('seen-news-011', false)) news.showModal();
   capy.nudge();
-  if (!travel.visit()) visitWheel();
+  openDay();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));
   setInterval(speedMeter,120);
 } catch (error) {

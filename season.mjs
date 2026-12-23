@@ -39,9 +39,9 @@ export function paint(season, root = document.documentElement) {
 export function tintBar() {
   const root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
-  const night = root.dataset.theme === 'dark', winter = root.dataset.seasonMood === 'kerst';
+  const night = root.dataset.theme === 'dark', look = root.dataset.garden || root.dataset.seasonMood, winter = look === 'kerst', eve = look === 'oudjaar';
   const home = document.getElementById('home'), bg = root.style.getPropertyValue('--season-bg') || '#dcebcf';
-  meta.content = home && !home.hidden ? (winter ? night ? '#0c1530' : '#8dbfe0' : night ? '#101a35' : '#9fd3ea')
+  meta.content = home && !home.hidden ? (eve ? night ? '#0a1130' : '#3d4c92' : winter ? night ? '#0c1530' : '#8dbfe0' : night ? '#101a35' : '#9fd3ea')
     : night ? mix(bg, '#131a2d', .07) : mix(bg, '#ffffff', .36);
 }
 
@@ -51,8 +51,8 @@ export function current(config, now = Date.now()) {
 }
 
 export const isDoom = () => typeof document !== 'undefined' && document.documentElement.dataset.seasonMood === 'doom';
-// Is it the Christmas week? Then there is snow, in the garden, the runner and on the farm.
-export const isWinter = () => typeof document !== 'undefined' && document.documentElement.dataset.seasonMood === 'kerst';
+// Christmas and New Year: then there is snow, in the runner and on the farm.
+export const isWinter = () => typeof document !== 'undefined' && ['kerst', 'oudjaar'].includes(document.documentElement.dataset.seasonMood);
 
 // Drawn pieces of a Doemsdag sky, shared by the games that paint on a canvas.
 // A meteor: a glowing rock with a green-gold tail. k runs 0..1 over its flight.
@@ -127,6 +127,13 @@ const CATS = {
   pegel: {fur: '#3c4a6c', stripe: '#7fd0e6'},
   roetsnor: {fur: '#45404e', stripe: '#6f5238'},
   kerstman: {fur: '#ffdcbc', stripe: '#d8404a'},
+  oliebol: {fur: '#c98440', stripe: '#fff6e8'},
+  appelflap: {fur: '#eab565', stripe: '#a5602e'},
+  vuurwerk: {fur: '#ee9440', stripe: '#fffaf2'},
+  carbid: {fur: '#eda352', stripe: '#a69a94'},
+  feestbeest: {fur: '#b08a62', stripe: '#6f5038'},
+  vadertijd: {fur: '#fbd9b8', stripe: '#2f3a78'},
+  kat2027: {fur: '#fffdf8', stripe: '#f2bf45'},
   vonkpoot: {fur: '#b9b3bd', stripe: '#c86f3c'},
   delfje: {fur: '#fbfdff', stripe: '#2f62b5'},
   wafel: {fur: '#f6c469', stripe: '#dd9a42'},

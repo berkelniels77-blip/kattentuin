@@ -140,6 +140,22 @@
 .ch-lava circle:nth-child(3) { animation-delay: -4.2s; }
 @keyframes ch-lava { from { transform: translateY(16px) scale(1.05, .95); } to { transform: translateY(-20px); } }
 .playing .ch-record { animation: turn 2.4s steps(48) infinite; }
+/* The New Year things: a swinging pendulum, fireworks behind glass, tiles that light up and balloons in a draught. */
+.ch-pendulum { transform-origin: 0 -132px; animation: ch-pendulum 2s ease-in-out infinite; }
+@keyframes ch-pendulum { 0%, 100% { transform: rotate(5deg); } 50% { transform: rotate(-5deg); } }
+.ch-boom { animation: ch-boom 3.6s infinite; }
+.ch-boom.two { animation-delay: -1.3s; }
+.ch-boom.three { animation-delay: -2.5s; }
+@keyframes ch-boom { 0%, 8% { transform: scale(.05); opacity: 0; } 12% { opacity: 1; } 46% { transform: none; opacity: 1; } 78%, 100% { transform: scale(1.12); opacity: 0; } }
+.off .ch-boom { opacity: 0; animation: none; }
+.ch-tiles path { animation: ch-tile 1.6s steps(1) infinite; }
+.ch-tiles path:nth-child(3n) { animation-delay: -.5s; }
+.ch-tiles path:nth-child(3n + 1) { animation-delay: -1.05s; }
+@keyframes ch-tile { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+.off .ch-tiles path { opacity: .42; animation: none; }
+.ch-float > g { animation: ch-bob 3.4s ease-in-out infinite; }
+.ch-float > g:nth-child(2) { animation-delay: -1.2s; }
+.ch-float > g:nth-child(3) { animation-delay: -2.3s; }
 .ch-facets rect { animation: ch-twinkle 1.6s steps(4) infinite; }
 .ch-facets rect:nth-child(2n) { animation-delay: -.8s; }
 .ch-portal { animation: turn 12s steps(150) infinite; }

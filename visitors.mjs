@@ -38,7 +38,7 @@ const cast = {
 };
 
 export function createVisitors({game, board, fx, wake, box, feedback, mumble, boardCats, myCat, thinking, asleep, playing, night = false, acts}) {
-  const time = () => night ? 'night' : document.documentElement.dataset.seasonMood === 'kerst' ? 'winter' : 'day';
+  const time = () => night ? 'night' : ['kerst', 'oudjaar'].includes(document.documentElement.dataset.seasonMood) ? 'winter' : 'day';
   let timer = 0, guest = null, watching = 0, touch = 0, previous = '', run = 0;
   const wait = time => new Promise(done => setTimeout(done, time));
   const between = (low, high) => low + Math.random() * (high - low);

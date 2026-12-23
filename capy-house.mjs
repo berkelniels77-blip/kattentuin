@@ -137,7 +137,7 @@ export function createHouse(scene, act) {
     // A room where nothing can switch the light on again is never left in the dark.
     const out = sleepsHere() || Boolean(view.dark[room]) && (shiners.length > 0 || fixtures[room][0][0] === 'lamp');
     scene.dataset.light = outside;
-    scene.dataset.winter = String(isWinter(now) || document.documentElement.dataset.seasonMood === 'kerst');
+    scene.dataset.winter = String(isWinter(now) || ['kerst', 'oudjaar'].includes(document.documentElement.dataset.seasonMood));
     scene.classList.toggle('lampoff', out);
     const strength = sleepsHere() ? .64 : out ? .54 : {night: .1, evening: .05}[outside] || 0, list = [];
     const spotlight = (x, y, reach, color, power) => { const [px, py] = at(x, y); list.push({x: px / width, y: py / height, reach: reach * unit / width, color, power}); };
@@ -211,10 +211,12 @@ export function createHouse(scene, act) {
     tellTime();
   }
   function tellTime() {
-    const node = [...nodes.values()].find(node => node.dataset.thing === 'doemsdagklok'), now = new Date();
-    if (!node) return;
-    node.querySelector('.ch-hour').style.transform = `rotate(${now.getHours() % 12 * 30 + now.getMinutes() / 2}deg)`;
-    node.querySelector('.ch-minute').style.transform = `rotate(${now.getMinutes() * 6}deg)`;
+    const now = new Date();
+    for (const node of nodes.values()) {
+      if (!['doemsdagklok', 'staande-klok'].includes(node.dataset.thing)) continue;
+      node.querySelector('.ch-hour').style.transform = `rotate(${now.getHours() % 12 * 30 + now.getMinutes() / 2}deg)`;
+      node.querySelector('.ch-minute').style.transform = `rotate(${now.getMinutes() * 6}deg)`;
+    }
   }
   // Moving things around while you decorate.
   function drag(event, item, node) {
@@ -289,6 +291,27 @@ export function createHouse(scene, act) {
     sneeuwbol({node}) { shake(node); sounds.magic(); snowfall(8); say('Het sneeuwt binnen!'); cheer(); },
     cadeauberg({node, x, y}) { shake(node); sounds.page(); burst('confetti', x, y - 20 * unit, 10); },
     arrenslee({node}) { sounds.jingle(); setTimeout(sounds.jingle, 1100); drive(node, {lift: 190 * unit, seconds: 3.2, trail: (x, y) => ({kind: 'star', x: x - 30 * unit, y: y + 20 * unit, vy: 40, g: 60, size: .7, life: 1.1, color: Math.random() < .5 ? '#ffd34f' : '#fff6cf', spin: 3})}); if (!view.asleep) animal.express('wow', 2.4); },
+    oliebollenkraam({id, node, x, y, on, waiting}) { if (!waiting) toggle(id, node); if (!on || waiting) { sounds.bell(); burst('flake', x, y - 10 * unit, 14, {g: 120, up: 60, life: 1.3, size: .6}); say('Vers en nog warm!'); } },
+    dansvloer({id, node, x, y, on}) {
+      toggle(id, node);
+      if (on) return animal.dance(false);
+      sounds.magic();
+      burst('note', x, y - 10 * unit, 9, {color: ['#ff7fa8', '#ffd34f', '#6fd6b0', '#7cb8f2'], g: -40, up: 120, spread: 3});
+      if (view.asleep) return;
+      animal.dance(true);
+      setTimeout(() => { if (!music.record) animal.dance(false); }, 6000);
+    },
+    'staande-klok'({node, x, y}) {
+      const now = new Date(), left = new Date(now.getFullYear() + 1, 0, 1) - now, days = Math.floor(left / 86400000), hours = Math.floor(left / 3600000);
+      play(node, ['none', 'rotate(-1.5deg)', 'rotate(1.5deg)', 'none'].map(transform => ({transform})), 500);
+      sounds.gong(); burst('star', x, y - 70 * unit, 9, {color: ['#ffd34f', '#fff6cf']});
+      say(now.getMonth() !== 11 ? 'Het is ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0') + '.' : days > 1 ? 'Nog ' + days + ' nachtjes tot het nieuwe jaar!' : hours > 1 ? 'Nog ' + hours + ' uur tot het nieuwe jaar!' : 'Bijna twaalf uur!');
+    },
+    slingers({node, x, y}) { play(node, ['none', 'skewX(9deg)', 'skewX(-8deg)', 'skewX(5deg)', 'none'].map(transform => ({transform})), 1100); sounds.page(); burst('confetti', x, y + 10 * unit, 16, {up: 40, g: 200}); },
+    vuurwerkraam({id, node, x, y, on}) { toggle(id, node); if (!on) { for (const [i, color] of ['#ffd34f', '#ff7fa8', '#7fe3d4'].entries()) setTimeout(() => { sounds.boom(); burst('spark', x + (i - 1) * 26 * unit, y - 30 * unit, 14, {color: [color, '#fff'], speed: 130, g: 60, size: .7}); }, i * 330); if (!view.asleep) animal.express('wow', 2); } },
+    roltoeter({node, x, y}) { play(node, ['none', 'scale(1.25,.9) rotate(-8deg)', 'scale(1.25,.9) rotate(-8deg)', 'none'].map(transform => ({transform})), 620); sounds.toot(); burst('note', x + 30 * unit, y, 5, {color: ['#ff7fa8', '#7a5ac8', '#ffd34f'], g: -40, up: 90}); if (!view.asleep) animal.express('laugh', 1.6); },
+    ballonnen({node, x, y}) { swing(node); sounds.boing(); burst('balloon', x, y - 40 * unit, 5, {color: ['#f5bd3f', '#ef6f8e', '#3f4fa8'], g: -160, up: 60, life: 2.4, sway: 30}); cheer(); },
+    confettikanon({node, x, y}) { play(node, ['none', 'translate(-9px,5px) rotate(-6deg)', 'none'].map(transform => ({transform})), 380); sounds.boom(); burst('confetti', x + 30 * unit, y - 30 * unit, 60, {speed: 520 * unit, up: 260 * unit, from: .6, spread: 1.1, g: 380, drag: 1.1, sway: 40, life: 2.6}); cheer(1.8); },
     doemsdagklok({node, x, y}) { swing(node); sounds.gong(); burst('spark', x, y, 10, {color: '#8dff7a'}); const now = new Date(); say('Het is ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0') + '.'); },
     noodvoorraad({node}) { shake(node); sounds.thud(); },
     kastanjemand({node, x, y}) { shake(node); sounds.page(); burst('leaf', x, y - 20 * unit, 6, {color: ['#e07a35', '#c9842c']}); },
@@ -329,7 +352,7 @@ export function createHouse(scene, act) {
     if (view.asleep) return;
     const got = await act.trick(id);
     if (!got) return;
-    if (got.food) { await feed({id: 'kastanje', art: 'kastanjemand', from: [x, y], small: true}); say('Dank je wel, mandje!'); }
+    if (got.food) { await feed({id: 'kastanje', art: plain, from: [x, y], small: true}); say(plain === 'kastanjemand' ? 'Dank je wel, mandje!' : 'Mmm, een oliebol!'); }
     if (got.item) { burst('confetti', x, y, 14); sounds.magic(); await fly(thingArt(got.item), [x, y], [width / 2, height + 30], {seconds: .9, lift: 130, size: 58}); }
     if (got.coins) coinRain(x, y, got.coins);
     hearts(got.hearts, x, y - 24 * unit);

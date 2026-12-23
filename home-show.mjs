@@ -17,6 +17,8 @@ const middle = node => { const r = node.getBoundingClientRect(); return {x: r.le
 
 // What the hero of the week and your own cat say to each other. Every line is in language.js too.
 export const chat = {
+  oudjaar: ['Heb je al een oliebol?', 'Nog even wachten!', 'Ik blijf vannacht wakker!', 'Zoveel vuurwerk!'],
+  nieuwjaar: ['Gelukkig nieuwjaar!', 'Op een mooi jaar!', 'Nog één oliebol dan.'],
   kerst: ['Ho ho ho!', 'Vrolijk kerstfeest!', 'Wat een sneeuw!', 'Wie wil er een cadeau?'],
   hero: ['Hoi!', 'Speel je mee?', 'Mooi weer, hè?', 'Zin in een puzzel?'],
   mine: ['Miauw!', 'Zullen we spelen?', 'Prrr!', 'Is het al etenstijd?', 'Kom, we gaan!']
@@ -75,7 +77,7 @@ export function initHomeShow({catFile, fur}) {
 
   // ---------- The home screen ----------
   const {fx, wake} = createSky(home, 160);
-  const winter = () => document.documentElement.dataset.seasonMood === 'kerst';
+  const winter = () => document.documentElement.dataset.seasonMood === 'kerst', eve = () => document.documentElement.dataset.seasonMood === 'oudjaar';
   const mine = () => home.querySelector('.cast-cat .cat-live'), hero = () => { const picture = document.getElementById('home-hero'); return picture.hidden ? null : picture.nextElementSibling; };
   const quiet = () => !home.hidden && !document.hidden && !calm() && !document.querySelector('dialog[open]');
   let saying;
@@ -115,7 +117,7 @@ export function initHomeShow({catFile, fur}) {
     async talk(still) {
       const [a, b] = [mine(), hero()], one = b && Math.random() < .55 ? b : a;
       if (!one) return;
-      say(one, pick(one === a ? chat.mine : winter() ? chat.kerst : chat.hero));
+      say(one, pick(one === a ? chat.mine : winter() ? chat.kerst : eve() ? new Date().getMonth() ? chat.oudjaar : chat.nieuwjaar : chat.hero));
       hop(one, 4);
       const other = one === a ? b : a;
       if (other) { look(other, middle(one).x > middle(other).x ? 1 : -1, 0); await wait(1500); if (still()) { mood(other, 'glad', 1200); look(other); } }
