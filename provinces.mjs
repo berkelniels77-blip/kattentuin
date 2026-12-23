@@ -1,7 +1,7 @@
 // A tour of the Netherlands: every province has a look of its own for Delfje, the travel cat of the Netherlands (travel.mjs).
 //
 // A phone only knows the country by itself, so here you tap "Waar ben ik?" and allow the location. The province is worked out
-// on the phone, from the borders in province-map.mjs, so it works offline. The place itself is never saved and never sent;
+// on the phone, from the borders in province-map.mjs, so it works offline. The game never saves or sends the place itself (a browser may ask its maker for help to find it);
 // only the name of the province and the day are kept, in the save "provinces": {visits: {brabant: '2026-12-23'}}.
 // All twelve? Then Delfje is king.
 import {unlock} from './unlock.mjs';
@@ -99,11 +99,19 @@ const catFile = id => './assets/skin-' + styleId(id) + '.svg';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const today = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Amsterdam', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
 
+// What to do when the phone may not tell where you are.
+export const help = {
+  ios: ['Open Instellingen op je telefoon.', 'Tik op Privacy en beveiliging en dan op Locatievoorzieningen. Zet die aan.', 'Tik op Safari-websites en kies Bij gebruik van app.', 'Kom terug naar het spel en tik op de grote knop.'],
+  android: ['Open het spel in Chrome.', 'Tik op het icoontje links van het webadres.', 'Tik op Rechten en zet Locatie aan.', 'Tik op de grote knop.'],
+  other: ['Klik op het icoontje links van het webadres.', 'Zet Locatie aan.', 'Klik op de grote knop.']
+};
+
 // worn(): the cat you have now. wear(id): put a cat on. changed(): a style was earned.
 export function initProvinces({read, write, feedback, worn, wear, changed}) {
   const $ = id => document.getElementById(id), dialog = $('province-dialog'), map = $('province-map'), action = $('province-action'), words = $('province-text');
   const saved = () => ({visits: {...read('provinces', {})?.visits}});
-  let picked = null, looking = false, message = '';
+  let picked = null, looking = false, message = '', steps = null;
+  const phone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'other';
 
   function draw(fresh) {
     const save = saved(), been = visited(save), all = been.length === provinces.length;
@@ -133,6 +141,7 @@ export function initProvinces({read, write, feedback, worn, wear, changed}) {
   function pick(place) {
     picked = place;
     message = '';
+    steps = null;
     tell();
     if (place && place !== king && saved().visits[place.id]) { shower(place); feedback('tap'); }
   }
@@ -141,12 +150,17 @@ export function initProvinces({read, write, feedback, worn, wear, changed}) {
     const save = saved(), been = visited(save), own = picked && (picked === king ? been.length === provinces.length : !!save.visits[picked.id]);
     for (const pin of map.querySelectorAll('.pin')) pin.setAttribute('aria-pressed', pin.dataset.place === picked?.id);
     map.classList.toggle('looking', looking);
+    // The steps need the room of the map.
+    map.hidden = !!steps;
+    $('province-steps').hidden = !steps;
+    words.hidden = !!steps;
+    $('province-steps').replaceChildren(...(steps || []).map(step => el('li', '', step)));
     const title = $('province-name');
     title.replaceChildren();
     if (message) { title.textContent = message[0]; words.textContent = message[1]; }
     else if (!picked) {
-      title.textContent = been.length === provinces.length ? 'Je hebt heel Nederland gehad!' : 'Twaalf provincies, twaalf looks';
-      words.textContent = been.length ? 'Tik op een kleur om te kijken wat je hebt.' : 'Ga naar een provincie, tik op de knop en Delfje krijgt een look van daar.';
+      title.textContent = been.length === provinces.length ? 'Je hebt heel Nederland gehad!' : 'In welke provincie ben je nu?';
+      words.textContent = been.length === provinces.length ? 'Tik op een kat om te kijken wat je hebt.' : been.length ? 'Tik op de grote knop en verdien de look van daar. Tik op een kat om te kijken wat je hebt.' : 'Tik op de grote knop en kies Sta toe. Delfje krijgt dan een look van daar.';
     } else if (picked === king) {
       title.textContent = own ? 'Leve de koning!' : 'De kroon van Nederland';
       words.textContent = own ? 'Je bent in alle twaalf provincies geweest.' : 'Bezoek alle twaalf provincies en Delfje wordt koning.';
@@ -156,7 +170,8 @@ export function initProvinces({read, write, feedback, worn, wear, changed}) {
       words.textContent = own ? picked.description : 'Hier ben je nog niet geweest. Wat zou Delfje daar dragen?';
     }
     const ready = own && worn() !== styleId(picked.id) && !looking;
-    action.textContent = looking ? 'Even kijken…' : ready ? 'Dragen' : 'Waar ben ik?';
+    action.textContent = looking ? 'Even kijken…' : ready ? 'Dragen' : steps ? 'Probeer opnieuw' : 'Waar ben ik?';
+    action.classList.toggle('find', !ready && !looking && !steps);
     action.disabled = looking;
     action.onclick = async () => {
       if (!ready) return look();
@@ -183,12 +198,13 @@ export function initProvinces({read, write, feedback, worn, wear, changed}) {
     if (looking) return;
     if (!navigator.geolocation) { message = ['Dat lukt hier niet', 'Dit toestel kan niet zeggen waar je bent.']; return tell(); }
     looking = true;
-    picked = null;
-    message = ['Even kijken…', 'Je telefoon zoekt uit in welke provincie je bent.'];
+    picked = steps = null;
+    message = ['Even kijken…', 'Vraagt je telefoon om je locatie? Kies Sta toe.'];
     tell();
     navigator.geolocation.getCurrentPosition(({coords}) => { looking = false; found(locate(coords)); }, ({code}) => {
       looking = false;
-      message = code === 1 ? ['Je locatie staat uit', 'Geef het spel toestemming voor je locatie in de instellingen van je telefoon of browser.'] : ['Je telefoon weet het nu niet', 'Probeer het buiten of bij een raam nog een keer.'];
+      steps = code === 1 ? help[phone] : null;
+      message = steps ? ['Zo zet je je locatie aan', ''] : ['Je telefoon weet het nu niet', 'Probeer het buiten of bij een raam nog een keer.'];
       tell();
     }, {enableHighAccuracy: false, timeout: 15000, maximumAge: 0});
   }
@@ -203,6 +219,7 @@ export function initProvinces({read, write, feedback, worn, wear, changed}) {
     save.visits[province.id] = today();
     if (!write('provinces', save)) { message = ['Opslaan lukte niet', 'Maak wat ruimte vrij op je telefoon en probeer het nog eens.']; picked = null; return tell(); }
     changed(province);
+    refresh();
     draw(province.id);
     tell();
     shower(province);
@@ -213,8 +230,20 @@ export function initProvinces({read, write, feedback, worn, wear, changed}) {
       if (visited(save).length === provinces.length) show(king, king.description, () => { picked = king; tell(); });
     }, calm() ? 0 : 1300);
   }
+  // The way in from the home screen, for everybody who has the cat of the Netherlands.
+  const chip = $('tour-open');
+  function refresh() {
+    const been = visited(saved()).length;
+    chip.hidden = !been && !read('travel', {})?.visits?.nl;
+    chip.lastElementChild.textContent = been + '/' + provinces.length;
+    chip.classList.toggle('is-new', Date.now() < Date.parse('2026-12-28T00:00:00+01:00'));
+  }
+  chip.onclick = open;
+  document.addEventListener('close', refresh, true);
+  document.addEventListener('visibilitychange', refresh);
+  setTimeout(refresh);
   function open() {
-    picked = null;
+    picked = steps = null;
     message = '';
     draw();
     tell();

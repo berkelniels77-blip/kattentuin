@@ -30,6 +30,7 @@ for (const week of ['2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04']) for
 for (const file of ['economy.mjs', 'locker.mjs', 'provinces.mjs', 'pass-items.mjs', 'solver.mjs', 'worlds.mjs', 'rarity.mjs', 'boerderij/rules.mjs', 'nightmare-test/rules.mjs', 'spellen/renner/rules.mjs', 'capy.js', 'capy-items.mjs', 'capy-rooms.mjs', 'app.js', 'travel.mjs', 'extras.mjs', 'newyear.mjs', 'spellen/post/post.mjs']) {
   for (const [, value] of read(file).matchAll(/\b(?:label|one|description|name|help|explain|short|welcome): ?'((?:[^'\\]|\\.)+)'/g)) if (!/^(heg|waslijn|kar)$|^Kies $/.test(value)) check(value, file);
 }
+for (const step of Object.values((await import('../provinces.mjs')).help).flat()) check(step, 'provinces.mjs');
 // Everything the cats say.
 const {lines} = await import('../puzzle-show.mjs'), {chat} = await import('../home-show.mjs');
 for (const [name, list] of [...Object.entries(lines), ...Object.entries(chat)]) for (const line of [list].flat()) check(line.replace('{n}', '3'), 'wat de katten zeggen: ' + name);

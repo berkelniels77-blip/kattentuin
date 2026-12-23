@@ -523,6 +523,20 @@ html { overflow-x: hidden; }
 .looking .radar { animation: radar 1.3s ease-out infinite; }
 @keyframes radar { from { opacity: .9; transform: scale(.1); } to { opacity: 0; transform: scale(2.2); } }
 .province-dialog .travel-words > div { min-height: 5.6em; }
+#province-steps { display: grid; gap: 14px; margin: 14px 0 10px; padding: 0; list-style: none; counter-reset: step; text-align: left; }
+#province-steps[hidden] { display: none; }
+#province-steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 12px; font-weight: 600; counter-increment: step; }
+#province-steps li::before { content: counter(step); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--tint); font-weight: 800; }
+#province-action.find { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#province-action.find::before { content: ""; width: 16px; height: 20px; background: currentColor; clip-path: path("M8 20Q0 11 0 7.500a8 7.500 0 0 1 16 0Q16 11 8 20Z"); }
+/* On the home screen, in the sky under the coins. */
+.tour-chip { position: absolute; z-index: 3; top: calc(max(12px, env(safe-area-inset-top)) + 58px); left: max(16px, 50% - 264px); display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 9px; border-radius: 22px; background: var(--card); font-size: .9375rem; font-weight: 700; }
+.tour-chip[hidden] { display: none; }
+@media (max-height: 480px) { .tour-chip { left: 16px; } }
+.tour-chip.is-new::before { top: 11px; left: calc(100% + 8px); translate: none; box-shadow: none; }
+.tour-chip svg { width: 24px; height: 24px; fill: var(--accent); }
+.tour-chip circle { fill: var(--card); }
+.tour-chip b { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .province-note { margin-top: 12px; color: var(--ink-soft); font-size: .8125rem; line-height: 1.35; text-align: center; text-wrap: balance; }
 
 /* ---------- Lists, settings, news ---------- */
