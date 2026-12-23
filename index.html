@@ -25,8 +25,8 @@
   <link rel="stylesheet" href="./tuin.css">
   <link rel="stylesheet" href="./show.css">
   <link rel="stylesheet" href="./capy-house.css">
-  <script type="module" src="./app.js"></script>
-  <script type="module" src="./hub.mjs"></script>
+  <script type="module" src="./start.mjs" data-main="./app.js ./hub.mjs"></script>
+  <link rel="modulepreload" href="./app.js">
 </head>
 <body>
   <dialog id="update" aria-labelledby="update-title">
@@ -297,6 +297,7 @@
         <div class="tabs language-pick" role="group" aria-labelledby="language-label" translate="no"><button type="button" data-language="en" lang="en">English</button><button type="button" data-language="nl" lang="nl">Nederlands</button></div></div>
       <div id="offline-row" class="setting-row"><span class="sign" style="--sign:#f7d684" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v10.5m-4.5-4 4.5 4.5 4.5-4.5M5 19.5h14"/></svg></span>Offline spelen<span id="offline-state" role="status" data-state="busy">Opslaan…</span></div>
     </div>
+    <button id="account-open" class="account-row" type="button"><span class="sign" style="--sign:#f7b7a3" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20q.5-6 7.5-6t7.5 6"/></svg></span><span class="account-row-text"><strong>Account</strong><small id="account-state"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
     <details class="more" id="how-to" open><summary>Zo speel je</summary>
       <ul>
         <li>Zet in elke rij, elke kolom en elke kleur één kat. Katten raken elkaar niet, ook niet schuin.</li>
@@ -308,10 +309,15 @@
     <details class="more"><summary>Zet het spel op je beginscherm</summary>
       <p>iPhone (Safari): kies <strong>Deel</strong> en dan <strong>Zet op beginscherm</strong>. Android (Chrome): kies <strong>⋮</strong> en dan <strong>Toevoegen aan startscherm</strong>.</p>
       <p>Open het spel daarna één keer met internet via het icoon. Dan werkt het ook offline.</p>
-      <p>Op een iPhone begint het icoon met een nieuwe voortgang, los van Safari.</p>
+      <p>Op een iPhone begint het icoon met een nieuwe voortgang, los van Safari. Met een account neem je je voortgang mee.</p>
       <button id="install" class="big violet" type="button" hidden>Installeer Kattentuin</button>
     </details>
     <button id="news-open" class="row-button" type="button">Wat is er nieuw?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
+  </dialog>
+
+  <dialog id="account-dialog" class="account-dialog" aria-labelledby="account-title">
+    <header><h2 id="account-title">Account</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
+    <div id="account-body"></div>
   </dialog>
 
   <dialog id="ranking-dialog" class="ranking-dialog" aria-labelledby="ranking-title">

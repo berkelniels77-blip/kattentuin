@@ -37,6 +37,8 @@ function follow(from) {
       const path = resolve(reference, from);
       add(!path || path.endsWith('/') ? path + 'index.html' : path, from);
     }
+    // The modules that start.mjs opens.
+    for (const mains of found(/data-main="([^"]+)"/g)) for (const reference of mains.split(' ')) add(resolve(reference, from), from);
   } else if (from.endsWith('.css')) {
     for (const reference of found(/url\(["']?(?!data:)([^"')]+)["']?\)/g)) add(resolve(reference, from), from);
   } else {

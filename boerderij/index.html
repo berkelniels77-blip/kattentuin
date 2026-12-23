@@ -15,7 +15,8 @@
   <link rel="preload" href="../fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../basis.css">
   <link rel="stylesheet" href="./farm.css">
-  <script type="module" src="./farm.mjs"></script>
+  <script type="module" src="../start.mjs" data-main="./farm.mjs"></script>
+  <link rel="modulepreload" href="./farm.mjs">
 </head>
 <body class="in-world">
   <canvas id="world" class="world" role="img" aria-label="Je hoeve in 3D. Sleep om rond te kijken, knijp om te zoomen en te draaien, en tik op een akker, dier of gebouw. Veeg over rijpe akkers om te oogsten en over dieren om ze te verzorgen. De tip bovenin zegt wat je nu kunt doen."></canvas>

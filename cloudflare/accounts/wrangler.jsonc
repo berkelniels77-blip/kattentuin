@@ -1,0 +1,9 @@
+{
+  "name": "kattentuin-accounts",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": true,
+  "observability": {"enabled": true},
+  "vars": {"GAME_ORIGIN": "https://berkelniels77-blip.github.io"},
+  "d1_databases": [{"binding": "DB", "database_name": "kattentuin-accounts", "database_id": "a3ac04b3-b120-4eb4-8926-8dd516f042de"}]
+}

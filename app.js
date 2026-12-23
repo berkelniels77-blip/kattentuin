@@ -2,6 +2,7 @@ import { initWheel, wheelCats } from './wheel.js';
 import { catsNow } from './wheel-table.mjs';
 import { chipSpot, takeChip } from './casino.mjs';
 import { initPoker } from './poker.mjs';
+import { initAccount } from './account-ui.mjs';
 import { earnedStyles, initProvinces } from './provinces.mjs';
 import { catOf, shelves, styleFile, styleOf, styles, stylesOf } from './locker.mjs';
 import { initCapybara } from './capy.js';
@@ -98,6 +99,7 @@ function speedMeter() {
   const text=byId('puzzle-speed-label');
   if (text.textContent!==label) text.textContent=label;
 }
+let accounts;
 function transact(change) {
   return navigator.locks ? navigator.locks.request(prefix + 'shop', change) : change();
 }
@@ -607,6 +609,7 @@ function refreshWallet() {
     walletSync = setTimeout(() => syncRanking(profile, false).catch(() => {}), 600);
   }
   lastWallet = amount;
+  accounts?.note();
   count(byId('home-coins'), amount);
   count(byId('shop-coins'), amount);
 }
@@ -1146,7 +1149,7 @@ byId('ranking-form').onsubmit = async event => {
 };
 window.addEventListener('online', () => { if (profile) syncRanking(profile, false).catch(() => {}); });
 // A tap next to a window closes it, just like the cross.
-for (const id of ['news-dialog', 'wheel-dialog', 'shop-dialog', 'help-dialog', 'ranking-dialog', 'pass-dialog', 'poker-dialog']) {
+for (const id of ['news-dialog', 'wheel-dialog', 'shop-dialog', 'help-dialog', 'ranking-dialog', 'pass-dialog', 'poker-dialog', 'account-dialog']) {
   const dialog = byId(id);
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
@@ -1287,6 +1290,7 @@ try {
     syncRanking(profile, false).catch(() => {});
   }
   byId('play').disabled = false;
+  accounts = initAccount({card:() => ({level:nextLevel()?.id ?? levels.length, coins:Math.max(0, coins())}), home:() => !byId('home').hidden && !document.querySelector('dialog[open]')});
   showHome(false);
   if (!read('seen-news-016', false)) news.showModal();
   capy.nudge();

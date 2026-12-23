@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'kattentuin:' + scope + ':';
-const cacheName = prefix + 'v68-casino';
+const cacheName = prefix + 'v69-account';
 const absolute = path => new URL(path, scope).href;
 const entry = absolute('./index.html');
 const assets = new Set([
@@ -25,7 +25,7 @@ const assets = new Set([
   './assets/cat.svg', './assets/coin.svg', './assets/ster.svg', './assets/bliksem.svg', './assets/fish.png', './assets/mascot.webp', './capy-portrait.webp',
   './assets/spel-tuin.svg', './assets/spel-hoeve.svg', './assets/spel-blokken.svg', './assets/spel-renner.svg', './assets/spel-bus.svg', './assets/spel-post.svg',
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable.png',
-  './assets/skin-miso.svg', './assets/skin-pixel.svg', './assets/skin-mochi.svg', './assets/skin-luna.svg', './assets/skin-nova.svg', './assets/skin-parel.svg', './assets/skin-mint.svg', './assets/skin-kaneel.svg', './skin-aurora.svg', './skin-saffier.svg', './skin-gelukskat.svg', './wheel-table.mjs', './casino.mjs', './poker.mjs', './assets/fiche.svg',
+  './assets/skin-miso.svg', './assets/skin-pixel.svg', './assets/skin-mochi.svg', './assets/skin-luna.svg', './assets/skin-nova.svg', './assets/skin-parel.svg', './assets/skin-mint.svg', './assets/skin-kaneel.svg', './skin-aurora.svg', './skin-saffier.svg', './skin-gelukskat.svg', './wheel-table.mjs', './casino.mjs', './start.mjs', './account.mjs', './account-ui.mjs', './poker.mjs', './assets/fiche.svg',
   './assets/skin-pompoenpoot.svg', './assets/skin-vonkpoot.svg', './assets/skin-schildwacht.svg', './assets/skin-donderstaart.svg', './assets/skin-spreukpoot.svg', './assets/skin-doemsnor.svg',
   './assets/skin-croupier.svg', './assets/skin-croupier-goud.svg', './assets/skin-croupier-neon.svg', './assets/skin-jackpot.svg', './assets/skin-jackpot-fruit.svg', './assets/skin-jackpot-diamant.svg', './assets/skin-pokerface.svg', './assets/skin-pokerface-joker.svg', './assets/skin-pokerface-koning.svg', './assets/skin-casinobaas.svg', './assets/skin-casinobaas-diamant.svg', './assets/skin-casinobaas-blut.svg',
   './assets/skin-warrelsjaal.svg', './assets/skin-doemsnorvrij.svg', './assets/spel-verhaal.svg', './assets/skin-belletje.svg', './assets/skin-warrel.svg', './assets/skin-peperkoek.svg', './assets/skin-sneeuwpop.svg', './assets/skin-rinkel.svg', './assets/skin-notenkraker.svg', './assets/skin-kerstengel.svg', './assets/skin-pegel.svg', './assets/skin-roetsnor.svg', './assets/skin-kerstman.svg', './assets/skin-oliebol.svg', './assets/skin-appelflap.svg', './assets/skin-vuurwerk.svg', './assets/skin-carbid.svg', './assets/skin-feestbeest.svg', './assets/skin-vadertijd.svg', './assets/skin-kat2027.svg',
