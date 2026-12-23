@@ -772,6 +772,244 @@
           "label": "Draai 5 dagen aan het gelukswiel"
         }
       ]
+    },
+    {
+      "start": "2027-01-04",
+      "name": "Casino",
+      "description": "De lichten gaan aan! Speel drie casinokatten vrij en haal De Casinobaas op level 40. Het huis wint altijd, behalve deze week.",
+      "note": "De Casinobaas op level 40.",
+      "mood": "casino",
+      "colors": {
+        "accent": "#13754f",
+        "background": "#d3e6d8",
+        "end": "#f4e2b4"
+      },
+      "skin": {
+        "id": "casinobaas",
+        "name": "De Casinobaas",
+        "art": "skin-casinobaas.svg"
+      },
+      "passItems": [
+        {
+          "id": "croupierspet",
+          "stage": 2,
+          "label": "Croupierspet",
+          "icon": "🟢",
+          "type": "Accessoire"
+        },
+        {
+          "id": "fiches",
+          "stage": 4,
+          "label": "Fiches-kruisjes",
+          "icon": "🪙",
+          "type": "Extra"
+        },
+        {
+          "id": "dobbelstenen",
+          "stage": 6,
+          "label": "Pluchen dobbelstenen",
+          "icon": "🎲",
+          "type": "Speelgoed",
+          "room": "living"
+        },
+        {
+          "id": "croupier",
+          "stage": 8,
+          "label": "De Croupier",
+          "icon": "🃏",
+          "type": "Skin"
+        },
+        {
+          "id": "pokertafel",
+          "stage": 10,
+          "label": "Pokertafel",
+          "icon": "♠️",
+          "type": "Meubel",
+          "room": "living"
+        },
+        {
+          "id": "pokerbril",
+          "stage": 12,
+          "label": "Pokerbril",
+          "icon": "🕶️",
+          "type": "Accessoire"
+        },
+        {
+          "id": "kaartflip",
+          "stage": 14,
+          "label": "Kaartflip",
+          "icon": "🎴",
+          "type": "Extra"
+        },
+        {
+          "id": "neonbord",
+          "stage": 16,
+          "label": "Neonbord",
+          "icon": "💡",
+          "type": "Meubel",
+          "room": "living"
+        },
+        {
+          "id": "fluwelen-gordijn",
+          "stage": 18,
+          "label": "Fluwelen gordijn",
+          "icon": "🎭",
+          "type": "Meubel",
+          "room": "bedroom"
+        },
+        {
+          "id": "jackpot",
+          "stage": 20,
+          "label": "Jackpot",
+          "icon": "🎰",
+          "type": "Skin"
+        },
+        {
+          "id": "roulettewiel",
+          "stage": 22,
+          "label": "Roulettewiel",
+          "icon": "🎡",
+          "type": "Speelgoed",
+          "room": "living"
+        },
+        {
+          "id": "croupier-neon",
+          "stage": 24,
+          "label": "Croupier in Neon",
+          "icon": "🌟",
+          "type": "Skin"
+        },
+        {
+          "id": "casinostraat",
+          "stage": 26,
+          "label": "Casinostraat",
+          "icon": "🌆",
+          "type": "Extra"
+        },
+        {
+          "id": "cocktailbar",
+          "stage": 28,
+          "label": "Bar met krukken",
+          "icon": "🍹",
+          "type": "Meubel",
+          "room": "kitchen"
+        },
+        {
+          "id": "gouden-ketting",
+          "stage": 30,
+          "label": "Gouden ketting",
+          "icon": "📿",
+          "type": "Accessoire"
+        },
+        {
+          "id": "pokerface",
+          "stage": 32,
+          "label": "Pokerface",
+          "icon": "😎",
+          "type": "Skin"
+        },
+        {
+          "id": "jackpot-diamant",
+          "stage": 34,
+          "label": "Jackpot in Diamant",
+          "icon": "💎",
+          "type": "Skin"
+        },
+        {
+          "id": "kroonluchter",
+          "stage": 35,
+          "label": "Kroonluchter",
+          "icon": "🕯️",
+          "type": "Meubel",
+          "room": "living"
+        },
+        {
+          "id": "jackpotfeest",
+          "stage": 36,
+          "label": "Jackpotfeest",
+          "icon": "🎉",
+          "type": "Extra"
+        },
+        {
+          "id": "pokerface-joker",
+          "stage": 37,
+          "label": "Pokerface als Joker",
+          "icon": "🤡",
+          "type": "Skin"
+        },
+        {
+          "id": "gokkast",
+          "stage": 38,
+          "label": "Gokkast",
+          "icon": "🎰",
+          "type": "Speelgoed",
+          "room": "living"
+        }
+      ],
+      "tiers": [
+        {
+          "id": "chips",
+          "xp": 20,
+          "label": "Stapel fiches",
+          "reward": {
+            "coins": 25
+          }
+        },
+        {
+          "id": "ribbon",
+          "xp": 60,
+          "label": "Vlinderstrik",
+          "reward": {
+            "item": "bow"
+          }
+        },
+        {
+          "id": "gold",
+          "xp": 110,
+          "label": "Gouden muntjes",
+          "reward": {
+            "coins": 60
+          }
+        },
+        {
+          "id": "feast",
+          "xp": 170,
+          "label": "Bessen van de bar",
+          "reward": {
+            "item": "berry"
+          }
+        }
+      ],
+      "quests": [
+        {
+          "id": "cs-puzzle30",
+          "event": "puzzle",
+          "target": 30,
+          "xp": 90,
+          "label": "Zet alles op zijn plek: los 30 puzzels op"
+        },
+        {
+          "id": "cs-care15",
+          "event": "care",
+          "target": 15,
+          "xp": 40,
+          "label": "Verwen je capibara 15 keer als een vaste gast"
+        },
+        {
+          "id": "cs-daily5",
+          "event": "daily",
+          "target": 5,
+          "xp": 50,
+          "label": "Open op 5 dagen je dagcadeau"
+        },
+        {
+          "id": "cs-spin5",
+          "event": "spin",
+          "target": 5,
+          "xp": 50,
+          "label": "Draai op 5 dagen aan de roulette"
+        }
+      ]
     }
   ]
 }

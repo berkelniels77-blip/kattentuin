@@ -11,14 +11,14 @@ export const wheelCats = [
   {id:'saffier', name:'Saffier'}
 ];
 const prizes = [
-  {label:'10 muntjes', icon:'10', coins:10, weight:12, color:'#f6cfa4'},
-  {label:'25 muntjes', icon:'25', coins:25, weight:18, color:'#edacc6'},
-  {label:'45 muntjes', icon:'45', coins:45, weight:25, color:'#c1acd9'},
-  {label:'65 muntjes', icon:'65', coins:65, weight:31, color:'#a6d6c1'},
-  {label:'Sterrenbril', icon:'🕶️', accessory:'star-glasses', weight:4, color:'#f9d983'},
-  {label:'Bloemenkrans', icon:'🌸', accessory:'flower-wreath', weight:4, color:'#f591ad'},
-  {label:'Aurora', icon:'✦', cat:'aurora', weight:3, color:'#8ccfda'},
-  {label:'Saffier', icon:'◆', cat:'saffier', weight:3, color:'#9c9ae7'}
+  {label:'10 muntjes', icon:'10', coins:10, weight:12, color:'#f6cfa4', table:'#c42a3a'},
+  {label:'25 muntjes', icon:'25', coins:25, weight:18, color:'#edacc6', table:'#2f2733'},
+  {label:'45 muntjes', icon:'45', coins:45, weight:25, color:'#c1acd9', table:'#c42a3a'},
+  {label:'65 muntjes', icon:'65', coins:65, weight:31, color:'#a6d6c1', table:'#2f2733'},
+  {label:'Sterrenbril', icon:'🕶️', accessory:'star-glasses', weight:4, color:'#f9d983', table:'#c42a3a'},
+  {label:'Bloemenkrans', icon:'🌸', accessory:'flower-wreath', weight:4, color:'#f591ad', table:'#1f8a5a'},
+  {label:'Aurora', icon:'✦', cat:'aurora', weight:3, color:'#8ccfda', table:'#c42a3a'},
+  {label:'Saffier', icon:'◆', cat:'saffier', weight:3, color:'#9c9ae7', table:'#2f2733'}
 ];
 export const spinDelay = 4 * 3600000;
 
@@ -66,7 +66,7 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
   let angle = saved().last ? 360 - saved().last.angle : 0;
   disk.style.transform = 'rotate(' + angle + 'deg)';
   let stop = 0;
-  const stops = prizes.map(prize => {
+  for (const prize of prizes) {
     const start = stop;
     stop += prize.weight;
     const label = document.createElement('span');
@@ -79,10 +79,20 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
     }
     if (!prize.cat) label.append(prize.icon);
     disk.append(label);
-    // A thin white line between the parts.
-    return prize.color + ' ' + start + '% ' + (stop - .35) + '%,#fff ' + (stop - .35) + '% ' + stop + '%';
-  });
-  disk.style.background = 'conic-gradient(' + stops.join(',') + ')';
+  }
+  // Its colours, with a thin line between the parts. In the casino week it is a roulette wheel.
+  const root = document.documentElement;
+  function dye() {
+    const casino = root.dataset.seasonMood === 'casino', line = casino ? '#f0c763 ' : '#fff ';
+    let end = 0;
+    disk.style.background = 'conic-gradient(' + prizes.map(prize => {
+      const start = end;
+      end += prize.weight;
+      return (casino ? prize.table : prize.color) + ' ' + start + '% ' + (end - .35) + '%,' + line + (end - .35) + '% ' + end + '%';
+    }).join(',') + ')';
+  }
+  dye();
+  new MutationObserver(dye).observe(root, {attributes: true, attributeFilter: ['data-season-mood']});
   $('wheel-odds').replaceChildren(...prizes.map(prize => {
     const row = document.createElement('li');
     row.textContent = prize.weight + '% ' + prize.label;

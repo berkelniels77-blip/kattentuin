@@ -221,7 +221,7 @@ export function validateThemes(config) {
       !unique(theme.passItems.map(item=>item.id)) || !unique(theme.passItems.map(item=>item.stage)))) {
       throw Error('Gebruik unieke item-ID’s en levels van 1 t/m 39. Kies een type en, voor meubels en speelgoed, een kamer.');
     }
-    if (theme.mood!==undefined && !['doom','kerst','oudjaar'].includes(theme.mood)) throw Error('Onbekende passstijl.');
+    if (theme.mood!==undefined && !['doom','kerst','oudjaar','casino'].includes(theme.mood)) throw Error('Onbekende passstijl.');
     if (theme.image && (typeof theme.image!=='string' || !/^(?:custom\/)?[a-z0-9-]+\.(webp|svg|png|jpg|jpeg)$/.test(theme.image))) throw Error('Gebruik een lokale afbeelding, bijvoorbeeld mascot.webp of custom/mijn-thema.webp.');
     if (!Array.isArray(theme.tiers) || !theme.tiers.length || theme.tiers.length>12 ||
       !theme.tiers.every((tier,i)=>safeId(tier?.id) && safeInt(tier.xp,10000) &&

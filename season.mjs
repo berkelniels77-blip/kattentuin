@@ -39,9 +39,9 @@ export function paint(season, root = document.documentElement) {
 export function tintBar() {
   const root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
-  const night = root.dataset.theme === 'dark', look = root.dataset.garden || root.dataset.seasonMood, winter = look === 'kerst', eve = look === 'oudjaar';
+  const night = root.dataset.theme === 'dark', look = root.dataset.garden || root.dataset.seasonMood, winter = look === 'kerst', eve = look === 'oudjaar', casino = look === 'casino';
   const home = document.getElementById('home'), bg = root.style.getPropertyValue('--season-bg') || '#dcebcf';
-  meta.content = home && !home.hidden ? (eve ? night ? '#0a1130' : '#3d4c92' : winter ? night ? '#0c1530' : '#8dbfe0' : night ? '#101a35' : '#9fd3ea')
+  meta.content = home && !home.hidden ? (casino ? night ? '#12081f' : '#4a2a6e' : eve ? night ? '#0a1130' : '#3d4c92' : winter ? night ? '#0c1530' : '#8dbfe0' : night ? '#101a35' : '#9fd3ea')
     : night ? mix(bg, '#131a2d', .07) : mix(bg, '#ffffff', .36);
 }
 
@@ -51,6 +51,8 @@ export function current(config, now = Date.now()) {
 }
 
 export const isDoom = () => typeof document !== 'undefined' && document.documentElement.dataset.seasonMood === 'doom';
+// The casino week: neon and searchlights.
+export const isCasino = () => typeof document !== 'undefined' && document.documentElement.dataset.seasonMood === 'casino';
 // Christmas and New Year: then there is snow, in the runner and on the farm.
 export const isWinter = () => typeof document !== 'undefined' && ['kerst', 'oudjaar'].includes(document.documentElement.dataset.seasonMood);
 
@@ -133,6 +135,10 @@ const CATS = {
   carbid: {fur: '#eda352', stripe: '#a69a94'},
   feestbeest: {fur: '#b08a62', stripe: '#6f5038'},
   vadertijd: {fur: '#fbd9b8', stripe: '#2f3a78'},
+  croupier: {fur: '#45404e', stripe: '#fffaf2'},
+  jackpot: {fur: '#f2ad55', stripe: '#cf7f2f'},
+  pokerface: {fur: '#a3a9ba', stripe: '#727a90'},
+  casinobaas: {fur: '#fffdf8', stripe: '#dfe3ee'},
   kat2027: {fur: '#fffdf8', stripe: '#f2bf45'},
   warrelsjaal: {fur: '#a88be0', stripe: '#d8404a'},
   doemsnorvrij: {fur: '#c9c4cf', stripe: '#3f8a60'},

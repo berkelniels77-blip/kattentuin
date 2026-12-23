@@ -27,6 +27,16 @@
 .star-cross circle { fill: #ffd34f; stroke-width: 2.2; }
 .cross.star-cross.drawn { animation: star-pop .34s calc(var(--late, 0ms)) cubic-bezier(.3, .7, .3, 1.4) backwards; }
 @keyframes star-pop { from { transform: scale(.1) rotate(-80deg); } 60% { transform: scale(1.4) rotate(12deg); } }
+.chip-cross { width: 56%; height: 56%; stroke: #fff; stroke-width: 3.6; opacity: .7; }
+.chip-cross circle { fill: #3b2630; stroke: none; }
+.chip-cross .chip-rim { stroke-width: 4.6; stroke-linecap: butt; opacity: .85; }
+.chip-cross path { stroke-dasharray: none; }
+.cross.chip-cross.drawn { animation: chip-spin .46s calc(var(--late, 0ms)) cubic-bezier(.2, .7, .3, 1) backwards; }
+.cross.chip-cross.drawn path { animation: none; }
+@keyframes chip-spin { from { opacity: 0; transform: translateY(-60%) scale(1.5) rotateY(0); } 45% { opacity: .9; transform: translateY(0) scale(1) rotateY(360deg); } to { transform: rotateY(720deg); } }
+/* The card that a cat comes out of (Kaartflip). */
+.flip-card { position: absolute; z-index: 2; inset: -6% 6%; border: 2px solid #fff; border-radius: 18%/14%; background: radial-gradient(circle at 50% 50%, #ffd9a0 0 12%, transparent 13%), repeating-linear-gradient(45deg, #c42a3a 0 4px, #d94a57 4px 8px); box-shadow: 0 3px 8px rgb(30 10 20 / .35); pointer-events: none; }
+.flip-card.front { z-index: 0; background: #fffdf6; }
 .cross.wiped { animation: wiped .13s ease-in forwards; }
 .board.won .cross { opacity: 0; }
 @keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 12% { opacity: 1; } }

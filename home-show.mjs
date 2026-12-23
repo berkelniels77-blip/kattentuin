@@ -20,6 +20,7 @@ export const chat = {
   oudjaar: ['Heb je al een oliebol?', 'Nog even wachten!', 'Ik blijf vannacht wakker!', 'Zoveel vuurwerk!'],
   nieuwjaar: ['Gelukkig nieuwjaar!', 'Op een mooi jaar!', 'Nog één oliebol dan.'],
   kerst: ['Ho ho ho!', 'Vrolijk kerstfeest!', 'Wat een sneeuw!', 'Wie wil er een cadeau?'],
+  casino: ['Welkom in het casino!', 'Ik voel een zeven aankomen!', 'Alles op rood!', 'Het huis wint altijd.', 'Kijk niet in mijn kaarten!'],
   hero: ['Hoi!', 'Speel je mee?', 'Mooi weer, hè?', 'Zin in een puzzel?'],
   mine: ['Miauw!', 'Zullen we spelen?', 'Prrr!', 'Is het al etenstijd?', 'Kom, we gaan!']
 };
@@ -117,7 +118,7 @@ export function initHomeShow({catFile, fur}) {
     async talk(still) {
       const [a, b] = [mine(), hero()], one = b && Math.random() < .55 ? b : a;
       if (!one) return;
-      say(one, pick(one === a ? chat.mine : winter() ? chat.kerst : eve() ? new Date().getMonth() ? chat.oudjaar : chat.nieuwjaar : chat.hero));
+      say(one, pick(one === a ? chat.mine : winter() ? chat.kerst : document.documentElement.dataset.seasonMood === 'casino' ? chat.casino : eve() ? new Date().getMonth() ? chat.oudjaar : chat.nieuwjaar : chat.hero));
       hop(one, 4);
       const other = one === a ? b : a;
       if (other) { look(other, middle(one).x > middle(other).x ? 1 : -1, 0); await wait(1500); if (still()) { mood(other, 'glad', 1200); look(other); } }

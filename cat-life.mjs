@@ -112,7 +112,15 @@ export function look(host, x = 0, y = 0) {
 }
 const moods = new WeakMap();
 // glad: laughing eyes, dozy: asleep, small: a fright. Goes away by itself.
+// De Casinobaas wears a roulette wheel: when he laughs, the ball runs round it.
+function roll(host) {
+  const ball = host.querySelector('.hat-ball');
+  if (!ball || still.matches || ball.getAnimations().length) return;
+  const start = Math.atan2(.5, .85), spot = turn => `translate(${(48 + Math.cos(turn) * 23.5 - 68).toFixed(2)}px,${(17 + Math.sin(turn) * 9 - 21.5).toFixed(2)}px)`;
+  ball.animate(Array.from({length: 73}, (_, i) => ({transform: i % 72 ? spot(start - i / 72 * Math.PI * 6) : 'none'})), {duration: 2200, easing: 'cubic-bezier(.2,.6,.3,1)'});
+}
 export function mood(host, name, time = 900) {
+  if (name === 'glad') roll(host);
   clearTimeout(moods.get(host));
   host.classList.remove('is-glad', 'is-dozy', 'is-small');
   if (!name) return;

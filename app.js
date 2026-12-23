@@ -697,7 +697,7 @@ function drawShop() {
   const wardrobe = inventory(), balance = coins(wardrobe), all = allSkins(), find = id => all.find(skin => skin.id === id);
   const has = skin => wardrobe.owned.includes(skin.id), winnable = weekly.winnable();
   // For sale: the cats you do not have, or the styles of cats you do have. A style of a cat you can win this week is shown too.
-  const list = mine ? [] : all.filter(skin => !has(skin) && !skin.story && !skin.place && !!skin.of === forStyles);
+  const list = mine ? [] : all.filter(skin => !has(skin) && !skin.story && !skin.place && !skin.pass && !!skin.of === forStyles);
   const ready = list.filter(skin => !skin.of || wardrobe.owned.includes(skin.of)), later = list.filter(skin => skin.of && winnable.some(cat => cat.id === skin.of));
   // What you just bought leaves the list but stays on the stage. With nothing left to buy the shop shows your own cat.
   const shown = find(shownSkin) || (mine ? null : ready[0] || later[0]) || find(wardrobe.selected) || all[0];
@@ -740,13 +740,15 @@ function drawShop() {
   if (here && row.scrollWidth > row.clientWidth) row.scrollLeft = here.offsetLeft - row.offsetLeft - (row.clientWidth - here.offsetWidth) / 2;
   const action = byId('shop-action'), active = wardrobe.selected === shown.id, short = (shown.price ?? 0) - balance;
   const needs = shown.of && !wardrobe.owned.includes(shown.of), story = shown.story && !has(shown);
-  action.textContent = active ? 'Dit is je kat' : has(shown) ? 'Dragen' : story ? 'Verdien hem in het verhaal' : needs ? 'Win eerst ' + cat.name : shown.wheel ? 'Naar het prijzenrad'
+  // A style that is a prize of the Battlepass: this week you can go there, later it is too late.
+  const prize = shown.pass && !has(shown), open = prize && winnable.some(item => item.id === shown.id);
+  action.textContent = active ? 'Dit is je kat' : has(shown) ? 'Dragen' : prize ? open ? 'Win hem in de Battlepass' : 'Zat in de Battlepass' : story ? 'Verdien hem in het verhaal' : needs ? 'Win eerst ' + cat.name : shown.wheel ? 'Naar het prijzenrad'
     : short > 0 ? 'Nog ' + scoreText(short) + ' muntjes nodig' : 'Koop voor ' + scoreText(shown.price) + ' muntjes';
-  action.disabled = active || (!has(shown) && !shown.wheel && !story && !needs && short > 0);
+  action.disabled = active || (prize && !open) || (!has(shown) && !shown.wheel && !story && !prize && !needs && short > 0);
   action.onclick = () => {
     if (has(shown)) chooseSkin(shown);
     else if (story) location.href = byId('story-open').href;
-    else if (needs) { byId('shop-dialog').close(); byId('pass-open').click(); }
+    else if (needs || prize) { byId('shop-dialog').close(); byId('pass-open').click(); }
     else if (shown.wheel) { byId('shop-dialog').close(); byId('wheel-open').click(); }
     else chooseSkin(shown);
   };

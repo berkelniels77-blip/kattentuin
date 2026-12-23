@@ -135,3 +135,6 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
   .strip[open] { grid-template: 44px minmax(0, 1fr) / minmax(0, 1fr) auto; gap: 4px 14px; padding-inline: 20px; } .pages { grid-area: 1 / 1 / 3 / 2; grid-auto-rows: minmax(150px, 1fr); } .skip { grid-area: 1 / 2; } .strip .big { grid-area: 2 / 2; align-self: end; width: 170px; } .choice { grid-area: 2 / 2; align-self: end; width: 230px; } .choice > div { grid-template-columns: 1fr; } .option { grid-template: auto / 52px 1fr; text-align: left; align-items: center; } .option-art { width: 52px; }
 }
 @media (prefers-reduced-motion: reduce) { .fight .board-cat.fallen :is(.cat-live, svg) { opacity: 0; } }
+
+/* This page has a look of its own: no card suits on the paper in the casino week. */
+:root:root:root { --suits: none; }

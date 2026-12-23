@@ -103,6 +103,18 @@ if (eve) {
   check(dutchDay(midnight) === dayOf('2027-01-01') && dutchDay(midnight - 1) === dayOf('2026-12-31'), 'Middernacht valt op het verkeerde moment.');
 }
 
+// 4b3. Casino: 4 cats, 3 styles of them, 3 clothes, 8 things and 4 extras. A style brings its cat along.
+const casino = config.themes.find(theme => theme.mood === 'casino');
+check(casino?.start === '2027-01-04', 'De Casinopass begint niet op maandag 4 januari.');
+if (casino) {
+  const state = createState(), week = activeWeek(state, config, dayOf(casino.start)), types = {};
+  week.xp = requiredXp(stageCount);
+  for (const item of casino.passItems) { types[item.type] = (types[item.type] || 0) + 1; check(claimMilestone(state, week, item.stage), 'Casinolevel ' + item.stage + ' kon niet geclaimd worden.'); }
+  check(claimMilestone(state, week, stageCount)?.skin?.id === 'casinobaas', 'Level 40 gaf niet De Casinobaas.');
+  check(JSON.stringify([types.Skin, types.Accessoire, types.Meubel + types.Speelgoed, types.Extra]) === '[6,3,8,4]', 'De Casinopass heeft niet het juiste aantal prijzen: ' + JSON.stringify(types));
+  for (const item of casino.passItems) if (item.type === 'Extra') check(extras[item.id] && kinds[extras[item.id].kind], item.id + ' doet niets.');
+}
+
 // 4c. Daily challenges: twenty a day, counted per day, and enough XP for level 40.
 {
   const day = '2026-12-22', next = '2026-12-23', id = '2026-12-21', list = dailyQuests(day);

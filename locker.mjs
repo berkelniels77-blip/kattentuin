@@ -15,11 +15,12 @@ export const families = [
   {id: 'pompoen', name: 'Pompoenen', start: '2026-11-02', cats: ['pass-pompoenpoot']},
   {id: 'helden', name: 'Helden', start: '2026-12-14', cats: ['pass-vonkpoot', 'pass-schildwacht', 'pass-donderstaart', 'pass-spreukpoot', 'pass-doemsnor']},
   {id: 'kerst', name: 'Kerstkatten', start: '2026-12-21', cats: ['pass-belletje', 'pass-peperkoek', 'pass-warrel', 'pass-sneeuwpop', 'pass-rinkel', 'pass-notenkraker', 'pass-kerstengel', 'pass-pegel', 'pass-roetsnor', 'pass-kerstman']},
-  {id: 'feest', name: 'Feestkatten', start: '2026-12-28', cats: ['pass-oliebol', 'pass-appelflap', 'pass-vuurwerk', 'pass-carbid', 'pass-feestbeest', 'pass-vadertijd', 'pass-kat2027']}
+  {id: 'feest', name: 'Feestkatten', start: '2026-12-28', cats: ['pass-oliebol', 'pass-appelflap', 'pass-vuurwerk', 'pass-carbid', 'pass-feestbeest', 'pass-vadertijd', 'pass-kat2027']},
+  {id: 'casino', name: 'Casinokatten', start: '2027-01-04', cats: ['pass-croupier', 'pass-jackpot', 'pass-pokerface', 'pass-casinobaas']}
 ];
 
 // of: the cat it belongs to. You need that cat before you can buy its style. story: earned in the story, not for sale.
-// place: earned by being somewhere (provinces.mjs), not for sale either.
+// place: earned by being somewhere (provinces.mjs), not for sale either. pass: a prize further along the Battlepass.
 export const styles = [
   {id: 'pompoenpoot-spook', of: 'pass-pompoenpoot', label: 'Spook', price: 600, description: 'Een laken met oren. Boe!'},
   {id: 'vonkpoot-neon', of: 'pass-vonkpoot', label: 'Neon', price: 250, description: 'Geeft licht in het donker.'},
@@ -39,6 +40,14 @@ export const styles = [
   {id: 'pegel-keizer', of: 'pass-pegel', label: 'Keizer', price: 450, description: 'De echte keizerspinguïn.'},
   {id: 'roetsnor-bad', of: 'pass-roetsnor', label: 'In bad', price: 450, description: 'Schoon, en daar is hij boos over.'},
   {id: 'kerstman-vorst', of: 'pass-kerstman', label: 'Vorst', price: 800, description: 'Een pak van ijs en sneeuw.'},
+  {id: 'pass-croupier-neon', of: 'pass-croupier', label: 'Neon', pass: true, description: 'De nachtploeg, in roze en blauw.'},
+  {id: 'croupier-goud', of: 'pass-croupier', label: 'High Roller', price: 350, description: 'Voor de tafel met de hoogste inzet.'},
+  {id: 'pass-jackpot-diamant', of: 'pass-jackpot', label: 'Diamant', pass: true, description: 'Drie op een rij, en ze zijn echt.'},
+  {id: 'jackpot-fruit', of: 'pass-jackpot', label: 'Fruitkast', price: 450, description: 'Kersen, citroenen en meloen.'},
+  {id: 'pass-pokerface-joker', of: 'pass-pokerface', label: 'Joker', pass: true, description: 'Een narrenmuts, en nog steeds geen lachje.'},
+  {id: 'pokerface-koning', of: 'pass-pokerface', label: 'Hartenkoning', price: 450, description: 'De hoogste kaart van de tafel.'},
+  {id: 'casinobaas-diamant', of: 'pass-casinobaas', label: 'Diamant', price: 800, description: 'Rijker dan rijk.'},
+  {id: 'casinobaas-blut', of: 'pass-casinobaas', label: 'Blut', price: 200, description: 'Eén muntje over. Morgen wint hij alles terug.'},
   ...provinceStyles
 ];
 export const styleFile = id => './assets/skin-' + id.replace(/^pass-/, '') + '.svg';

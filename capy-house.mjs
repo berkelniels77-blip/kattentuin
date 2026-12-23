@@ -307,6 +307,41 @@ export function createHouse(scene, act) {
       sounds.gong(); burst('star', x, y - 70 * unit, 9, {color: ['#ffd34f', '#fff6cf']});
       say(now.getMonth() !== 11 ? 'Het is ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0') + '.' : days > 1 ? 'Nog ' + days + ' nachtjes tot het nieuwe jaar!' : hours > 1 ? 'Nog ' + hours + ' uur tot het nieuwe jaar!' : 'Bijna twaalf uur!');
     },
+    dobbelstenen({node, x, y}) {
+      const roll = () => 1 + Math.floor(Math.random() * 6), a = roll(), b = roll();
+      play(node, ['none', 'translateY(-46px) rotate(160deg)', 'translateY(0) rotate(340deg)', 'translateY(-12px) rotate(352deg)', 'rotate(360deg)'].map(transform => ({transform})), 900);
+      sounds.pop(1.2); setTimeout(() => { sounds.bounce(.8); burst('diamond', x, y, 7, {color: ['#ff6b74', '#fff'], up: 120}); say(a === b ? 'Dubbel ' + a + '!' : 'Je gooit ' + (a + b) + '.'); if (a === b) cheer(1.8); }, 620);
+    },
+    pokertafel({node, x, y}) { squish(node); sounds.page(); burst(['heart', 'spade'][Math.floor(Math.random() * 2)], x, y - 30 * unit, 9, {color: ['#d8303a', '#3b2630', '#fff'], up: 150}); say(['Hij kijkt je strak aan.', 'Zou hij bluffen?', 'Hij heeft vier azen. Zegt hij.'][Math.floor(Math.random() * 3)]); },
+    'fluwelen-gordijn'({node, x, y}) {
+      sounds.whoosh();
+      for (const [name, side] of [['.ch-left', -1], ['.ch-right', 1]]) node.querySelector(name)?.animate([{transform: 'none'}, {transform: `translateX(${side * -5}px) scaleX(1.3)`, offset: .4}, {transform: 'none'}], {duration: 1300, easing: 'ease-in-out'});
+      setTimeout(() => { sounds.magic(); burst('star', x, y + 20 * unit, 16, {color: ['#ffd34f', '#fff6cf', '#ff9aa8'], spread: 6.3}); cheer(1.6); }, 560);
+    },
+    roulettewiel({node, x, y}) {
+      const turn = 1080 + Math.random() * 360;
+      node.querySelector('.ch-roulette')?.animate([{transform: 'none'}, {transform: `rotate(${turn}deg)`}], {duration: 2600, easing: 'cubic-bezier(.15,.7,.2,1)'});
+      for (let i = 0; i < 12; i++) setTimeout(sounds.click, 60 + i * i * 15);
+      setTimeout(() => { const red = Math.random() < .5; sounds.bell(); burst(red ? 'heart' : 'spade', x, y - 40 * unit, 12, {color: red ? ['#d8303a', '#ff9aa8'] : ['#3b2630', '#8f8a9c'], up: 140}); say(red ? 'Rood!' : 'Zwart!'); cheer(1.2); }, 2450);
+    },
+    cocktailbar({id, node, x, y, on, waiting}) { if (!waiting) toggle(id, node); if (!on || waiting) { sounds.gulp(); burst('drop', x, y - 40 * unit, 9, {color: ['#ff9d7a', '#ff7fc4', '#7fe3d4'], up: 130, g: 420, size: .7}); say('Geschud, niet gemorst.'); } },
+    kroonluchter({id, node, x, y, on}) { swing(node); toggle(id, node); if (!on) { sounds.jingle(); burst('diamond', x, y + 30 * unit, 12, {color: ['#d6f3ff', '#fff', '#ffe39b'], g: 200, size: .7}); } },
+    gokkast({node, x, y, id, on}) {
+      if (!on) toggle(id, node);
+      if (node.dataset.busy) return;
+      node.dataset.busy = '1';
+      sounds.click();
+      node.querySelector('.ch-lever')?.animate([{transform: 'none'}, {transform: 'scaleY(-.7)', offset: .35}, {transform: 'none'}], {duration: 620, easing: 'ease-in-out'});
+      const reels = [...node.querySelectorAll('.ch-reel')], won = Math.random() < .4, odd = Math.floor(Math.random() * 3);
+      // Without a prize one of the reels stops on a heart or a coin.
+      reels.forEach((reel, i) => { reel.style.transform = won || i !== odd ? '' : `translateY(${Math.random() < .5 ? 38 : -36}px)`; });
+      reels.forEach((reel, i) => { reel.animate([{transform: 'translateY(-34px)'}, {transform: 'translateY(34px)'}], {duration: 170, iterations: 7 + i * 4}); setTimeout(() => sounds.bounce(.5), 170 * (7 + i * 4)); });
+      setTimeout(() => {
+        delete node.dataset.busy;
+        if (won) { sounds.coin(); sounds.jingle(); burst('chip', x, y - 10 * unit, 34, {color: ['#ffd34f', '#ffe9a0', '#f0b93c'], speed: 320 * unit, up: 260 * unit, g: 460, spread: 2.4}); say('Drie op een rij! Jammer dat het maar speelgoed is.'); cheer(2); }
+        else { sounds.oops(); say(['Bijna!', 'Net niet. Nog een keer?', 'De kast wint. Alweer.'][Math.floor(Math.random() * 3)]); }
+      }, 170 * 15 + 120);
+    },
     slingers({node, x, y}) { play(node, ['none', 'skewX(9deg)', 'skewX(-8deg)', 'skewX(5deg)', 'none'].map(transform => ({transform})), 1100); sounds.page(); burst('confetti', x, y + 10 * unit, 16, {up: 40, g: 200}); },
     vuurwerkraam({id, node, x, y, on}) { toggle(id, node); if (!on) { for (const [i, color] of ['#ffd34f', '#ff7fa8', '#7fe3d4'].entries()) setTimeout(() => { sounds.boom(); burst('spark', x + (i - 1) * 26 * unit, y - 30 * unit, 14, {color: [color, '#fff'], speed: 130, g: 60, size: .7}); }, i * 330); if (!view.asleep) animal.express('wow', 2); } },
     roltoeter({node, x, y}) { play(node, ['none', 'scale(1.25,.9) rotate(-8deg)', 'scale(1.25,.9) rotate(-8deg)', 'none'].map(transform => ({transform})), 620); sounds.toot(); burst('note', x + 30 * unit, y, 5, {color: ['#ff7fa8', '#7a5ac8', '#ffd34f'], g: -40, up: 90}); if (!view.asleep) animal.express('laugh', 1.6); },

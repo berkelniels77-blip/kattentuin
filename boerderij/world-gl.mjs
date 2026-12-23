@@ -4,7 +4,7 @@
 import * as R from './rules.mjs';
 import {builder, M4, mix, rand, hash} from './mesh.mjs';
 import {spots, plotSpot, PLOT, penSize, OUTLINE, KEEP, KEEP_SIZE, BRAZIERS, stageOf} from './world3d.mjs';
-import {isDoom, isWinter} from '../season.mjs';
+import {isCasino, isDoom, isWinter} from '../season.mjs';
 
 const MIN = 60000;
 const TAU = Math.PI * 2;
@@ -283,6 +283,45 @@ function christmasTree(b) {
   b.glow(0);
   for (const [dx, dy, r, c] of [[1.1, -0.75, 0.24, '#e8434f'], [0.62, -1.25, 0.2, '#4fb37a'], [-0.7, -1.15, 0.26, '#58b4e0']]) crate(b, x + dx, y + dy, 0, r, dx, c);
 }
+// The casino week: a slot machine as tall as the scarecrow, two big dice, and little lights along the fence.
+function slotMachine(b) {
+  const x = -2.7, y = -0.4, RED = '#d43546', DARK = '#8e1f30', GOLD = '#f2bd48';
+  b.rbox(x - 0.95, y - 0.62, 0, x + 0.95, y + 0.62, 0.22, 0.05, GOLD, '#b9862a');
+  b.rbox(x - 0.82, y - 0.5, 0.2, x + 0.82, y + 0.5, 2.5, 0.12, RED, DARK);
+  b.rbox(x - 0.66, y - 0.42, 2.45, x + 0.66, y + 0.42, 3.1, 0.2, RED, DARK);
+  b.rbox(x - 0.7, y - 0.6, 1.4, x + 0.7, y - 0.45, 2.16, 0.04, GOLD, '#b9862a');
+  b.rbox(x - 0.86, y - 0.78, 0.95, x + 0.86, y - 0.4, 1.16, 0.05, GOLD, '#b9862a');
+  b.rbox(x - 0.45, y - 0.6, 0.3, x + 0.45, y - 0.48, 0.62, 0.04, '#3b2630', '#2a1a22');
+  // Three reels, each with a seven.
+  b.glow(2);
+  for (const dx of [-0.43, 0, 0.43]) {
+    const front = y - 0.625, at = x + dx;
+    b.box(at - 0.19, front, 1.48, at + 0.19, front + 0.02, 2.08, '#fffaf0');
+    b.box(at - 0.12, front - 0.02, 1.9, at + 0.12, front, 1.99, '#e0303f');
+    b.poly([[at + 0.03, front - 0.021, 1.92], [at + 0.12, front - 0.021, 1.92], [at + 0.01, front - 0.021, 1.56], [at - 0.09, front - 0.021, 1.56]], [0, -1, 0], '#e0303f');
+  }
+  for (let i = 0; i < 5; i++) b.color(i % 2 ? '#ffe9a0' : '#ff9ad0').sphere(x - 0.44 + i * 0.22, y - 0.45, 2.78, 0.075, 7, 5);
+  for (const [dx, c] of [[-0.4, '#ffe08a'], [0, '#7fe3d4'], [0.4, '#ff9ad0']]) b.color(c).sphere(x + dx, y - 0.62, 1.17, 0.085, 7, 5);
+  b.glow(0);
+  b.cylinder(x + 0.98, y, 1.3, 2.25, 0.05, 0.05, 8, '#cfd6de', '#9aa3b0');
+  b.color('#ffcf3f').sphere(x + 0.98, y, 2.34, 0.17, 10, 7);
+  b.color('#9aa3b0').sphere(x + 0.9, y, 1.32, 0.15, 8, 6);
+}
+function dice(b, x, y, half, angle, colour, side, dots) {
+  b.at(x, y, 0, angle);
+  b.rbox(-half, -half, 0, half, half, half * 2, half * 0.28, colour, side);
+  const dot = (dx, dy, dz) => b.color(dots).ellipsoid(dx, dy, dz, half * (dx === half ? 0.05 : 0.2), half * (dy === -half ? 0.05 : 0.2), half * (dz === half * 2 ? 0.05 : 0.2), 8, 5), k = half * 0.5;
+  for (const [u, v] of [[-k, -k], [k, k], [0, 0], [-k, k], [k, -k]]) dot(u, v, half * 2);
+  for (const [u, v] of [[-k, -k], [k, k]]) dot(u, -half, half + v);
+  for (const [u, v] of [[-k, -k], [0, 0], [k, k]]) dot(half, u, half + v);
+  b.pop();
+}
+function fenceLights(b) {
+  b.glow(2);
+  for (let i = 0; i < 6; i++) b.color(i % 2 ? '#ffe08a' : '#ff7fa8').sphere(-16.2, -2.6 - i * 1.55, 0.86, 0.1, 7, 5);
+  for (let i = 0; i < 11; i++) b.color(i % 2 ? '#ffe08a' : '#ff7fa8').sphere(-16.0 + i * 1.53, -10.5, 0.86, 0.1, 7, 5);
+  b.glow(0);
+}
 function bush(b, x, y, flowers, seed) {
   b.wind(0.08, 0).vary(0.08);
   b.color('#58a744').blob(x, y, 0.3, 0.58, seed, 0.15, 12, 8, 0.78);
@@ -359,7 +398,7 @@ function scarecrow(b, x, y) {
   b.color('#f4a94a').cone(x, y - 0.24, 1.8, 1.8, 0.03, 4);
   b.cylinder(x, y, 2.0, 2.04, 0.36, 0.36, 14, '#d9b04a').cylinder(x, y, 2.04, 2.3, 0.2, 0.16, 12, '#d9b04a', '#c99f3a');
 }
-function decor(b, doom, winter) {
+function decor(b, doom, winter, casino) {
   TREES.forEach(([kind, x, y, s], i) => {
     if (i === 0 && doom) return;
     if (kind === 'tree') tree(b, x, y, s, i + 3); else pine(b, x, y, s);
@@ -385,7 +424,8 @@ function decor(b, doom, winter) {
   crate(b, -13.6, 3.3, 0, 0.3, 0.2, '#f08a3c');
   crate(b, -13.7, 4.1, 0, 0.27, -0.1, '#e8495a');
   barrel(b, -13.5, 5.2);
-  if (winter) christmasTree(b); else scarecrow(b, -1.3, -1.3);
+  if (casino) { slotMachine(b); dice(b, -1.05, -0.75, 0.42, 0.35, '#e0404c', '#a52634', '#ffffff'); dice(b, -4.35, -0.95, 0.34, -0.3, '#fffaf0', '#dccfbd', '#d8303a'); fenceLights(b); }
+  else if (winter) christmasTree(b); else scarecrow(b, -1.3, -1.3);
   // A wooden fence along the south and west side of the fields.
   fence(b, [[-16.2, -2.4], [-16.2, -10.5], [-0.5, -10.5]], {h: 0.62, colour: C.wood, side: C.woodDark, post: 0.07});
   for (const [x, y] of [[-7.6, 2.75], [3.0, 2.75], [9.0, 2.75], [-3.1, -10.9], [6.6, -11.9]]) lampPost(b, x, y);
@@ -875,10 +915,10 @@ export function movingMeshes() {
 // ---------- The still parts of the farm ----------
 // Each part has an id, a key that changes when it should be built again, a tag for taps and an anchor point.
 export function parts(state, t) {
-  const doom = isDoom(), winter = isWinter(), list = [];
+  const doom = isDoom(), winter = isWinter(), casino = isCasino(), list = [];
   const make = fn => () => { const b = builder(); fn(b); return b.data; };
   list.push({id: 'island', key: 'eiland', tag: null, build: make(b => { island(b); paths(b); pond(b); })});
-  list.push({id: 'decor', key: 'decor' + doom + winter, tag: 'decor', build: make(b => decor(b, doom, winter))});
+  list.push({id: 'decor', key: 'decor' + doom + winter + casino, tag: 'decor', build: make(b => decor(b, doom, winter, casino))});
   list.push({id: 'house', key: 'huis', tag: 'house', anchor: [spots.house[0], spots.house[1], 2.2], build: make(b => house(b, ...spots.house))});
   list.push({id: 'barn', key: 'schuur', tag: 'barn', anchor: [spots.barn[0], spots.barn[1], 2.6], build: make(b => barn(b, ...spots.barn))});
   list.push({id: 'board', key: 'bord', tag: 'board', anchor: [spots.board[0], spots.board[1], 1.4], build: make(b => board(b, ...spots.board))});

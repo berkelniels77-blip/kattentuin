@@ -10,6 +10,7 @@ import {itemArt} from './capy-art.mjs';
 import {extraArt,extraFor,plainExtra,setExtra} from './extras.mjs';
 import {giveYearCat} from './newyear.mjs';
 import {giveStoryCats} from './verhaal/gifts.mjs';
+import {styleOf} from './locker.mjs';
 import {allQuests,applyQuestLog,dailyQuests,gameQuests,settleDays,questGroups,questState} from './battle-quests.mjs';
 import {readLog} from './questlog.mjs';
 
@@ -49,6 +50,13 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     giveGift(current);
     giveYearCat(current,isoDay(day));
     giveStoryCats(current,read('verhaal.001',null));
+    // A style won further along the pass needs its cat. Whoever forgot to collect that one gets it as well.
+    for (const id of Object.keys(current.passSkins || {})) {
+      const style=styleOf('pass-'+id), base=style?.pass && style.of.slice(5);
+      if (!base || current.passSkins[base]) continue;
+      const prize=config?.themes.flatMap(theme=>theme.passItems || []).find(item=>item.type==='Skin' && item.id===base);
+      if (prize) current.passSkins[base]={id:base,name:prize.label,art:'skin-'+base+'.svg'};
+    }
     const active=activeWeek(current,config,day);
     // Pass XP from the Kattenhoeve. Only reads the farm save; never writes it.
     const farm=read('farm.001',null);
@@ -137,7 +145,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     const hero=$('pass-hero');
     for (const [name,color] of Object.entries(theme.colors)) hero.style.setProperty('--theme-'+name,color);
     // Every pass has the same garden; weeks without their own look get a wash of their colour.
-    hero.style.setProperty('--wash',theme.mood==='kerst' || theme.mood==='oudjaar'?0:.24);
+    hero.style.setProperty('--wash',['kerst','oudjaar','casino'].includes(theme.mood)?0:.24);
     mountScene($('pass-scene'),{mood:theme.mood,night:document.documentElement.dataset.theme==='dark' || theme.mood==='doom',falling:false});
     const picture=$('theme-image');
     picture.hidden=!skin && !theme.image;

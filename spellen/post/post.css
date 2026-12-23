@@ -132,3 +132,6 @@ dialog.card-dialog { --card: var(--tint); background: var(--sheet); color: var(-
   .status { grid-template-columns: 70px minmax(0, 1fr) 70px; } .hint { align-self: center; } .sky b { top: 40%; left: calc(4% + var(--late, 0) * 30%); }
 }
 @media (prefers-reduced-motion: reduce) { .sky i, .block .fur, .ride, .next.full { animation: none; } }
+
+/* This page has a look of its own: no card suits on the paper in the casino week. */
+:root:root:root { --suits: none; }

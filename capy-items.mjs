@@ -105,6 +105,14 @@ export const facts = {
   roltoeter: {at: [300, 160], short: 'Toetert zo hard als hij kan.'},
   ballonnen: {at: [362, 90], short: 'Laat ze dansen in de lucht.'},
   confettikanon: {at: [60, 160], short: 'Boem! Overal confetti.'},
+  dobbelstenen: {at: [330, 150], short: 'Gooi ze en kijk wat je krijgt.'},
+  pokertafel: {at: [200, 70], short: 'Zijn gezicht verraadt niks.'},
+  neonbord: {zone: 'wall', at: [82, -206], lamp: true, short: 'Zijn huis is altijd open.'},
+  'fluwelen-gordijn': {zone: 'wall', at: [200, -196], short: 'Trek eraan en de show begint.'},
+  roulettewiel: {at: [66, 128], short: 'Draai maar. Je kunt niks verliezen.'},
+  cocktailbar: {at: [96, 44], lamp: true, gift: {item: 'juice'}, short: 'Elke dag één sapje van het huis.'},
+  kroonluchter: {zone: 'hang', at: [200, -318], lamp: true, short: 'Geeft gouden licht in het donker.'},
+  gokkast: {at: [346, 60], lamp: true, short: 'Trek aan de hendel. Gratis!'},
   doemsdagklok: {zone: 'wall', at: [348, -306], lamp: true, short: 'Loopt echt gelijk.'},
   noodvoorraad: {at: [346, 104], gift: {item: 'juice'}, short: 'Elke dag zit er een pakje appelsap in.'},
   portaalspiegel: {at: [348, 40], lamp: true, short: 'Stap erin en kijk waar je uitkomt.'},
@@ -121,6 +129,7 @@ export const facts = {
 export const sparkles = {
   crown: ['star', '#ffd34f'], orange: ['leaf', '#8cc152'], 'flower-wreath': ['petal', '#f7a8c0'], eikelhoed: ['leaf', '#d98a45'], oogstkroon: ['leaf', '#eebb4a'], noorderlichtkroon: ['star', '#7fe3d4'],
   sterrendiadeem: ['star', '#ffd34f'], 'bril-2027': ['confetti', ''], 'gouden-strik': ['star', '#ffe39b'],
+  croupierspet: ['spade', '#13754f'], pokerbril: ['heart', '#d8303a'], 'gouden-ketting': ['chip', '#f7c544'],
   'ijzeren-kroon': ['spark', '#8dff7a'], kerstmuts: ['flake', '#ffffff'], rendiergewei: ['note', '#ffd05a'], strohoed: ['petal', '#fff6e0'], feesthoed: ['confetti', ''], koksmuts: ['heart', '#ff9a7a'], tovenaarshoed: ['star', '#b79bff'],
   bow: ['heart', '#c0a2ee'], esdoornstrik: ['leaf', '#e0632f'], sterrenhaarspeld: ['star', '#ff9ec4'], 'star-glasses': ['star', '#c9a2ee'], planeetbril: ['star', '#8fb7f0'], 'ronde-bril': ['heart', '#f0a35c'], zonnebril: ['note', '#4f6fae'], hartjesbril: ['heart', '#ff5f86'],
   'warme-sjaal': ['flake', '#ffffff'], smaragdcape: ['spark', '#4fe08a'], vlinderdas: ['heart', '#e8434f'], bloemenslinger: ['petal', '#c9a2ee'], poncho: ['confetti', '']

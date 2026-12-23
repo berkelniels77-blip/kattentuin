@@ -1,7 +1,7 @@
 // Tuinrenner: the screen. A small perspective painter on a canvas: the path, the garden on both sides,
 // obstacles, fish and the cat seen from behind. Rules live in rules.mjs.
 import * as R from './rules.mjs';
-import {store, buzz, calm, dark, rand, fitCanvas, confetti, countUp, season, isDoom, isWinter as winter, meteor, aurora, chosenCat} from '../kit.mjs';
+import {store, buzz, calm, dark, rand, fitCanvas, confetti, countUp, season, isCasino, isDoom, isWinter as winter, meteor, aurora, chosenCat} from '../kit.mjs';
 import {sfx} from '../sfx.mjs';
 import {music} from '../../sound.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
@@ -271,15 +271,44 @@ function doomSky(ctx, sky, time) {
   hills(ctx, hy + 2, hy * .26, 1.6, -view.camX * 6, '#1d3326', null);
   hills(ctx, hy + 2, hy * .14, 2.7, -view.camX * 12 + w * .3, '#23402d', '#2f5a3d');
 }
+// The casino week: a skyline with lit windows, neon signs and two searchlights behind the hills.
+const towers = Array.from({length: 15}, (_, i) => ({x: i / 14, w: .05 + (i * 37 % 5) * .008, h: .24 + (i * 53 % 7) * .055}));
+function neonTown(ctx, time, still) {
+  const {w, h, hy} = view, shift = -view.camX * 4, slow = still ? 0 : time / 1000;
+  for (const [at, turn] of [[.3, .25], [.68, 1.9]]) {
+    const angle = Math.sin(slow * .35 + turn) * .32, x = w * at + shift, far = hy * 1.1;
+    const light = ctx.createLinearGradient(x, hy, x + Math.sin(angle) * far, hy - far);
+    light.addColorStop(0, 'rgba(255,246,216,.42)'); light.addColorStop(1, 'rgba(255,246,216,0)');
+    ctx.fillStyle = light;
+    ctx.beginPath(); ctx.moveTo(x - 3, hy); ctx.lineTo(x + Math.sin(angle - .09) * far, hy - far); ctx.lineTo(x + Math.sin(angle + .09) * far, hy - far); ctx.lineTo(x + 3, hy); ctx.fill();
+  }
+  const unit = Math.min(w, h * .7);
+  towers.forEach((tower, i) => {
+    const wide = tower.w * Math.max(unit, w * .75), high = tower.h * hy, x = tower.x * w * 1.08 - w * .04 - wide / 2 + shift, y = hy - high;
+    ctx.fillStyle = ['#4b2766', '#3d1f57', '#583074'][i % 3];
+    ctx.beginPath(); ctx.roundRect?.(x, y, wide, high + 4, [4, 4, 0, 0]); ctx.fill();
+    ctx.fillStyle = '#ffd98a';
+    const step = wide / 4;
+    for (let row = 1; row * step * 1.3 < high - step; row++) for (let col = 0; col < 3; col++) if ((i * 3 + row * 7 + col * 5) % 5 > 1) ctx.fillRect(x + step * (col + .72), y + row * step * 1.3, step * .5, step * .6);
+    if (i % 4 === 1) {
+      ctx.globalAlpha = still ? 1 : .72 + .28 * Math.sin(slow * 2 + i);
+      ctx.fillStyle = ['#ff7fc4', '#7fe3f5', '#ffd34f', '#ff6b74'][(i - 1) / 4 % 4];
+      ctx.font = `800 ${Math.round(wide * .9)}px Gabarito, sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText(['777', '\u2660', '\u2666', '\u2665'][(i - 1) / 4 % 4], x + wide / 2, y - wide * .14);
+      ctx.globalAlpha = 1;
+    }
+  });
+}
 function drawSky(ctx, sky, time) {
   if (isDoom()) return doomSky(ctx, sky, time);
-  const {w, h, hy} = view, u = Math.min(w, h), W = winter(), still = calm();
+  const {w, h, hy} = view, u = Math.min(w, h), W = winter(), C = isCasino(), still = calm();
   const grad = ctx.createLinearGradient(0, 0, 0, hy);
   // The sky carries this week's colours, by day and (darker) by night.
   const s = season(), k = s && !W ? 0.3 : 0;
   grad.addColorStop(0, tint(sky, W ? '#8dbfe0' : mixHex('#7cc7ea', s?.accent || '#7cc7ea', k * 0.6), '#8d8fd6', W ? '#0c1530' : '#141d3d'));
   grad.addColorStop(0.55, tint(sky, W ? '#c6e1f0' : mixHex('#b3e0f0', s?.end || '#b3e0f0', k), '#f4a3a0', '#26376b'));
   grad.addColorStop(1, tint(sky, W ? '#fdeada' : mixHex('#eef8f3', s?.bg || '#eef8f3', k), '#ffd59a', '#4b6097'));
+  if (C) { grad.addColorStop(0, '#2a1547'); grad.addColorStop(.55, '#8f3d76'); grad.addColorStop(1, '#f39a62'); }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, hy + 2);
   if (sky.night > 0.02) {
@@ -319,6 +348,7 @@ function drawSky(ctx, sky, time) {
   const fill = tint(sky, '#ffffff', '#ffe0cf', '#c9c6e6');
   for (const [cx, cy, size] of clouds) cloud(ctx, (((cx + drift * size) % 1.3) - 0.15) * w, cy * hy, size * u * 0.042, fill);
   ctx.globalAlpha = 1;
+  if (C) neonTown(ctx, time, still);
   balloon(ctx, time, sky);
   // Two rows of hills that shift a little when the cat changes lanes.
   hills(ctx, hy + 2, hy * 0.26, 1.6, -view.camX * 6, W ? tint(sky, '#bcd6e9', '#dcb7bd', '#25376a') : tint(sky, '#bcdcb0', '#e0c49c', '#2b4a55'), null);
@@ -1141,7 +1171,7 @@ function draw(time) {
   const {ctx, w, h} = fitCanvas(canvas);
   view = frame(w, h);
   // Doemsdag is always a storm night; other weeks follow the day cycle.
-  const sky = isDoom() ? {night: .85, gold: 0} : R.skyAt(world.dist + world.skyShift), night = sky.night > 0.5;
+  const sky = isDoom() ? {night: .85, gold: 0} : isCasino() ? {night: .55, gold: .35} : R.skyAt(world.dist + world.skyShift), night = sky.night > 0.5;
   ctx.save();
   if (state === 'crash' && !calm()) ctx.translate(Math.sin(time / 25) * 5 * (1 - world.crash / 0.9), 0);
   drawSky(ctx, sky, time);

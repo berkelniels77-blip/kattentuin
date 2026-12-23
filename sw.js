@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'kattentuin:' + scope + ':';
-const cacheName = prefix + 'v67-bolletje';
+const cacheName = prefix + 'v68-casino';
 const absolute = path => new URL(path, scope).href;
 const entry = absolute('./index.html');
 const assets = new Set([
@@ -27,6 +27,7 @@ const assets = new Set([
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable.png',
   './assets/skin-miso.svg', './assets/skin-pixel.svg', './assets/skin-mochi.svg', './assets/skin-luna.svg', './assets/skin-nova.svg', './assets/skin-parel.svg', './assets/skin-mint.svg', './assets/skin-kaneel.svg', './skin-aurora.svg', './skin-saffier.svg',
   './assets/skin-pompoenpoot.svg', './assets/skin-vonkpoot.svg', './assets/skin-schildwacht.svg', './assets/skin-donderstaart.svg', './assets/skin-spreukpoot.svg', './assets/skin-doemsnor.svg',
+  './assets/skin-croupier.svg', './assets/skin-croupier-goud.svg', './assets/skin-croupier-neon.svg', './assets/skin-jackpot.svg', './assets/skin-jackpot-fruit.svg', './assets/skin-jackpot-diamant.svg', './assets/skin-pokerface.svg', './assets/skin-pokerface-joker.svg', './assets/skin-pokerface-koning.svg', './assets/skin-casinobaas.svg', './assets/skin-casinobaas-diamant.svg', './assets/skin-casinobaas-blut.svg',
   './assets/skin-warrelsjaal.svg', './assets/skin-doemsnorvrij.svg', './assets/spel-verhaal.svg', './assets/skin-belletje.svg', './assets/skin-warrel.svg', './assets/skin-peperkoek.svg', './assets/skin-sneeuwpop.svg', './assets/skin-rinkel.svg', './assets/skin-notenkraker.svg', './assets/skin-kerstengel.svg', './assets/skin-pegel.svg', './assets/skin-roetsnor.svg', './assets/skin-kerstman.svg', './assets/skin-oliebol.svg', './assets/skin-appelflap.svg', './assets/skin-vuurwerk.svg', './assets/skin-carbid.svg', './assets/skin-feestbeest.svg', './assets/skin-vadertijd.svg', './assets/skin-kat2027.svg',
   './assets/skin-belletje-snoep.svg', './assets/skin-doemsnor-goud.svg', './assets/skin-donderstaart-storm.svg', './assets/skin-kerstengel-nacht.svg', './assets/skin-kerstman-vorst.svg', './assets/skin-notenkraker-parade.svg', './assets/skin-pegel-keizer.svg', './assets/skin-peperkoek-choco.svg', './assets/skin-pompoenpoot-spook.svg', './assets/skin-rinkel-lichtjes.svg', './assets/skin-roetsnor-bad.svg', './assets/skin-schildwacht-goud.svg', './assets/skin-sneeuwpop-strand.svg', './assets/skin-spreukpoot-ijs.svg', './assets/skin-vonkpoot-neon.svg', './assets/skin-warrel-piraat.svg',
   './assets/skin-delfje-brabant.svg', './assets/skin-delfje-drenthe.svg', './assets/skin-delfje-flevoland.svg', './assets/skin-delfje-friesland.svg', './assets/skin-delfje-gelderland.svg', './assets/skin-delfje-groningen.svg', './assets/skin-delfje-koning.svg', './assets/skin-delfje-limburg.svg', './assets/skin-delfje-noordholland.svg', './assets/skin-delfje-overijssel.svg', './assets/skin-delfje-utrecht.svg', './assets/skin-delfje-zeeland.svg', './assets/skin-delfje-zuidholland.svg',

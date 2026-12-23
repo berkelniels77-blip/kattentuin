@@ -78,6 +78,12 @@
   --accent: #57c957; --on-accent: #0c1c10; --accent-deep: #2f8f45;
   --paper: #141c18; --card: #1e2a24; --tint: #28372f; --float: rgb(20 28 24 / .7);
 }
+/* The casino week: a felt cloth with the four suits, just visible, and a gold line on the big button. */
+:root[data-season-mood="casino"] { --suits: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='%2313754f' fill-opacity='.036'%3E%3Cpath transform='translate(30 30) rotate(-12)' d='M0-10Q10-2 9 4 6 9 1.7 5L4 10H-4L-1.7 5Q-6 9-9 4-10-2 0-10Z'/%3E%3Cpath transform='translate(90 30) rotate(10)' d='M0 9.5C-15-1-9.5-10-4.8-10-1.7-10 0-7.6 0-6 0-7.6 1.7-10 4.8-10 9.5-10 15-1 0 9.5Z'/%3E%3Cpath transform='translate(30 90) rotate(8)' d='M0-11 7.5 0 0 11-7.5 0Z'/%3E%3Cpath transform='translate(90 90) rotate(-8)' d='M0-10a5 5 0 0 1 4.3 7.4A5 5 0 1 1 1.8 4.2L4 10H-4L-1.8 4.2A5 5 0 1 1-4.3-2.6 5 5 0 0 1 0-10Z'/%3E%3C/svg%3E"); background-image: var(--suits); }
+:root[data-season-mood="casino"][data-theme="dark"] { --suits: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='%23ffffff' fill-opacity='.026'%3E%3Cpath transform='translate(30 30) rotate(-12)' d='M0-10Q10-2 9 4 6 9 1.7 5L4 10H-4L-1.7 5Q-6 9-9 4-10-2 0-10Z'/%3E%3Cpath transform='translate(90 30) rotate(10)' d='M0 9.5C-15-1-9.5-10-4.8-10-1.7-10 0-7.6 0-6 0-7.6 1.7-10 4.8-10 9.5-10 15-1 0 9.5Z'/%3E%3Cpath transform='translate(30 90) rotate(8)' d='M0-11 7.5 0 0 11-7.5 0Z'/%3E%3Cpath transform='translate(90 90) rotate(-8)' d='M0-10a5 5 0 0 1 4.3 7.4A5 5 0 1 1 1.8 4.2L4 10H-4L-1.8 4.2A5 5 0 1 1-4.3-2.6 5 5 0 0 1 0-10Z'/%3E%3C/svg%3E"); }
+:root[data-season-mood="casino"] dialog { background-image: var(--suits); }
+:root[data-season-mood="casino"] :is(.big, .primary):not(:disabled) { outline: 2px solid var(--gold); outline-offset: -6px; }
+:root[data-season-mood="casino"] :is(.big, .primary):focus-visible { outline-offset: 2px; }
 /* Android browsers can recolour installed sites; this keeps the colours as they were drawn. */
 :root[data-platform=android] { color-scheme:only light; }
 :root[data-platform=android][data-theme=dark] { color-scheme:dark; }
@@ -227,6 +233,11 @@ html:has(.peeker) :is(.board-cat > svg, .paws) { opacity: 0; }
 .scene .cloud:nth-of-type(2n) { animation-duration: 84s; animation-direction: alternate-reverse; }
 @keyframes drift { from { transform: translateX(-46px); } to { transform: translateX(46px); } }
 .scene .window { animation: bulb 7s ease-in-out infinite; }
+/* The casino street: searchlights and a big wheel. */
+.scene .beam { transform-origin: 0 0; animation: beam 9s var(--w, 0s) ease-in-out infinite alternate; }
+@keyframes beam { from { transform: rotate(-13deg); } to { transform: rotate(15deg); } }
+.scene .big-wheel { transform-origin: 0 0; animation: turn-round 40s linear infinite; }
+@keyframes turn-round { to { transform: rotate(360deg); } }
 /* Now and then something crosses the sky: a sleigh in the Christmas week, birds or a falling star otherwise. */
 .scene .flight { opacity: 0; animation: flight 26s 3s linear infinite; }
 @keyframes flight { 0% { opacity: 1; transform: translate(250px, 96px) rotate(-5deg); } 14% { transform: translate(600px, 44px) rotate(0deg); } 30% { opacity: 1; transform: translate(980px, 84px) rotate(6deg); } 30.1%, 100% { opacity: 0; transform: translate(980px, 84px); } }

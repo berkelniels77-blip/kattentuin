@@ -70,9 +70,10 @@ const styles = ['pop', 'drop', 'flip', 'turn'];
 
 // ---------- Drawings ----------
 export function crossArt({drawn = false, wrong = false, late = 0} = {}) {
-  const holder = el('div'), stars = !wrong && extraFor('cross') === 'sterretjes';
+  const holder = el('div'), kind = wrong ? '' : extraFor('cross'), stars = kind === 'sterretjes';
   if (stars) holder.innerHTML = '<svg class="cross star-cross' + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M20 9.5V30.5"/><path pathLength="1" d="M9.5 20H30.5"/><path pathLength="1" d="M12.8 12.8 27.2 27.2"/><path pathLength="1" d="M27.2 12.8 12.8 27.2"/><circle cx="20" cy="20" r="3.2"/></svg>';
-  else   holder.innerHTML = '<svg class="cross' + (wrong ? ' wrong-cross' : '') + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M12 12 28 28"/><path pathLength="1" d="M28 12 12 28"/></svg>';
+  else if (kind === 'fiches') holder.innerHTML = '<svg class="cross chip-cross' + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path class="chip-rim" d="M20 3v6M20 31v6M3 20h6M31 20h6M8 8l4.2 4.2M27.8 27.8 32 32M32 8l-4.2 4.2M12.2 27.8 8 32"/><path d="M15 15 25 25"/><path d="M25 15 15 25"/></svg>';
+  else holder.innerHTML = '<svg class="cross' + (wrong ? ' wrong-cross' : '') + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M12 12 28 28"/><path pathLength="1" d="M28 12 12 28"/></svg>';
   if (late) holder.firstChild.style.setProperty('--late', late + 'ms');
   return holder.firstChild;
 }
@@ -199,6 +200,11 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
       fx.burst('spark', x, y, 5, {color: ['#ffe27a', '#ffffff', '#ffb347'], speed: size * 2.4, up: size * .5, g: 120, size: size / 62, life: .5, drag: 2});
       wake();
     }
+    if (marks[index] === 2 && extraFor('cross') === 'fiches') {
+      const {x, y, size} = box(cells[index]);
+      fx.add({kind: 'ring', x, y, reach: size * .55, wide: size * .1, color: '#fff', life: .34, age: -.12});
+      wake();
+    }
     cells[index].animate([{transform: 'scale(1)'}, {transform: 'scale(.86)', offset: .3}, {transform: 'scale(1.03)', offset: .7}, {transform: 'scale(1)'}], {duration: 210, delay: late, pseudoElement: '::before'});
   }
   // A cross that is wiped away shrinks for a moment.
@@ -254,12 +260,21 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
     const cat = catIn(index);
     if (!cat || calm()) return;
     const cell = cells[index], {x, y, size} = box(cell), scale = size / 44, tile = cell.style.getPropertyValue('--tile').trim(), color = /^#[0-9a-f]{6}$/i.test(tile) ? tile : '#f3bc57';
+    // A playing card lies on the square, turns over, and there is the cat.
+    const card = extraFor('bang') === 'kaartflip', wait = card ? 300 : 0;
+    if (card) {
+      const back = el('i', 'flip-card'), front = el('i', 'flip-card front');
+      cell.append(front, back);
+      back.animate([{opacity: 0, transform: 'perspective(300px) translateY(-60%) scale(1.5) rotate(-14deg)'}, {opacity: 1, transform: 'perspective(300px) scale(1.180) rotateY(0)', offset: .45}, {transform: 'perspective(300px) scale(1.3) rotateY(90deg)'}], {duration: 330, easing: 'ease-in', fill: 'forwards'}).onfinish = () => back.remove();
+      front.animate([{opacity: 1, transform: 'perspective(300px) scale(1.3) rotateY(-90deg)'}, {opacity: 1, transform: 'perspective(300px) scale(1.180) rotateY(0)', offset: .32}, {opacity: 1, transform: 'scale(1.080)', offset: .75}, {opacity: 0, transform: 'scale(1)'}], {duration: 720, delay: 330, easing: 'ease-out', fill: 'both'}).onfinish = () => front.remove();
+      setTimeout(() => { fx.burst(pick(['heart', 'diamond', 'spade', 'club']), x, y, 14, {color: ['#d8303a', '#3b2630', '#fff', '#d8303a'], speed: 250 * scale, up: 120 * scale, g: 300, size: scale * .8, life: 1.1, drag: 1.4}); feedback('flap'); wake(); }, 340);
+    }
     // It bursts out of its square: pieces of the tile fall down, the squares around it make way.
     cell.classList.add('fresh');
     setTimeout(() => cell.classList.remove('fresh'), 620);
     cat.firstElementChild.animate([
       {opacity: 0, transform: 'scale(.15) rotate(-30deg)', transformOrigin: '50% 58%'}, {opacity: 1, transform: 'scale(1.5,1.62) rotate(7deg) translateY(-10%)', offset: .34}, {transform: 'scale(1.42,1.2) translateY(-4%)', offset: .5},
-      {transform: 'scale(1.2,.82) translateY(6%)', offset: .68}, {transform: 'scale(.94,1.08)', offset: .84}, {transform: 'none', transformOrigin: '50% 58%'}], {duration: 560, easing: 'ease-out'});
+      {transform: 'scale(1.2,.82) translateY(6%)', offset: .68}, {transform: 'scale(.94,1.08)', offset: .84}, {transform: 'none', transformOrigin: '50% 58%'}], {duration: 560, delay: wait, fill: 'backwards', easing: 'ease-out'});
     fx.add({kind: 'ring', x, y, reach: size * 1.35, wide: 9 * scale, color: '#fff', life: .5});
     fx.burst('shard', x, y, 11 + Math.min(9, streak * 2), {color: [color, mix(color, '#ffffff', .68), mix(color, '#35242f', .78)], speed: 215 * scale, up: 170 * scale, g: 760, size: scale * .95, life: .95, drag: .5});
     fx.burst('spark', x, y, 7 + Math.min(8, streak), {color: ['#fff', '#ffe08a', '#fff6d8'], speed: 170 * scale, up: 40, g: 60, size: scale * .85, life: .75, drag: 2});
@@ -396,6 +411,28 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
         wake();
       }, 1080);
     },
+    // Three reels stop one after the other on a seven, and then the coins come.
+    jackpot({left, top, size}) {
+      const y = top + size * .42, wide = size * .3, end = i => .62 + i * .34;
+      [0, 1, 2].forEach(i => {
+        const x = left + size / 2 + (i - 1) * wide;
+        for (let k = 0; k * .08 < end(i) - .04; k++) fx.add({kind: pick(['heart', 'spade', 'diamond', 'club', 'star']), x, y: y - size * .13, vy: size * 2.6, size: size / 105, life: .1, age: -k * .08, color: pick(['#ff6b74', '#ffd34f', '#7fe3d4', '#ff9ad0', '#ffffff'])});
+        fx.add({kind: 'words', text: '7', x, y: y + size * .07, size: size / 48, grow: .06, life: 1.7 - i * .2, age: -end(i), color: '#ffcf3d', edge: '#a81f2f'});
+        fx.add({kind: 'ring', x, y, reach: wide * .62, wide: 9, color: '#ffe08a', life: .5, age: -end(i)});
+        setTimeout(() => { if (over) feedback(i < 2 ? 'tick' : 'gong'); }, end(i) * 1000);
+      });
+      setTimeout(() => {
+        if (!over || game.hidden) return;
+        const x = left + size / 2;
+        fx.burst('coin', x, y, 46, {speed: size * 1.5, up: size * 1.2, g: 760, spread: 3.4, size: 1.150, life: 1.9, drag: .5});
+        fx.pour(2.4, 46, () => ({kind: Math.random() < .8 ? 'coin' : 'spark', x: Math.random() * innerWidth, y: -18, vx: between(-20, 20), vy: between(160, 300), g: 420, spin: between(-4, 4), size: between(.8, 1.5), life: 2.8, color: '#fff3b0'}));
+        feedback('puff'); wake();
+      }, 1420);
+    },
+    // Chips and the four suits, thrown in from both sides.
+    cards() {
+      fx.pour(1.9, 40, () => { const side = Math.random() < .5 ? -1 : 1, suit = pick(['heart', 'diamond', 'spade', 'club', 'chip', 'chip']); return {kind: suit, x: innerWidth / 2 + side * innerWidth * .58, y: between(.1, .8) * innerHeight, vx: -side * between(160, 400), vy: -between(120, 330), g: 420, spin: between(-5, 5), size: between(1, 1.9), life: 3, color: suit === 'chip' ? pick(['#d8303a', '#13754f', '#f0b93c', '#3f6fc0']) : suit === 'spade' || suit === 'club' ? night ? '#fff' : '#3b2630' : '#e2404c'}; });
+    },
     fishRain() {
       fx.pour(1.7, 38, () => ({kind: Math.random() < .72 ? 'fish' : 'star', x: Math.random() * innerWidth, y: -22, vx: between(-30, 30), vy: between(120, 260), g: 300, turn: between(-2.6, -.6), spin: between(-3, 3), size: between(.75, 1.35), life: 3, color: pick(['#f3a63c', '#ffc76a', '#7cc6f0', '#ff9f5a'])}));
     },
@@ -458,7 +495,7 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
       setTimeout(() => cat.firstElementChild.animate([{transform: 'none'}, {transform: `translateY(-15%) rotate(${lean * 9}deg)`}, {transform: 'scale(1.09,.88)'}, {transform: `translateY(-15%) rotate(${lean * -9}deg)`}, {transform: 'scale(1.09,.88)'}, {transform: 'none'}], {duration: 860, iterations: 5, easing: 'ease-in-out'}), 420 + i * 55);
     });
     if (myCat()) mood(myCat(), 'glad', 5200);
-    if (guests) parties[extraFor('party') === 'middernachtfeest' ? 'midnight' : another('party', night ? byNight : winter() ? [...byDay, 'gifts'] : document.documentElement.dataset.seasonMood === 'oudjaar' ? [...byDay, 'fireworks', 'cannons'] : byDay)]({left: all.left, top: all.top, size: all.size});
+    if (guests) parties[{middernachtfeest: 'midnight', jackpotfeest: 'jackpot'}[extraFor('party')] || another('party', night ? byNight : winter() ? [...byDay, 'gifts'] : document.documentElement.dataset.seasonMood === 'oudjaar' ? [...byDay, 'fireworks', 'cannons'] : document.documentElement.dataset.seasonMood === 'casino' ? [...byDay, 'jackpot', 'cards', 'cards'] : byDay)]({left: all.left, top: all.top, size: all.size});
     wake();
   }
   // Big words that jump in letter by letter.

@@ -33,8 +33,8 @@ html { overflow-x: hidden; }
 .home-bar .round { justify-self: end; }
 .home-bar h1 { line-height: 0; }
 .wordmark { width: clamp(132px, 41vw, 176px); height: auto; color: var(--ink); }
-/* New Year's Eve has a dark sky in the light mode too. */
-:is(:root[data-garden=oudjaar], :root:not([data-garden])[data-season-mood=oudjaar]) .wordmark { color: #fff; }
+/* New Year's Eve and the casino street have a dark sky in the light mode too. */
+:is(:root[data-garden=oudjaar], :root[data-garden=casino], :root:not([data-garden]):is([data-season-mood=oudjaar], [data-season-mood=casino])) .wordmark { color: #fff; }
 
 .cast { grid-area: 2 / 1; z-index: 1; position: relative; container-type: size; clip-path: inset(-100vh 0 0); }
 .cast :is(img, .cat-live) { display: block; width: 100%; height: 100%; }
@@ -277,7 +277,7 @@ html { overflow-x: hidden; }
 }
 .pass-hero .scene { position: absolute; inset: 0; isolation: isolate; }
 .pass-hero .scene::after { content: ""; position: absolute; inset: 0; background: var(--theme-accent, transparent); opacity: var(--wash, 0); mix-blend-mode: multiply; }
-#pass-dialog[data-mood=oudjaar] #theme-name { color: #fff; }
+#pass-dialog:is([data-mood=oudjaar], [data-mood=casino]) #theme-name { color: #fff; }
 .pass-hero .hill { position: absolute; inset: auto 0 -1px; height: 40px; }
 #theme-image { position: absolute; right: 24px; bottom: 26px; width: 164px; height: 164px; object-fit: contain; }
 /* The close button stays in reach while you scroll through the challenges. */
@@ -378,6 +378,12 @@ html { overflow-x: hidden; }
 @keyframes lamp { 50% { background: #ffc23d; box-shadow: 0 0 9px 2px rgb(255 214 110 / .9); } }
 #wheel-disk span { position: absolute; inset: 8.5% 0 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--edge); font-size: 1rem; font-weight: 800; line-height: 1; transform: rotate(var(--at)); transform-origin: 50% 45.4%; }
 #wheel-disk span img { width: clamp(16px, 6.5vw, 26px); height: auto; }
+/* In the casino week it is a roulette wheel: red, black and one green, with a ball that runs the other way. */
+:root[data-season-mood=casino] #wheel-disk { border-color: #7a4326; }
+:root[data-season-mood=casino] #wheel-disk span { color: #fff; }
+:root[data-season-mood=casino] .wheel-stage::after { content: ""; position: absolute; z-index: 2; inset: 0; background: radial-gradient(circle at 50% 24px, #fff 6px, rgb(0 0 0 / .25) 7px, transparent 8px); opacity: 0; pointer-events: none; }
+:root[data-season-mood=casino] .wheel-dialog.spinning .wheel-stage::after { opacity: 1; animation: ball 2.7s cubic-bezier(.13, .73, .14, 1) both; }
+@keyframes ball { to { transform: rotate(-1800deg); } }
 .wheel-pointer { position: absolute; z-index: 3; top: -14px; left: 50%; width: 32px; height: 36px; translate: -50% 0; background: var(--gold); clip-path: path("M4 0h24a4 4 0 0 1 3.5 6L19.4 33a4 4 0 0 1-6.8 0L.5 6A4 4 0 0 1 4 0Z"); }
 .wheel-hub { position: absolute; z-index: 2; inset: 0; width: 72px; height: 72px; margin: auto; padding: 8px; border-radius: 50%; background: var(--card); box-sizing: border-box; }
 [data-theme="dark"] .wheel-hub { background: #f3f0ea; }
