@@ -937,9 +937,7 @@ for (const garden of document.querySelectorAll('[data-garden]')) followScene(gar
 const news = byId('news-dialog');
 byId('news-open').onclick = () => { byId('help-dialog').close(); news.showModal(); };
 news.addEventListener('close', () => {
-  write('seen-news-015', true);
-  if (news.returnValue === 'tour' && !byId('home').hidden) provinces.open();
-  news.returnValue = '';
+  write('seen-news-016', true);
 });
 
 const rankingUrl = location.origin === 'https://berkelniels77-blip.github.io'
@@ -1250,7 +1248,7 @@ try {
   }
   byId('play').disabled = false;
   showHome(false);
-  if (!read('seen-news-015', false)) news.showModal();
+  if (!read('seen-news-016', false)) news.showModal();
   capy.nudge();
   openDay();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));
