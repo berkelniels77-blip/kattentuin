@@ -180,7 +180,7 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
     boardCat?.classList.remove('enters');
     void boardCat?.offsetWidth;
     boardCat?.classList.add('enters');
-    if (!over && Math.random() < .72) setTimeout(() => { if (level === next.level && !over) mumble(another('start', words('start'))); }, 1150);
+    if (!over && (talk || Math.random() < .72)) setTimeout(() => { if (level === next.level && !over) mumble(another('start', words('start')), talk ? 2400 : undefined); }, 1150);
     return 760;
   }
 

@@ -301,7 +301,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     $('bp-level').textContent=level;
     $('bp-theme').textContent='Battlepass';
     $('bp-ring').style.setProperty('--p',top?1:Math.max(0,Math.min(1,(week.xp-from)/(to-from))));
-    $('bp-sub').textContent=top?theme.name+' is uitgespeeld!':theme.name+', nog '+amount(to-week.xp)+' XP';
+    $('bp-sub').textContent=top?'Alle levels gehaald!':theme.name+', nog '+amount(to-week.xp)+' XP';
     const quests=allQuests(week,weekId,today());
     const tiers=Array.from({length:stageCount},(_,i)=>i+1).filter(stage=>stageClaimStatus(current,week,stage)==='ready').length;
     const ready=tiers+quests.filter(quest=>questState(week,quest)==='ready').length;

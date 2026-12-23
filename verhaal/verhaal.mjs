@@ -243,7 +243,7 @@ const colors = ['#eabd49', '#eb91ba', '#67b9d9', '#a78ada', '#8ec66f', '#48a9a4'
 const board = $('board'), sky = createSky($('game'), 420);
 let node = null, round = 0, puzzle = null, marks = [], cells = [], heads = [], lives = 3, tint = [], over = true, locked = false, fixed = new Set(), used = {}, turns = 0, stroke = null, lastTap = null, waiting = 0;
 const mate = () => node.boss || valueOf(node.mate, data.choice), boardCat = () => $('board-cat').querySelector('.cat-live');
-const show = createShow({game: $('game'), board, livesRow: $('lives'), boardCat: $('board-cat'), feedback, catFile: () => chosenCat().art, sky, talk: () => talk[mate()], visits: () => !node?.boss});
+const show = createShow({game: $('game'), board, livesRow: $('lives'), boardCat: $('board-cat'), feedback, catFile: () => chosenCat().art, sky, talk: () => node.boss === 'doemsnor' ? {...talk.doemsnor, start: [rounds[round]]} : talk[mate()], visits: () => !node?.boss});
 const cover = createCover({cover: $('cover'), board: () => ({n: puzzle.n, cells, marks, solution: puzzle.solution}), fx: sky.fx, wake: sky.wake, boss: boardCat});
 const total = () => node.rounds.reduce((sum, item, i) => sum + puzzels[boardOf(node, data.choice, i)].n, 0);
 const found = () => marks.filter(mark => mark === 1).length;
@@ -329,7 +329,6 @@ function open(next, at = 0, run = null) {
   if (base.donker) { cover.dark(); cover.light(); }
   music.start(node.boss ? 'baas' : 'verhaal');
   music.layer('spannend', !!node.boss && round === node.rounds.length - 1 && round > 0);
-  if (node.boss) setTimeout(() => { if (!over) show.mumble(round || node.boss === 'doemsnor' ? rounds[round] : pick(talk[node.boss].start), 2400); }, 900);
   keepRun();
 }
 const crumbs = new Set();
