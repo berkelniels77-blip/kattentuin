@@ -533,6 +533,11 @@ html { overflow-x: hidden; }
 .tour-chip { position: absolute; z-index: 3; top: calc(max(12px, env(safe-area-inset-top)) + 58px); left: max(16px, 50% - 264px); display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 9px; border-radius: 22px; background: var(--card); font-size: .9375rem; font-weight: 700; }
 .tour-chip[hidden] { display: none; }
 @media (max-height: 480px) { .tour-chip { left: 16px; } }
+.tour-chip.leaving { animation: tour-out .45s cubic-bezier(.6, 0, .9, .4) forwards; }
+.tour-chip.tucked { left: 0; justify-content: flex-end; width: 44px; padding: 0 9px 0 0; border-radius: 0 22px 22px 0; animation: tour-in .4s cubic-bezier(.2, .8, .3, 1.2) backwards; }
+.tour-chip.tucked :is(span, b), .tour-chip.tucked::before { display: none; }
+@keyframes tour-out { to { transform: translateX(calc(-100% - 90px - max(16px, 50vw - 264px))); } }
+@keyframes tour-in { from { transform: translateX(-100%); } }
 .tour-chip.is-new::before { top: 11px; left: calc(100% + 8px); translate: none; box-shadow: none; }
 .tour-chip svg { width: 24px; height: 24px; fill: var(--accent); }
 .tour-chip circle { fill: var(--card); }

@@ -231,11 +231,26 @@ export function initProvinces({read, write, feedback, worn, wear, changed}) {
     }, calm() ? 0 : 1300);
   }
   // The way in from the home screen, for everybody who has the cat of the Netherlands.
+  // First the whole button; once you have had a few seconds to read it, it slides away and leaves a small ball at the edge.
   const chip = $('tour-open');
+  let shownFor = 0, last = '';
+  setInterval(() => {
+    if (chip.hidden || chip.classList.contains('tucked') || document.hidden || $('home').hidden || document.querySelector('dialog[open]')) return;
+    if ((shownFor += 250) < 3500) return;
+    const tuck = () => chip.classList.add('tucked');
+    if (calm()) return tuck();
+    chip.classList.add('leaving');
+    shownFor = -Infinity;
+    chip.addEventListener('animationend', () => { chip.classList.remove('leaving'); tuck(); }, {once: true});
+  }, 250);
   function refresh() {
     const been = visited(saved()).length;
     chip.hidden = !been && !read('travel', {})?.visits?.nl;
     chip.lastElementChild.textContent = been + '/' + provinces.length;
+    chip.setAttribute('aria-label', 'Provincies, ' + been + ' van ' + provinces.length);
+    // A new province: show the whole button once more.
+    if (last !== '' && last !== been) { chip.classList.remove('tucked', 'leaving'); shownFor = 0; }
+    last = been;
     chip.classList.toggle('is-new', Date.now() < Date.parse('2026-12-28T00:00:00+01:00'));
   }
   chip.onclick = open;
