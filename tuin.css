@@ -60,7 +60,8 @@ html { overflow-x: hidden; }
 @keyframes shine { 0%, 72% { transform: translateX(0) skewX(-14deg); } 100% { transform: translateX(520%) skewX(-14deg); } }
 
 /* The story stands beside the normal levels: the same height, in a quiet colour. */
-.play-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 10px; }
+.play-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.play-row:has(.story-open:not([hidden])) { grid-template-columns: minmax(0, 1fr) 92px; }
 .story-open { display: grid; place-content: center; justify-items: center; gap: 1px; min-height: 64px; padding: 3px 4px 5px; border-radius: 22px; background: var(--card); font-size: .9375rem; font-weight: 700; line-height: 1.1; text-decoration: none; transition: transform .14s ease; }
 .story-open img { width: 40px; height: 36px; object-fit: contain; }
 .story-open:active { transform: scale(.96); }

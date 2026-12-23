@@ -804,7 +804,7 @@ const news = byId('news-dialog');
 byId('news-open').onclick = () => { byId('help-dialog').close(); news.showModal(); };
 news.addEventListener('close', () => {
   write('seen-news-012', true);
-  if (news.returnValue === 'story' && !byId('home').hidden) location.href = byId('story-open').href;
+  if (news.returnValue === 'play' && !byId('home').hidden) byId('play').click();
   news.returnValue = '';
 });
 

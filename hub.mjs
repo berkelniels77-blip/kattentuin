@@ -26,6 +26,22 @@ function refresh() {
   document.getElementById('nightmare-open')?.classList.toggle('has-gift', !done);
 }
 
+// The story is still being tested. Seven quick taps on the name of the game open it, and from then on its button is
+// there on this device. When it is ready for everybody: take this away, and the check in verhaal/index.html.
+const secret = 'kattentuin.v1.' + root + '.story-test', story = document.getElementById('story-open');
+if (story) {
+  story.hidden = !read(secret);
+  let taps = [];
+  document.getElementById('brand').addEventListener('click', () => {
+    taps = [...taps, Date.now()].filter(time => Date.now() - time < 4000);
+    if (taps.length < 7) return;
+    taps = [];
+    try { localStorage.setItem(secret, 'true'); } catch {}
+    story.hidden = false;
+    location.href = story.href;
+  });
+}
+
 refresh();
 // Coming back from a game (also through the back/forward cache) shows the new state right away.
 addEventListener('pageshow', refresh);
