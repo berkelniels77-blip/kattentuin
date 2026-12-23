@@ -641,4 +641,4 @@ if(live){
   $('menu-tabs').hidden=true;
 }
 renderWheel(weights([]));renderModes();show(live?'practice':'daily');loadCat(chosenCat().art);if(!live)snoring=setTimeout(snore,1600);
-music.start('nacht');
+music.start('tuin');

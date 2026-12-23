@@ -1,11 +1,26 @@
-// Listens to the music without a speaker: every bar is full, every melody fits its chord, no voice is louder than the
-// others, and nothing clips. With a folder behind it, it also writes every song as a wav file.
+// Checks the music without a speaker: every bar is full, every melody fits its chord, every note has a recorded
+// instrument close to its pitch, and both files with recordings are whole.
 import assert from 'node:assert/strict';
-import {writeFileSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {chordOf, compile, hertz, songs} from '../songs.mjs';
 import {unpitched, voices} from '../voices.mjs';
 
-const rate = 32000, folder = process.argv[2], wrong = [];
+const rate = 32000, wrong = [], source = readFileSync(new URL('../sound.mjs', import.meta.url), 'utf8');
+// A file with recordings: how long the list is, the list [name, pitch, bytes], the sounds.
+function pack(file) {
+  const data = readFileSync(new URL('../assets/' + file, import.meta.url)), size = data.readUInt32LE(0), list = JSON.parse(data.subarray(4, 4 + size)), found = new Map();
+  let at = 4 + size;
+  for (const [name, pitch, bytes] of list) {
+    const head = data.subarray(at, at + 2);
+    assert(bytes > 300 && (head.toString() === 'ID' || head[0] === 255 && (head[1] & 224) === 224), file + ': ' + name + ' is geen mp3');
+    found.set(name, [...found.get(name) || [], pitch]);
+    at += bytes;
+  }
+  assert.equal(at, data.length, file + ' is niet heel');
+  return found;
+}
+const band = pack('muziek.bin'), sounds = pack('geluid.bin');
+const stand = Object.fromEntries([.../stand = \{([^}]*)\}/.exec(source)[1].matchAll(/(\w+): '(\w+)'/g)].map(([, voice, other]) => [voice, other]));
 for (const [name, song] of Object.entries(songs)) {
   const size = song.beats * 4;
   for (const [part, [chords, tune]] of Object.entries(song.parts)) {
@@ -21,37 +36,19 @@ for (const [name, song] of Object.entries(songs)) {
       }
     });
   }
-  for (const step of compile(name).steps) for (const note of step) assert(voices[note.voice] && Number.isFinite(note.pitch) && note.pitch >= 0 && note.pitch < 110, name + ': vreemde noot ' + JSON.stringify(note));
+  for (const step of compile(name).steps) for (const note of step) {
+    const notes = band.get(note.voice);
+    assert(notes, name + ': ' + note.voice + ' is niet opgenomen');
+    assert(voices[stand[note.voice] || note.voice], name + ': ' + note.voice + ' heeft geen invaller');
+    assert(Number.isFinite(note.pitch) && note.pitch >= 0 && note.pitch < 110, name + ': vreemde noot ' + JSON.stringify(note));
+    if (notes.length > 1) assert(Math.min(...notes.map(pitch => Math.abs(pitch - note.pitch))) < 5.5, name + ': ' + note.voice + ' ' + note.pitch + ' ligt te ver van een opname');
+  }
 }
 assert.deepEqual(wrong, [], 'Deze noten wringen met hun akkoord');
 
-const cache = new Map();
-const sound = (voice, pitch) => { const key = voice + (unpitched.has(voice) ? '' : pitch); if (!cache.has(key)) cache.set(key, voices[voice](hertz(pitch), rate)); return cache.get(key); };
-for (const voice of Object.keys(voices)) { const out = sound(voice, 72), top = out.reduce((most, value) => Math.max(most, Math.abs(value)), 0); assert(top > .05 && top < 1.6 && out.every(Number.isFinite), voice + ' is te hard of te zacht: ' + top.toFixed(2)); }
-
-export function mix(name, seconds, {tempo = 1, layers = []} = {}) {
-  const {steps, bpm, swing, loud} = compile(name), out = [0, 1].map(() => new Float32Array(rate * seconds)), step = 60 / bpm / 4 / tempo;
-  for (let i = 0; ; i++) {
-    const start = (i + (i % 4 === 2 ? (swing - .5) * 4 : 0)) * step;
-    if (start >= seconds) break;
-    for (const {voice, pitch, long, vol, pan, layer} of steps[i % steps.length]) {
-      if (layer && !layers.includes(layer)) continue;
-      const data = sound(voice, pitch), begin = Math.floor(start * rate), hold = long * step, sides = [Math.cos((pan + 1) * Math.PI / 4), Math.sin((pan + 1) * Math.PI / 4)];
-      for (let k = 0; k < data.length && begin + k < out[0].length; k++) { const t = k / rate, value = data[k] * vol * loud * (t < hold ? 1 : Math.exp(-(t - hold) / .09)); if (t > hold + .5) break; out[0][begin + k] += value * sides[0]; out[1][begin + k] += value * sides[1]; }
-    }
-  }
-  return out;
-}
-const lines = [];
-for (const name of Object.keys(songs)) {
-  const out = mix(name, 24), all = [...out[0]].map((value, i) => (value + out[1][i]) / 2), power = Math.sqrt(all.reduce((sum, value) => sum + value * value, 0) / all.length), top = Math.max(...out.map(side => side.reduce((most, value) => Math.max(most, Math.abs(value)), 0)));
-  lines.push(name + ' ' + (20 * Math.log10(power)).toFixed(1) + ' dB, top ' + top.toFixed(2));
-  assert(top < 1.6, name + ' wordt te hard: ' + top.toFixed(2));
-  if (folder) {
-    const long = mix(name, 44), data = Buffer.alloc(44 + long[0].length * 4);
-    data.write('RIFF', 0); data.writeUInt32LE(data.length - 8, 4); data.write('WAVEfmt ', 8); data.writeUInt32LE(16, 16); data.writeUInt16LE(1, 20); data.writeUInt16LE(2, 22); data.writeUInt32LE(rate, 24); data.writeUInt32LE(rate * 4, 28); data.writeUInt16LE(4, 32); data.writeUInt16LE(16, 34); data.write('data', 36); data.writeUInt32LE(data.length - 44, 40);
-    for (let i = 0; i < long[0].length; i++) for (const side of [0, 1]) data.writeInt16LE(Math.max(-1, Math.min(1, Math.tanh(long[side][i] * .8))) * 32000, 44 + i * 4 + side * 2);
-    writeFileSync(folder + '/' + name + '.wav', data);
-  }
-}
-console.log('Muziek: ' + Object.keys(songs).length + ' liedjes, elke noot past. ' + lines.join('; '));
+for (const voice of Object.keys(voices)) { const out = voices[voice](hertz(unpitched.has(voice) ? 60 : 72), rate), top = out.reduce((most, value) => Math.max(most, Math.abs(value)), 0); assert(top > .05 && top < 1.6 && out.every(Number.isFinite), voice + ' is te hard of te zacht: ' + top.toFixed(2)); }
+// Every sound the game asks for exists.
+const asked = new Set();
+for (const file of ['sound.mjs', 'spellen/sfx.mjs', 'capy-sound.mjs', 'profile-stage.mjs', 'profile-case.mjs', 'profile-duel.mjs']) for (const [, name] of readFileSync(new URL('../' + file, import.meta.url), 'utf8').matchAll(/(?:\bplay|\bloose)\('(\w+)'/g)) asked.add(name);
+for (const name of asked) assert(sounds.has(name), name + ' staat niet in geluid.bin');
+console.log('Muziek: ' + Object.keys(songs).length + ' liedjes op ' + band.size + ' opgenomen instrumenten, elke noot past. ' + sounds.size + ' opgenomen geluiden.');

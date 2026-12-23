@@ -93,34 +93,62 @@ function start(bus, buffer, rate, {when, vol = .3, long = 0, pan = 0, from = 0})
   source.start(when, from);
   if (long) source.stop(when + long + .5);
 }
-function sound(bus, voice, pitch, options) {
+// The music plays on recorded instruments; one that did not load gets its place taken by one from voices.mjs.
+const band = new Map(), stand = {piano: 'kalimba', vibes: 'box', harp: 'guitar', glock: 'box', marimba: 'wood', violin: 'pizz', cello: 'pizz', strings: 'pad', clar: 'flute', fagot: 'bass', cajon: 'brush', snare: 'brush', conga: 'drum', frame: 'drum', tamb: 'shaker', tri: 'hat'};
+function recordedOr(voice, pitch) {
+  const notes = band.get(voice);
+  if (!notes) return [...sample(stand[voice] || voice, pitch), 0];
+  let best = notes[0];
+  for (const note of notes) if (Math.abs(note.pitch - pitch) < Math.abs(best.pitch - pitch)) best = note;
+  return [best.buffer, notes.length > 1 ? 2 ** ((pitch - best.pitch) / 12) : 1, best.from];
+}
+function synth(bus, voice, pitch, options) {
   const [buffer, tune] = sample(voice, pitch);
   start(bus, buffer, tune * (options.speed || 1), options);
 }
+function sound(bus, voice, pitch, options) {
+  const [buffer, tune, from] = recordedOr(voice, pitch);
+  start(bus, buffer, tune * (options.speed || 1), {...options, from});
+}
 
 // ---------- Recorded sounds ----------
-// They come in one file: how long the list is, the list [name, bytes], and then every sound as an mp3. They are read
-// before the first tap. Until then, or without the file, the instruments of voices.mjs play instead.
-const recorded = new Map();
-async function record() {
+// They come in one file: how long the list is, the list [name, its pitch, bytes], and then every sound as an mp3. The
+// sounds (geluid.bin) are read before the first tap, the instruments of a song (muziek.bin) when it is about to play.
+// Until then, or without the file, the instruments of voices.mjs play instead.
+const files = new Map();
+const open = file => {
+  if (!files.has(file)) files.set(file, fetch(new URL(file, root)).then(answer => { if (!answer.ok) throw Error(file); return answer.arrayBuffer(); }).catch(error => { files.delete(file); throw error; }));
+  return files.get(file);
+};
+async function unpack(file, wants, found) {
   const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if (!Offline) return;
-  const data = await (await fetch(new URL('./assets/geluid.bin', root))).arrayBuffer(), size = new DataView(data).getUint32(0, true);
+  const data = await open(file), size = new DataView(data).getUint32(0, true);
   const list = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, size))), reader = new Offline(1, 1, 44100);
   let at = 4 + size;
-  for (const [name, bytes] of list) {
-    const part = data.slice(at, at += bytes);
+  for (const [name, pitch, bytes] of list) {
+    const begin = at;
+    at += bytes;
+    if (!wants(name)) continue;
+    const part = data.slice(begin, at);
     try {
       const buffer = await new Promise((done, fail) => reader.decodeAudioData(part, done, fail)), wave = buffer.getChannelData(0);
       // Some phones put a little silence in front of an mp3, and then every tap would sound late.
       let quiet = 0;
       while (quiet < wave.length && Math.abs(wave[quiet]) < .003) quiet++;
-      recorded.set(name, {buffer, from: Math.max(0, quiet - 40) / buffer.sampleRate});
+      found(name, {buffer, pitch, from: Math.max(0, quiet - 40) / buffer.sampleRate});
     } catch {}
   }
 }
+const recorded = new Map();
 // The page itself goes first.
-if (typeof window !== 'undefined') { const load = () => record().catch(() => {}); if (document.readyState === 'complete') load(); else addEventListener('load', load, {once: true}); }
+if (typeof window !== 'undefined') { const load = () => unpack('./assets/geluid.bin', () => true, (name, one) => recorded.set(name, one)).then(() => files.delete('./assets/geluid.bin')).catch(() => {}); if (document.readyState === 'complete') load(); else addEventListener('load', load, {once: true}); }
+async function gather(voices) {
+  const missing = new Set([...voices].filter(voice => !band.has(voice))), fresh = new Map();
+  if (!missing.size) return;
+  await unpack('./assets/muziek.bin', name => missing.has(name), (name, one) => fresh.set(name, [...fresh.get(name) || [], one]));
+  for (const [name, notes] of fresh) band.set(name, notes);
+}
 // The songs are in different keys; a recorded tune moves along with them.
 const tuned = () => (music.key - 60 + 6) % 12 - 6;
 // pitch: half tones up or down. long: stop after so many seconds. song: a little tune, so in the key of the music.
@@ -147,7 +175,9 @@ export function hit(voice, pitch = 60, {at = 0, vol = .3, long = 0, pan = 0, spe
   // A low bell is a gong.
   const [name, own, loud, follow, stop] = voice === 'bell' && pitch < 60 ? ['gong', 61, 2, 1] : instead[voice] || [];
   if (name && play(name, {at, vol: vol * loud, pan, long: long || stop, pitch: (pitch - own) * follow + 12 * Math.log2(speed)})) return;
-  try { sound(soundBus, voice, pitch, {when: audio.currentTime + at + .003, vol, long, pan, speed}); } catch {}
+  // The record player of the capybara house plays along with the band of that page.
+  const real = {guitar: 'harp', bass: 'bass', flute: 'flute'}[voice];
+  try { if (real && band.has(real)) sound(soundBus, real, pitch, {when: audio.currentTime + at + .003, vol: vol * 1.2, long, pan, speed}); else synth(soundBus, voice, pitch, {when: audio.currentTime + at + .003, vol, long, pan, speed}); } catch {}
 }
 export const pitchFrom = freq => 69 + 12 * Math.log2(freq / 440);
 // For the odd sound that no instrument has: a wave that slides, always rounded off.
@@ -185,12 +215,12 @@ export function noise({at = 0, dur = .2, vol = .2, freq = 1200, to = null, type 
 const layers = new Set();
 let wanted = null, playing = null, pace = 1, timer = 0;
 const player = {
-  // Works out the notes a few at a time, so nothing stutters, and then begins.
+  // Gets the instruments first, and works out what is missing a few notes at a time, so nothing stutters. Then it begins.
   wake() {
     if (!audio || !wanted || !volume.music || playing?.name === wanted || document.hidden) return;
     const name = wanted, {steps} = compile(name), need = new Map();
     for (const step of steps) for (const note of step) need.set(note.voice + Math.round(note.pitch / 3), note);
-    const first = steps.slice(0, 32).flat().length ? [...need.values()] : [], fade = audio.createGain();
+    const first = [], fade = audio.createGain();
     player.rest();
     fade.gain.value = 0;
     fade.connect(musicBus);
@@ -198,7 +228,7 @@ const player = {
     const prepare = () => {
       if (playing !== me) return;
       const until = performance.now() + 7;
-      while (first.length && performance.now() < until) { const note = first.pop(); sample(note.voice, note.pitch); }
+      while (first.length && performance.now() < until) { const note = first.pop(); sample(stand[note.voice] || note.voice, note.pitch); }
       if (first.length) return setTimeout(prepare, 12);
       me.ready = true;
       me.next = audio.currentTime + .15;
@@ -206,7 +236,8 @@ const player = {
       clearInterval(timer);
       timer = setInterval(tick, 60);
     };
-    prepare();
+    const begin = () => { first.push(...[...need.values()].filter(note => !band.has(note.voice))); prepare(); };
+    gather(new Set([...need.values()].map(note => note.voice))).then(begin, begin);
   },
   rest(time = .35) {
     if (!playing) return;

@@ -22,7 +22,7 @@ const assets = new Set([
   './verhaal/index.html', './verhaal/verhaal.css', './verhaal/verhaal.mjs', './verhaal/story.mjs', './verhaal/puzzels.mjs', './verhaal/decor.mjs', './verhaal/bazen.mjs', './verhaal/gifts.mjs',
   './nightmare-test/index.html', './nightmare-test/style.css', './nightmare-test/app.mjs', './nightmare-test/rules.mjs', './nightmare-test/show.mjs',
   // Drawings: signs, app icons and every cat
-  './assets/geluid.bin', './assets/cat.svg', './assets/coin.svg', './assets/ster.svg', './assets/bliksem.svg', './assets/fish.png', './assets/mascot.webp', './capy-portrait.webp',
+  './assets/geluid.bin', './assets/muziek.bin', './assets/cat.svg', './assets/coin.svg', './assets/ster.svg', './assets/bliksem.svg', './assets/fish.png', './assets/mascot.webp', './capy-portrait.webp',
   './assets/spel-tuin.svg', './assets/spel-hoeve.svg', './assets/spel-blokken.svg', './assets/spel-renner.svg', './assets/spel-bus.svg', './assets/spel-post.svg',
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable.png',
   './assets/skin-miso.svg', './assets/skin-pixel.svg', './assets/skin-mochi.svg', './assets/skin-luna.svg', './assets/skin-nova.svg', './assets/skin-parel.svg', './assets/skin-mint.svg', './assets/skin-kaneel.svg', './skin-aurora.svg', './skin-saffier.svg', './skin-gelukskat.svg', './wheel-table.mjs', './casino.mjs', './start.mjs', './account.mjs', './account-ui.mjs', './profile.mjs', './trophies.mjs', './profile-stage.mjs', './profile-case.mjs', './profile-duel.mjs', './stage-paint.mjs', './stage-decor.mjs', './trophy3d.mjs', './poker.mjs', './assets/fiche.svg',
