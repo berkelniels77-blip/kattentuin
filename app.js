@@ -803,8 +803,8 @@ for (const garden of document.querySelectorAll('[data-garden]')) followScene(gar
 const news = byId('news-dialog');
 byId('news-open').onclick = () => { byId('help-dialog').close(); news.showModal(); };
 news.addEventListener('close', () => {
-  write('seen-news-011', true);
-  if (news.returnValue === 'play' && !byId('home').hidden) byId('play').click();
+  write('seen-news-012', true);
+  if (news.returnValue === 'story' && !byId('home').hidden) location.href = byId('story-open').href;
   news.returnValue = '';
 });
 
@@ -1116,7 +1116,7 @@ try {
   }
   byId('play').disabled = false;
   showHome(false);
-  if (!read('seen-news-011', false)) news.showModal();
+  if (!read('seen-news-012', false)) news.showModal();
   capy.nudge();
   openDay();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));

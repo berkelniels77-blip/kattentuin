@@ -56,12 +56,16 @@ export function createCover({cover, board, fx, wake, boss, say}) {
     const {n} = board(), id = 'lamp';
     cover.insertAdjacentHTML('afterbegin', `<svg class="dark" viewBox="0 0 ${n} ${n}"><defs><radialGradient id="${id}g"><stop offset=".45"/><stop offset="1" stop-opacity="0"/></radialGradient><mask id="${id}m" maskUnits="userSpaceOnUse" x="-1" y="-1" width="${n + 2}" height="${n + 2}"><rect x="-1" y="-1" width="${n + 2}" height="${n + 2}" fill="#fff"/><g class="lights" fill="url(#${id}g)"></g><circle class="swing" r="${(n * .36).toFixed(2)}" fill="url(#${id}g)"/></mask></defs><rect width="${n}" height="${n}" rx=".25" fill="#12101f" mask="url(#${id}m)"/></svg>`);
     const swing = cover.querySelector('.swing'), start = performance.now();
+    let last = 0;
     const move = now => {
       if (!swing.isConnected) return;
+      if (!calm() && !document.hidden) lamp = requestAnimationFrame(move);
+      // Thirty times a second is enough for a lamp, and saves the battery.
+      if (now - last < 30) return;
+      last = now;
       const time = (now - start) / 1000, x = n / 2 + Math.sin(time * .9) * n * .42, y = n / 2 + Math.sin(time * .57 + 1) * n * .4;
       swing.setAttribute('cx', x.toFixed(2));
       swing.setAttribute('cy', y.toFixed(2));
-      if (!calm() && !document.hidden) lamp = requestAnimationFrame(move);
     };
     // Without movement the lamp hangs still in the middle, and gives more light.
     if (calm()) swing.setAttribute('r', n * .75);
