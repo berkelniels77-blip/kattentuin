@@ -1,5 +1,7 @@
 import { initWheel, wheelCats } from './wheel.js';
 import { catsNow } from './wheel-table.mjs';
+import { chipSpot, takeChip } from './casino.mjs';
+import { initPoker } from './poker.mjs';
 import { earnedStyles, initProvinces } from './provinces.mjs';
 import { catOf, shelves, styleFile, styleOf, styles, stylesOf } from './locker.mjs';
 import { initCapybara } from './capy.js';
@@ -224,6 +226,9 @@ function openLevel(next, reset = false) {
   lively = true;
   const introduction=worldUi.introduce(level,read,write);
   const state = replay(level, attempts);
+  const fresh = !replayingReset && !state.won && !best.has(level.id) && !read(levelKey(level), {}).completed;
+  chipCell = fresh ? chipSpot({solved:weekly.solvedToday(), wheel:read('wheel', {}), open:level.solution.filter(cat => !state.cats.has(cat)), id:level.id}) : -1;
+  byId('chip-here').hidden = chipCell < 0;
   const startClock=()=>{
     clearTimeout(beginTimer);
     if (clockStarted===null && !state.won && state.lives && !document.hidden && !byId('game').hidden && level===next) clockStarted=performance.now();
@@ -236,6 +241,29 @@ function openLevel(next, reset = false) {
     board.addEventListener('pointerdown', startClock, {capture:true, once:true});
   } else startClock();
   byId('back').focus();
+}
+// The gold chip of the casino week lay under this cat: it jumps up, turns round and flies to the top. One more turn at the wheel.
+let chipCell = -1;
+async function foundChip(index) {
+  chipCell = -1;
+  const mark = byId('chip-here'), from = cells[index].getBoundingClientRect(), to = mark.getBoundingClientRect();
+  const got = await transact(() => { const wheel = takeChip(read('wheel', {})); return wheel && write('wheel', wheel); });
+  mark.hidden = true;
+  if (!got) return;
+  weekly.refresh();
+  const note = document.createElement('p'), coin = image('fiche.svg');
+  note.className = 'chip-note';
+  note.setAttribute('role', 'status');
+  note.append(image('fiche.svg'), 'Gouden fiche! Eén extra draai aan het rad.');
+  document.body.append(note);
+  setTimeout(() => note.remove(), 3600);
+  setTimeout(() => feedback('coin'), 260);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  coin.className = 'chip-fly';
+  document.body.append(coin);
+  const spot = (box, x, y, scale, turn) => `translate(${box.left + box.width / 2 + x}px,${box.top + box.height / 2 + y}px) translate(-50%,-50%) scale(${scale}) rotateY(${turn}deg)`;
+  await coin.animate([{transform:spot(from, 0, 0, .3, 0)}, {transform:spot(from, 0, -70, 1.7, 540), offset:.4}, {transform:spot(from, 0, -58, 1.6, 720), offset:.62}, {transform:spot(to, 0, 0, .5, 1080), opacity:1, offset:.96}, {transform:spot(to, 0, 0, .2, 1080), opacity:0}], {duration:1500, easing:'ease-in-out'}).finished.catch(() => {});
+  coin.remove();
 }
 function saveRun() {
   const {won, lives} = replay(level, attempts);
@@ -397,6 +425,7 @@ function placeCat(index) {
   }
   catMood(state.won ? 'won' : hit ? 'happy' : 'sad', !state.lives);
   render(hit ? '' : 'Daar kan geen kat zitten. Je bent een visje kwijt.');
+  if (hit && index === chipCell) foundChip(index);
   if (hit) show.hit(index, regionIcons[parseInt(level.regions[index], 36)]);
   else {
     show.miss(index, state.lives);
@@ -408,7 +437,11 @@ function placeCat(index) {
   if (state.won) {
     if (replayingReset) {
       if (profile) syncRanking(profile, false).catch(() => {});
-    } else weekly.win(level);
+    } else {
+      const done = level;
+      // A new puzzle in the casino week: a card for your poker hand.
+      weekly.win(level).then(xp => { if (xp != null) poker.won(byId('gains'), () => level === done && !byId('game').hidden && !byId('gains').hidden); });
+    }
     refreshWallet();
     show.win(index);
     board.classList.add('won');
@@ -565,7 +598,7 @@ function coins(wardrobe = inventory()) {
     if (!saved.completed && (item.world || !runScore(item,read('best.'+item.id,null)))) return total;
     return total + (saved.coinReward ?? 10);
   }, 0);
-  return earned + weekly.coins() + (read('wheel', {}).coins || 0) - Object.values(wardrobe.paid).reduce((sum, amount) => sum + amount, 0) + (read('capybara', null)?.earned || 0) - (read('capybara', null)?.spent || 0);
+  return earned + weekly.coins() + (read('wheel', {}).coins || 0) + (read('poker', null)?.coins || 0) - Object.values(wardrobe.paid).reduce((sum, amount) => sum + amount, 0) + (read('capybara', null)?.earned || 0) - (read('capybara', null)?.spent || 0);
 }
 function refreshWallet() {
   const amount = coins();
@@ -907,6 +940,10 @@ const capy = initCapybara({read, write, coins, refreshWallet, transact, feedback
 // A new country goes first, then the prize wheel of the day.
 const travel = initTravel({read, write, feedback, wear, worn:selectedSkin, done:() => visitWheel()});
 const visitWheel = initWheel({read, write, transact, refreshWallet, feedback, onSpin:weekly.spin, wear, useItem:item => capy.use(item), busy:() => newYear.busy() || travel.busy()});
+const poker = initPoker({read, write, transact, refreshWallet, feedback, openPuzzle() {
+  const item = nextLevel();
+  if (item) openLevel(item);
+}});
 const newYear = initNewYear({read, write, feedback, wear, owns:() => weekly.skins().some(skin => skin.id === 'pass-' + yearCat.id), refresh:weekly.refresh, done:() => { if (!travel.visit()) visitWheel(); }});
 byId('travel-open').onclick = travel.open;
 const provinces = initProvinces({read, write, feedback, wear, worn:selectedSkin, changed() {
@@ -1109,7 +1146,7 @@ byId('ranking-form').onsubmit = async event => {
 };
 window.addEventListener('online', () => { if (profile) syncRanking(profile, false).catch(() => {}); });
 // A tap next to a window closes it, just like the cross.
-for (const id of ['news-dialog', 'wheel-dialog', 'shop-dialog', 'help-dialog', 'ranking-dialog', 'pass-dialog']) {
+for (const id of ['news-dialog', 'wheel-dialog', 'shop-dialog', 'help-dialog', 'ranking-dialog', 'pass-dialog', 'poker-dialog']) {
   const dialog = byId(id);
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;

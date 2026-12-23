@@ -1,5 +1,5 @@
 import {dutchDay} from './economy.mjs';
-import {drawPrize, tableFor, waitTime} from './wheel-table.mjs';
+import {canTurn, drawPrize, tableFor, waitTime} from './wheel-table.mjs';
 export {wheelCats} from './wheel-table.mjs';
 import {rarityOf} from './rarity.mjs';
 import {unlock} from './unlock.mjs';
@@ -67,10 +67,10 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
     const days = state.streak || 0;
     $('wheel-streak').textContent = days + (days === 1 ? ' dag' : ' dagen') + ' op rij gespeeld';
     const remaining = waitTime(state);
-    const minutes = Math.ceil(remaining / 60000);
+    const minutes = Math.ceil(remaining / 60000), chips = state.chips || 0;
     dialog.classList.toggle('spinning', spinning);
-    $('wheel-spin').disabled = spinning || !!remaining;
-    $('wheel-spin').textContent = spinning ? 'Het rad draait…' : remaining
+    $('wheel-spin').disabled = spinning || !canTurn(state);
+    $('wheel-spin').textContent = spinning ? 'Het rad draait…' : remaining && chips ? 'Gebruik je gouden fiche' : remaining
       ? 'Volgende draai over ' + (minutes >= 60 ? Math.floor(minutes / 60) + 'u ' : '') + (minutes % 60) + 'm'
       : 'Draai aan het rad';
     if (!spinning) $('wheel-result').textContent = state.last ? 'Laatste prijs: ' + state.last.label.replace(' · ', ', ') : 'Je eerste draai staat klaar.';
@@ -143,11 +143,8 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
   setInterval(() => {
     if (dialog.open) {
       // Keep focus on the same control while the countdown updates.
-      const minutes = Math.ceil(waitTime(saved()) / 60000);
-      if (!spinning) {
-        $('wheel-spin').disabled = !!minutes;
-        $('wheel-spin').textContent = minutes ? 'Volgende draai over ' + Math.floor(minutes / 60) + 'u ' + (minutes % 60) + 'm' : 'Draai aan het rad';
-      }
+      const {textContent} = $('wheel-result');
+      if (!spinning) { update(); $('wheel-result').textContent = textContent; }
     } else visit();
   }, 15000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) visit(); });

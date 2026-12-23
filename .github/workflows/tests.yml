@@ -32,6 +32,8 @@ jobs:
         run: node tools/test-locker.mjs
       - name: "Prize wheel: honest chances, and when it turns again"
         run: node tools/test-wheel.mjs
+      - name: "Casino week: happy hour, gold chip and poker hand"
+        run: node tools/test-casino.mjs
       - name: "Provinces: the right one for every place, and every look drawn"
         run: node tools/test-provinces.mjs
       - name: "Travel cats: every country its own cat, drawn, translated and on the map"

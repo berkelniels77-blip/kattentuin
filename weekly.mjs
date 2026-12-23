@@ -11,7 +11,8 @@ import {extraArt,extraFor,plainExtra,setExtra} from './extras.mjs';
 import {giveYearCat} from './newyear.mjs';
 import {giveStoryCats} from './verhaal/gifts.mjs';
 import {styleOf} from './locker.mjs';
-import {waitTime} from './wheel-table.mjs';
+import {canTurn} from './wheel-table.mjs';
+import {happyHour,xpFactor} from './casino.mjs';
 import {allQuests,applyQuestLog,dailyQuests,gameQuests,settleDays,questGroups,questState} from './battle-quests.mjs';
 import {readLog} from './questlog.mjs';
 
@@ -79,9 +80,12 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     if (!config) return null;
     const result=await transact(()=>{
       const current=data();
-      const before=JSON.stringify(current);
+      const before=JSON.stringify(current), had=new Map(Object.values(current.weeks || {}).map(week=>[week,week.xp]));
       const week=enter(current);
       const result=action(current,week);
+      // Happy hour: whatever came in just now counts twice.
+      const gained=week.xp-(had.get(week) ?? week.xp);
+      if (gained>0) week.xp+=gained*(xpFactor(Date.now())-1);
       if (before!==JSON.stringify(current) && !write(key,current)) return null;
       return result;
     });
@@ -109,7 +113,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     if (displayedWeek===id && week.xp>displayedXp) {
       const up=level>displayedLevel;
       hudLabel.textContent=up?'Level '+level+' gehaald!':'+'+amount(week.xp-displayedXp)+' XP';
-      hudXp.textContent=up?'':'Battlepass '+level;
+      hudXp.textContent=happyHour()?'Happy hour ×2':up?'':'Battlepass '+level;
       hud.classList.add('show');
       clearTimeout(hudTimer);
       hudTimer=setTimeout(()=>hud.classList.remove('show'),2600);
@@ -131,7 +135,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     const weeks=Object.keys(current.weeks).sort().reverse();
     if (!current.weeks[pickedWeek]) pickedWeek=latest;
     const week=current.weeks[pickedWeek], level=currentPassLevel(week), theme=week.theme;
-    const snapshot=JSON.stringify([weeks,pickedWeek,week,today()]);
+    const snapshot=JSON.stringify([weeks,pickedWeek,week,today(),happyHour()]);
     if (lastPassData===snapshot) return;
     lastPassData=snapshot;
     const skin=week.track?.skin || trackSkin(week);
@@ -227,6 +231,11 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     if (advanced && here) jump(here);
     else list.scrollLeft=scroll;
     renderQuests(week,pickedWeek,pickedWeek===latest);
+    // What else there is to do in the casino week. Open the first time you see it.
+    const extra=$('casino-extra');
+    extra.hidden=!active || theme.mood!=='casino';
+    extra.classList.toggle('happy',happyHour());
+    if (!extra.hidden && !read('seen-casino',false)) { extra.open=true; write('seen-casino',true); }
   }
 
   const prizeArt=prize=>prize?.type==='Extra'?extraArt(prize.id,'prize-art'):itemArt({id:prize?.id || '',icon:prize?.icon},'prize-art');
@@ -235,11 +244,12 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
   // Challenges, grouped per game.
   const artFor={tuin:'tuin',hoeve:'hoeve',blokken:'blokken',renner:'renner',bus:'bus'};
   function renderQuests(week,weekId,active) {
+    const factor=active?xpFactor(Date.now()):1;
     const quests=allQuests(week,weekId,active?today():undefined), status=new Map(quests.map(quest=>[quest,questState(week,quest)]));
     const ready=quests.filter(quest=>status.get(quest)==='ready');
     const all=$('quest-claim-all');
     all.hidden=!ready.length;
-    all.textContent='Haal '+amount(ready.reduce((sum,quest)=>sum+quest.xp,0))+' XP op';
+    all.textContent='Haal '+amount(factor*ready.reduce((sum,quest)=>sum+quest.xp,0))+' XP op';
     all.onclick=async()=>{
       all.disabled=true;
       try { await change(state=>ready.map(quest=>claimQuest(state.weeks[weekId],quest.id,extraQuests(weekId)))); }
@@ -287,11 +297,11 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
         info.append(text('strong',quest.label));
         if (state==='open') info.append(text('small',amount(count)+' van '+amount(quest.target)));
         row.append(dot,info);
-        if (state!=='ready') row.append(text('span',state==='claimed'?'Klaar':quest.xp+' XP','quest-xp'));
+        if (state!=='ready') row.append(text('span',state==='claimed'?'Klaar':factor*quest.xp+' XP','quest-xp'));
         else {
-          const claim=text('button','+'+quest.xp+' XP','claim');
+          const claim=text('button','+'+factor*quest.xp+' XP','claim');
           claim.type='button';
-          claim.setAttribute('aria-label',quest.label+': haal '+quest.xp+' XP op');
+          claim.setAttribute('aria-label',quest.label+': haal '+factor*quest.xp+' XP op');
           claim.onclick=async()=>{
             claim.disabled=true;
             try { await change(current=>claimQuest(current.weeks[weekId],quest.id,extraQuests(weekId))); }
@@ -312,7 +322,9 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     $('bp-level').textContent=level;
     $('bp-theme').textContent='Battlepass';
     $('bp-ring').style.setProperty('--p',top?1:Math.max(0,Math.min(1,(week.xp-from)/(to-from))));
-    $('bp-sub').textContent=top?'Alle levels gehaald!':theme.name+', nog '+amount(to-week.xp)+' XP';
+    const happy=happyHour();
+    banner.classList.toggle('happy',happy);
+    $('bp-sub').textContent=happy?'Dubbele XP tot 21:00':top?'Alle levels gehaald!':theme.name+', nog '+amount(to-week.xp)+' XP';
     const quests=allQuests(week,weekId,today());
     const tiers=Array.from({length:stageCount},(_,i)=>i+1).filter(stage=>stageClaimStatus(current,week,stage)==='ready').length;
     const ready=tiers+quests.filter(quest=>questState(week,quest)==='ready').length;
@@ -322,7 +334,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     banner.setAttribute('aria-label','Battlepass '+theme.name+', level '+level+' van '+stageCount+(ready?', '+ready+' klaar om op te halen':''));
     // A gold dot on the wheel while today's present is still waiting.
     const day=dutchDay(Date.now());
-    $('wheel-open').classList.toggle('has-gift',day>(current.daily.lastClaim ?? -Infinity) || !waitTime(read('wheel',{})));
+    $('wheel-open').classList.toggle('has-gift',day>(current.daily.lastClaim ?? -Infinity) || canTurn(read('wheel',{})));
   }
 
   function celebrate(receipt) {
@@ -395,6 +407,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
       return change(current=>recordWeekPuzzle(current,config,dutchDay(Date.now()),
         (level.campaign?'campaign.005.':level.world && !level.legacy?'world.004.':'level.')+level.id,puzzleXp(speedProfile(level))));
     },
+    solvedToday:()=>data().weeks?.[isoDay(weekStart(dutchDay(Date.now())))]?.days?.[today()]?.puzzle || 0,
     spin:()=>change(),
     refresh:()=>change(),
     care:()=>change(current=>event(current,config,dutchDay(Date.now()),'care')),

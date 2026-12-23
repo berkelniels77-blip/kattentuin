@@ -2,12 +2,13 @@
 //
 // Normally it turns once a day. A special week has a wheel of its own: bigger prizes, and a turn every few hours.
 import {dutchDay, isoDay, nextMidnight, weekStart} from './economy.mjs';
+import {casinoStart} from './casino.mjs';
 
 // week: only to be won in the week that starts on this Monday.
 export const wheelCats = [
   {id: 'aurora', name: 'Aurora'},
   {id: 'saffier', name: 'Saffier'},
-  {id: 'gelukskat', name: 'Gelukskat', week: '2027-01-04'}
+  {id: 'gelukskat', name: 'Gelukskat', week: casinoStart}
 ];
 // weight: the chance in percent; together they are 100. again: the coins for something that you have already.
 const daily = {again: 65, line: '#fff', prizes: [
@@ -21,7 +22,7 @@ const daily = {again: 65, line: '#fff', prizes: [
   {label: 'Saffier', cats: ['saffier'], weight: 3, color: '#9c9ae7'}
 ]};
 const RED = '#c42a3a', BLACK = '#2f2733', GREEN = '#1f8a5a';
-const casino = {start: '2027-01-04', hours: 3, again: 150, line: '#f0c763', prizes: [
+const casino = {start: casinoStart, hours: 3, again: 150, line: '#f0c763', prizes: [
   {label: '50 muntjes', icon: '50', coins: 50, weight: 20, color: RED},
   {label: '75 muntjes', icon: '75', coins: 75, weight: 20, color: BLACK},
   {label: '100 muntjes', icon: '100', coins: 100, weight: 18, color: RED},
@@ -48,8 +49,11 @@ export function waitTime(state, now = Date.now()) {
   // After its last evening the wheel is an ordinary one again, with a turn on every new day.
   return tableFor(now + wait) === casino ? wait : Math.min(wait, midnight);
 }
+// A gold chip (casino.mjs) is a turn that you do not have to wait for.
+export const canTurn = (state, now = Date.now()) => !waitTime(state, now) || state.chips > 0;
 export function drawPrize(state, now = Date.now(), random = globalThis.crypto) {
-  if (waitTime(state, now)) return null;
+  const free = !waitTime(state, now);
+  if (!free && !(state.chips > 0)) return null;
   const table = tableFor(now), sample = new Uint32Array(1), ceiling = Math.floor(2 ** 32 / 100) * 100;
   do { random.getRandomValues(sample); } while (sample[0] >= ceiling);
   const roll = sample[0] % 100;
@@ -62,7 +66,8 @@ export function drawPrize(state, now = Date.now(), random = globalThis.crypto) {
       if (cat) cats.push(cat);
       if (accessory) accessories.push(accessory);
       const label = again ? 'Dubbel gewonnen · ' + coins + ' muntjes' : cat ? wheelCats.find(item => item.id === cat).name : prize.label;
-      return {...state, spinDay: dutchDay(now), spinAt: now, nextSpin: table.hours ? now + table.hours * 3600000 : nextMidnight(now),
+      const turn = free ? {spinDay: dutchDay(now), spinAt: now, nextSpin: table.hours ? now + table.hours * 3600000 : nextMidnight(now)} : {chips: state.chips - 1};
+      return {...state, ...turn,
         coins: (state.coins || 0) + coins, xp: (state.xp || 0) + (prize.xp || 0), cats, accessories,
         last: {label, angle: (start + prize.weight / 2) * 3.6, week: table.start, coins, xp: prize.xp, cat, accessory, icon: prize.icon, again, jackpot: prize.jackpot}};
     }
