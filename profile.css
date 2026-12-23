@@ -51,7 +51,7 @@
 .stage.flat { isolation: isolate; }
 .stage.flat .stage-decor { z-index: -1; }
 .stage-flat { position: absolute; margin: -31px; }
-.stage.flat::before { content: ""; position: absolute; top: calc(270px * var(--s)); left: 50%; width: calc(190px * var(--s)); height: calc(118px * var(--s)); translate: -50% 0; border-radius: 12px; background: linear-gradient(#f3c350 0 12px, #f6ece0 12px 34px, #f3c350 34px 78px, #e6d8c8 78px); }
+.stage.flat::before { content: ""; position: absolute; top: calc(270px * var(--s)); left: 50%; width: calc(190px * var(--s)); height: calc(118px * var(--s)); translate: -50% 0; border-radius: 12px; background: linear-gradient(#f8d472, #e8ac38) 50% calc(56px * var(--s)) / 84% calc(41px * var(--s)) no-repeat, linear-gradient(#f3c350 0 10%, #f6ece0 10% 93%, #f3c350 93%); }
 /* The name, engraved in the plate of the pedestal. */
 .stage-name { position: absolute; top: calc(346.5px * var(--s)); left: 50%; display: grid; place-items: center; width: calc(150px * var(--s)); height: calc(40px * var(--s)); translate: -50% -50%; color: #5e3704; font-size: calc(clamp(13px, 23px / var(--long, 1), 23px) * var(--s)); line-height: 1; text-shadow: 0 1px 0 rgb(255 247 214 / .75); white-space: nowrap; }
 .stage-name.two { font-size: calc(15px * var(--s)); line-height: 1.06; white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
