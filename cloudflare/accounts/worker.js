@@ -3,6 +3,7 @@
 // The password never comes here. The phone turns it into a key (PBKDF2, account.mjs) and only that key is sent; this
 // server keeps a salted hash of it. A save has a version: you can only write on top of the version you had, so two
 // devices never overwrite each other by accident. Older saves stay for a while (versions).
+// Face ID and Touch ID work with a passkey: the phone keeps the secret, this server only has the public half of it.
 const MB = 1024 * 1024, maxSave = 1.5 * MB, keepVersions = 8, keepSessions = 10, minute = 60000;
 const hex = buffer => Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, '0')).join('');
 const hash = async text => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
@@ -40,6 +41,49 @@ async function mayTry(db, what, most, time, now) {
 const tried = (db, what, time, now) => db.prepare('INSERT INTO tries (what, count, since) VALUES (?1, 1, ?2) ' +
   'ON CONFLICT(what) DO UPDATE SET count = CASE WHEN ?2 - since < ?3 THEN count + 1 ELSE 1 END, since = CASE WHEN ?2 - since < ?3 THEN since ELSE ?2 END').bind(what, now, time).run();
 
+// ---------- Passkeys ----------
+const bytes = text => Uint8Array.from(atob(String(text).replace(/-/g, '+').replace(/_/g, '/')), letter => letter.charCodeAt(0));
+const goodId = id => typeof id === 'string' && /^[\w-]{16,700}$/.test(id);
+// What the phone signed has to be about this game and about a question that was asked just now, and only once.
+async function question(db, clientData, type, origin, now) {
+  let data;
+  try { data = JSON.parse(new TextDecoder().decode(bytes(clientData))); } catch { throw new Refused(400, 'passkey'); }
+  if (data.type !== type || data.origin !== origin || typeof data.challenge !== 'string') throw new Refused(403, 'passkey');
+  const {meta} = await db.prepare('DELETE FROM challenges WHERE id = ? AND since > ?').bind(data.challenge, now - 10 * minute).run();
+  if (!meta.changes) throw new Refused(403, 'late');
+}
+const kinds = {'-7': [{name: 'ECDSA', namedCurve: 'P-256'}, {name: 'ECDSA', hash: 'SHA-256'}], '-257': [{name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256'}, {name: 'RSASSA-PKCS1-v1_5'}]};
+// ECDSA comes as two numbers in a DER wrapping; Web Crypto wants them plain, 32 bytes each.
+function plain(der) {
+  const out = new Uint8Array(64);
+  let at = der[1] & 128 ? 3 : 2;
+  for (const end of [32, 64]) {
+    const size = der[at + 1], number = der.slice(at + 2, at + 2 + size).slice(-32);
+    if (der[at] !== 2 || !number.length) throw new Refused(403, 'passkey');
+    out.set(number, end - number.length);
+    at += 2 + size;
+  }
+  return out;
+}
+async function passkeyOwner(db, {id, clientData, authData, signature}, origin, now) {
+  if (!goodId(id)) throw new Refused(400, 'passkey');
+  await question(db, clientData, 'webauthn.get', origin, now);
+  const row = await db.prepare('SELECT account, public, alg FROM passkeys WHERE id = ?').bind(id).first();
+  if (!row) throw new Refused(404, 'no-passkey');
+  let good = false;
+  try {
+    const auth = bytes(authData), signed = new Uint8Array(auth.length + 32), [type, check] = kinds[row.alg];
+    signed.set(auth);
+    signed.set(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes(clientData))), auth.length);
+    // Made for this address, with somebody there (1) who was recognised (4).
+    const here = hex(auth.slice(0, 32)) === await hash(new URL(origin).hostname) && (auth[32] & 5) === 5;
+    const key = await crypto.subtle.importKey('spki', bytes(row.public), type, false, ['verify']);
+    good = here && await crypto.subtle.verify(check, key, row.alg === -7 ? plain(bytes(signature)) : bytes(signature), signed);
+  } catch {}
+  if (!good) throw new Refused(403, 'passkey');
+  return row.account;
+}
+
 async function newSession(db, account, now) {
   const token = random(32);
   await db.batch([
@@ -54,6 +98,10 @@ async function whose(db, request) {
   if (!row) throw new Refused(401, 'signed-out');
   return {account: row.account, token};
 }
+async function welcome(db, row, now) {
+  const save = await saveOf(db, row.id), key = await db.prepare('SELECT 1 AS yes FROM passkeys WHERE account = ? LIMIT 1').bind(row.id).first();
+  return {name: row.name, token: await newSession(db, row.id, now), version: 0, password: row.pass !== '-', passkey: !!key, ...(save ? {save: about(save)} : {})};
+}
 const about = row => ({version: row.version, card: JSON.parse(row.card), device: row.device, saved: row.saved});
 const saveOf = (db, account) => db.prepare('SELECT version, card, device, saved FROM saves WHERE account = ?').bind(account).first();
 function details(request) {
@@ -64,7 +112,7 @@ function details(request) {
     packed: request.headers.get('X-Packed') === '1' ? 1 : 0};
 }
 
-export async function handle(request, db, now = Date.now()) {
+export async function handle(request, db, now = Date.now(), origin = '') {
   const url = new URL(request.url), what = request.method + ' ' + url.pathname.replace(/^.*\/account(?=\/)/, ''), quarter = 15 * minute;
   if (what === 'POST /new') {
     const {name, key, recover} = await readJson(request), visitor = 'new:' + await hash('kattentuin' + (request.headers.get('CF-Connecting-IP') || ''));
@@ -75,7 +123,7 @@ export async function handle(request, db, now = Date.now()) {
       .bind(id, name, nameKey(name), salt, await hash(salt + key), await hash(salt + recover), now).run();
     if (!meta.changes) throw new Refused(409, 'taken');
     await tried(db, visitor, 1440 * minute, now);
-    return {name, token: await newSession(db, id, now), version: 0};
+    return {name, token: await newSession(db, id, now), version: 0, password: true};
   }
   if (what === 'POST /login' || what === 'POST /reset') {
     const {name, key, recover, nextRecover} = await readJson(request), reset = what === 'POST /reset';
@@ -89,8 +137,37 @@ export async function handle(request, db, now = Date.now()) {
     if (reset) await db.batch([db.prepare('UPDATE accounts SET pass = ?, recover = ? WHERE id = ?').bind(await hash(salt + key), await hash(salt + nextRecover), row.id),
       db.prepare('DELETE FROM sessions WHERE account = ?').bind(row.id)]);
     await db.prepare('DELETE FROM tries WHERE what = ?').bind(door).run();
-    const save = await saveOf(db, row.id);
-    return {name: row.name, token: await newSession(db, row.id, now), version: 0, ...(save ? {save: about(save)} : {})};
+    return welcome(db, row, now);
+  }
+  if (what === 'POST /passkey/ask') {
+    const challenge = btoa(random(16)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+    await db.batch([db.prepare('DELETE FROM challenges WHERE since < ?').bind(now - 10 * minute), db.prepare('INSERT INTO challenges (id, since) VALUES (?, ?)').bind(challenge, now)]);
+    return {challenge};
+  }
+  if (what === 'POST /passkey/login') {
+    const account = await passkeyOwner(db, await readJson(request), origin, now);
+    return welcome(db, await db.prepare('SELECT * FROM accounts WHERE id = ?').bind(account).first(), now);
+  }
+  // A passkey for a new account, or (signed in) one more for the account you have.
+  if (what === 'POST /passkey/new') {
+    const {name, id, publicKey, alg, clientData} = await readJson(request), mine = request.headers.has('Authorization') ? (await whose(db, request)).account : '';
+    const visitor = 'new:' + await hash('kattentuin' + (request.headers.get('CF-Connecting-IP') || ''));
+    if (!goodId(id) || !kinds[alg] || typeof publicKey !== 'string' || (!mine && !goodName(name))) throw new Refused(400, 'passkey');
+    await mayTry(db, visitor, 10, 1440 * minute, now);
+    await question(db, clientData, 'webauthn.create', origin, now);
+    try { await crypto.subtle.importKey('spki', bytes(publicKey), kinds[alg][0], false, ['verify']); } catch { throw new Refused(400, 'passkey'); }
+    let account = mine, called = name;
+    // Is the name taken, then it gets a number: nobody has to type it, so it only has to be unique.
+    for (let tries = 0; !account && tries < 6; tries++) {
+      const next = random(16);
+      called = tries ? name.slice(0, 15) + '-' + (1000 + parseInt(random(2), 16) % 9000) : name;
+      const {meta} = await db.prepare("INSERT INTO accounts (id, name, name_key, salt, pass, recover, created) VALUES (?, ?, ?, ?, '-', '-', ?) ON CONFLICT(name_key) DO NOTHING").bind(next, called, nameKey(called), random(16), now).run();
+      if (meta.changes) account = next;
+    }
+    const added = account && await db.prepare('INSERT INTO passkeys (id, account, public, alg, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING').bind(id, account, publicKey, alg, now).run();
+    if (!added?.meta.changes) { if (!mine && account) await db.prepare('DELETE FROM accounts WHERE id = ?').bind(account).run(); throw new Refused(409, 'taken'); }
+    await tried(db, visitor, 1440 * minute, now);
+    return mine ? {} : {name: called, token: await newSession(db, account, now), version: 0, password: false, passkey: true};
   }
 
   const {account, token} = await whose(db, request);
@@ -134,11 +211,20 @@ export async function handle(request, db, now = Date.now()) {
     return {old: results.map(row => ({id: row.id, card: JSON.parse(row.card), device: row.device, saved: row.saved}))};
   }
   if (what === 'POST /logout') { await db.prepare('DELETE FROM sessions WHERE token = ?').bind(await hash(token)).run(); return {}; }
+  // An account made with Face ID has no password yet. This adds one, for a device without.
+  if (what === 'POST /password') {
+    const {key, recover} = await readJson(request), row = await db.prepare('SELECT salt FROM accounts WHERE id = ?').bind(account).first();
+    if (!goodKey(key) || !goodKey(recover)) throw new Refused(400, 'wrong');
+    const {meta} = await db.prepare("UPDATE accounts SET pass = ?, recover = ? WHERE id = ? AND pass = '-'").bind(await hash(row.salt + key), await hash(row.salt + recover), account).run();
+    if (!meta.changes) throw new Refused(409, 'taken');
+    return {};
+  }
   if (what === 'POST /delete') {
-    const {key} = await readJson(request), row = await db.prepare('SELECT salt, pass, name_key FROM accounts WHERE id = ?').bind(account).first(), door = 'login:' + row.name_key;
+    const input = await readJson(request), {key} = input, row = await db.prepare('SELECT salt, pass, name_key FROM accounts WHERE id = ?').bind(account).first(), door = 'login:' + row.name_key;
     await mayTry(db, door, 10, quarter, now);
-    if (!goodKey(key) || !same(await hash(row.salt + key), row.pass)) { await tried(db, door, quarter, now); throw new Refused(403, 'wrong'); }
-    await db.batch([...['saves', 'versions', 'sessions'].map(table => db.prepare('DELETE FROM ' + table + ' WHERE account = ?').bind(account)), db.prepare('DELETE FROM accounts WHERE id = ?').bind(account)]);
+    const sure = input.signature ? await passkeyOwner(db, input, origin, now) === account : goodKey(key) && same(await hash(row.salt + key), row.pass);
+    if (!sure) { await tried(db, door, quarter, now); throw new Refused(403, 'wrong'); }
+    await db.batch([...['saves', 'versions', 'sessions', 'passkeys'].map(table => db.prepare('DELETE FROM ' + table + ' WHERE account = ?').bind(account)), db.prepare('DELETE FROM accounts WHERE id = ?').bind(account)]);
     return {};
   }
   throw new Refused(404, 'route');
@@ -151,7 +237,7 @@ export default {
     if (origin) Object.assign(headers, {'Access-Control-Allow-Origin': origin, 'Access-Control-Expose-Headers': 'X-Version, X-Packed'});
     if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: {...headers, 'Access-Control-Allow-Methods': 'GET, POST, PUT', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Card, X-Device, X-Packed', 'Access-Control-Max-Age': '7200'}});
     try {
-      const answer = await handle(request, env.DB);
+      const answer = await handle(request, env.DB, Date.now(), env.GAME_ORIGIN);
       if (!(answer instanceof Response)) return Response.json(answer, {headers});
       for (const [name, value] of Object.entries(headers)) answer.headers.set(name, value);
       return answer;

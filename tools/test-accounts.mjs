@@ -10,7 +10,7 @@ async function call(what, {token, json, body, card = {level: 5, coins: 90}, devi
   const [method, path] = what.split(' ');
   const request = new Request('https://example.test/account' + path, {method, body: json ? JSON.stringify(json) : body, duplex: 'half',
     headers: {'CF-Connecting-IP': ip, 'X-Card': encodeURIComponent(JSON.stringify(card)), 'X-Device': device, 'X-Packed': packed, ...(token ? {Authorization: 'Bearer ' + token} : {})}});
-  try { return await handle(request, db, now); } catch (error) { if (!error.status) throw error; return {status: error.status, error: error.message, ...error.more}; }
+  try { return await handle(request, db, now, 'https://spel.test'); } catch (error) { if (!error.status) throw error; return {status: error.status, error: error.message, ...error.more}; }
 }
 const k = letter => letter.repeat(64), text = value => new TextEncoder().encode(value);
 // Signing up and in. Capitals do not matter, the password does.
@@ -71,6 +71,54 @@ assert((await call('POST /login', {json: {name: 'Muis', key: k('1')}})).token);
 for (let i = 0; i < 12; i++) await call('POST /new', {json: {name: 'robot' + i, key: k('a'), recover: k('b')}, ip: '9.9.9.9'});
 assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM accounts WHERE name LIKE 'robot%'").get().n, 10);
 
+// Face ID: the phone signs a question with a key that never leaves it.
+const b64 = value => Buffer.from(value).toString('base64url'), {subtle} = crypto;
+const der = raw => { const part = half => { let n = [...half]; while (n.length > 1 && !n[0]) n.shift(); if (n[0] & 128) n.unshift(0); return [2, n.length, ...n]; }, all = [...part(raw.slice(0, 32)), ...part(raw.slice(32))]; return new Uint8Array([48, all.length, ...all]); };
+async function face(id) {
+  const pair = await subtle.generateKey({name: 'ECDSA', namedCurve: 'P-256'}, true, ['sign', 'verify']), publicKey = b64(await subtle.exportKey('spki', pair.publicKey));
+  const client = async (type, origin = 'https://spel.test', challenge) => text(JSON.stringify({type, origin, challenge: challenge || (await call('POST /passkey/ask')).challenge}));
+  return {
+    make: async (more = {}) => ({name: 'Poes', id, publicKey, alg: -7, clientData: b64(await client('webauthn.create')), ...more}),
+    async sign({origin, flags = 5, host = 'spel.test', challenge} = {}) {
+      const clientData = await client('webauthn.get', origin, challenge), auth = Buffer.concat([Buffer.from(await subtle.digest('SHA-256', text(host))), Buffer.from([flags, 0, 0, 0, 0])]);
+      const raw = new Uint8Array(await subtle.sign({name: 'ECDSA', hash: 'SHA-256'}, pair.privateKey, Buffer.concat([auth, Buffer.from(await subtle.digest('SHA-256', clientData))])));
+      return {id, clientData: b64(clientData), authData: b64(auth), signature: b64(der(raw))};
+    }
+  };
+}
+const mine = await face('sleutel-van-de-iphone'), hers = await face('sleutel-van-een-ander');
+const poes = await call('POST /passkey/new', {json: await mine.make()});
+assert.deepEqual([poes.name, poes.password, poes.passkey], ['Poes', false, true]);
+await call('PUT /save?base=0', {token: poes.token, body: text('poes')});
+for (let i = 0; i < 40; i++) assert.equal((await call('POST /passkey/login', {json: await mine.sign()})).save.version, 1);
+// The same name gets a number, the same key is refused, and a strange one gets nowhere.
+assert(/^Poes-\d{4}$/.test((await call('POST /passkey/new', {json: await hers.make()})).name));
+assert.equal((await call('POST /passkey/new', {json: await mine.make({name: 'Dief'})})).error, 'taken');
+assert.equal((await call('POST /login', {json: {name: 'Dief', key: k('1')}})).error, 'wrong');
+const stolen = await hers.sign();
+assert.equal((await call('POST /passkey/login', {json: {...stolen, id: 'sleutel-van-de-iphone'}})).error, 'passkey');
+assert.equal((await call('POST /passkey/login', {json: {...await mine.sign(), id: 'sleutel-die-niet-bestaat'}})).error, 'no-passkey');
+for (const wrong of [{origin: 'https://nep.test'}, {host: 'nep.test'}, {flags: 1}, {flags: 4}]) assert.equal((await call('POST /passkey/login', {json: await mine.sign(wrong)})).error, 'passkey', JSON.stringify(wrong));
+const once = await mine.sign();
+assert((await call('POST /passkey/login', {json: once})).token);
+assert.equal((await call('POST /passkey/login', {json: once})).error, 'late');
+const slow = await mine.sign();
+now += 11 * 60000;
+assert.equal((await call('POST /passkey/login', {json: slow})).error, 'late');
+assert.equal((await call('POST /passkey/login', {json: await mine.sign({challenge: 'zelfbedacht'})})).error, 'late');
+// Without a password nobody gets in with one; it can be added once, and Face ID can be added to an account with one.
+for (const key of [k('0'), k('-')]) assert.equal((await call('POST /login', {json: {name: 'Poes', key}})).error, 'wrong');
+assert.deepEqual(await call('POST /password', {token: poes.token, json: {key: k('5'), recover: k('6')}}), {});
+assert.equal((await call('POST /password', {token: poes.token, json: {key: k('7'), recover: k('8')}})).error, 'taken');
+assert.deepEqual((({password, passkey}) => [password, passkey])(await call('POST /login', {json: {name: 'poes', key: k('5')}})), [true, true]);
+const extra = await face('tweede-sleutel-van-muis');
+assert.deepEqual(await call('POST /passkey/new', {token: back.token, json: await extra.make()}), {});
+assert.equal((await call('POST /passkey/login', {json: await extra.sign()})).name, 'Muis');
+// Deleting with a look: only your own account.
+assert.equal((await call('POST /delete', {token: poes.token, json: await extra.sign()})).error, 'wrong');
+assert.deepEqual(await call('POST /delete', {token: poes.token, json: await mine.sign()}), {});
+assert.equal((await call('POST /passkey/login', {json: await mine.sign()})).error, 'no-passkey');
+
 // Signing out and deleting everything.
 await call('POST /logout', {token: phone.token});
 assert.equal((await call('POST /delete', {token: back.token, json: {key: k('7')}})).error, 'wrong');
@@ -82,4 +130,4 @@ assert.equal((await ask('https://ander.test')).status, 403);
 const options = await ask('https://spel.test', 'OPTIONS');
 assert.deepEqual([options.status, options.headers.get('Access-Control-Allow-Origin')], [204, 'https://spel.test']);
 assert.equal((await ask('https://spel.test')).status, 401);
-console.log('Accounts kloppen: inloggen, om de beurt spelen, botsing, oude versies, reddingscode, uitloggen en verwijderen.');
+console.log('Accounts kloppen: inloggen, om de beurt spelen, botsing, oude versies, reddingscode, Face ID, uitloggen en verwijderen.');

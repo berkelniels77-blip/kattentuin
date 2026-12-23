@@ -1290,7 +1290,7 @@ try {
     syncRanking(profile, false).catch(() => {});
   }
   byId('play').disabled = false;
-  accounts = initAccount({card:() => ({level:nextLevel()?.id ?? levels.length, coins:Math.max(0, coins())}), home:() => !byId('home').hidden && !document.querySelector('dialog[open]')});
+  accounts = initAccount({card:() => ({level:nextLevel()?.id ?? levels.length, coins:Math.max(0, coins())}), home:() => !byId('home').hidden && !document.querySelector('dialog[open]'), nickname:() => read('ranking', null)?.name});
   showHome(false);
   if (!read('seen-news-016', false)) news.showModal();
   capy.nudge();

@@ -1,21 +1,23 @@
 // The screens of your account: signing up and in, the rescue code, and choosing when two devices both went on.
 // The work itself is in account.mjs.
-import {bringBack, choose, look, note, older, removeAccount, reset, signIn, signOut, signUp, status, watch} from './account.mjs';
+import {addPasskey, addPassword, bringBack, canPasskey, choose, look, note, older, passkeyName, passkeySignIn, passkeySignUp, readyPasskey, removeAccount, reset, signIn, signOut, signUp, status, watch} from './account.mjs';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, content) => { const node = document.createElement(tag); if (className) node.className = className; if (content !== undefined) node.textContent = content; return node; };
 const problems = {
   taken: 'Deze naam is al bezet. Kies een andere.', wrong: 'De naam of het wachtwoord klopt niet.', name: 'Gebruik 3 tot 20 letters of cijfers, zonder spaties.', offline: 'Geen verbinding. Probeer het zo nog eens.',
-  short: 'Kies een wachtwoord van minstens 8 tekens.', code: 'De naam of de reddingscode klopt niet.', 'signed-out': 'Je bent uitgelogd. Log opnieuw in.'
+  short: 'Kies een wachtwoord van minstens 8 tekens.', code: 'De naam of de reddingscode klopt niet.', 'signed-out': 'Je bent uitgelogd. Log opnieuw in.',
+  stopped: 'Dat is gestopt. Tik nog een keer om het opnieuw te proberen.', 'no-passkey': 'Hier hoort geen account meer bij. Maak een nieuw account.', 'has-passkey': 'Dat staat hier al aan.', late: 'Dat duurde te lang. Probeer het nog eens.'
 };
 const say = error => error.code === 'wait' ? 'Te vaak geprobeerd. Wacht ' + error.more.minutes + ' minuten.' : problems[error.code] || 'Dat lukte niet. Probeer het nog eens.';
 const when = time => new Intl.DateTimeFormat(globalThis.Language?.locale || 'nl-NL', {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}).format(time);
 const amount = value => (value || 0).toLocaleString(globalThis.Language?.locale || 'nl-NL');
 
 // card(): how far this device is. home(): is the home screen in view, with nothing on top of it?
-export function initAccount({card, home}) {
+// nickname(): the name on the leaderboard, to begin with.
+export function initAccount({card, home, nickname}) {
   const dialog = $('account-dialog'), body = $('account-body'), title = $('account-title');
-  let view = '', rescue = '', after = null;
+  let view = '', rescue = '', after = null, face = false;
   const fresh = () => card().level <= 1 && card().coins < 60;
   function show(name, ...nodes) { view = name; body.replaceChildren(...nodes); }
   const button = (label, run, className = 'big') => { const node = el('button', className, label); node.type = 'button'; node.onclick = run; return node; };
@@ -42,6 +44,19 @@ export function initAccount({card, home}) {
   const tabs = now => { const row = el('div', 'tabs'); row.append(...[['new', 'Nieuw account'], ['in', 'Inloggen']].map(([id, label]) => { const tab = button(label, () => id === 'new' ? start() : signInView(), ''); tab.setAttribute('aria-pressed', String(id === now)); return tab; })); return row; };
   const strong = password => { if (password.length < 8) throw {code: 'short'}; };
 
+  // With Face ID or Touch ID there is nothing to type. A name and a password stay possible.
+  const letters = () => (nickname() || '').normalize('NFKC').replace(/[^\p{L}\p{N}_-]/gu, '').slice(0, 20), ownName = () => letters().length > 2 ? letters() : 'Speler';
+  const quick = (label, run) => { const node = button(label, () => busy(node, async () => { await run(); draw(); })); return node; };
+  function faceView() {
+    title.textContent = 'Account';
+    readyPasskey().catch(() => {});
+    const inside = quick('Log in met ' + passkeyName(), () => passkeySignIn(card(), fresh()));
+    inside.className = 'quiet';
+    show('face', el('p', 'account-lead', 'Speel om de beurt op je telefoon en je iPad. Je katten, muntjes en levels gaan mee, en je raakt niets kwijt.'),
+      quick('Maak account met ' + passkeyName(), () => passkeySignUp(ownName(), card())), inside, el('p', 'account-error'),
+      button('Liever met naam en wachtwoord', signInView, 'link'));
+  }
+  const toFace = () => face ? [button('Liever met ' + passkeyName(), faceView, 'link')] : [];
   function start() {
     title.textContent = 'Account';
     show('new', tabs('new'), el('p', 'account-lead', 'Speel om de beurt op je telefoon en je iPad. Je katten, muntjes en levels gaan mee, en je raakt niets kwijt.'),
@@ -51,12 +66,12 @@ export function initAccount({card, home}) {
         strong(password);
         rescue = await signUp(name, password, card());
         codeView();
-      }));
+      }), ...toFace());
   }
   function signInView() {
     title.textContent = 'Account';
     show('in', tabs('in'), form('Log in', [field('Naam', 'name', 'text', 'username', {maxLength: 20}), field('Wachtwoord', 'password', 'password', 'current-password')], async ({name, password}) => { await signIn(name.trim(), password, card(), fresh()); draw(); }),
-      button('Wachtwoord vergeten?', resetView, 'link'));
+      button('Wachtwoord vergeten?', resetView, 'link'), ...toFace());
   }
   function resetView() {
     title.textContent = 'Nieuw wachtwoord';
@@ -91,6 +106,14 @@ export function initAccount({card, home}) {
     sides.append(here, there);
     show('clash', el('p', 'account-lead', 'Er is op twee apparaten gespeeld. De andere bewaren we bij Eerdere versies.'), sides, el('p', 'account-error'));
   }
+  // For an account that was made with Face ID, and a device that does not have it.
+  function passwordView() {
+    title.textContent = 'Wachtwoord maken';
+    const name = el('strong', '', status().account.name), lead = el('p', 'account-lead', 'Hiermee log je in op een apparaat zonder Face ID of Touch ID. Je naam is dan:'), box = el('div', 'account-me');
+    name.translate = false;
+    box.append(name);
+    show('password', lead, box, form('Bewaar wachtwoord', [field('Wachtwoord', 'password', 'password', 'new-password', {minLength: 8})], async ({password}) => { strong(password); rescue = await addPassword(password); codeView(); }), button('Terug', accountView, 'link'));
+  }
   function accountView() {
     const {account, state} = status(), box = el('div', 'account-me'), name = el('strong', '', account.name);
     name.translate = false;
@@ -114,9 +137,14 @@ export function initAccount({card, home}) {
         }) : [el('li', '', 'Nog geen. Elke dag bewaren we er één.')]));
       } catch (problem) { list.replaceChildren(el('li', '', say(problem))); }
     };
-    const gone = el('details', 'more'), goneForm = form('Verwijder account', [field('Wachtwoord', 'password', 'password', 'current-password')], async ({password}) => { await removeAccount(password); draw(); });
+    const gone = el('details', 'more'), goneForm = account.password === false ? quick('Verwijder account', () => removeAccount())
+      : form('Verwijder account', [field('Wachtwoord', 'password', 'password', 'current-password')], async ({password}) => { await removeAccount(password); draw(); });
+    const ways = [];
+    if (face || account.passkey) readyPasskey().catch(() => {});
+    if (face && !account.passkey) { const add = quick('Zet ' + passkeyName() + ' aan', addPasskey); add.className = 'quiet'; ways.push(add); }
+    if (account.password === false) ways.push(button('Wachtwoord maken', passwordView, 'quiet'));
     gone.append(el('summary', '', 'Account verwijderen'), el('p', '', 'Dit wist je account en alle versies op de server. Wat op dit apparaat staat blijft staan.'), goneForm);
-    show('me', box, el('p', 'account-lead', 'Log op je andere apparaat in met dezelfde naam en hetzelfde wachtwoord. Daarna ga je daar gewoon verder.'), el('p', 'account-error'), old, gone,
+    show('me', box, el('p', 'account-lead', account.passkey ? 'Open het spel op je andere apparaat, ga naar Account en log daar ook in. Daarna ga je daar gewoon verder.' : 'Log op je andere apparaat in met dezelfde naam en hetzelfde wachtwoord. Daarna ga je daar gewoon verder.'), el('p', 'account-error'), old, gone, ...ways,
       button('Uitloggen', event => busy(event.currentTarget, async () => { await signOut(); draw(); }), 'quiet'));
     paint();
   }
@@ -130,8 +158,9 @@ export function initAccount({card, home}) {
   function draw() {
     const {account, clash} = status();
     if (rescue) return codeView();
-    if (clash) clashView(); else if (!account) start(); else if (!account.token) signInView(); else accountView();
+    if (clash) clashView(); else if (account?.token) accountView(); else if (face && account?.passkey !== false) faceView(); else if (account) signInView(); else start();
   }
+  canPasskey().then(can => { face = can; });
   function open() { if (!dialog.open) { draw(); dialog.showModal(); } }
   $('account-open').onclick = () => { $('help-dialog').close(); open(); };
   watch(() => {

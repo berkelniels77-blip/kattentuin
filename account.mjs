@@ -150,12 +150,12 @@ async function derive(secret, salt) {
 const keyOf = (name, password) => derive(password, 'kattentuin:' + nameKey(name)), rescueOf = (name, code) => derive(code.toUpperCase().replace(/[^A-Z0-9]/g, ''), 'kattentuin-redding:' + nameKey(name));
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[byte % 32]).join('').replace(/(.{4})(?=.)/g, '$1-');
 // Back in the same account: then we still know which save this device had, and there is nothing to choose.
-function enter({name, token}, card) {
+function enter({name, token, password = true, passkey = false}, card) {
   let before = account;
   try { before ||= JSON.parse(localStorage.getItem(own + '.last')); } catch {}
   const same = before?.name === name;
   account = null; clashing = null;
-  keep({name, token, version: same ? before.version : 0, mark: same ? before.mark : '', sent: same ? before.sent : '', played: !same || before.played || mark(snapshot()) !== before.mark, card: card || {}});
+  keep({name, token, password, passkey, version: same ? before.version : 0, mark: same ? before.mark : '', sent: same ? before.sent : '', played: !same || before.played || mark(snapshot()) !== before.mark, card: card || {}});
 }
 function leave() {
   try { const {name, version, mark, sent, played} = account; localStorage.setItem(own + '.last', JSON.stringify({name, version, mark, sent, played})); } catch {}
@@ -177,6 +177,48 @@ async function arrive(found, card, fresh) {
   tell('ok');
 }
 export async function signIn(name, password, card, fresh) { await arrive(await ask('POST', '/login', {json: {name, key: await keyOf(name, password)}}), card, fresh); }
+// ---------- Face ID and Touch ID ----------
+// A passkey: the phone makes a secret that only opens with your face or finger. Apple and Google bring it along to your
+// other devices by themselves. The server gets the public half, so there is nothing on it to steal.
+const inText = buffer => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+const fromText = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), letter => letter.charCodeAt(0));
+let question = null;
+export const canPasskey = async () => { try { return isSecureContext && !!navigator.credentials?.create && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch { return false; } };
+export const passkeyName = () => device === 'iPhone' ? 'Face ID' : device === 'iPad' ? 'Face ID of Touch ID' : /^(Android|Tablet)$/.test(device) ? 'je vingerafdruk' : 'een toegangssleutel';
+// The question of the server is fetched beforehand: Safari only shows Face ID right after a tap.
+export function readyPasskey() {
+  if (question && Date.now() - question.at < 8 * 60000) return question.wait;
+  const wait = ask('POST', '/passkey/ask').then(answer => answer.challenge);
+  question = {at: Date.now(), wait};
+  wait.catch(() => { question = null; });
+  return wait;
+}
+async function withPasskey(run) {
+  const challenge = fromText(await readyPasskey());
+  question = null;
+  try { return await run(challenge); } catch (error) {
+    if (error.code && typeof error.code === 'string') throw error;
+    throw Object.assign(Error('passkey'), {code: error.name === 'InvalidStateError' ? 'has-passkey' : 'stopped'});
+  }
+}
+const newPasskey = name => withPasskey(async challenge => {
+  const {id, response} = await navigator.credentials.create({publicKey: {challenge, rp: {name: 'Kattentuin'}, user: {id: crypto.getRandomValues(new Uint8Array(16)), name, displayName: name}, pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}],
+    authenticatorSelection: {residentKey: 'required', userVerification: 'required'}, timeout: 120000}});
+  return {name, id, publicKey: inText(response.getPublicKey()), alg: response.getPublicKeyAlgorithm(), clientData: inText(response.clientDataJSON)};
+});
+const usePasskey = () => withPasskey(async challenge => {
+  const {id, response} = await navigator.credentials.get({publicKey: {challenge, userVerification: 'required', timeout: 120000}});
+  return {id, clientData: inText(response.clientDataJSON), authData: inText(response.authenticatorData), signature: inText(response.signature)};
+});
+export async function passkeySignUp(name, card) { enter(await ask('POST', '/passkey/new', {json: await newPasskey(name)}), card); await send(); }
+export async function passkeySignIn(card, fresh) { await arrive(await ask('POST', '/passkey/login', {json: await usePasskey()}), card, fresh); }
+export async function addPasskey() { await ask('POST', '/passkey/new', {json: await newPasskey(account.name)}); keep({passkey: true}); tell(); }
+export async function addPassword(password) {
+  const code = newCode();
+  await ask('POST', '/password', {json: {key: await keyOf(account.name, password), recover: await rescueOf(account.name, code)}});
+  keep({password: true});
+  return code;
+}
 export async function reset(name, code, password, card, fresh) {
   const next = newCode(), found = await ask('POST', '/reset', {json: {name, key: await keyOf(name, password), recover: await rescueOf(name, code), nextRecover: await rescueOf(name, next)}});
   return {code: next, go: () => arrive(found, card, fresh)};
@@ -187,7 +229,7 @@ export async function signOut() {
   leave();
 }
 export async function removeAccount(password) {
-  await ask('POST', '/delete', {json: {key: await keyOf(account.name, password)}});
+  await ask('POST', '/delete', {json: password ? {key: await keyOf(account.name, password)} : await usePasskey()});
   localStorage.removeItem(own + '.last');
   keep(null); clashing = null; tell('ok');
 }
