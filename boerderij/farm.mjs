@@ -7,6 +7,7 @@ import {createView} from './view3d.mjs';
 import {createGLView} from './view-gl.mjs';
 import {plotSpot, spots, PLOT} from './world3d.mjs';
 import {sfx} from '../spellen/sfx.mjs';
+import {music} from '../sound.mjs';
 import {applySeason, chosenCat} from '../season.mjs';
 import {enliven} from '../cat-life.mjs';
 import {comeIn, initWindowShow} from '../window-show.mjs';
@@ -818,3 +819,4 @@ setInterval(() => {
 render();
 view?.start();
 if (!state.delivered && state.xp === 0) toast('Welkom op je hoeve! Volg de tips bovenin, of tik op ? voor uitleg.');
+music.start('hoeve');

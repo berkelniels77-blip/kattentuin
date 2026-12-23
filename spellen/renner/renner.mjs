@@ -3,6 +3,7 @@
 import * as R from './rules.mjs';
 import {store, buzz, calm, dark, rand, fitCanvas, confetti, countUp, season, isDoom, isWinter as winter, meteor, aurora, chosenCat} from '../kit.mjs';
 import {sfx} from '../sfx.mjs';
+import {music} from '../../sound.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
 // The cat you chose in Katten Tuin runs here, in its own fur colours.
 const myCat = chosenCat();
@@ -1206,13 +1207,15 @@ function update(dt) {
     c.phase += dt * 9;
     const after = Math.ceil(world.count / 0.5);
     if (after !== before && after > 0) sfx.count(false);
-    if (world.count <= 0) { state = 'run'; sfx.count(true); banner('Rennen!', '#8cc07a'); }
+    if (world.count <= 0) { state = 'run'; music.tempo(1); sfx.count(true); banner('Rennen!', '#8cc07a'); }
     stepFx(dt, 0);
     return;
   }
   if (state !== 'run') { c.phase += dt * 6; stepFx(dt, 0); return; }
   world.t += dt;
   world.speed = R.speedAt(world.t);
+  // The music runs along: faster with every step, and a little more once you are past the top speed.
+  music.tempo(1 + .4 * (world.speed - 12) / (R.TOP_SPEED - 12) + Math.min(.18, world.dist / 14000));
   const step = world.speed * dt;
   world.dist += step;
   for (const o of world.things) o.z -= step + (o.rolling && !o.knock ? R.DRIVE * dt : 0);
@@ -1334,6 +1337,8 @@ function crash(kind) {
   state = 'crash';
   world.crash = 0;
   world.why = kind;
+  // Out of breath: the music slows down with you.
+  for (let i = 0; i < 6; i++) setTimeout(() => { if (state !== 'run') music.tempo(1 - i * .07); }, i * 110);
   buzz(40);
   sfx.crash();
 }
@@ -1456,3 +1461,4 @@ $('intro-best').textContent = best ? 'Je record is ' + best.toLocaleString(globa
 $('intro').showModal();
 $('intro').addEventListener('cancel', event => event.preventDefault());
 requestAnimationFrame(loop);
+music.start('renner');

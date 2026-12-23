@@ -17,7 +17,9 @@ import {applySeason, tintBar} from './season.mjs';
 import {followScene} from './scene.mjs';
 import {extraArt, extraFor, extras, kinds, setExtra, showGarden} from './extras.mjs';
 import {initNewYear, yearCat} from './newyear.mjs';
+import {music} from './sound.mjs';
 showGarden();
+music.start('tuin');
 applySeason();
 import {applyRankingAcknowledgement, buildRankingChanges} from './ranking-sync.mjs';
 

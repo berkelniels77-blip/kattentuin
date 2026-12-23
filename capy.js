@@ -1,5 +1,6 @@
 // The capybara: its save, the bar with rooms and things to use, and the sheets over the house (closet, decorating, shop).
 // The rules are in capy-items.mjs, the house on the screen is capy-house.mjs.
+import {music} from './sound.mjs';
 import {icons, itemArt} from './capy-art.mjs';
 import {playMandarins} from './capy-game.mjs';
 import {createHouse} from './capy-house.mjs';
@@ -629,6 +630,7 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
   async function enter(first, tab) {
     house ||= createHouse($('scene'), act);
     if (!dialog.open) dialog.showModal();
+    music.start('capi');
     document.documentElement.classList.add('in-house');
     trayKey = '';
     house.start();
@@ -686,7 +688,7 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
   // The arrow closes a sheet first, then the house.
   $('back').onclick = event => { if (open && open.name !== 'hello') { event.preventDefault(); closeSheet(); } };
   dialog.addEventListener('cancel', event => { if (playing) event.preventDefault(); else if (open && open.name !== 'hello') { event.preventDefault(); closeSheet(); } });
-  dialog.addEventListener('close', () => { stopGame?.(); clearTimeout(wakeTimer); open = trying = null; sheet.hidden = true; delete dialog.dataset.sheet; house.edit(false); house.stop(); document.documentElement.classList.remove('in-house'); nudge(); });
+  dialog.addEventListener('close', () => { stopGame?.(); clearTimeout(wakeTimer); open = trying = null; sheet.hidden = true; delete dialog.dataset.sheet; house.edit(false); house.stop(); music.start('tuin'); document.documentElement.classList.remove('in-house'); nudge(); });
   addEventListener('storage', () => { nudge(); render(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) house?.stop();

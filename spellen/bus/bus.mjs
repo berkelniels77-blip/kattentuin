@@ -3,6 +3,7 @@ import * as R from './rules.mjs';
 import {store, buzz, calm, dark, toast, fitCanvas, confetti, season, isDoom, meteor, aurora, chosenCat} from '../kit.mjs';
 import {logQuest} from '../../questlog.mjs';
 import {sfx} from '../sfx.mjs';
+import {music} from '../../sound.mjs';
 import {enliven, hop as jump, mood, shake} from '../../cat-life.mjs';
 // Your chosen cat is the conductor, next to the progress bar. It lives along with what happens on the lot.
 document.getElementById('me').src = chosenCat().art;
@@ -590,3 +591,4 @@ open();
 canvas.busGame = {game: () => game, center: bus => busCenter(bus), level: () => level};
 if (!data.seen) { $('intro').showModal(); save.save({level, seen: true}); }
 requestAnimationFrame(tick);
+music.start('bus');

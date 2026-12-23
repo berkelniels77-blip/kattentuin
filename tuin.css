@@ -481,6 +481,12 @@ html { overflow-x: hidden; }
 .settings input:checked::before { transform: translateX(22px); }
 .settings label { justify-content: flex-start; gap: 14px; }
 .settings input { margin-left: auto; }
+/* A line that fills up, with a big round knob for a thumb. */
+.settings input[type=range] { --p: 50%; flex: 0 1 164px; width: 164px; min-width: 90px; height: 44px; background: linear-gradient(90deg, var(--good) var(--p), var(--faint) var(--p)) center / 100% 8px no-repeat; border-radius: 0; touch-action: pan-y; }
+.settings input[type=range]::before { content: none; }
+.settings input[type=range]::-webkit-slider-runnable-track { height: 28px; }
+.settings input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgb(40 24 36 / .38); }
+.settings input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgb(40 24 36 / .38); }
 .setting-row { display: flex; align-items: center; gap: 14px; min-height: 62px; border-top: 1px solid var(--line); font-size: 1.0625rem; font-weight: 700; }
 .language-pick { margin-left: auto; }
 .setting-row[hidden] { display: none; }

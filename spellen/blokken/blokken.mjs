@@ -1,4 +1,6 @@
 // Blokkendoos: the screen. Rules live in rules.mjs; this file draws the box and handles dragging.
+import {hit, ladder, music} from '../../sound.mjs';
+import {sfx} from '../sfx.mjs';
 import * as R from './rules.mjs';
 import {store, buzz, calm, toast, confetti, countUp, chosenCat} from '../kit.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
@@ -130,6 +132,7 @@ function startDrag(event, slot, source) {
   drag = {slot, piece, node, source, unit, rows, cols, id: event.pointerId, lift: unit * rows / 2 + 56, target: null};
   try { source.setPointerCapture(event.pointerId); } catch {}
   moveDrag(event);
+  sfx.pop();
   buzz(8);
   const move = e => { if (e.pointerId === drag?.id) moveDrag(e); };
   const end = e => {
@@ -190,6 +193,12 @@ function endDrag(dropped) {
   logBest('blokken-play', 1);
   buzz(result.lines ? 24 : 10);
   thump(landed);
+  // A block lands on wood, and every full line sings one step higher.
+  hit('thud', 60, {vol: .3}); hit('wood', 52 + landed.length, {vol: .3});
+  if (result.lines) sfx.combo(Math.min(9, result.lines + result.streak * 2));
+  if (result.lines > 1 || result.empty) { hit('bell', ladder(10), {at: .22, vol: .14}); sfx.meow(1.15); }
+  // As long as your combo lasts, little bells play along.
+  music.layer('combo', result.streak > 1);
   celebrate(result, before);
   if (game.score > best) best = game.score;
   persist();
@@ -201,7 +210,7 @@ function endDrag(dropped) {
   // Your cat gets worried when hardly anything fits any more.
   const fitting = game.hand.filter(piece => piece && R.fitsAnywhere(game.board, piece.shape)).length;
   if (!result.over && !result.lines && fitting < 2 && game.hand.filter(Boolean).length > 1) { feel(peek, 'small', 1600); shake(peek); say(pick(lines.worried)); }
-  if (result.over) { mood('sad'); tumble(); setTimeout(gameOver, calm() ? 0 : 1500); }
+  if (result.over) { sfx.lose(); mood('sad'); tumble(); setTimeout(gameOver, calm() ? 0 : 1500); }
 }
 // A block lands: a little dust, and the squares around it give way.
 function thump(landed) {
@@ -217,6 +226,7 @@ function thump(landed) {
   wake();
 }
 function record() {
+  sfx.record();
   $('best').parentElement.animate([{transform: 'none'}, {transform: 'scale(1.5) rotate(-5deg)', offset: .4}, {transform: 'none'}], {duration: 620, easing: 'cubic-bezier(.3,.7,.3,1)'});
   if (calm()) return;
   const {x, y} = box($('best').parentElement);
@@ -344,3 +354,4 @@ addEventListener('resize', () => { size(); drawTray(); });
 if (!data.seen) { $('intro').showModal(); persist(); }
 else if (game.over) gameOver();
 else if (game.score > 0) toast('Je spel stond nog klaar.');
+music.start('blokken');

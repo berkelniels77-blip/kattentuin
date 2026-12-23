@@ -3,7 +3,8 @@ import {solvePuzzle} from '../solver.mjs';
 import {createSky} from '../capy-fx.mjs';
 import {calm,enliven,liveCat,loadCat,mood} from '../cat-life.mjs';
 import {createShow,crossArt,headArt} from '../puzzle-show.mjs';
-import {tone} from '../spellen/sfx.mjs';
+import {sfx} from '../spellen/sfx.mjs';
+import {hit,ladder,music} from '../sound.mjs';
 import {rattle,sparkle} from '../wheel-show.mjs';
 import {turnBoard,turnOver,walk} from './show.mjs';
 
@@ -66,26 +67,15 @@ async function api(path,body){
   const response=await fetch('/api/'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(!response.ok)throw Error('Testserver niet bereikbaar');return response.json();
 }
 const setStatus=text=>{$('play-status').textContent=text;};
-// Soft sounds, and a little spooky. They follow the switches for sound and vibration of Kattentuin (../spellen/sfx.mjs).
-const up=(note,step)=>note*2**(step/12);
+// The same soft sounds as the puzzles, and a few for the dark (../spellen/sfx.mjs).
 const sounds={
-  cat:step=>{tone(up(523,step),{type:'triangle',dur:.16,vol:.16});tone(up(784,step),{type:'triangle',at:.07,dur:.22,vol:.14});},
-  miss:()=>{tone(262,{type:'triangle',dur:.34,vol:.22,to:110});tone(277,{dur:.34,vol:.12,to:116,vibrato:8});},
-  cross:()=>tone(735,{dur:.06,vol:.09}),
-  line:step=>{tone(up(880,step),{dur:.12,vol:.1});tone(up(1320,step),{at:.06,dur:.18,vol:.1});},
-  head:step=>tone(up(1047,step),{dur:.14,vol:.07}),
-  puff:()=>tone(150,{type:'triangle',dur:.14,vol:.12,to:80}),
-  pop:()=>tone(420,{dur:.1,vol:.1,to:820}),
-  flap:()=>{for(const at of [0,.07,.14])tone(300,{type:'triangle',at,dur:.05,vol:.05,to:210});},
-  squeak:()=>tone(1500,{dur:.08,vol:.05,to:2100}),
-  coin:()=>{tone(988,{dur:.08,vol:.08});tone(1319,{at:.07,dur:.2,vol:.08});},
-  turn:()=>tone(190,{type:'triangle',dur:.5,vol:.1,to:330,vibrato:5}),
-  flip:()=>tone(520,{type:'triangle',dur:.16,vol:.07,to:300}),
-  step:()=>tone(390,{type:'triangle',dur:.07,vol:.1,to:520}),
-  tick:()=>tone(1150,{type:'triangle',dur:.03,vol:.06}),
-  spin:()=>tone(220,{type:'triangle',dur:.7,vol:.12,to:660}),
-  chosen:()=>[523,659,784,1047].forEach((note,i)=>tone(note,{type:'triangle',at:i*.08,dur:.24,vol:.12})),
-  win:()=>[523,659,784,1047,1319].forEach((note,i)=>tone(note,{type:'triangle',at:i*.09,dur:.26,vol:.14}))
+  cat:step=>sfx.cat(Math.round(step/2)),miss:sfx.miss,cross:sfx.cross,line:sfx.line,head:sfx.head,puff:sfx.puff,pop:sfx.pop,flap:sfx.flap,squeak:sfx.squeak,coin:sfx.coin,tick:sfx.tick,bang:sfx.bang,gong:sfx.gong,
+  turn:()=>hit('whoosh',60,{vol:.26,speed:.7}),
+  flip:()=>hit('shaker',60,{vol:.26}),
+  step:()=>hit('wood',ladder(3),{vol:.24}),
+  spin:()=>hit('whoosh',60,{vol:.3,speed:.6}),
+  chosen:()=>[0,2,3,5].forEach((note,i)=>hit('bell',ladder(note),{at:i*.08,vol:.2})),
+  win:sfx.win
 };
 const felt={cat:12,miss:35,win:30,chosen:20,spin:12};
 const switchedOff=name=>{try{return localStorage.getItem('kattentuin.v1.'+new URL('../',import.meta.url).pathname+'.'+name)==='false';}catch{return false;}};
@@ -648,3 +638,4 @@ if(live){
   document.querySelector('[data-tab="debug"]').hidden=true;
 }
 renderWheel(weights([]));renderModes();show('daily');loadCat(chosenCat().art);snoring=setTimeout(snore,1600);
+music.start('nacht');

@@ -1,43 +1,45 @@
 // The sounds of the capybara house, made on the spot like the other little sounds (spellen/sfx.mjs), and the record
 // player with its records.
-import {noise, soundOn, tone} from './spellen/sfx.mjs';
+import {hit, ladder, music as background, noise, soundOn, tone} from './sound.mjs';
+import {mew, sfx} from './spellen/sfx.mjs';
 
-const steps = (list, step, options = {}) => list.forEach((freq, i) => tone(freq, {...options, at: (options.at || 0) + i * step}));
+const near = (low, high) => low + Math.random() * (high - low);
+const run = (voice, steps, step, {vol = .2, at = 0} = {}) => steps.forEach((note, i) => hit(voice, ladder(note), {at: at + i * step, vol}));
 export const sounds = {
-  tap: () => tone(620, {type: 'triangle', dur: .05, vol: .1, to: 700}),
+  tap: sfx.tap,
   // A capybara squeaks, clicks and purrs.
-  squeak: (pitch = 1) => { tone(640 * pitch, {dur: .16, vol: .1, to: 1050 * pitch}); tone(980 * pitch, {at: .13, dur: .12, vol: .07, to: 760 * pitch}); },
-  purr: () => { for (let i = 0; i < 5; i++) tone(96 + i % 2 * 10, {type: 'triangle', at: i * .055, dur: .06, vol: .1, filter: 420}); },
-  boing: () => tone(190, {dur: .26, vol: .16, to: 430, vibrato: 14}),
-  hop: () => tone(300, {type: 'triangle', dur: .16, vol: .1, to: 620}),
-  munch: () => { noise({dur: .07, vol: .2, freq: 1700, q: 1.4}); noise({at: .06, dur: .06, vol: .13, freq: 900, q: 1.2}); },
-  gulp: () => { tone(300, {dur: .1, vol: .16, to: 150}); tone(180, {at: .1, dur: .09, vol: .14, to: 330}); },
-  scrub: () => noise({dur: .12, vol: .09, freq: 3600, to: 2300, q: .7}),
-  pop: (pitch = 1) => tone(520 * pitch, {dur: .07, vol: .12, to: 1150 * pitch}),
-  rain: () => noise({dur: .5, vol: .1, freq: 2600, q: .4}),
-  splash: () => { noise({dur: .28, vol: .17, freq: 1500, to: 520, q: .6}); tone(420, {at: .04, dur: .12, vol: .07, to: 840}); },
-  bounce: (power = 1) => { tone(150, {dur: .12, vol: .06 + .12 * power, to: 78}); noise({dur: .04, vol: .05 * power, freq: 700, type: 'lowpass'}); },
-  whoosh: () => noise({dur: .34, vol: .12, freq: 700, to: 2600, q: .8}),
-  click: () => { noise({dur: .03, vol: .22, freq: 2400, q: 2}); tone(1250, {type: 'square', dur: .02, vol: .03}); },
-  bell: () => { for (const [i, freq] of [1568, 2093, 2637, 2093].entries()) tone(freq, {at: i * .075, dur: .22, vol: .06}); },
-  jingle: () => { for (let i = 0; i < 6; i++) { tone(i % 2 ? 2960 : 2489, {at: i * .11, dur: .09, vol: .05}); noise({at: i * .11, dur: .05, vol: .04, freq: 7000, q: 3}); } },
-  gong: () => { for (const [freq, vol] of [[196, .16], [392, .07], [587, .04]]) tone(freq, {dur: 1.3, vol}); },
-  choo: () => { for (const at of [0, .34]) { tone(622, {type: 'triangle', at, dur: .26, vol: .09}); tone(740, {type: 'triangle', at, dur: .26, vol: .07}); } for (let i = 0; i < 9; i++) noise({at: .75 + i * .17, dur: .09, vol: .08, freq: 900, q: .7}); },
-  quack: () => { for (const at of [0, .15]) tone(430, {type: 'sawtooth', at, dur: .11, vol: .1, to: 300, filter: 1500, q: 5}); },
-  crackle: () => { noise({dur: .3, vol: .12, freq: 500, to: 1500, q: .6}); for (let i = 0; i < 6; i++) noise({at: .15 + Math.random() * .7, dur: .03, vol: .12, freq: 2800, q: 2}); },
-  magic: () => steps([1047, 1319, 1568, 2093, 2637], .055, {dur: .16, vol: .06}),
-  portal: () => { tone(180, {dur: .7, vol: .12, to: 920, vibrato: 9}); tone(1400, {at: .5, dur: .4, vol: .06, to: 500}); },
-  page: () => noise({dur: .16, vol: .13, freq: 3000, to: 5200, q: .8}),
-  coin: () => { tone(988, {type: 'square', dur: .08, vol: .05, filter: 3500}); tone(1319, {type: 'square', at: .07, dur: .22, vol: .05, filter: 3500}); },
-  heart: () => { tone(880, {type: 'triangle', dur: .1, vol: .08}); tone(1175, {type: 'triangle', at: .07, dur: .16, vol: .08}); },
-  yawn: () => tone(420, {dur: .8, vol: .1, to: 210, attack: .2, vibrato: 4}),
-  snore: () => noise({dur: .8, vol: .05, freq: 240, to: 420, q: 2, type: 'lowpass'}),
-  morning: () => steps([523, 659, 784, 1047], .12, {type: 'triangle', dur: .26, vol: .1}),
-  level: () => { steps([523, 659, 784, 1047, 1319, 1568], .08, {type: 'triangle', dur: .24, vol: .12}); steps([262, 392], .24, {dur: .5, vol: .1}); },
-  oops: () => tone(260, {type: 'triangle', dur: .24, vol: .1, to: 150}),
-  toot: () => tone(392, {type: 'sawtooth', dur: .5, vol: .06, to: 440, filter: 1300, q: 3, vibrato: 22}),
-  boom: () => { tone(110, {dur: .34, vol: .2, to: 46}); noise({dur: .4, vol: .08, freq: 900, to: 260, q: .5}); },
-  thud: () => { tone(120, {dur: .16, vol: .2, to: 60}); noise({dur: .06, vol: .08, freq: 400, type: 'lowpass'}); }
+  squeak: (pitch = 1) => { hit('chirp', 74 + 12 * Math.log2(pitch) + near(-.5, .5), {vol: .15}); hit('chirp', 78 + 12 * Math.log2(pitch), {at: .13, vol: .1}); },
+  purr: () => hit('purr', 60, {vol: .42}),
+  boing: () => { hit('bubble', 52, {vol: .3}); hit('pizz', 48, {vol: .24}); },
+  hop: () => hit('bubble', near(58, 61), {vol: .2}),
+  munch: () => { hit('brush', 60, {vol: .22, speed: 1.3}); hit('wood', 52, {at: .06, vol: .12}); },
+  gulp: () => { hit('boink', 55, {vol: .26, speed: 1.4}); hit('bubble', 52, {at: .1, vol: .24}); },
+  scrub: () => hit('shaker', 60, {vol: .26, speed: near(.8, 1.05)}),
+  pop: (pitch = 1) => hit('bubble', 64 + 12 * Math.log2(pitch) + near(-1, 1), {vol: .22}),
+  rain: () => noise({dur: .6, vol: .1, freq: 2200, q: .4}),
+  splash: () => { hit('whoosh', 60, {vol: .26, speed: .8}); hit('bubble', 62, {at: .05, vol: .14}); hit('bubble', 69, {at: .12, vol: .1}); },
+  bounce: (power = 1) => { hit('thud', 60, {vol: .14 + .2 * power}); hit('wood', 50, {vol: .1 * power}); },
+  whoosh: () => hit('whoosh', 60, {vol: .22}),
+  click: () => hit('block', 60, {vol: .22}),
+  bell: () => run('bell', [5, 7, 10], .08, {vol: .14}),
+  jingle: () => { for (let i = 0; i < 6; i++) { hit('box', i % 2 ? 93 : 90, {at: i * .11, vol: .07}); hit('hat', 60, {at: i * .11, vol: .07}); } },
+  gong: sfx.gong,
+  choo: () => { for (const at of [0, .34]) for (const note of [63, 66]) hit('flute', note, {at, vol: .16, long: .22}); for (let i = 0; i < 9; i++) hit('shaker', 60, {at: .75 + i * .17, vol: .16, speed: .7}); },
+  quack: () => { for (const at of [0, .15]) hit('reed', 56, {at, vol: .24, long: .06, speed: .95}); },
+  crackle: () => { for (let i = 0; i < 9; i++) hit('hat', 60, {at: Math.random() * .8, vol: near(.08, .2), speed: near(.4, .9)}); hit('whoosh', 60, {vol: .1, speed: .5}); },
+  toot: () => { hit('reed', 64, {vol: .3, long: .16}); hit('reed', 69, {at: .15, vol: .34, long: .42}); },
+  boom: () => { hit('drum', 60, {vol: .44}); hit('brush', 60, {vol: .24, speed: .8}); },
+  magic: () => run('box', [5, 7, 8, 10, 12], .055, {vol: .13}),
+  portal: () => { tone(180, {dur: .7, vol: .12, to: 720, vibrato: 7}); run('bell', [10, 7, 5], .09, {at: .45, vol: .1}); },
+  page: () => hit('shaker', 60, {vol: .28, speed: .8}),
+  coin: sfx.coin,
+  heart: () => run('kalimba', [5, 7], .07, {vol: .18}),
+  yawn: () => hit('mew', 58, {vol: .2, speed: .5}),
+  snore: () => hit('purr', 60, {vol: .24, speed: .7}),
+  morning: () => run('kalimba', [0, 2, 3, 5], .12, {vol: .26}),
+  level: () => { background.duck(1.8); sfx.levelUp(); },
+  oops: () => hit('boink', 53, {vol: .28}),
+  thud: () => hit('thud', 60, {vol: .36}), mew
 };
 
 // ---------- The record player ----------
@@ -53,29 +55,29 @@ const records = {
 };
 export const beatsPerSecond = 1.75;
 let timer = null, playing = null;
-const pitch = (steps, base) => base * 2 ** (steps / 12);
 export const music = {
   get record() { return playing; },
   play(name) {
     this.stop();
     if (!records[name]) return;
     playing = name;
+    background.stop(.5);
     const {tune, bass} = records[name], half = 1 / beatsPerSecond / 2;
     let note = 0, wait = 0, at = 0, next = performance.now();
     timer = setInterval(() => {
       if (document.hidden || !soundOn()) { next = performance.now(); return; }
       while (next < performance.now() + 160) {
         const start = Math.max(0, (next - performance.now()) / 1000);
-        if (at % 2 === 0) { tone(pitch(bass[at / 2 % bass.length], 130.8), {type: 'triangle', at: start, dur: half * 1.8, vol: .1, filter: 900}); }
-        else noise({at: start, dur: .035, vol: .035, freq: 7800, q: 1.5});
+        if (at % 2 === 0) hit('bass', 48 + bass[at / 2 % bass.length], {at: start, long: half * 1.8, vol: .34});
+        else hit('hat', 60, {at: start, vol: .1});
         if (!wait) {
           const [steps, length] = tune[note];
-          if (steps !== null) { tone(pitch(steps, 261.6), {type: 'triangle', at: start, dur: half * length * .95 + .08, vol: .085}); tone(pitch(steps + 12, 261.6), {at: start, dur: half * length * .6, vol: .022}); }
+          if (steps !== null) { hit('guitar', 60 + steps, {at: start, long: half * length + .1, vol: .34}); hit('box', 72 + steps, {at: start, vol: .07}); }
           wait = length; note = (note + 1) % tune.length;
         }
         wait--; at++; next += half * 1000;
       }
     }, 50);
   },
-  stop() { clearInterval(timer); timer = playing = null; }
+  stop() { clearInterval(timer); if (playing) background.start('capi'); timer = playing = null; }
 };
