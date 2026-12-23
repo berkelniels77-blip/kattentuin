@@ -17,7 +17,7 @@ assert.equal(new Set(styles.map(style => style.id)).size, styles.length);
 for (const style of styles) {
   assert(cats.includes(style.of), style.id + ' heeft geen kat');
   assert(existsSync(new URL(styleFile(style.id), root)) && readFileSync(new URL(styleFile(style.id), root), 'utf8').includes('class="eyes"'), style.id + ' heeft geen tekening');
-  assert(style.story ? !style.price : style.price > 0, style.id + ' heeft geen prijs');
+  assert(style.story || style.place ? !style.price : style.price > 0, style.id + ' heeft geen prijs');
   assert(style.label && style.description && catOf(style.id) === style.of && stylesOf(style.of).includes(style));
   if (!style.story) assert.equal(rarityOf(style.id).key, rarityOf(style.of).key);
 }

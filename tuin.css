@@ -436,7 +436,13 @@ html { overflow-x: hidden; }
 #shop-dialog[data-view="mine"] .podium-light { height: 178px; }
 #shop-dialog[data-view="mine"] .podium-light > :is(img, .cat-live) { width: 146px; height: 146px; }
 #shop-dialog[data-view="mine"] #travel-open { display: none; }
-.styles { display: flex; justify-content: center; gap: 12px; margin: 0 0 16px; }
+.styles { display: flex; justify-content: safe center; gap: 12px; justify-self: stretch; margin: -8px -20px 8px; padding: 8px 20px; overflow-x: auto; scrollbar-width: none; }
+.styles::-webkit-scrollbar { display: none; }
+.styles .skin { flex: none; }
+.tour-button { display: flex; align-items: center; justify-self: stretch; gap: 10px; min-height: 48px; margin-bottom: 14px; padding: 0 16px; border-radius: 18px; background: var(--card); font-size: 1.0625rem; font-weight: 700; }
+.tour-button svg { width: 24px; height: 24px; fill: var(--accent); }
+.tour-button circle { fill: var(--card); }
+.tour-button span:last-of-type { margin-left: auto; color: var(--ink-soft); font-size: .9375rem; font-weight: 600; }
 .styles .skin { align-content: start; width: 84px; }
 .styles .skin-art { max-width: 68px; }
 .styles .skin.unowned:not([aria-pressed="true"]) img { filter: brightness(0); opacity: .2; }
@@ -497,6 +503,27 @@ html { overflow-x: hidden; }
 .travel-words .away { visibility: hidden; }
 .travel-words p { margin-top: 5px; color: var(--ink-soft); text-wrap: pretty; }
 .travel-words time { display: block; }
+
+/* ---------- A tour of the Netherlands: twelve provinces (provinces.mjs) ---------- */
+.province-map { position: relative; place-items: center; max-height: none; padding: 10px 0 14px; }
+.province-board { position: relative; width: min(100% - 12px, 430px, (100dvh - 352px - env(safe-area-inset-bottom)) * .87); min-width: 230px; aspect-ratio: 100 / 115; }
+@media (min-width: 601px) { .province-board { width: min(100% - 12px, 430px, (88dvh - 342px) * .87); } }
+.province-board > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; stroke-linejoin: round; }
+.province-map .land { stroke-width: .7; cursor: pointer; }
+.province-map .land.been { fill: var(--color); }
+[data-theme="dark"] .province-map .land.been { fill: color-mix(in srgb, var(--color) 62%, #22304c); }
+.province-map .land.fresh { animation: arrive .7s ease-out backwards; }
+.province-map .pin { width: 13.5%; }
+.province-map .pin::after { content: ""; position: absolute; inset: -4px; }
+.province-map .pin.king { width: 21%; }
+.province-map .pin.king.been .pin-cat { background: radial-gradient(circle at 50% 30%, #fff6d8, #f7c03f); }
+.province-item { position: absolute; z-index: 3; width: 40px; height: 40px; pointer-events: none; }
+.province-item svg { display: block; width: 100%; height: 100%; }
+.radar { position: absolute; top: 50%; left: 52%; width: 40%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; opacity: 0; box-shadow: 0 0 0 4px var(--route); pointer-events: none; }
+.looking .radar { animation: radar 1.3s ease-out infinite; }
+@keyframes radar { from { opacity: .9; transform: scale(.1); } to { opacity: 0; transform: scale(2.2); } }
+.province-dialog .travel-words > div { min-height: 5.6em; }
+.province-note { margin-top: 12px; color: var(--ink-soft); font-size: .8125rem; line-height: 1.35; text-align: center; text-wrap: balance; }
 
 /* ---------- Lists, settings, news ---------- */
 .row-button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 0 2px; border-top: 1px solid var(--line); font-size: 1.0625rem; font-weight: 700; text-align: left; }

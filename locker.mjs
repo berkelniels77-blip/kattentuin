@@ -5,6 +5,8 @@
 // A new Battlepass? Its cats get a line in `families`. A new style? A line in `styles` and assets/skin-<cat>-<style>.svg.
 // tools/test-locker.mjs tells what is missing.
 
+import {provinceStyles} from './provinces.mjs';
+
 // start: the first day of the Battlepass; the season follows from it. A shelf without a start is there all year.
 // Cats of the Battlepass, the story and New Year are called pass-<id> in the game, the others just <id>.
 export const families = [
@@ -17,6 +19,7 @@ export const families = [
 ];
 
 // of: the cat it belongs to. You need that cat before you can buy its style. story: earned in the story, not for sale.
+// place: earned by being somewhere (provinces.mjs), not for sale either.
 export const styles = [
   {id: 'pompoenpoot-spook', of: 'pass-pompoenpoot', label: 'Spook', price: 600, description: 'Een laken met oren. Boe!'},
   {id: 'vonkpoot-neon', of: 'pass-vonkpoot', label: 'Neon', price: 250, description: 'Geeft licht in het donker.'},
@@ -35,7 +38,8 @@ export const styles = [
   {id: 'kerstengel-nacht', of: 'pass-kerstengel', label: 'Sterrennacht', price: 450, description: 'Met vleugels vol sterren.'},
   {id: 'pegel-keizer', of: 'pass-pegel', label: 'Keizer', price: 450, description: 'De echte keizerspinguïn.'},
   {id: 'roetsnor-bad', of: 'pass-roetsnor', label: 'In bad', price: 450, description: 'Schoon, en daar is hij boos over.'},
-  {id: 'kerstman-vorst', of: 'pass-kerstman', label: 'Vorst', price: 800, description: 'Een pak van ijs en sneeuw.'}
+  {id: 'kerstman-vorst', of: 'pass-kerstman', label: 'Vorst', price: 800, description: 'Een pak van ijs en sneeuw.'},
+  ...provinceStyles
 ];
 export const styleFile = id => './assets/skin-' + id.replace(/^pass-/, '') + '.svg';
 const byId = new Map(styles.map(style => [style.id, style]));

@@ -1,4 +1,5 @@
 import { initWheel, wheelCats } from './wheel.js';
+import { earnedStyles, initProvinces } from './provinces.mjs';
 import { catOf, shelves, styleFile, styleOf, styles, stylesOf } from './locker.mjs';
 import { initCapybara } from './capy.js';
 import { initFeedback } from './effects.js';
@@ -535,7 +536,7 @@ function inventory() {
   for (const cat of wheelCats) {
     if (read('wheel', {}).cats?.includes(cat.id)) owned.push(cat.id);
   }
-  owned.push(...weekly.skins().map(skin=>skin.id), ...travelCats(read('travel', null)).map(cat => cat.id));
+  owned.push(...weekly.skins().map(skin=>skin.id), ...travelCats(read('travel', null)).map(cat => cat.id), ...earnedStyles(read('provinces', null)));
   const paid = Object.fromEntries(sold.filter(skin => owned.includes(skin.id)).map(skin =>
     [skin.id, saved.paid?.[skin.id] ?? skin.previousPrice ?? 0]
   ));
@@ -596,7 +597,7 @@ function renderExtras() {
   byId('shop-items').setAttribute('aria-label', 'Jouw extra’s');
   byId('shop-items').hidden = !list.length;
   byId('shop-rarity').hidden = !shown;
-  byId('shop-styles').hidden = true;
+  byId('shop-styles').hidden = byId('province-open').hidden = true;
   byId('shop-items').className = 'shop-items';
   const action = byId('shop-action');
   action.hidden = !shown;
@@ -696,7 +697,7 @@ function drawShop() {
   const wardrobe = inventory(), balance = coins(wardrobe), all = allSkins(), find = id => all.find(skin => skin.id === id);
   const has = skin => wardrobe.owned.includes(skin.id), winnable = weekly.winnable();
   // For sale: the cats you do not have, or the styles of cats you do have. A style of a cat you can win this week is shown too.
-  const list = mine ? [] : all.filter(skin => !has(skin) && !skin.story && !!skin.of === forStyles);
+  const list = mine ? [] : all.filter(skin => !has(skin) && !skin.story && !skin.place && !!skin.of === forStyles);
   const ready = list.filter(skin => !skin.of || wardrobe.owned.includes(skin.of)), later = list.filter(skin => skin.of && winnable.some(cat => cat.id === skin.of));
   // What you just bought leaves the list but stays on the stage. With nothing left to buy the shop shows your own cat.
   const shown = find(shownSkin) || (mine ? null : ready[0] || later[0]) || find(wardrobe.selected) || all[0];
@@ -724,13 +725,19 @@ function drawShop() {
   byId('shop-text').textContent = !mine && !ready.length && !later.length ? (forStyles ? 'Je hebt alle stijlen voor jouw katten.' : 'Je hebt alle katten uit de winkel.')
     : !mine && shown.of ? 'Stijl voor ' + cat.name + '. ' + shown.description : shown.description;
   // Everything this cat can wear. What you do not have yet is a shadow until you tap it.
-  const wardrobeOf = mine ? stylesOf(cat.id) : [], row = byId('shop-styles');
+  // The styles of the provinces are too many for that: only the ones you have, and a button to the map.
+  const wardrobeOf = mine ? stylesOf(cat.id).filter(style => !style.place || has(style)) : [], row = byId('shop-styles'), tour = byId('province-open');
+  tour.hidden = !mine || !stylesOf(cat.id).some(style => style.place);
+  tour.querySelector('span:last-of-type').textContent = provinces.count();
   row.hidden = !wardrobeOf.length;
   row.replaceChildren(...(wardrobeOf.length ? [cat, ...wardrobeOf.map(style => find(style.id))] : []).map(skin => skinTile({
     file:skin.file, pressed:skin === shown, worn:wardrobe.selected === skin.id, faded:!has(skin), key:'stijl-' + skin.id,
     label:[skin.of ? skin.label : 'Origineel'], name:(skin.of ? skin.label : 'Origineel') + (wardrobe.selected === skin.id ? ', jouw kat' : has(skin) ? ', in bezit' : ', nog niet in bezit'),
     tap:() => { shownSkin = skin.id; renderShop(); }
   })));
+  // With a long row the one you look at is always in sight.
+  const here = row.querySelector('[aria-pressed="true"]');
+  if (here && row.scrollWidth > row.clientWidth) row.scrollLeft = here.offsetLeft - row.offsetLeft - (row.clientWidth - here.offsetWidth) / 2;
   const action = byId('shop-action'), active = wardrobe.selected === shown.id, short = (shown.price ?? 0) - balance;
   const needs = shown.of && !wardrobe.owned.includes(shown.of), story = shown.story && !has(shown);
   action.textContent = active ? 'Dit is je kat' : has(shown) ? 'Dragen' : story ? 'Verdien hem in het verhaal' : needs ? 'Win eerst ' + cat.name : shown.wheel ? 'Naar het prijzenrad'
@@ -899,6 +906,13 @@ const travel = initTravel({read, write, feedback, wear, worn:selectedSkin, done:
 const visitWheel = initWheel({read, write, transact, refreshWallet, feedback, onSpin:weekly.spin, wear, useItem:item => capy.use(item), busy:() => newYear.busy() || travel.busy()});
 const newYear = initNewYear({read, write, feedback, wear, owns:() => weekly.skins().some(skin => skin.id === 'pass-' + yearCat.id), refresh:weekly.refresh, done:() => { if (!travel.visit()) visitWheel(); }});
 byId('travel-open').onclick = travel.open;
+const provinces = initProvinces({read, write, feedback, wear, worn:selectedSkin, changed() {
+  // Standing in a province means you are in the Netherlands, so its cat is yours too.
+  const save = read('travel', {});
+  if (!save.visits?.nl) write('travel', {...save, visits:{...save.visits, nl:today()}});
+  if (byId('shop-dialog').open) renderShop();
+}});
+byId('province-open').onclick = provinces.open;
 // Your own cat sits in the garden on the home screen, next to the hero of the week.
 function showCat() {
   const id = selectedSkin(), skin = allSkins().find(item => item.id === id);
@@ -923,8 +937,8 @@ for (const garden of document.querySelectorAll('[data-garden]')) followScene(gar
 const news = byId('news-dialog');
 byId('news-open').onclick = () => { byId('help-dialog').close(); news.showModal(); };
 news.addEventListener('close', () => {
-  write('seen-news-014', true);
-  if (news.returnValue === 'styles' && !byId('home').hidden) openCats(false, true);
+  write('seen-news-015', true);
+  if (news.returnValue === 'tour' && !byId('home').hidden) provinces.open();
   news.returnValue = '';
 });
 
@@ -1236,7 +1250,7 @@ try {
   }
   byId('play').disabled = false;
   showHome(false);
-  if (!read('seen-news-014', false)) news.showModal();
+  if (!read('seen-news-015', false)) news.showModal();
   capy.nudge();
   openDay();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));
