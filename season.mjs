@@ -138,6 +138,7 @@ const CATS = {
   croupier: {fur: '#45404e', stripe: '#fffaf2'},
   jackpot: {fur: '#f2ad55', stripe: '#cf7f2f'},
   pokerface: {fur: '#a3a9ba', stripe: '#727a90'},
+  gelukskat: {fur: '#fffaf0', stripe: '#e8a24a'},
   casinobaas: {fur: '#fffdf8', stripe: '#dfe3ee'},
   kat2027: {fur: '#fffdf8', stripe: '#f2bf45'},
   warrelsjaal: {fur: '#a88be0', stripe: '#d8404a'},

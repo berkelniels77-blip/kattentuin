@@ -381,6 +381,7 @@ html { overflow-x: hidden; }
 /* In the casino week it is a roulette wheel: red, black and one green, with a ball that runs the other way. */
 :root[data-season-mood=casino] #wheel-disk { border-color: #7a4326; }
 :root[data-season-mood=casino] #wheel-disk span { color: #fff; }
+#wheel-disk .jackpot { color: #ffe08a !important; }
 :root[data-season-mood=casino] .wheel-stage::after { content: ""; position: absolute; z-index: 2; inset: 0; background: radial-gradient(circle at 50% 24px, #fff 6px, rgb(0 0 0 / .25) 7px, transparent 8px); opacity: 0; pointer-events: none; }
 :root[data-season-mood=casino] .wheel-dialog.spinning .wheel-stage::after { opacity: 1; animation: ball 2.7s cubic-bezier(.13, .73, .14, 1) both; }
 @keyframes ball { to { transform: rotate(-1800deg); } }
@@ -389,6 +390,7 @@ html { overflow-x: hidden; }
 [data-theme="dark"] .wheel-hub { background: #f3f0ea; }
 #wheel-spin { margin-bottom: 16px; }
 .wheel-result { min-height: 1.5em; margin: 10px 0 14px; font-size: 1.0625rem; font-weight: 700; text-align: center; }
+.wheel-note { margin: -4px 0 14px; color: var(--ink-soft); font-weight: 600; text-align: center; text-wrap: balance; }
 #wheel-odds { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; padding: 0; list-style: none; }
 
 /* ---------- Katjeswinkel: one cat on the hill, all cats below ---------- */

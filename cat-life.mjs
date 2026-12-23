@@ -114,6 +114,9 @@ const moods = new WeakMap();
 // glad: laughing eyes, dozy: asleep, small: a fright. Goes away by itself.
 // De Casinobaas wears a roulette wheel: when he laughs, the ball runs round it.
 function roll(host) {
+  // The Gelukskat waves.
+  const paw = host.querySelector('.cat-wave');
+  if (paw && !still.matches && !paw.getAnimations().length) paw.animate([0, -9, 5, -9, 5, 0].map(turn => ({transform: `rotate(${turn}deg)`, transformOrigin: '85px 96px'})), {duration: 1300, easing: 'ease-in-out'});
   const ball = host.querySelector('.hat-ball');
   if (!ball || still.matches || ball.getAnimations().length) return;
   const start = Math.atan2(.5, .85), spot = turn => `translate(${(48 + Math.cos(turn) * 23.5 - 68).toFixed(2)}px,${(17 + Math.sin(turn) * 9 - 21.5).toFixed(2)}px)`;

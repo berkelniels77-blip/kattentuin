@@ -33,6 +33,6 @@ assert.deepEqual([now.season[1].cats, now.season[1].total], [['pass-doemsnor'], 
 now = shelves(['miso', 'pass-doemsnor'], '2026-12-28');
 assert.deepEqual([names(now.season), names(now.before)], [['feest', 'helden'], []], 'Een oude pass zonder katten hoort weg te blijven');
 now = shelves(['miso', 'pass-doemsnor', 'pass-kerstman', 'pass-onbekend'], '2027-03-02');
-assert.deepEqual([names(now.season), names(now.before), now.before[0].cats.length, now.before[0].total], [[], ['winter2026'], 2, 26]);
+assert.deepEqual([names(now.season), names(now.before), now.before[0].cats.length, now.before[0].total], [[], ['winter2026'], 2, 27]);
 assert(now.always[0].cats.includes('pass-onbekend'), 'Een kat zonder plank is kwijt');
 console.log('Locker klopt: ' + cats.length + ' katten op ' + families.length + ' planken, ' + styles.length + ' stijlen.');

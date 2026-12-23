@@ -1,4 +1,5 @@
 import { initWheel, wheelCats } from './wheel.js';
+import { catsNow } from './wheel-table.mjs';
 import { earnedStyles, initProvinces } from './provinces.mjs';
 import { catOf, shelves, styleFile, styleOf, styles, stylesOf } from './locker.mjs';
 import { initCapybara } from './capy.js';
@@ -585,7 +586,7 @@ function allSkins() {
   const cats = [...skins.map(skin => ({...skin, file:'./assets/skin-' + skin.id + '.svg'})),
     ...weekly.skins().filter(skin => !styleOf(skin.id)).map(skin => ({...skin, file:'./assets/' + skin.art})),
     ...travelCats(read('travel', null)).map(cat => ({...cat, file:catFile(cat)})),
-    ...wheelCats.map(cat => ({...cat, file:'./skin-' + cat.id + '.svg', wheel:true,
+    ...catsNow(won).map(cat => ({...cat, file:'./skin-' + cat.id + '.svg', wheel:true,
       description:won.includes(cat.id) ? 'Gewonnen met het prijzenrad.' : 'Te winnen met het prijzenrad.'}))];
   return [...cats, ...styles.map(style => ({...style, name:style.label, file:styleFile(style.id)}))];
 }

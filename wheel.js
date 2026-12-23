@@ -1,4 +1,6 @@
-import {dutchDay,nextMidnight} from './economy.mjs';
+import {dutchDay} from './economy.mjs';
+import {drawPrize, tableFor, waitTime} from './wheel-table.mjs';
+export {wheelCats} from './wheel-table.mjs';
 import {rarityOf} from './rarity.mjs';
 import {unlock} from './unlock.mjs';
 import {itemArt} from './capy-art.mjs';
@@ -6,54 +8,11 @@ import {createSky} from './capy-fx.mjs';
 import {calm, hop, mood, shake} from './cat-life.mjs';
 import {rattle, sparkle} from './wheel-show.mjs';
 
-export const wheelCats = [
-  {id:'aurora', name:'Aurora'},
-  {id:'saffier', name:'Saffier'}
-];
-const prizes = [
-  {label:'10 muntjes', icon:'10', coins:10, weight:12, color:'#f6cfa4', table:'#c42a3a'},
-  {label:'25 muntjes', icon:'25', coins:25, weight:18, color:'#edacc6', table:'#2f2733'},
-  {label:'45 muntjes', icon:'45', coins:45, weight:25, color:'#c1acd9', table:'#c42a3a'},
-  {label:'65 muntjes', icon:'65', coins:65, weight:31, color:'#a6d6c1', table:'#2f2733'},
-  {label:'Sterrenbril', icon:'🕶️', accessory:'star-glasses', weight:4, color:'#f9d983', table:'#c42a3a'},
-  {label:'Bloemenkrans', icon:'🌸', accessory:'flower-wreath', weight:4, color:'#f591ad', table:'#1f8a5a'},
-  {label:'Aurora', icon:'✦', cat:'aurora', weight:3, color:'#8ccfda', table:'#c42a3a'},
-  {label:'Saffier', icon:'◆', cat:'saffier', weight:3, color:'#9c9ae7', table:'#2f2733'}
-];
-export const spinDelay = 4 * 3600000;
-
-function remainingTime(state,now=Date.now()) {
-  const day=dutchDay(now);
-  const previous=state.spinDay ?? (state.nextSpin ? dutchDay(state.nextSpin-spinDelay) : -Infinity);
-  return previous>=day ? nextMidnight(now)-now : 0;
-}
 export function dailyVisit(state, day = dutchDay(Date.now())) {
   if (day <= (state.visitDay ?? -Infinity)) return state;
   const streak = day === state.visitDay + 1 ? (state.streak || 0) + 1 : 1;
   return {...state, visitDay:day, streak};
 }
-export function drawPrize(state, now = Date.now(), random = crypto) {
-  if (remainingTime(state,now)) return null;
-  const sample = new Uint32Array(1);
-  const ceiling = Math.floor(2 ** 32 / 100) * 100;
-  do { random.getRandomValues(sample); } while (sample[0] >= ceiling);
-  const roll = sample[0] % 100;
-  let start = 0;
-  for (const prize of prizes) {
-    if (roll < start + prize.weight) {
-      const cats = [...(state.cats || [])];
-      const accessories = [...(state.accessories || [])];
-      const duplicate = cats.includes(prize.cat) || accessories.includes(prize.accessory);
-      if (prize.cat && !duplicate) cats.push(prize.cat);
-      if (prize.accessory && !duplicate) accessories.push(prize.accessory);
-      const coins = duplicate ? 65 : prize.coins || 0;
-      return {...state, spinDay:dutchDay(now),nextSpin:nextMidnight(now), coins:(state.coins || 0) + coins, cats, accessories,
-        last:{label:duplicate ? 'Dubbel gewonnen · 65 muntjes' : prize.label, angle:(start + prize.weight / 2) * 3.6}};
-    }
-    start += prize.weight;
-  }
-}
-
 // busy(): something else wants to show itself first, so the wheel waits.
 export function initWheel({read, write, transact, refreshWallet, feedback, onSpin, wear, useItem, busy}) {
   const $ = id => document.getElementById(id);
@@ -62,48 +21,52 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
   const saved = () => read('wheel', {});
   // Your cat sits in the middle and gets dizzy; the pointer ticks; stars at the end.
   const sky = createSky(dialog, 120), hub = () => dialog.querySelector('.wheel-hub.cat-live');
-  let spinning = false;
-  let angle = saved().last ? 360 - saved().last.angle : 0;
-  disk.style.transform = 'rotate(' + angle + 'deg)';
-  let stop = 0;
-  for (const prize of prizes) {
-    const start = stop;
-    stop += prize.weight;
-    const label = document.createElement('span');
-    label.style.setProperty('--at', (start + prize.weight / 2) * 3.6 + 'deg');
-    if (prize.coins || prize.cat) {
-      const icon = document.createElement('img');
-      icon.src = prize.cat ? './skin-' + prize.cat + '.svg' : './assets/coin.svg';
-      icon.alt = '';
-      label.append(icon);
-    }
-    if (!prize.cat) label.append(prize.icon);
-    disk.append(label);
-  }
-  // Its colours, with a thin line between the parts. In the casino week it is a roulette wheel.
-  const root = document.documentElement;
-  function dye() {
-    const casino = root.dataset.seasonMood === 'casino', line = casino ? '#f0c763 ' : '#fff ';
+  let spinning = false, table = null, angle = 0;
+  // Its slices and the list below it. In a special week it is another wheel.
+  function fill() {
+    const now = tableFor();
+    if (table === now) return;
+    table = now;
+    const last = saved().last;
+    // Where it stood still, unless that was on another wheel.
+    angle = last && last.week === table.start ? 360 - last.angle : 0;
+    disk.style.transform = 'rotate(' + angle + 'deg)';
     let end = 0;
-    disk.style.background = 'conic-gradient(' + prizes.map(prize => {
-      const start = end;
+    disk.replaceChildren();
+    const stops = table.prizes.map(prize => {
+      const start = end, label = document.createElement('span');
       end += prize.weight;
-      return (casino ? prize.table : prize.color) + ' ' + start + '% ' + (end - .35) + '%,' + line + (end - .35) + '% ' + end + '%';
-    }).join(',') + ')';
+      label.style.setProperty('--at', (start + prize.weight / 2) * 3.6 + 'deg');
+      if (prize.jackpot) label.className = 'jackpot';
+      for (const file of prize.jackpot ? [] : prize.cats ? ['./skin-' + prize.cats.at(-1) + '.svg'] : prize.coins ? ['./assets/coin.svg'] : prize.xp ? ['./assets/bliksem.svg'] : []) {
+        const icon = document.createElement('img');
+        icon.src = file;
+        icon.alt = '';
+        label.append(icon);
+      }
+      if (prize.icon) label.append(prize.icon);
+      disk.append(label);
+      // A thin line between the parts.
+      return `${prize.color} ${start}% ${end - .35}%,${table.line} ${end - .35}% ${end}%`;
+    });
+    disk.style.background = 'conic-gradient(' + stops.join(',') + ')';
+    $('wheel-odds').replaceChildren(...table.prizes.map(prize => {
+      const row = document.createElement('li');
+      row.textContent = prize.weight + '% ' + prize.label;
+      return row;
+    }));
+    $('wheel-again').textContent = 'Win je een katje of accessoire opnieuw, dan krijg je ' + table.again + ' muntjes.';
+    $('wheel-note').hidden = !table.hours;
+    $('wheel-note').textContent = table.hours ? 'Deze week: grotere prijzen, en elke ' + table.hours + ' uur een gratis draai.' : '';
   }
-  dye();
-  new MutationObserver(dye).observe(root, {attributes: true, attributeFilter: ['data-season-mood']});
-  $('wheel-odds').replaceChildren(...prizes.map(prize => {
-    const row = document.createElement('li');
-    row.textContent = prize.weight + '% ' + prize.label;
-    return row;
-  }));
+  fill();
 
   function update() {
+    if (!spinning) fill();
     const state = saved();
     const days = state.streak || 0;
     $('wheel-streak').textContent = days + (days === 1 ? ' dag' : ' dagen') + ' op rij gespeeld';
-    const remaining = remainingTime(state);
+    const remaining = waitTime(state);
     const minutes = Math.ceil(remaining / 60000);
     dialog.classList.toggle('spinning', spinning);
     $('wheel-spin').disabled = spinning || !!remaining;
@@ -127,6 +90,7 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
   $('wheel-open').onclick = () => visit(true);
   $('wheel-spin').onclick = async () => {
     if (spinning) return;
+    fill();
     const next = await transact(() => {
       const result = drawPrize(saved());
       return result && write('wheel', result) ? result : null;
@@ -143,7 +107,7 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
       const animation = disk.animate([{transform:'rotate('+angle+'deg)'},{transform:'rotate('+finish+'deg)'}],
         {duration:2700, easing:'cubic-bezier(.13,.73,.14,1)', fill:'forwards'});
       let end = 0;
-      rattle(disk, dialog.querySelector('.wheel-pointer'), prizes.map(prize => (end += prize.weight) * 3.6), 2650, () => feedback('tick'));
+      rattle(disk, dialog.querySelector('.wheel-pointer'), table.prizes.map(prize => (end += prize.weight) * 3.6), 2650, () => feedback('tick'));
       if (hub()) { mood(hub(), 'small', 2600); shake(hub()); }
       try { await animation.finished; } catch {}
       disk.style.transform = 'rotate(' + finish + 'deg)';
@@ -157,23 +121,29 @@ export function initWheel({read, write, transact, refreshWallet, feedback, onSpi
     $('wheel-result').textContent = 'Gewonnen: ' + next.last.label.replace(' · ', ', ') + '!';
     if (hub()) { mood(hub(), 'glad', 1600); hop(hub(), 12); }
     sparkle(sky, disk);
+    // A lot of coins: they jump off the wheel.
+    if (next.last.coins >= 250 && !calm()) {
+      const r = disk.getBoundingClientRect();
+      sky.fx.burst('coin', r.left + r.width / 2, r.top + r.height / 2, next.last.jackpot ? 70 : 28, {speed: 620, up: 320, g: 620, spread: 5, drag: .7, size: 1.2, life: 2});
+      sky.wake();
+    }
     if (!calm()) await new Promise(done => setTimeout(done, 620));
-    if (dialog.open) showPrize(next.last.label);
+    if (dialog.open) showPrize(next.last);
   };
-  function showPrize(label) {
-    const prize = prizes.find(item => item.label === label);
-    if (prize?.cat) return unlock({name:label, art:'./skin-' + prize.cat + '.svg', rarity:rarityOf(prize.cat), detail:'Een nieuwe kat voor je verzameling.',
-      action:{label:'Kies ' + label, run:() => wear?.(prize.cat)}});
-    if (prize?.accessory) {
-      const item = {id:prize.accessory, icon:prize.icon};
+  function showPrize({label, coins, xp, cat, accessory, icon, again}) {
+    if (cat) return unlock({name:label, art:'./skin-' + cat + '.svg', rarity:rarityOf(cat), detail:'Een nieuwe kat voor je verzameling.',
+      action:{label:'Kies ' + label, run:() => wear?.(cat)}});
+    if (accessory) {
+      const item = {id:accessory, icon};
       return unlock({name:label, art:itemArt(item), detail:'Je capibara kan het dragen.', action:{label:'Trek aan', run:() => useItem?.(item)}});
     }
-    unlock({name:prize ? label : '65 muntjes', art:'./assets/coin.svg', detail:prize ? 'Gewonnen met het prijzenrad.' : 'Deze prijs had je al, dus krijg je muntjes.'});
+    if (xp) return unlock({name:label, art:'./assets/bliksem.svg', detail:'Gewonnen met het prijzenrad.'});
+    unlock({name:coins + ' muntjes', art:'./assets/coin.svg', detail:again ? 'Deze prijs had je al, dus krijg je muntjes.' : 'Gewonnen met het prijzenrad.'});
   }
   setInterval(() => {
     if (dialog.open) {
       // Keep focus on the same control while the countdown updates.
-      const minutes = Math.ceil(remainingTime(saved()) / 60000);
+      const minutes = Math.ceil(waitTime(saved()) / 60000);
       if (!spinning) {
         $('wheel-spin').disabled = !!minutes;
         $('wheel-spin').textContent = minutes ? 'Volgende draai over ' + Math.floor(minutes / 60) + 'u ' + (minutes % 60) + 'm' : 'Draai aan het rad';

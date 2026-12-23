@@ -11,6 +11,7 @@ import {extraArt,extraFor,plainExtra,setExtra} from './extras.mjs';
 import {giveYearCat} from './newyear.mjs';
 import {giveStoryCats} from './verhaal/gifts.mjs';
 import {styleOf} from './locker.mjs';
+import {waitTime} from './wheel-table.mjs';
 import {allQuests,applyQuestLog,dailyQuests,gameQuests,settleDays,questGroups,questState} from './battle-quests.mjs';
 import {readLog} from './questlog.mjs';
 
@@ -64,7 +65,9 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     // Battlepass quests from the side games. Only reads their tally; never writes it.
     applyQuestLog(active,isoDay(current.latestWeek),readLog());
     settleDays(active,isoDay(day));
-    const spinDay=read('wheel',{}).spinDay;
+    // XP that was won on the prize wheel; at most ten times a day.
+    const {spinDay,xp:wheelXp}=read('wheel',{});
+    takeBonusXp(current,active,'wheel','wheel',wheelXp,day,300);
     const spinWeek=Number.isInteger(spinDay) && spinDay<=day ? current.weeks[isoDay(weekStart(spinDay))] : null;
     if (spinWeek) {
       (spinWeek.spinDays ||= {})[spinDay]=true;
@@ -319,7 +322,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     banner.setAttribute('aria-label','Battlepass '+theme.name+', level '+level+' van '+stageCount+(ready?', '+ready+' klaar om op te halen':''));
     // A gold dot on the wheel while today's present is still waiting.
     const day=dutchDay(Date.now());
-    $('wheel-open').classList.toggle('has-gift',day>(current.daily.lastClaim ?? -Infinity) || day>(read('wheel',{}).spinDay ?? -Infinity));
+    $('wheel-open').classList.toggle('has-gift',day>(current.daily.lastClaim ?? -Infinity) || !waitTime(read('wheel',{})));
   }
 
   function celebrate(receipt) {
