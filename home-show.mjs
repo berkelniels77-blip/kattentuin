@@ -70,7 +70,7 @@ export function count(node, value) {
 
 export function initHomeShow({catFile, fur}) {
   const home = document.getElementById('home');
-  initWindowShow({catFile, fur, skip: '#capy-dialog'});
+  initWindowShow({catFile, fur, skip: '#capy-dialog, #profile-dialog, #trophy-dialog'});
 
   // The leaderboard is filled a little later.
   const ranking = document.getElementById('ranking-list');

@@ -36,6 +36,8 @@ jobs:
         run: node tools/test-casino.mjs
       - name: "Accounts: one save for all devices, never overwritten by accident"
         run: node tools/test-accounts.mjs
+      - name: "Profiles: a set for every family of cats, a sign on every cup"
+        run: node tools/test-profile.mjs
       - name: "Provinces: the right one for every place, and every look drawn"
         run: node tools/test-provinces.mjs
       - name: "Travel cats: every country its own cat, drawn, translated and on the map"

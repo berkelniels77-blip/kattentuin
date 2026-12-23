@@ -47,8 +47,8 @@ export const doneText = (trophy, tier) => trophy.special ? trophy.help : trophy.
 
 // ---------- Drawings ----------
 // A cup with the ears of a cat. No ink outline: only characters have that.
-const metal = {0: ['#c9ccd6', '#a9adbb', '#dfe1e8', '#8f93a3'], 1: ['#e09a63', '#b0683a', '#f6c9a3', '#7f4420'], 2: ['#d5dde8', '#9aa8ba', '#ffffff', '#5d6b7e'], 3: ['#ffd24f', '#e09c22', '#fff2bd', '#91590a']};
-const signs = {
+export const metal = {0: ['#c9ccd6', '#a9adbb', '#dfe1e8', '#8f93a3'], 1: ['#e09a63', '#b0683a', '#f6c9a3', '#7f4420'], 2: ['#d5dde8', '#9aa8ba', '#ffffff', '#5d6b7e'], 3: ['#ffd24f', '#e09c22', '#fff2bd', '#91590a']};
+export const signs = {
   puzzels: '<path d="M4 4h7v7H4Zm9 0h7v7h-7ZM4 13h7v7H4Zm9 0h7v7h-7Z"/>', foutloos: '<path d="M12 2.5 14.9 9l7 .7-5.3 4.7 1.6 6.9L12 17.7l-6.2 3.6 1.6-6.9L2.1 9.7l7-.7Z"/>', snel: '<path d="M14 1.5 4.5 13.5h6L9 22.5 19.5 10h-6.3Z"/>',
   katten: '<path d="M4 10 3.7 3.5q0-1.5 1.3-.6L9 6q3-1 6 0l4-3.1q1.3-.9 1.3.6L20 10q2 3.5.3 7Q18.5 21 12 21T3.7 17Q2 13.5 4 10Z"/>', stijlen: '<path d="M3 19 2 7l5.5 4.5L12 4l4.5 7.5L22 7l-1 12Z"/>', pass: '<path d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4Zm12 1.5v9h2v-9Z" fill-rule="evenodd"/>',
   trouw: '<path d="M12.5 1.5q1 4.5 4.5 7.5 3 2.7 3 6a8 8 0 0 1-16 0q0-3.5 3-6 .5 2 2 2.5-.5-6 3.5-10Z"/>', verhaal: '<path d="M2 5q5-2 9.3.7V20Q7 17.5 2 19Zm20 0q-5-2-9.3.7V20q4.3-2.5 9.3-1Z"/>', hoeve: '<path d="M12 2 21.5 9v12H15v-7H9v7H2.5V9Z"/>',

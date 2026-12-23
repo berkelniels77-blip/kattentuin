@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="./tuin.css">
   <link rel="stylesheet" href="./show.css">
   <link rel="stylesheet" href="./capy-house.css">
+  <link rel="stylesheet" href="./profile.css">
   <script type="module" src="./start.mjs" data-main="./app.js ./hub.mjs"></script>
   <link rel="modulepreload" href="./app.js">
 </head>
@@ -317,12 +318,23 @@
 
   <dialog id="profile-dialog" class="profile-dialog" aria-labelledby="profile-name">
     <form method="dialog" class="profile-close"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
-    <div class="yard" aria-hidden="true"><div class="scene" data-garden></div><img id="profile-cat" alt=""><svg class="hill" viewBox="0 0 390 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24Q62 8 128 7t130-1 132 15v28H0Z"/></svg></div>
-    <h2 id="profile-name"></h2>
-    <div id="profile-cups"></div>
+    <div id="profile-stage" class="stage"><h2 id="profile-name" class="stage-name"></h2><p id="profile-wait" class="stage-wait"></p></div>
+    <p id="profile-note" class="profile-note" role="status" hidden></p>
     <ul id="profile-stats" class="profile-stats"></ul>
-    <p id="profile-info" class="profile-info" role="status"></p>
-    <ul id="profile-trophies" class="trophies" aria-label="Trofeeën"></ul>
+    <section id="profile-duel" class="duel" hidden></section>
+    <section id="profile-case" class="case">
+      <div class="case-ears" aria-hidden="true"><svg viewBox="0 0 78 48"><path d="M3 48Q-2 14 3 4 6-2 13 2L76 48Z"/><path d="M12 48Q8 24 11 15L52 48Z"/></svg><svg viewBox="0 0 78 48"><path d="M3 48Q-2 14 3 4 6-2 13 2L76 48Z"/><path d="M12 48Q8 24 11 15L52 48Z"/></svg></div>
+      <header><h3>Trofeeën</h3><div id="profile-cups"></div></header>
+      <div class="case-inside"><ul class="case-shelves" aria-label="Trofeeën"></ul><i class="case-door"></i><i class="case-door right"></i></div>
+    </section>
+  </dialog>
+
+  <dialog id="trophy-dialog" class="hand" aria-labelledby="trophy-name">
+    <i class="hand-rays" aria-hidden="true"></i>
+    <button class="round close" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div class="hand-stage"><canvas aria-hidden="true"></canvas></div>
+    <div class="hand-words"><h2 id="trophy-name"></h2><p id="trophy-text"></p><p id="trophy-more" role="status"></p></div>
+    <ol class="hand-steps"></ol>
   </dialog>
 
   <dialog id="account-dialog" class="account-dialog" aria-labelledby="account-title">
@@ -340,7 +352,7 @@
       <button type="button" role="tab" data-board="renner" aria-selected="false" tabindex="-1" aria-label="Tuinrenner"><img src="./assets/spel-renner.svg" alt=""></button>
       <button type="button" role="tab" data-board="bus" aria-selected="false" tabindex="-1" aria-label="Kattenbus"><img src="./assets/spel-bus.svg" alt=""></button>
     </div>
-    <button id="profile-open" class="profile-row" type="button"><img src="./assets/skin-miso.svg" alt=""><span class="profile-row-text"><strong>Mijn trofeeën</strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
+    <button id="profile-open" class="profile-row" type="button"><img src="./assets/skin-miso.svg" alt=""><span class="profile-row-text"><strong>Mijn profiel</strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
     <h3 id="ranking-name"></h3>
     <p id="ranking-explain"></p>
     <p id="ranking-status" role="status"></p>

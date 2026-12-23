@@ -1,8 +1,10 @@
-// The profile of a player: the cat, how far they are and all their trophies. Yours comes from this device, that of
-// somebody else from the server (cloudflare/accounts), where every player on the leaderboard puts one.
+// The profile of a player: the cat on a stage (profile-stage.mjs), how far they are, you against them (profile-duel.mjs)
+// and the cabinet with all their trophies (profile-case.mjs). Yours comes from this device, that of somebody else from
+// the server (cloudflare/accounts), where every player on the leaderboard puts one.
 import {ask} from './account.mjs';
-import {aim, countOf, doneText, inView, review, tiers, trophies, trophyArt, trophyOf} from './trophies.mjs';
-import {enliven, loadCat} from './cat-life.mjs';
+import {countOf, doneText, inView, review, tiers, trophies, trophyArt, trophyOf} from './trophies.mjs';
+import {calm, loadCat} from './cat-life.mjs';
+import {catOf, families} from './locker.mjs';
 import {unlock} from './unlock.mjs';
 
 const $ = id => document.getElementById(id);
@@ -18,10 +20,17 @@ export function cups(got) {
 
 // facts(): everything the trophies look at. me(): {name, token, cat, art, level, cats, pass}, without a name when you are not on the leaderboard.
 export function initProfile({read, write, facts, me, today, home, feedback}) {
-  const dialog = $('profile-dialog'), picture = $('profile-cat'), button = $('ranking-open');
+  const dialog = $('profile-dialog'), button = $('ranking-open'), stats = $('profile-stats'), note = $('profile-note');
   const saved = () => read('trophies', null) || {got: {}};
-  let waiting = [], stale = true, sending = false, seen = new Map(), shown = null;
-  enliven(picture);
+  let waiting = [], stale = true, sending = false, seen = new Map(), shown = null, rig = null, times = 0;
+  // The stage and the cabinet are only fetched when somebody is about to look at them.
+  const build = () => rig ||= Promise.all([import('./profile-stage.mjs'), import('./profile-case.mjs'), import('./profile-duel.mjs')]).then(([{createStage}, {createCase, createHand}, {createDuel}]) => {
+    // As long as you hold a cup, nobody sees the stage.
+    const hand = createHand({feedback, opened: () => setTimeout(() => { if ($('trophy-dialog').open) stage.pause(); }, 400), closed: () => { if (dialog.open) stage.resume(); }});
+    const take = (trophy, tier, place) => hand.show({trophy, have: tier, place, facts: shown?.facts, theirs: !shown?.facts, mine: saved().got[trophy.id] || 0});
+    const stage = createStage($('profile-stage'), {land, pick: (cup, place) => take(trophyOf(cup.id), cup.tier, place)});
+    return {stage, duel: createDuel($('profile-duel')), cabinet: createCase($('profile-case'), {pick: ({trophy, tier}, box) => take(trophy, tier, {x: box.left + box.width / 2, y: box.top + box.height / 2, size: box.height * .9})})};
+  }).catch(error => { rig = null; throw error; });
 
   // ---------- Winning ----------
   function check() {
@@ -33,16 +42,17 @@ export function initProfile({read, write, facts, me, today, home, feedback}) {
     button.classList.toggle('has-gift', !!saved().news);
     publish();
   }
-  function celebrate() {
+  async function celebrate() {
     const best = Math.max(...waiting.map(({tier}) => tier || Math.max(...Object.values(saved().got)))), list = waiting, action = {label: 'Bekijk mijn trofeeën', run: () => own()};
     waiting = [];
     write('trophies', {...saved(), news: true});
     button.classList.add('has-gift');
+    const {winCup} = await import('./profile-case.mjs').catch(() => ({winCup: trophyArt}));
     if (list.length > 3 || list[0].all) {
       const count = list[0].all || list.length;
-      return unlock({name: count + ' trofeeën!', art: trophyArt('foutloos', best), rarity: {key: tiers[best].id, label: tiers[best].name}, detail: 'Voor alles wat je al gedaan hebt.', action});
+      return unlock({name: count + ' trofeeën!', art: winCup('foutloos', best), rarity: {key: tiers[best].id, label: tiers[best].name}, detail: 'Voor alles wat je al gedaan hebt.', action});
     }
-    for (const {id, tier} of list) { const trophy = trophyOf(id); unlock({name: trophy.name, art: trophyArt(id, tier), rarity: {key: tiers[tier].id, label: tiers[tier].name}, detail: doneText(trophy, tier), action}); }
+    for (const {id, tier} of list) { const trophy = trophyOf(id); unlock({name: trophy.name, art: winCup(id, tier), rarity: {key: tiers[tier].id, label: tiers[tier].name}, detail: doneText(trophy, tier), action}); }
   }
   setInterval(() => {
     if (document.hidden || !home()) return;
@@ -74,62 +84,97 @@ export function initProfile({read, write, facts, me, today, home, feedback}) {
   }
 
   // ---------- The screen ----------
-  function draw({name, cat, art, facts: own, level, cats, pass, got, note}) {
-    const names = $('profile-name'), stats = $('profile-stats'), info = $('profile-info'), grid = $('profile-trophies');
-    names.textContent = name || 'Jij';
-    names.translate = !name;
-    picture.onerror = () => { picture.onerror = null; picture.src = './assets/skin-miso.svg'; };
-    const file = art || catPicture(cat);
-    loadCat(file).then(text => { picture.src = text.includes('<svg') ? file : './assets/skin-miso.svg'; });
-    stats.replaceChildren(...[[level, 'Level'], [cats, 'Katjes'], [pass, 'Battlepass']].filter(([value]) => value).map(([value, label]) => { const item = el('li'); item.append(el('b', '', amount(value)), el('span', '', label)); return item; }));
-    $('profile-cups').replaceChildren(...(got ? [cups(got)] : []));
-    info.textContent = note || 'Tik op een trofee om te zien wat hij betekent.';
-    const list = got ? inView(got, today()) : [];
-    // What you have first, gold before silver before bronze.
-    list.sort((a, b) => (got[b.id] || 0) - (got[a.id] || 0) || trophies.indexOf(a) - trophies.indexOf(b));
-    grid.replaceChildren(...list.map(trophy => {
-      const tier = got[trophy.id] || 0, next = aim(trophy, tier, own), item = el('li'), tile = el('button', 'trophy' + (tier ? '' : ' locked'));
-      tile.type = 'button';
-      tile.setAttribute('aria-pressed', 'false');
-      tile.append(trophyArt(trophy.id, tier), el('strong', '', trophy.name), el('small', '', tier ? tiers[tier].name : own && next?.step ? amount(next.value) + '/' + amount(next.step) : 'Nog niet'));
-      tile.onclick = () => {
-        feedback('head', tier * 3);
-        for (const other of grid.querySelectorAll('.trophy')) other.setAttribute('aria-pressed', String(other === tile));
-        const low = text => text.charAt(0).toLowerCase() + text.slice(1);
-        const parts = trophy.special ? [trophy.help] : [...(tier ? [tiers[tier].name + ': ' + low(doneText(trophy, tier))] : []), ...(next ? [tier ? 'Voor ' + tiers[tier + 1].name.toLowerCase() + ': ' + low(next.text) : next.text] : [])];
-        info.replaceChildren(...parts.map(text => el('span', '', text)), ...(own && next?.step ? [bar(next)] : []));
-      };
-      item.append(tile);
-      return item;
+  const familyOf = cat => { const id = catOf(cat); return families.find(({cats}) => cats.includes(id) || cats.includes('pass-' + id))?.id; };
+  // A number that rolls to its place, like the counter of a machine.
+  function reel(value) {
+    const box = el('b', 'reels'), text = amount(value);
+    box.append(el('span', 'sr-only', text), ...[...text].map((sign, i, all) => {
+      if (!/\d/.test(sign)) { const dot = el('i', '', sign); dot.setAttribute('aria-hidden', 'true'); return dot; }
+      const wheel = el('i', 'reel'), strip = el('span', '', '0123456789012345678901234567890123456789'.slice(0, 11 + Number(sign) + 10 * (i % 2)).split('').join('\n'));
+      wheel.setAttribute('aria-hidden', 'true');
+      strip.style.setProperty('--n', 10 + Number(sign) + 10 * (i % 2)); strip.style.setProperty('--i', all.length - i);
+      wheel.append(strip);
+      return wheel;
     }));
+    return box;
+  }
+  function count(numbers) {
+    stats.classList.remove('rolled');
+    stats.replaceChildren(...numbers.filter(([value]) => value).map(([value, label]) => { const item = el('li'); item.append(reel(value), el('span', '', label)); return item; }));
+    stats.hidden = !stats.children.length;
+  }
+  // The cat has landed: now the rest may begin.
+  function land() {
+    feedback('land');
+    stats.classList.add('rolled');
+    const quick = times > 1;
+    setTimeout(async () => { if (!dialog.open || !shown) return; const {cabinet, duel} = await rig; cabinet.open(quick); duel.ready(); }, calm() ? 0 : quick ? 250 : 480);
+  }
+  const say = text => { note.textContent = text || ''; note.hidden = !text; };
+  // Closed curtain, and who is behind it.
+  async function announce(name, now, family) {
+    const plate = $('profile-name');
+    shown = now;
+    plate.textContent = name || 'Jij';
+    plate.translate = !name;
+    // A long name gets smaller, a very long one two lines.
+    const long = (name || '').length;
+    plate.style.setProperty('--long', Math.max(1, Math.min(long, 15) / 12));
+    plate.classList.toggle('two', long > 15);
+    $('profile-wait').textContent = '';
+    stats.replaceChildren(); stats.hidden = true;
+    $('profile-duel').hidden = $('profile-case').hidden = true;
+    say('');
+    if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
+    // Only after an update that is not complete yet, without a connection.
+    const parts = await build().catch(() => null);
+    if (shown !== now || !dialog.open) return null;
+    if (!parts) { say('Geen verbinding. Probeer het zo nog eens.'); return null; }
+    parts.stage.wait(family);
+    return parts;
   }
-  function bar({value, step}) {
-    const row = el('span', 'trophy-bar'), track = el('i');
-    track.style.setProperty('--p', Math.max(.02, value / step));
-    row.append(track, el('b', '', amount(value) + ' van ' + amount(step)));
-    return row;
+  const pause = time => new Promise(done => setTimeout(done, calm() ? 0 : time));
+  // Everything gets its place at once; the curtain waits until the lamps have looked around for a moment.
+  async function reveal(parts, now, open, {cat, art, got, numbers, against, shadow}) {
+    const wanted = art || catPicture(cat), file = (await loadCat(wanted)).includes('<svg') ? wanted : './assets/skin-miso.svg';
+    if (shown !== now || !dialog.open) return;
+    // What you have first, gold before silver before bronze. Then what you nearly have.
+    const family = cat ? familyOf(cat) || 'tuin' : 'wacht', near = trophy => got[trophy.id] || !now.facts || trophy.special ? 0 : Math.min(1, (Number(trophy.value(now.facts)) || 0) / trophy.steps[0]);
+    const list = got ? inView(got, today()).sort((a, b) => (got[b.id] || 0) - (got[a.id] || 0) || near(b) - near(a) || trophies.indexOf(a) - trophies.indexOf(b)) : [];
+    parts.stage.dress(family);
+    count(numbers);
+    $('profile-case').hidden = !got;
+    if (got) { $('profile-cups').replaceChildren(cups(got)); parts.cabinet.fill(list, got, now.facts); }
+    $('profile-duel').hidden = !against;
+    if (against) parts.duel.set({file: me().art}, {name: now.name, file}, against); else parts.duel.stop();
+    await open;
+    if (shown !== now || !dialog.open) return;
+    times++;
+    parts.stage.show({file, shadow, family, got: list.filter(({id}) => got[id]).map(({id}) => ({id, tier: got[id]})), quick: times > 1 ? 1.35 : 1});
   }
-  function show() { if (!dialog.open) dialog.showModal(); }
-  function own() {
+  async function own() {
     check();
     waiting = [];
-    shown = null;
-    const {name, cat, art, level, cats, pass} = me(), {got} = saved();
+    const {name, cat, art, level, cats, pass} = me(), {got} = saved(), now = {facts: facts()}, open = pause(times ? 380 : 900);
     write('trophies', {...saved(), news: false});
     button.classList.remove('has-gift');
-    draw({name, cat, art, level, cats, pass, got, facts: facts()});
-    show();
+    const parts = await announce(name, now, familyOf(cat) || 'tuin');
+    if (parts) reveal(parts, now, open, {cat, art, got, numbers: [[level, 'Level'], [cats, 'Katjes'], [pass, 'Battlepass']]});
   }
   async function other(board, player) {
     if (player.name === me().name) return own();
-    const now = shown = {};
-    draw({name: player.name, level: player.currentLevel, note: 'Even kijken…'});
-    show();
-    let profile = null, note = 'Deze speler heeft het spel nog niet bijgewerkt. Trofeeën komen vanzelf.';
-    try { profile = await fetchProfile(board, player); } catch { note = 'Geen verbinding. Probeer het zo nog eens.'; }
-    if (shown !== now || !dialog.open) return;
-    if (profile) draw({name: player.name, ...profile, level: profile.level || player.currentLevel, got: profile.trophies}); else draw({name: player.name, level: player.currentLevel, note});
+    const now = {name: player.name}, slow = setTimeout(() => { if (shown === now) $('profile-wait').textContent = 'Even kijken…'; }, 900), answer = fetchProfile(board, player).then(profile => ({profile}), () => ({failed: true})), open = pause(times ? 380 : 900);
+    const parts = await announce(player.name, now), {profile, failed} = await answer;
+    clearTimeout(slow);
+    if (!parts || shown !== now || !dialog.open) return;
+    $('profile-wait').textContent = '';
+    if (!profile) {
+      say(failed ? 'Geen verbinding. Probeer het zo nog eens.' : 'Deze speler heeft het spel nog niet bijgewerkt. Trofeeën komen vanzelf.');
+      return reveal(parts, now, open, {shadow: true, numbers: [[player.currentLevel, 'Level']]});
+    }
+    const {level, cats, pass} = me(), mine = saved().got, won = got => Object.values(got || {}).filter(Boolean).length;
+    reveal(parts, now, open, {cat: profile.cat, got: profile.trophies || {}, numbers: [], against: [['Level', level, profile.level || player.currentLevel], ['Katjes', cats, profile.cats], ['Battlepass', pass, profile.pass], ['Trofeeën', won(mine), won(profile.trophies)]]});
   }
   // On the leaderboard: a button over every line, and on the podium everybody's own cat.
   function decorate(line, board, player) {
@@ -155,6 +200,8 @@ export function initProfile({read, write, facts, me, today, home, feedback}) {
     });
   }
   function mine() {
+    // Get the stage ready while they look at the list.
+    setTimeout(() => build().catch(() => {}), 700);
     const row = $('profile-open'), {got} = saved();
     row.querySelector('.cups')?.remove();
     row.querySelector('.profile-row-text').append(cups(got));
@@ -166,6 +213,7 @@ export function initProfile({read, write, facts, me, today, home, feedback}) {
     const box = dialog.getBoundingClientRect();
     if (event.clientY < box.top || event.clientY > box.bottom || event.clientX < box.left || event.clientX > box.right) dialog.close();
   });
-  dialog.addEventListener('close', () => { shown = null; });
+  // It first slides out of sight, and then everything stops.
+  dialog.addEventListener('close', () => { shown = null; setTimeout(async () => { if (!rig || dialog.open) return; const {stage, cabinet, duel} = await rig; stage.stop(); cabinet.stop(); duel.stop(); }, 320); });
   return {decorate, podium, mine, again};
 }
