@@ -105,6 +105,7 @@ export function initProfile({read, write, facts, me, today, home, feedback}) {
   }
   // The cat has landed: now the rest may begin.
   function land() {
+    if (!dialog.open) return;
     feedback('land');
     stats.classList.add('rolled');
     const quick = times > 1;

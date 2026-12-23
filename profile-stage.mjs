@@ -65,7 +65,8 @@ export function createStage(host, {pick, land}) {
     if (!solid) lay();
     return true;
   }
-  new ResizeObserver(() => { if (fit()) paint(); }).observe(host);
+  // Its own height follows from its width, so not while the browser is still measuring.
+  new ResizeObserver(() => requestAnimationFrame(() => { if (fit()) paint(); })).observe(host);
   // Where a cup is: in front (z above 0) or behind the cat.
   function place(cup, i, t) {
     const from = (t - FIRST - i * EACH) / FLIGHT, out = over(from), p = clamp(from), angle = cup.at + spin - (1 - smooth(from)) * 3.4, x = Math.sin(angle), z = Math.cos(angle), leap = cup.leap === undefined ? 0 : Math.max(0, Math.sin(clamp((clock - cup.leap) / .62) * Math.PI));
@@ -206,7 +207,7 @@ export function createStage(host, {pick, land}) {
     // During the show a tap goes straight to the end of it.
     const t = now();
     if (t < 0) return;
-    if (t < FIRST + cups.length * EACH + FLIGHT) { jumped += 9; landed ||= (land?.(), true); mood(cat, 'glad', 900); return paint(); }
+    if (t < FIRST + cups.length * EACH + FLIGHT) { if (landed) jumped += 9; else skip(); mood(cat, 'glad', 900); return paint(); }
     const spot = local(event), found = cupAt(spot);
     if (found) { const box = host.getBoundingClientRect(); return pick?.(found.cup, {x: box.left + found.x, y: box.top + found.y, size: found.size}); }
     if (Math.abs(spot[0] - w / 2) < 84 * scale && spot[1] > 96 * scale && spot[1] < 300 * scale) cheer();
@@ -236,7 +237,9 @@ export function createStage(host, {pick, land}) {
     });
   }
 
-  const sight = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (seen) go(); }, {rootMargin: '20px'});
+  // Whoever scrolls on before the cat has landed does not have to wait for it: the rest begins at once.
+  const skip = () => { jumped += 9; landed = true; land?.(); };
+  const sight = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (seen) go(); else if (began !== null && !landed) skip(); }, {rootMargin: '20px'});
   sight.observe(host);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && w) go(); });
   dress('wacht');
@@ -264,7 +267,7 @@ export function createStage(host, {pick, land}) {
       fast = quick; jumped = 0; landed = false; spin = 0; speed = 1.8; follow = -1; nextTurn = clock + 4;
       began = clock;
       if (!solid) lay();
-      if (calm()) { landed = true; land?.(); }
+      if (calm() || !seen) skip();
       if (fit()) paint();
       go();
     },
