@@ -49,7 +49,9 @@ function blockArt(block, face = true) {
 <g class="shut" fill="none" stroke="#3b2630" stroke-width="4.5" stroke-linecap="round"><path d="M-20 3q6 6 12 0M8 3q6 6 12 0"/></g><g class="wake" fill="#3b2630"><ellipse cx="-14" cy="3" rx="4.6" ry="6"/><ellipse cx="14" cy="3" rx="4.6" ry="6"/></g><path d="M-4 11h8l-4 4.5Z" fill="#e8798c"/></g></g>`;
   const marks = block.hidden ? '' : cells.filter(cell => cell !== spot && !pair).map(([r, c]) => `<g transform="translate(${c * 100 + 29} ${r * 100 + 27}) scale(1.750)" fill="${deep}" opacity=".3">${SIGNS[block.color]}</g>`).join('');
   const ice = block.ice ? `<g class="ice">${round('#dff4ff')}</g><path d="M${fx2 - 26} ${fy - 30}l16 14m30-20-9 19m-28 44 17-9" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="${fx2}" cy="${fy}" r="30" fill="#fff" opacity=".92"/><text class="count" x="${fx2}" y="${fy + 16}">${block.ice}</text>` : '';
-  const arrows = block.axis ? `<g transform="translate(${w * 50} ${h * 50}) ${block.axis === 'v' ? 'rotate(90)' : ''}" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">${[-1, 1].map(way => { const at = (block.axis === 'h' ? w : h) * 50 - 15; return `<path d="M${way * (at - 13)}-15 ${way * at} 0 ${way * (at - 13)} 15"/>`; }).join('')}</g>` : '';
+  // An arrow on the first and on the last square of the way it can go.
+  const across = block.axis === 'h', ends = [...cells].sort((a, b) => across ? a[1] - b[1] : a[0] - b[0]);
+  const arrows = block.axis ? [[ends[0], 180], [ends.at(-1), 0]].map(([[r, c], turn]) => `<path transform="translate(${c * 100 + 50} ${r * 100 + 50}) rotate(${turn + (across ? 0 : 90)})" d="M26-15 39 0 26 15" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`).join('') : '';
   const query = block.hidden ? `<text x="${fx2 + 30 * size}" y="${fy - 22 * size}" fill="#fff" font-family="Gabarito, sans-serif" font-weight="800" font-size="40" text-anchor="middle">?</text>` : '';
   return `<svg viewBox="0 0 ${w * 100} ${h * 100}" aria-hidden="true"><g transform="translate(0 8)">${round(dark)}</g>${round(light, 'transform="translate(0 -3)"')}<g fill="#fff" opacity=".3">${cells.filter(([r, c]) => !has(r - 1, c)).map(([r, c]) => `<rect x="${c * 100 + 24}" y="${r * 100 + 9}" width="52" height="9" rx="4.5"/>`).join('')}</g>${marks}${face ? cat : ''}${arrows}${ice}${query}</svg>`;
 }
@@ -270,8 +272,9 @@ function leave(row, col, door, block = held.block) {
     gain.className = 'gain';
     gain.textContent = '+' + result.points;
     if (times > 1) gain.append(Object.assign(document.createElement('small'), {textContent: '×' + times}));
-    gain.style.left = Math.max(46, Math.min(innerWidth - 46, x)) + 'px'; gain.style.top = Math.max(120, y - 10) + 'px';
     document.body.append(gain);
+    const half = gain.offsetWidth / 2 + 8;
+    gain.style.left = Math.max(half, Math.min(innerWidth - half, x)) + 'px'; gain.style.top = Math.max(120, y - 10) + 'px';
     gain.animate([{opacity: 0, transform: 'scale(.4)'}, {opacity: 1, transform: 'scale(1.18)', offset: .2}, {transform: 'none', offset: .34}, {opacity: 1, offset: .75}, {opacity: 0, transform: 'translateY(-34px)'}], {duration: 950}).onfinish = () => gain.remove();
     wake();
   }
