@@ -28,6 +28,8 @@ jobs:
         run: node tools/test-pass.mjs
       - name: "Capybara house: needs, levels, every thing drawn and in its place, old saves"
         run: node tools/test-capy.mjs
+      - name: "Locker: every cat on a shelf, every style with its cat"
+        run: node tools/test-locker.mjs
       - name: "Travel cats: every country its own cat, drawn, translated and on the map"
         run: node tools/test-travel.mjs
       - name: Kattenhoeve farm rules and the Battlepass bridge

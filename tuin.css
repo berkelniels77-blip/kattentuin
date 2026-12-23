@@ -402,7 +402,7 @@ html { overflow-x: hidden; }
 .shop-stage .rarity { margin-top: 6px; }
 .shop-stage p { min-height: 1.45em; margin: 2px 0 14px; color: var(--ink-soft); }
 #shop-dialog[data-view="mine"] > header .coins { display: none; }
-#cat-tabs { margin-bottom: 14px; }
+:is(#cat-tabs, #shop-tabs) { margin-bottom: 14px; }
 #shop-dialog.in-extras :is(#shop-preview, #shop-preview + .cat-live, .row-button) { display: none; }
 #shop-extra { position: relative; width: 150px; height: 150px; margin-bottom: 30px; filter: drop-shadow(0 6px 0 rgb(40 26 40 / .16)); transition: transform .3s cubic-bezier(.3, .7, .3, 1.4); }
 #shop-extra.on { transform: scale(1.1); }
@@ -431,6 +431,36 @@ html { overflow-x: hidden; }
   content: ""; position: absolute; top: -5px; right: 0; width: 24px; height: 24px; border: 3px solid var(--paper); border-radius: 50%; box-sizing: border-box;
   background: var(--good) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
 }
+
+/* The locker: shelves. Whatever you collect, only one of them is open, so the page stays short (locker.mjs). */
+#shop-dialog[data-view="mine"] .podium-light { height: 178px; }
+#shop-dialog[data-view="mine"] .podium-light > :is(img, .cat-live) { width: 146px; height: 146px; }
+#shop-dialog[data-view="mine"] #travel-open { display: none; }
+.styles { display: flex; justify-content: center; gap: 12px; margin: 0 0 16px; }
+.styles .skin { align-content: start; width: 84px; }
+.styles .skin-art { max-width: 68px; }
+.styles .skin.unowned:not([aria-pressed="true"]) img { filter: brightness(0); opacity: .2; }
+[data-theme="dark"] .styles .skin.unowned:not([aria-pressed="true"]) img { filter: brightness(0) invert(1); opacity: .3; }
+.shelves { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 2px 0 18px; }
+.shelf-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 1.125rem; }
+.shelf-title small { color: var(--ink-soft); font-size: .9375rem; font-weight: 600; }
+.shop-items .shelf-title { grid-column: 1 / -1; margin-top: 8px; }
+.shelf { padding: 0 14px; border-radius: 22px; background: var(--card); }
+.shelf-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; font-size: 1.0625rem; text-align: left; }
+.shelf-head > span:last-of-type { margin-left: auto; color: var(--ink-soft); font-size: .9375rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.shelf-head svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--ink-soft); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.shelf.open .shelf-head svg { transform: rotate(180deg); }
+.shelf-head strong { white-space: nowrap; }
+.shelf-peek { display: flex; flex-wrap: wrap; min-width: 0; height: 30px; overflow: hidden; }
+.shelf-peek img { width: 30px; height: 30px; margin-right: -4px; }
+.shelf-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px; padding: 4px 0 16px; }
+.shelf-cats.fresh .skin { animation: shelf-in .26s ease-out backwards; }
+@keyframes shelf-in { from { opacity: 0; transform: translateY(-8px); } }
+.shelf > p { padding-bottom: 16px; color: var(--ink-soft); }
+.shelf > .ghost { width: 100%; margin-bottom: 14px; }
+.shelf .skin[data-rarity][aria-pressed="true"] .skin-art { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--accent); }
+.shelf .skin.worn .skin-art::after { right: auto; left: -4px; border-color: var(--card); }
+.skin-count { position: absolute; top: -6px; right: -2px; display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: var(--gold); color: var(--edge); font-size: .875rem; font-weight: 800; }
 
 /* ---------- Travel cats: a map with the cat of every country (travel.mjs) ---------- */
 .travel-dialog { --sea: #b9deef; --shore: #d5eaf2; --plain: #fdf4df; --been: #7fdccf; --route: #17827c; --halo: rgb(255 255 255 / .9); }

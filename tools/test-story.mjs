@@ -48,5 +48,5 @@ for (const chapter of chapters) assert(decors.includes(chapter.map) && storyCats
 assert.equal(rounds.length, nodes.at(-1).rounds.length);
 const state = {};
 assert(!giveStoryCats(state, null) && !giveStoryCats(state, {gifts: {}}) && giveStoryCats(state, {gifts: {warrelsjaal: true}}) && !giveStoryCats(state, {gifts: {warrelsjaal: true}}), 'De kat van het verhaal komt niet precies één keer');
-assert.deepEqual(Object.keys(state.passSkins), ['warrelsjaal']);
+assert.deepEqual(Object.keys(state.passSkins), ['warrel', 'warrelsjaal']);
 console.log('Verhaal klopt: ' + chapters.length + ' hoofdstukken, ' + Object.keys(puzzels).length + ' puzzels, ' + Object.values(strips).flat().length + ' stripplaatjes.');

@@ -19,6 +19,7 @@ const cats = {
 };
 const byCat = Object.fromEntries(Object.entries(cats).flatMap(([rarity, ids]) => ids.map(id => [id, rarity])));
 export function rarityOf(id) {
-  const key = byCat[String(id).replace(/^pass-/, '')] || 'zeldzaam';
+  // A style (warrel-piraat) is as rare as its cat.
+  const cat = String(id).replace(/^pass-/, ''), key = byCat[cat] || byCat[cat.split('-')[0]] || 'zeldzaam';
   return {key, ...RARITIES[key]};
 }

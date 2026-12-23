@@ -1,9 +1,10 @@
 import { initWheel, wheelCats } from './wheel.js';
+import { catOf, shelves, styleFile, styleOf, styles, stylesOf } from './locker.mjs';
 import { initCapybara } from './capy.js';
 import { initFeedback } from './effects.js';
 import { maxLives, replay, runScore } from './game.js';
 import { initWeekly } from './weekly.mjs';
-import { speedPoints, speedWindow } from './economy.mjs';
+import { dutchDay, isoDay, speedPoints, speedWindow } from './economy.mjs';
 import * as worldUi from './world-ui.mjs';
 import {rarityOf} from './rarity.mjs';
 import {unlock} from './unlock.mjs';
@@ -529,12 +530,13 @@ const skins = [
 ];
 function inventory() {
   const saved = read('wardrobe', {});
-  const owned = skins.filter(skin => skin.price === 0 || saved.owned?.includes(skin.id)).map(skin => skin.id);
+  const sold = [...skins, ...styles.filter(style => style.price)];
+  const owned = sold.filter(skin => skin.price === 0 || saved.owned?.includes(skin.id)).map(skin => skin.id);
   for (const cat of wheelCats) {
     if (read('wheel', {}).cats?.includes(cat.id)) owned.push(cat.id);
   }
   owned.push(...weekly.skins().map(skin=>skin.id), ...travelCats(read('travel', null)).map(cat => cat.id));
-  const paid = Object.fromEntries(skins.filter(skin => owned.includes(skin.id)).map(skin =>
+  const paid = Object.fromEntries(sold.filter(skin => owned.includes(skin.id)).map(skin =>
     [skin.id, saved.paid?.[skin.id] ?? skin.previousPrice ?? 0]
   ));
   return {owned, paid, selected:owned.includes(saved.selected) ? saved.selected : 'miso'};
@@ -573,16 +575,18 @@ function refreshWallet() {
   count(byId('home-coins'), amount);
   count(byId('shop-coins'), amount);
 }
-// Every cat in one list: from the shop, from the wheel, from the Battlepass and from your travels. One window shows either
-// the cats you have ("Mijn katten") or the ones you can still get ("Katjeswinkel").
-let shownSkin = null, mine = false, shownExtra = null, inExtras = false;
+// Every cat in one list: from the shop, from the wheel, from the Battlepass and from your travels, and their styles. One
+// window shows either the cats you have ("Mijn katten", on shelves) or what you can still get ("Katjeswinkel").
+const today = () => isoDay(dutchDay(Date.now()));
+let shownSkin = null, mine = false, shownExtra = null, inExtras = false, openShelf = null, buyStyles = false;
 function allSkins() {
   const won = read('wheel', {}).cats || [];
-  return [...skins.map(skin => ({...skin, file:'./assets/skin-' + skin.id + '.svg'})),
-    ...weekly.skins().map(skin => ({...skin, file:'./assets/' + skin.art})),
+  const cats = [...skins.map(skin => ({...skin, file:'./assets/skin-' + skin.id + '.svg'})),
+    ...weekly.skins().filter(skin => !styleOf(skin.id)).map(skin => ({...skin, file:'./assets/' + skin.art})),
     ...travelCats(read('travel', null)).map(cat => ({...cat, file:catFile(cat)})),
     ...wheelCats.map(cat => ({...cat, file:'./skin-' + cat.id + '.svg', wheel:true,
       description:won.includes(cat.id) ? 'Gewonnen met het prijzenrad.' : 'Te winnen met het prijzenrad.'}))];
+  return [...cats, ...styles.map(style => ({...style, name:style.label, file:styleFile(style.id)}))];
 }
 // The second half of the locker: what you won for outside the capybara house (extras.mjs).
 function renderExtras() {
@@ -592,6 +596,8 @@ function renderExtras() {
   byId('shop-items').setAttribute('aria-label', 'Jouw extra’s');
   byId('shop-items').hidden = !list.length;
   byId('shop-rarity').hidden = !shown;
+  byId('shop-styles').hidden = true;
+  byId('shop-items').className = 'shop-items';
   const action = byId('shop-action');
   action.hidden = !shown;
   if (!shown) {
@@ -632,25 +638,73 @@ function renderExtras() {
   }));
 }
 for (const [tab, extra] of [['cats-tab', false], ['extras-tab', true]]) byId(tab).onclick = () => { inExtras = extra; renderShop(); };
+for (const [tab, choice] of [['buy-cats', false], ['buy-styles', true]]) byId(tab).onclick = () => { buyStyles = choice; shownSkin = null; renderShop(); };
+// One picture you can tap. key: finds it back after everything is drawn again, so the keyboard stays where it was.
+function skinTile({file, rarity, pressed, worn, faded, label, count, name, key, tap}) {
+  const tile = document.createElement('button'), art = document.createElement('span'), portrait = document.createElement('img');
+  tile.type = 'button';
+  tile.className = 'skin' + (faded ? ' unowned' : '') + (worn ? ' worn' : '');
+  tile.dataset.key = key;
+  if (rarity) tile.dataset.rarity = rarity;
+  tile.setAttribute('aria-pressed', pressed);
+  tile.setAttribute('aria-label', name);
+  art.className = 'skin-art';
+  portrait.src = file;
+  portrait.alt = '';
+  portrait.loading = 'lazy';
+  art.append(portrait);
+  tile.append(art);
+  if (label) {
+    const text = document.createElement('span');
+    text.className = 'skin-label';
+    text.append(...label);
+    tile.append(text);
+  }
+  if (count > 1) {
+    const number = document.createElement('b');
+    number.className = 'skin-count';
+    number.textContent = count;
+    tile.append(number);
+  }
+  tile.onclick = tap;
+  return tile;
+}
+const heading = (text, small) => {
+  const title = document.createElement('h3');
+  title.className = 'shelf-title';
+  title.append(text);
+  if (small) { const more = document.createElement('small'); more.textContent = small; title.append(more); }
+  return title;
+};
 function renderShop() {
+  const focus = document.activeElement?.closest?.('#shop-dialog [data-key]')?.dataset.key;
+  drawShop();
+  if (focus) byId('shop-dialog').querySelector('[data-key="' + focus + '"]')?.focus({preventScroll:true});
+}
+function drawShop() {
   refreshWallet();
-  const extra = mine && inExtras;
+  const extra = mine && inExtras, forStyles = !mine && buyStyles;
   byId('cat-tabs').hidden = !mine;
+  byId('shop-tabs').hidden = mine;
   byId('cats-tab').setAttribute('aria-pressed', !extra);
   byId('extras-tab').setAttribute('aria-pressed', extra);
+  byId('buy-cats').setAttribute('aria-pressed', !forStyles);
+  byId('buy-styles').setAttribute('aria-pressed', forStyles);
   byId('shop-dialog').classList.toggle('in-extras', extra);
   byId('shop-extra').hidden = true;
   byId('shop-rarity').hidden = byId('shop-action').hidden = false;
-  const wardrobe = inventory(), balance = coins(wardrobe), all = allSkins();
-  const has = skin => wardrobe.owned.includes(skin.id), list = all.filter(skin => has(skin) === mine);
-  // Your collection starts with the rarest; the shop stays in the order of the prices.
-  if (mine) list.sort((a, b) => rarityOf(b.id).rank - rarityOf(a.id).rank);
-  // A cat you just bought leaves the list but stays on the stage. With nothing left to buy the shop shows your own cat.
-  const shown = all.find(skin => skin.id === shownSkin) || (mine ? null : list[0]) || all.find(skin => skin.id === wardrobe.selected) || all[0];
+  const wardrobe = inventory(), balance = coins(wardrobe), all = allSkins(), find = id => all.find(skin => skin.id === id);
+  const has = skin => wardrobe.owned.includes(skin.id), winnable = weekly.winnable();
+  // For sale: the cats you do not have, or the styles of cats you do have. A style of a cat you can win this week is shown too.
+  const list = mine ? [] : all.filter(skin => !has(skin) && !skin.story && !!skin.of === forStyles);
+  const ready = list.filter(skin => !skin.of || wardrobe.owned.includes(skin.of)), later = list.filter(skin => skin.of && winnable.some(cat => cat.id === skin.of));
+  // What you just bought leaves the list but stays on the stage. With nothing left to buy the shop shows your own cat.
+  const shown = find(shownSkin) || (mine ? null : ready[0] || later[0]) || find(wardrobe.selected) || all[0];
+  const cat = find(catOf(shown.id)) || winnable.find(item => item.id === shown.of);
   byId('shop-title').textContent = mine ? 'Mijn katten' : 'Katjeswinkel';
   byId('shop-dialog').dataset.view = mine ? 'mine' : 'shop';
-  byId('shop-items').setAttribute('aria-label', mine ? 'Jouw katten' : 'Katten die je nog kunt krijgen');
-  byId('shop-items').hidden = !list.length;
+  byId('shop-items').setAttribute('aria-label', mine ? 'Jouw katten' : forStyles ? 'Stijlen die je nog kunt krijgen' : 'Katten die je nog kunt krijgen');
+  byId('shop-items').hidden = !mine && !ready.length && !later.length;
   if (extra) return renderExtras();
   travel.refresh();
   byId('shop-capy-label').textContent = mine ? 'Spullen van je capibara' : 'Spullen voor je capibara';
@@ -663,47 +717,108 @@ function renderShop() {
     void preview.offsetWidth;
     if (!first) preview.classList.add('fresh');
   }
-  byId('shop-name').textContent = shown.name;
+  // In the locker a style is still that cat; in the shop you buy the style.
+  byId('shop-name').textContent = mine && cat ? cat.name : shown.name;
   byId('shop-rarity').textContent = rarityOf(shown.id).label;
   byId('shop-rarity').dataset.rarity = byId('shop-light').dataset.rarity = rarityOf(shown.id).key;
-  byId('shop-text').textContent = list.length ? shown.description : 'Je hebt alle katten uit de winkel.';
+  byId('shop-text').textContent = !mine && !ready.length && !later.length ? (forStyles ? 'Je hebt alle stijlen voor jouw katten.' : 'Je hebt alle katten uit de winkel.')
+    : !mine && shown.of ? 'Stijl voor ' + cat.name + '. ' + shown.description : shown.description;
+  // Everything this cat can wear. What you do not have yet is a shadow until you tap it.
+  const wardrobeOf = mine ? stylesOf(cat.id) : [], row = byId('shop-styles');
+  row.hidden = !wardrobeOf.length;
+  row.replaceChildren(...(wardrobeOf.length ? [cat, ...wardrobeOf.map(style => find(style.id))] : []).map(skin => skinTile({
+    file:skin.file, pressed:skin === shown, worn:wardrobe.selected === skin.id, faded:!has(skin), key:'stijl-' + skin.id,
+    label:[skin.of ? skin.label : 'Origineel'], name:(skin.of ? skin.label : 'Origineel') + (wardrobe.selected === skin.id ? ', jouw kat' : has(skin) ? ', in bezit' : ', nog niet in bezit'),
+    tap:() => { shownSkin = skin.id; renderShop(); }
+  })));
   const action = byId('shop-action'), active = wardrobe.selected === shown.id, short = (shown.price ?? 0) - balance;
-  action.textContent = active ? 'Dit is je kat' : has(shown) ? 'Kies ' + shown.name : shown.wheel ? 'Naar het prijzenrad'
+  const needs = shown.of && !wardrobe.owned.includes(shown.of), story = shown.story && !has(shown);
+  action.textContent = active ? 'Dit is je kat' : has(shown) ? 'Dragen' : story ? 'Verdien hem in het verhaal' : needs ? 'Win eerst ' + cat.name : shown.wheel ? 'Naar het prijzenrad'
     : short > 0 ? 'Nog ' + scoreText(short) + ' muntjes nodig' : 'Koop voor ' + scoreText(shown.price) + ' muntjes';
-  action.disabled = active || (!has(shown) && !shown.wheel && short > 0);
+  action.disabled = active || (!has(shown) && !shown.wheel && !story && !needs && short > 0);
   action.onclick = () => {
-    if (!has(shown) && shown.wheel) { byId('shop-dialog').close(); byId('wheel-open').click(); }
+    if (has(shown)) chooseSkin(shown);
+    else if (story) location.href = byId('story-open').href;
+    else if (needs) { byId('shop-dialog').close(); byId('pass-open').click(); }
+    else if (shown.wheel) { byId('shop-dialog').close(); byId('wheel-open').click(); }
     else chooseSkin(shown);
   };
-  byId('shop-items').replaceChildren(...list.map(skin => {
-    const tile = document.createElement('button');
-    tile.type = 'button';
-    tile.className = 'skin' + (has(skin) ? '' : ' unowned') + (wardrobe.selected === skin.id ? ' worn' : '');
-    tile.dataset.rarity = rarityOf(skin.id).key;
-    tile.setAttribute('aria-pressed', skin === shown);
-    const art = document.createElement('span'), label = document.createElement('span');
-    art.className = 'skin-art';
-    label.className = 'skin-label';
-    const portrait = document.createElement('img');
-    portrait.src = skin.file;
-    portrait.alt = '';
-    portrait.loading = 'lazy';
-    art.append(portrait);
-    if (has(skin)) label.textContent = skin.name;
-    else if (skin.wheel) label.textContent = 'Rad';
-    else label.append(image('coin.svg'), scoreText(skin.price));
-    tile.setAttribute('aria-label', skin.name + ', ' + rarityOf(skin.id).label.toLowerCase() + (wardrobe.selected === skin.id ? ', jouw kat' : has(skin) ? ', in bezit' : skin.wheel ? ', te winnen met het prijzenrad' : ', ' + skin.price + ' muntjes'));
-    tile.append(art, label);
-    tile.onclick = () => { shownSkin = skin.id; renderShop(); };
-    return tile;
-  }));
+  const items = byId('shop-items');
+  if (mine) {
+    items.className = 'shelves';
+    return items.replaceChildren(...renderShelves(wardrobe, find, cat));
+  }
+  items.className = 'shop-items';
+  const tile = skin => skinTile({
+    file:skin.file, rarity:rarityOf(skin.id).key, pressed:skin === shown, faded:true, key:skin.id,
+    label:skin.wheel ? ['Rad'] : [image('coin.svg'), scoreText(skin.price)],
+    name:skin.name + ', ' + rarityOf(skin.id).label.toLowerCase() + (skin.wheel ? ', te winnen met het prijzenrad' : ', ' + skin.price + ' muntjes'),
+    tap:() => { shownSkin = skin.id; renderShop(); }
+  });
+  items.replaceChildren(...ready.map(tile), ...(later.length ? [heading('Win eerst de kat', 'Battlepass'), ...later.map(tile)] : []));
+}
+// The locker: a few shelves, one of them open. Every cat has one place, with the number of styles you have for it.
+let freshShelf = false;
+function renderShelves(wardrobe, find, cat) {
+  const {now, weeks, season, always, before} = shelves(wardrobe.owned, today());
+  const styled = id => 1 + stylesOf(id).filter(style => wardrobe.owned.includes(style.id)).length;
+  const worn = catOf(wardrobe.selected), rank = id => rarityOf(id).rank;
+  const picture = id => find(id === worn ? wardrobe.selected : id)?.file;
+  const draw = shelf => {
+    const box = document.createElement('section'), head = document.createElement('button'), name = document.createElement('strong'), count = document.createElement('span'), open = shelf.id === openShelf;
+    const cats = shelf.cats.filter(find).sort((a, b) => rank(b) - rank(a));
+    box.className = 'shelf' + (open ? ' open' : '');
+    head.type = 'button';
+    head.className = 'shelf-head';
+    head.dataset.key = 'plank-' + shelf.id;
+    head.setAttribute('aria-expanded', open);
+    name.textContent = shelf.name;
+    count.textContent = cats.length + ' van ' + shelf.total;
+    head.append(name);
+    if (!open) {
+      const peek = document.createElement('span');
+      peek.className = 'shelf-peek';
+      peek.append(...cats.slice(0, 3).map(id => { const img = document.createElement('img'); img.src = picture(id); img.alt = ''; return img; }));
+      head.append(peek);
+    }
+    head.append(count);
+    head.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg>');
+    head.onclick = () => { openShelf = open ? null : shelf.id; freshShelf = !open; renderShop(); };
+    box.append(head);
+    if (!open) return box;
+    const grid = document.createElement('div');
+    grid.className = 'shelf-cats' + (freshShelf ? ' fresh' : '');
+    freshShelf = false;
+    grid.append(...cats.map(id => skinTile({
+      file:picture(id), rarity:rarityOf(id).key, pressed:id === cat.id, worn:id === worn, count:styled(id), key:id,
+      name:find(id).name + ', ' + rarityOf(id).label.toLowerCase() + (id === worn ? ', jouw kat' : ', in bezit'),
+      tap:() => {
+        shownSkin = id === worn ? wardrobe.selected : id;
+        renderShop();
+        byId('shop-dialog').scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+      }
+    })));
+    box.append(grid);
+    if (!cats.length) { const hint = document.createElement('p'); hint.textContent = shelf.id === 'reis' ? 'Open het spel in een ander land en je krijgt daar een kat.' : 'Je verdient ze met de Battlepass.'; grid.replaceWith(hint); }
+    if (shelf.id === 'reis') {
+      const map = document.createElement('button');
+      map.type = 'button';
+      map.className = 'ghost';
+      map.textContent = 'Bekijk de kaart';
+      map.onclick = () => byId('travel-open').click();
+      box.append(map);
+    }
+    return box;
+  };
+  return [...(season.length ? [heading(now.name, weeks > 1 ? 'Nog ' + weeks + ' weken' : 'Laatste week'), ...season.map(draw)] : []),
+    heading('Altijd'), ...always.map(draw), ...(before.length ? [heading('Eerdere seizoenen'), ...before.map(draw)] : [])];
 }
 async function chooseSkin(skin) {
   shownSkin = skin.id;
   const change = () => {
     const wardrobe = inventory();
     const owned = wardrobe.owned.includes(skin.id);
-    if (!owned && (skin.price === undefined || coins(wardrobe) < skin.price)) return;
+    if (!owned && (skin.price === undefined || coins(wardrobe) < skin.price || (skin.of && !wardrobe.owned.includes(skin.of)))) return;
     if (!owned) {
       wardrobe.owned.push(skin.id);
       wardrobe.paid[skin.id] = skin.price;
@@ -714,7 +829,7 @@ async function chooseSkin(skin) {
       byId('shop-status').textContent = skin.name + ' is gekozen.';
       if (!owned) {
         feedback('speed');
-        unlock({name:skin.name, art:skin.file, rarity:rarityOf(skin.id), detail:'Dit is nu jouw kat.'});
+        unlock({name:skin.name, art:skin.file, rarity:rarityOf(skin.id), detail:skin.of ? 'Een nieuwe stijl voor je kat.' : 'Dit is nu jouw kat.'});
       }
     } catch {
       byId('shop-status').textContent = 'Opslaan lukte niet. Probeer het nog eens.';
@@ -741,13 +856,18 @@ byId('theme-toggle').onchange = event => {
   write('dark-mode', event.target.checked);
 };
 
-function openCats(own) {
+function openCats(own, forStyles = false) {
   byId('shop-status').textContent = '';
   shownSkin = null;
   mine = own;
   inExtras = false;
+  buyStyles = forStyles;
+  // The shelf with your own cat is open already.
+  const {season, always, before} = shelves(inventory().owned, today());
+  openShelf = [...season, ...always, ...before].find(shelf => shelf.cats.includes(catOf(selectedSkin())))?.id || null;
   renderShop();
   byId('shop-dialog').showModal();
+  byId('shop-dialog').scrollTop = 0;
 }
 byId('shop-open').onclick = byId('wallet-open').onclick = () => openCats(false);
 byId('cats-open').onclick = () => openCats(true);
@@ -803,8 +923,8 @@ for (const garden of document.querySelectorAll('[data-garden]')) followScene(gar
 const news = byId('news-dialog');
 byId('news-open').onclick = () => { byId('help-dialog').close(); news.showModal(); };
 news.addEventListener('close', () => {
-  write('seen-news-013', true);
-  if (news.returnValue === 'story' && !byId('home').hidden) location.href = byId('story-open').href;
+  write('seen-news-014', true);
+  if (news.returnValue === 'styles' && !byId('home').hidden) openCats(false, true);
   news.returnValue = '';
 });
 
@@ -1116,7 +1236,7 @@ try {
   }
   byId('play').disabled = false;
   showHome(false);
-  if (!read('seen-news-013', false)) news.showModal();
+  if (!read('seen-news-014', false)) news.showModal();
   capy.nudge();
   openDay();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));

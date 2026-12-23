@@ -151,7 +151,7 @@ export function chosenCat() {
   try { saved = JSON.parse(localStorage.getItem(catKey())); } catch {}
   const art = typeof saved?.art === 'string' && /^(assets\/)?skin-[\w-]+\.svg$/.test(saved.art) ? saved.art : 'assets/skin-miso.svg';
   const name = art.replace(/^.*skin-|\.svg$/g, '');
-  return {id: saved?.id || 'miso', name, art: new URL(art, import.meta.url).href, ...(CATS[name] || CATS.miso)};
+  return {id: saved?.id || 'miso', name, art: new URL(art, import.meta.url).href, ...(CATS[name] || CATS[name.split('-')[0]] || CATS.miso)};
 }
 // Recolours the orange drawn cats inside `root` (inline SVG) to the chosen cat's fur.
 export function wearCat(root) {

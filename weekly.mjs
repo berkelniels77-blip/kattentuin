@@ -397,6 +397,13 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
         .filter(({prize})=>prize && !prize.skin && prize.type!=='Extra' && !current.passItems?.[prize.id]).map(({prize,stage})=>({...prize,stage}));
     },
     skins:()=>Object.values(data().passSkins || {}).map(skin=>({...skin,id:'pass-'+skin.id,description:skin.from || 'Verdiend met de Battlepass.'})),
+    // The cats you can still win in this week's pass.
+    winnable() {
+      const current=stored(), week=current?.weeks[isoDay(current.latestWeek)];
+      if (!week) return [];
+      const prizes=Array.from({length:stageCount-1},(_,i)=>stageReward(week,i+1)?.skin);
+      return [...prizes,week.track?.skin || trackSkin(week)].filter(skin=>skin && !current.passSkins?.[skin.id]).map(skin=>({id:'pass-'+skin.id,name:skin.name}));
+    },
     skinArt:id=>id.startsWith('pass-') ? data().passSkins?.[id.slice(5)]?.art : undefined,
     // The extras you have, and the ones this week's pass still has: {id, stage}, without a stage when it is yours.
     extras() {

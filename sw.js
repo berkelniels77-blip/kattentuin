@@ -1,12 +1,12 @@
 const scope = self.registration.scope;
 const prefix = 'kattentuin:' + scope + ':';
-const cacheName = prefix + 'v62-post';
+const cacheName = prefix + 'v63-locker';
 const absolute = path => new URL(path, scope).href;
 const entry = absolute('./index.html');
 const assets = new Set([
   // Every file here must exist: one missing file and the whole update is refused (tools/test-sw.mjs checks it).
   './index.html', './manifest.webmanifest', './basis.css', './tuin.css', './show.css', './capy-house.css', './fonts/gabarito.woff2',
-  './language.js', './app.js', './game.js', './effects.js', './sound.mjs', './songs.mjs', './voices.mjs', './wheel.js', './hub.mjs', './scene.mjs', './season.mjs', './ranking-sync.mjs', './rarity.mjs', './unlock.mjs', './travel.mjs', './travel-map.mjs', './extras.mjs', './newyear.mjs', './cat-life.mjs', './puzzle-show.mjs', './visitors.mjs', './home-show.mjs', './window-show.mjs', './wheel-show.mjs', './worlds.mjs',
+  './language.js', './app.js', './game.js', './effects.js', './sound.mjs', './songs.mjs', './voices.mjs', './wheel.js', './hub.mjs', './scene.mjs', './season.mjs', './ranking-sync.mjs', './rarity.mjs', './locker.mjs', './unlock.mjs', './travel.mjs', './travel-map.mjs', './extras.mjs', './newyear.mjs', './cat-life.mjs', './puzzle-show.mjs', './visitors.mjs', './home-show.mjs', './window-show.mjs', './wheel-show.mjs', './worlds.mjs',
   './weekly.mjs', './economy.mjs', './pass-items.mjs', './pass-doom.mjs', './pass-track.mjs', './battle-quests.mjs', './questlog.mjs',
   './capy.js', './capy-house.mjs', './capy-items.mjs', './capy-rooms.mjs', './capy-things.mjs', './capy-outfits.mjs', './capy-pet.mjs', './capy-fx.mjs', './capy-sound.mjs', './capy-game.mjs', './capy-art.mjs',
   './capy-body.webp', './capy-head.webp', './capy-ear-near.webp', './capy-ear-far.webp', './world-ui.mjs', './palettes.mjs', './solver.mjs',
@@ -28,6 +28,7 @@ const assets = new Set([
   './assets/skin-miso.svg', './assets/skin-pixel.svg', './assets/skin-mochi.svg', './assets/skin-luna.svg', './assets/skin-nova.svg', './assets/skin-parel.svg', './assets/skin-mint.svg', './assets/skin-kaneel.svg', './skin-aurora.svg', './skin-saffier.svg',
   './assets/skin-pompoenpoot.svg', './assets/skin-vonkpoot.svg', './assets/skin-schildwacht.svg', './assets/skin-donderstaart.svg', './assets/skin-spreukpoot.svg', './assets/skin-doemsnor.svg',
   './assets/skin-warrelsjaal.svg', './assets/skin-doemsnorvrij.svg', './assets/spel-verhaal.svg', './assets/skin-belletje.svg', './assets/skin-warrel.svg', './assets/skin-peperkoek.svg', './assets/skin-sneeuwpop.svg', './assets/skin-rinkel.svg', './assets/skin-notenkraker.svg', './assets/skin-kerstengel.svg', './assets/skin-pegel.svg', './assets/skin-roetsnor.svg', './assets/skin-kerstman.svg', './assets/skin-oliebol.svg', './assets/skin-appelflap.svg', './assets/skin-vuurwerk.svg', './assets/skin-carbid.svg', './assets/skin-feestbeest.svg', './assets/skin-vadertijd.svg', './assets/skin-kat2027.svg',
+  './assets/skin-belletje-snoep.svg', './assets/skin-doemsnor-goud.svg', './assets/skin-donderstaart-storm.svg', './assets/skin-kerstengel-nacht.svg', './assets/skin-kerstman-vorst.svg', './assets/skin-notenkraker-parade.svg', './assets/skin-pegel-keizer.svg', './assets/skin-peperkoek-choco.svg', './assets/skin-pompoenpoot-spook.svg', './assets/skin-rinkel-lichtjes.svg', './assets/skin-roetsnor-bad.svg', './assets/skin-schildwacht-goud.svg', './assets/skin-sneeuwpop-strand.svg', './assets/skin-spreukpoot-ijs.svg', './assets/skin-vonkpoot-neon.svg', './assets/skin-warrel-piraat.svg',
   './assets/skin-delfje.svg', './assets/skin-wafel.svg', './assets/skin-leeuw.svg', './assets/skin-pretzel.svg', './assets/skin-baguette.svg', './assets/skin-skipoot.svg', './assets/skin-berenmuts.svg'
 ].map(absolute));
 
