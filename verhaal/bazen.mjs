@@ -182,7 +182,9 @@ export function createCover({cover, board, fx, wake, boss, paint, burn}) {
     pump(1.1);
     later(() => {
       play('flap', {vol: .5}) || hit('brush', 60, {vol: .3});
-      mix(free().open).slice(0, count).forEach((i, k) => put('klimop', i, k * 90));
+      // Never more than a good quarter of the board, also when you wipe nothing off.
+      const room = Math.round(board().n * 2.3) - [...lying.values()].filter(thing => thing.kind === 'klimop').length;
+      mix(free().open).slice(0, Math.max(0, Math.min(count, room))).forEach((i, k) => put('klimop', i, k * 90));
       if (calm() || cover.dataset.ivy) return;
       cover.dataset.ivy = 1;
       const grow = () => later(() => {
