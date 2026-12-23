@@ -640,7 +640,7 @@ Language.add({
   "Twee katten in elke rij, kolom en kleur.": "Two cats in every row, column and color.",
   "Alles dubbel": "Double trouble",
   "Raken doen ze elkaar nog steeds niet. Op een schroeiplek ligt nooit een kat.": "They still never touch. And there's never a cat on a scorch mark.",
-  "Het getal telt de katten op het sterrenbeeld.": "The number counts the cats on the constellation.",
+  "Het getal telt de katten op het sterrenbeeld.": "The number counts the cats on its stars.",
   "Sterrenbeelden": "Constellations",
   "Volg de lijn van ster naar ster.": "Follow the line from star to star.",
   "Alles door elkaar": "All mixed up",

@@ -68,6 +68,13 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .panel.half { grid-column: span 1; }
 .panel.shown { visibility: visible; opacity: 1; }
 .panel-back, .panel-front, .panel-cast { position: absolute; inset: 0; }
+/* The front of a chapter. */
+.pages.front { grid-auto-rows: min(100%, 640px); }
+.cover-page { border-width: 4px; border-radius: 22px; }
+.cover-page :is(.panel-back, .panel-front) > svg { height: 100%; }
+.cover-page .actor { --size: min(34cqh, 31cqw, 170px); } .cover-page .actor.giant { --size: min(48cqh, 48cqw, 260px); }
+.cover-title { position: absolute; z-index: 2; top: 7%; right: 12px; left: 12px; color: #ffd34f; font-size: clamp(2rem, 11.5vw, 3.75rem); font-weight: 900; line-height: .98; text-align: center; text-wrap: balance; -webkit-text-stroke: 10px #3b2630; paint-order: stroke fill; }
+.cover-title small { display: block; margin-bottom: 6px; color: #fff; font-size: .42em; font-weight: 800; line-height: 1.2; -webkit-text-stroke-width: 6px; }
 /* The strange light took the colours; and long ago looks like an old photo. */
 .grey :is(.panel-back, .panel-front, .panel-cast) { filter: grayscale(1); }
 .past :is(.panel-back, .panel-front, .panel-cast) { filter: sepia(.42) saturate(.9); }
@@ -85,13 +92,14 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 @media (max-height: 700px) { .two .actor { --size: min(45cqh, 38cqw); } .told .actor { --size: min(50cqh, 38cqw); } .two.told .actor { --size: min(42cqh, 34cqw); } .two .actor.giant { --size: min(54cqh, 46cqw); } }
 /* A cat that is only a head sinks a little below the edge. */
 .actor.head .cat-live { transform: translateY(9%); }
-.panel figcaption { position: absolute; z-index: 3; top: 0; left: 0; max-width: calc(100% - 22px); padding: 5px 12px 7px 11px; border: solid #3b2630; border-width: 0 3px 3px 0; border-radius: 0 0 14px 0; background: #ffe9a8; font-size: .9375rem; font-weight: 700; line-height: 1.22; }
+.panel figcaption { position: absolute; z-index: 3; top: 0; left: 0; max-width: calc(100% - 22px); padding: 5px 12px 7px 11px; border: solid #3b2630; border-width: 0 3px 3px 0; border-radius: 0 0 14px 0; background: #ffe9a8; font-size: .9375rem; font-weight: 700; line-height: 1.22; text-wrap: balance; }
 .panel.low figcaption { top: auto; right: 0; bottom: 0; left: auto; border-width: 3px 0 0 3px; border-radius: 14px 0 0 0; }
 .bubble { --tail: 40px; position: absolute; z-index: 4; width: max-content; max-width: min(76%, 270px); padding: 6px 12px 8px; border: 2.5px solid #3b2630; border-radius: 17px; background: #fff; font-size: .9375rem; font-weight: 700; line-height: 1.2; text-align: center; text-wrap: balance; transform-origin: var(--tail) 100%; }
 .half .bubble { max-width: calc(100% - 16px); padding-inline: 9px; }
 .bubble::after { content: ""; position: absolute; top: calc(100% - 1px); left: var(--tail); width: 15px; height: 12px; margin-left: -7px; background: #3b2630; clip-path: path("M0 0H15Q10 4 7 12 5 4 0 0Z"); }
 .bubble::before { content: ""; position: absolute; z-index: 1; top: calc(100% - 2px); left: var(--tail); width: 15px; height: 12px; margin-left: -7px; background: #fff; clip-path: path("M2.5 0H12Q8.5 3 7 7.5 5.5 3 2.5 0Z"); }
 .shout { position: absolute; z-index: 3; top: 38%; left: 0; width: 100%; color: #ffd34f; font-size: clamp(1.75rem, 9vw, 2.75rem); font-weight: 900; text-align: center; transform: rotate(-8deg); -webkit-text-stroke: 8px #3b2630; paint-order: stroke fill; }
+.aside .shout { top: 44%; left: -29%; }
 .half .shout { top: 58%; font-size: clamp(1.375rem, 7vw, 2.25rem); }
 .strip .big { max-width: 420px; margin-inline: auto; }
 .choice h2 { margin-bottom: 10px; font-size: 1.1875rem; text-align: center; text-wrap: balance; }
@@ -144,8 +152,8 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .sign-dark { fill: none; stroke: rgb(35 30 70 / .8); stroke-width: 5px; } .sign-light { fill: none; stroke-width: 2.4px; }
 .sign-star { stroke: #2b2550; stroke-width: 1.8px; } .sign-tag { stroke: #2b2550; stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .sign-count { fill: #2b2550; font-size: .32px; font-weight: 800; text-anchor: middle; }
-.lamps .cell::before { background-image: radial-gradient(circle at 50% 44%, rgb(255 250 214 / .85), rgb(255 240 170 / .28) 46%, transparent 72%); transition: filter .35s; }
-.lamps .cell:is([data-mark="2"], [data-mark="3"])::before { background-image: none; filter: brightness(.46) saturate(.75); }
+.lamps .cell::before { background-image: radial-gradient(circle at 50% 44%, rgb(255 250 214 / .85), rgb(255 240 170 / .28) 46%, transparent 72%); }
+.lamps .cell:is([data-mark="2"], [data-mark="3"])::before { background-image: linear-gradient(rgb(20 17 42 / .6), rgb(20 17 42 / .6)); }
 .lamps .cell[data-mark="2"] .cross { stroke: #fff; opacity: .34; }
 .deep > .cat-live, .cat-live.deep { rotate: 180deg; }
 .water { position: absolute; z-index: 1; inset: 50% 0 0; border-radius: 0 0 10px 10px; background: linear-gradient(rgb(78 150 235 / .28), rgb(32 74 176 / .38)); }
@@ -169,7 +177,7 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .mini .comes { animation: comes .5s .55s cubic-bezier(.3, .7, .3, 1.4) backwards; } .mini .later { animation-delay: 1s; }
 .mini .stays { animation: comes .4s 1s backwards; } .mini.lamps .goes-out::before { animation: goes-out .3s 1s backwards; }
 @keyframes comes { from { opacity: 0; transform: scale(.2); } }
-@keyframes goes-out { from { filter: none; } }
+@keyframes goes-out { from { background-image: none; } }
 
 /* Espresso's cup fills up. */
 .rush { flex: none; width: 44px; height: 35px; margin-left: auto; overflow: visible; }
@@ -181,6 +189,9 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .crowd .cat-live { flex: 0 1 62px; min-width: 0; height: 62px; margin-inline: -9px; animation: breathe 3.4s calc(var(--i) * -.37s) ease-in-out infinite; transform-origin: 50% 100%; }
 .crowd .cat-live:nth-child(even) { translate: 0 -13px; z-index: -1; }
 .last-fight .game-actions { z-index: 1; padding-bottom: 54px; min-height: 0; }
+.fight .says.beside { max-width: min(132px, calc(50vw - 56px)); }
+/* A small phone: the helper stands in front of the friends, so the board stays big enough. */
+@media (max-height: 740px) { .last-fight .game-actions { padding-bottom: 0; } .crowd .cat-live { height: 50px; } .last-fight .board-cat > span:first-child > .cat-live { width: 128px; height: 128px; margin: 0 0 0 -64px; } .last-fight .helper { background: var(--card); box-shadow: 0 0 0 4px var(--paper); } }
 .falling { position: fixed; z-index: 7; top: 0; left: 0; width: 64px; height: 64px; padding: 6px; cursor: pointer; touch-action: none; }
 .falling svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 7px #ffe27a); }
 /* In the story somebody always looks over the edge, even when that makes the board a touch smaller. */
@@ -221,6 +232,7 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 
 /* Older phones (iOS before 16) do not know the units of a picture; there every cat has the same size. */
 @supports not (width: 1cqh) { .actor { --size: 92px !important; bottom: calc(var(--up) * 1.7px - 2px); } }
+@media (max-height: 700px) { .bubble { max-width: min(80%, 270px); padding-inline: 10px; font-size: .875rem; } }
 @media (max-height: 620px) {
   .map { gap: 7px; } .map-foot h2 { display: none; } .rule { font-size: .9375rem; }
   .fight .board-cat { height: 74px; } .fight .board-cat > span:first-child > .cat-live { width: 94px; height: 94px; margin-left: -47px; }
@@ -229,7 +241,17 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
   .half .actor { --size: min(54cqh, 60cqw); } .two .actor { --size: min(46cqh, 36cqw); } .told .actor { --size: min(44cqh, 34cqw); } .two.told .actor { --size: min(38cqh, 32cqw); }
   .option { grid-template-rows: 52px auto; } .option-art { height: 52px; } .option-art .cat-live { width: 56px; height: 56px; }
 }
-/* On its side: the map or the board on the left, the rest next to it. */
+/* On its side: the board on the right, everything else beside it. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .game { display: grid; max-width: 860px; padding-block: 10px; grid-template: auto auto auto minmax(0, 1fr) / minmax(190px, 1fr) min(56vw, 100dvh + 30px); gap: 8px 22px; }
+  .game > :is(.game-bar, .status-row, .rule, .game-actions) { grid-column: 1; } .game > .puzzle { grid-area: 1 / 2 / 5 / 3; min-height: 0; }
+  .game > .game-actions { align-self: end; min-height: 0; padding: 0; } .puzzle .puzzle-fit { width: min(100cqw, calc(100cqh - 70px)); }
+  .region-strip { padding-top: 8px; } .feedback { min-height: 1.4em; padding-top: 4px; }
+  .fight .board-cat { height: 58px; } .fight .board-cat > span:first-child > .cat-live, .last-fight .board-cat > span:first-child > .cat-live { width: 76px; height: 76px; margin: 0 0 0 -38px; } .fight .board-cat::before { width: 180px; margin-left: -90px; }
+  .fight .board-cat > svg { width: 76px; height: 19px; margin-left: -38px; } .fight .puzzle .puzzle-fit { width: min(100cqw, calc(100cqh - 126px)); }
+  .crowd { right: auto; left: max(16px, 50vw - 414px); } .crowd .cat-live { height: 44px; flex-basis: 44px; } .crowd .cat-live:nth-child(n + 8) { display: none; } .last-fight .game-actions { padding-bottom: 42px; }
+}
+/* On its side: the map or the comic on the left, the rest next to it. */
 @media (orientation: landscape) and (max-height: 560px) {
   .map { display: grid; max-width: 860px; grid-template: auto auto 1fr / min(46vw, 62dvh) minmax(0, 1fr); gap: 10px 22px; }
   .map-bar, .map .tabs, .map-foot { grid-column: 2; } .chart { grid-area: 1 / 1 / 4 / 2; } .map-foot { align-content: end; } .map-foot h2 { display: block; }

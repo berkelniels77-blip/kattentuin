@@ -9,6 +9,8 @@ export const cast = {
 
 export const strips = {
   stadspoort: [[
+    {cover: 'Hoofdstuk 4', title: 'De stad onder de maan', decor: 'kaart4', sky: '#d77a63', cast: [{who: 'nachtwaker', x: 13}, {who: 'maat', x: 35}, {who: 'ik', x: 61, big: true}, {who: 'warrelsjaal', x: 87}]}
+  ], [
     {decor: 'stadspoort', cast: [{who: 'ik', x: 26}, {who: 'maat', x: 76}], caption: 'De stad. Drie uur ’s nachts. Klaarlichte dag.'},
     {decor: 'stadspoort', half: true, cast: [{who: 'nachtwaker', x: 50}], say: [{who: 'nachtwaker', text: 'Goedenavond. Of goedemorgen. Zoek maar uit.'}]},
     {decor: 'stadspoort', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: 'Wie ben jij?'}]},

@@ -9,6 +9,8 @@ export const cast = {
 
 export const strips = {
   leeg: [[
+    {cover: 'Hoofdstuk 5', title: 'De Sterrenvanger', decor: 'kaart5', sky: '#0a0d2c', cast: [{who: 'roetsnor', x: 13}, {who: 'warreluitvinder', x: 34}, {who: 'ik', x: 61, big: true}, {who: 'maat', x: 88}]}
+  ], [
     {decor: 'leeglucht', cast: [{who: 'ik', x: 24}, {who: 'warreluitvinder', x: 76}], say: [{who: 'ik', text: 'Vorige week hingen ze er nog.'}, {who: 'warreluitvinder', text: 'Ze wordt steeds sneller.'}]},
     {decor: 'leeglucht', half: true, cast: [{who: 'luna', x: 50}], say: [{who: 'luna', text: 'Alleen de maan hangt er nog.'}]},
     {decor: 'leeglucht', half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: 'Die krijgt ze niet los.'}]},

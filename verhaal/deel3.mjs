@@ -8,6 +8,8 @@ export const cast = {
 
 export const strips = {
   licht: [[
+    {cover: 'Hoofdstuk 3', title: 'Het vreemde licht', decor: 'kaart3', sky: '#12263f', cast: [{who: 'luna', x: 15}, {who: 'ik', x: 40, big: true}, {who: 'warrelsjaal', x: 67}, {who: 'doemsnorvrij', x: 88}]}
+  ], [
     {decor: 'licht', cast: [{who: 'luna', x: 24, feel: 'small'}, {who: 'ik', x: 76}], say: [{who: 'luna', text: 'Daar. Achter de heuvels. Het beweegt.'}, {who: 'ik', text: 'Misschien is het de maan.'}]},
     {decor: 'tuinnacht', half: true, cast: [{who: 'luna', x: 50}], say: [{who: 'luna', text: 'Ik ken de maan. Dat is de maan niet.'}]},
     {decor: 'straal', half: true, caption: 'Toen draaide het licht. Recht op de tuin.', shout: 'ZOEM!'},
@@ -64,7 +66,7 @@ export const strips = {
     {decor: 'meer', cast: [{who: 'maat', x: 24}, {who: 'warrelsjaal', x: 76}], say: [{who: 'maat', text: 'Niemand heeft anders wel oren.'}, {who: 'warrelsjaal', text: 'Rimpeling. Water doet rare dingen.'}]}
   ]],
   uithetwater: [[
-    {decor: 'meer', cast: [{who: 'spiegel', x: 50, big: true}], caption: 'Halverwege stapte je spiegelbeeld het water uit.', shout: 'HOI!'},
+    {decor: 'meer', cast: [{who: 'spiegel', x: 50, big: true}], caption: 'Halverwege stapte je spiegelbeeld het water uit.', shout: 'HOI!', aside: true},
     {decor: 'water', half: true, cast: [{who: 'spiegel', x: 50}], say: [{who: 'spiegel', text: 'Nu ben ik de echte!'}]},
     {decor: 'meer', half: true, cast: [{who: 'ik', x: 50, feel: 'small'}], say: [{who: 'ik', text: 'Wat zegt hij?'}]},
     {decor: 'meer', cast: [{who: 'maat', x: 24}, {who: 'warrelsjaal', x: 76}], say: [{who: 'maat', text: 'Dat hij nu de echte is.'}, {who: 'warrelsjaal', text: 'Geef hem de huur, dan is het zo over.'}]}

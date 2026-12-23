@@ -51,6 +51,7 @@ export function createComics({data, keep}) {
         const sheet = $('pages');
         sheet.replaceChildren(...panels.map(panel => panel.node));
         sheet.dataset.count = panels.length;
+        sheet.classList.toggle('front', !!pages[page][0].cover);
         // How many rows: two halves make one.
         sheet.style.setProperty('--rows', pages[page].reduce((sum, panel) => sum + (panel.half ? .5 : 1), 0));
         sheet.scrollTop = 0;
@@ -115,9 +116,9 @@ export function createComics({data, keep}) {
   addEventListener('resize', () => telling?.place());
 
   // One picture. A text that depends on a choice is a function (kies.mjs).
-  function draw({decor: name, half, grey, past, cast: people = [], say = [], caption, shout, low}, choice) {
+  function draw({decor: name, half, grey, past, cast: people = [], say = [], caption, shout, aside, low, cover, title, sky}, choice) {
     const cast = people.map(item => ({...item, name: item.who, who: whoIs(item.who, choice)}));
-    const node = el('figure', 'panel' + (half ? ' half' : '') + (low ? ' low' : '') + (grey ? ' grey' : '') + (past ? ' past' : '') + (say.length > 1 ? ' two' : '') + (caption && say.length && !low ? ' told' : '') + (cast.length > 3 ? ' many' : '')), back = el('div', 'panel-back'), stage = el('div', 'panel-cast'), before = el('div', 'panel-front');
+    const node = el('figure', 'panel' + (half ? ' half' : '') + (low ? ' low' : '') + (grey ? ' grey' : '') + (past ? ' past' : '') + (aside ? ' aside' : '') + (cover ? ' cover-page' : '') + (say.length > 1 ? ' two' : '') + (caption && say.length && !low ? ' told' : '') + (cast.length > 3 ? ' many' : '')), back = el('div', 'panel-back'), stage = el('div', 'panel-cast'), before = el('div', 'panel-front');
     back.innerHTML = decor(name);
     before.innerHTML = front(name);
     const actors = cast.map(({who, x, up = 0, big, cracks}) => {
@@ -134,12 +135,21 @@ export function createComics({data, keep}) {
     const bubbles = say.map(({who, text}) => { const bubble = el('p', 'bubble', words(text)); bubble.dataset.who = cast.findIndex(item => item.name === who); bubble.classList.toggle('backwards', who === 'spiegel'); return bubble; });
     node.append(back, stage, before);
     if (caption) node.append(el('figcaption', '', words(caption)));
+    // The first page of a chapter looks like the front of a comic book, with the top of its map behind it.
+    if (cover) { back.style.background = sky; back.firstElementChild.setAttribute('viewBox', '0 -150 360 660'); const name = el('h2', 'cover-title', words(title)); name.prepend(el('small', '', words(cover))); node.append(name); }
     node.append(...bubbles);
     if (shout) node.append(el('strong', 'shout' + (cast.some(({who}) => who === 'spiegel') ? ' backwards' : ''), words(shout)));
-    // Each cloud with words hangs above the one who speaks, inside the picture.
+    // Each cloud with words is as wide as its longest line, and hangs above the one who speaks, inside the picture.
     function place() {
       const {width} = node.getBoundingClientRect();
       if (!width) return;
+      for (const box of node.querySelectorAll('.bubble, figcaption')) {
+        box.style.width = '';
+        const range = document.createRange(), {paddingLeft, paddingRight} = getComputedStyle(box), side = parseFloat(paddingLeft) + parseFloat(paddingRight);
+        range.selectNodeContents(box);
+        const lines = [...range.getClientRects()], long = Math.max(...lines.map(line => line.right)) - Math.min(...lines.map(line => line.left));
+        if (long < box.clientWidth - side - 3) box.style.width = Math.ceil(long + side + box.offsetWidth - box.clientWidth + 1) + 'px';
+      }
       let top = node.querySelector('figcaption') && !low ? node.querySelector('figcaption').offsetHeight + 12 : 8;
       bubbles.forEach((bubble, i) => {
         const x = cast[bubble.dataset.who].x / 100 * width, wide = bubble.offsetWidth, left = Math.max(8, Math.min(width - wide - 8, x - wide / 2));
@@ -165,6 +175,7 @@ export function createComics({data, keep}) {
         bubble.animate([{opacity: 0, transform: 'scale(.2)'}, {opacity: 1, transform: 'scale(1.07)', offset: .65}, {transform: 'none'}], {duration: 260, delay: late, fill: 'backwards', easing: 'ease-out'});
         setTimeout(() => { if (!telling || !node.isConnected) return; speakUp(who); hop(actors[bubble.dataset.who].firstChild, 9); }, late);
       });
+      if (cover) { node.querySelector('.cover-title').animate([{opacity: 0, transform: 'scale(1.9) rotate(-5deg)'}, {opacity: 1, transform: 'scale(.95)', offset: .6}, {transform: 'none'}], {duration: 520, delay: 320, fill: 'backwards', easing: 'cubic-bezier(.3,.7,.3,1)'}); setTimeout(() => { if (telling && node.isConnected) sfx.reveal(); }, 420); }
       if (shout) { node.querySelector('.shout').animate([{opacity: 0, transform: 'rotate(-8deg) scale(3)'}, {opacity: 1, transform: 'rotate(-8deg) scale(.92)', offset: .6}, {transform: 'rotate(-8deg) scale(1)'}], {duration: 360, delay: 260, fill: 'backwards', easing: 'ease-in'}); setTimeout(() => { sfx.bang(); buzz(30); }, 460); }
     }
     return {node, show, place: () => { if (node.classList.contains('shown')) place(); }};
