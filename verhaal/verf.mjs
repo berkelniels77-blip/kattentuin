@@ -26,9 +26,13 @@ export const gate = (open) => `<defs>${sky('s', '#16242b', '#2c4a4a')}${glow('g'
 // Always the same dice, so a drawing never changes.
 export const dice = seed => () => { seed = seed * 16807 % 2147483647; return (seed - 1) / 2147483646; };
 export const cloud = (x, y, size, color, opacity = 1) => `<g transform="translate(${x} ${y}) scale(${size})" fill="${color}"${opacity < 1 ? ` opacity="${opacity}"` : ''}><path d="M-46 14q-14 0-14-13t15-13q1-17 20-17 10 0 16 8 7-9 18-7 13 2 14 15 16-2 19 10 2 17-16 17Z"/></g>`;
-// A bank of clouds from edge to edge. y: how high the tops are.
-export const bank = (y, color, seed = 3, low = 220, wide = 360) => { const roll = dice(seed); let all = `M-20 ${low}V${y + 14}`; for (let x = -20; x < wide + 20;) { const step = 30 + roll() * 34, up = 12 + roll() * 18; all += `q${(step * .1).toFixed(1)}-${up.toFixed(1)} ${(step * .5).toFixed(1)}-${up.toFixed(1)}t${(step * .5).toFixed(1)} ${(up + (roll() - .5) * 8).toFixed(1)}`; x += step; } return `<path d="${all}V${low}Z" fill="${color}"/>`; };
+// A bank of clouds from edge to edge. y: how high the tops are. A wide puff is higher than a narrow one.
+export const bank = (y, color, seed = 3, low = 220, wide = 360) => { const roll = dice(seed); let all = `M-20 ${low}V${y + 14}`; for (let x = -20; x < wide + 20;) { const step = 32 + roll() * 36, up = step * (.36 + roll() * .12); all += `q${(step * .1).toFixed(1)}-${up.toFixed(1)} ${(step * .5).toFixed(1)}-${up.toFixed(1)}t${(step * .5).toFixed(1)} ${(up + (roll() - .5) * 8).toFixed(1)}`; x += step; } return `<path d="${all}V${low}Z" fill="${color}"/>`; };
+// The underside of such a bank: y is how low it hangs, and it is high up to the top.
+export const under = (y, color, seed = 3, high = 60) => `<g transform="matrix(1 0 0-1 0 ${2 * y})">${bank(y, color, seed, y + high)}</g>`;
 export const pine = (x, y, size, color) => `<path transform="translate(${x} ${y}) scale(${size})" d="M-5 0v-14h-23L-9-42h-10L-3-68h-7L4-100 18-68h-7l16 26H17l19 28H13V0Z" fill="${color}"/>`;
+// A row of grass, so the foot of a hill is not a straight line.
+export const tufts = (from, to, y, color, seed = 4) => { const roll = dice(seed); let all = ''; for (let x = from; x < to; x += 7 + roll() * 5) { const up = 7 + roll() * 7; all += `M${x.toFixed(1)} ${y}q0-${(up * .6).toFixed(1)}-3-${up.toFixed(1)} 5 3 6 ${(up * .7).toFixed(1)} 0-6 5-${(up * .9).toFixed(1)}-1 6 0 ${(up * 1.2).toFixed(1)}Z`; } return `<path d="${all}" fill="${color}"/>`; };
 export const bare = (x, y, size, color) => `<path transform="translate(${x} ${y}) scale(${size})" d="M-6 0q3-34-1-58-12-8-22-28 14 12 21 14Q-9-92-3-116q2 22 5 36 12-10 18-30 2 24-16 44-1 16 1 26 14-6 26-20-4 22-25 32-1 14 3 28Z" fill="${color}"/>`;
 export const reeds = (x, y, size, color, tip = '#6d4b3a') => `<g transform="translate(${x} ${y}) scale(${size})"><path d="M-14 0q-2-30-10-44m10 44q2-34 0-60M0 0q0-40 4-54M0 0q6-30 16-42" fill="none" stroke="${color}" stroke-width="3.4" stroke-linecap="round"/><path d="M-24-42v-10M-4-58v-13M4-52v-12M16-40v-10" stroke="${tip}" stroke-width="6" stroke-linecap="round"/></g>`;
 export const shine = (x, y, r, color, points = 4) => { let all = ''; for (let i = 0; i < points * 2; i++) { const turn = Math.PI * i / points - Math.PI / 2, far = i % 2 ? r * .3 : r; all += (i ? 'L' : 'M') + (x + Math.cos(turn) * far).toFixed(1) + ' ' + (y + Math.sin(turn) * far).toFixed(1); } return `<path d="${all}Z" fill="${color}"/>`; };
@@ -45,7 +49,7 @@ export const town = (y, seed, wall, light, {on = 1, low = 30, high = 90, base = 
   }
   return `<path d="${all.replace(/(\.\d)\d+/g, '$1')}" fill="${wall}"/><path d="${off}" fill="${dark}"/><path d="${lit}" fill="${light}"/>`;
 };
-export const post = (x, y, size, color, light) => `<g transform="translate(${x} ${y}) scale(${size})"><path d="M-3 0v-78h6V0Zm-7 0h14v-6h-14Z" fill="${color}"/><path d="M-11-80h22l-4-22H-7Z" fill="${light}"/><path d="M-13-82h26v5h-26Zm3-26h20l3 8h-26Z" fill="${color}"/></g>`;
+export const post = (x, y, size, color, light) => `<g transform="translate(${x} ${y}) scale(${size})"><path d="M-3 0v-78h6V0ZM-8 0v-6H8v6Z" fill="${color}"/><path d="M-11-80h22l-4-22H-7Z" fill="${light}"/><path d="M-13-82h26v5h-26Zm3-26h20l3 8h-26Z" fill="${color}"/></g>`;
 export const wire = (x1, y1, x2, y2, hang, color, wide = 2.4) => `<path d="M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + hang} ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="${wide}"/>`;
 // The shape of a cat that is only a shadow, or a reflection.
 export const shadowCat = (x, y, size, color, more = '') => `<g transform="translate(${x} ${y}) scale(${size})"><path d="M-30 40q0-18 12-24-13-9-13-27L-30-40l19 14q11-4 22 0l19-14 1 29q0 18-13 27 12 6 12 24Z" fill="${color}"/>${more}</g>`;

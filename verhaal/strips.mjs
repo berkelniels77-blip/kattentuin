@@ -178,7 +178,7 @@ export function createComics({data, keep}) {
     node.append(back, stage, before);
     if (caption) node.append(el('figcaption', '', words(caption)));
     // The first page of a chapter looks like the front of a comic book, with the top of its map behind it.
-    if (cover) { back.style.background = sky; back.firstElementChild.setAttribute('viewBox', '0 -150 360 660'); const name = el('h2', 'cover-title', words(title)); name.prepend(el('small', '', words(cover))); node.append(name); }
+    if (cover) { back.style.background = sky; back.firstElementChild.setAttribute('viewBox', '0 -186 360 660'); const name = el('h2', 'cover-title', words(title)); name.prepend(el('small', '', words(cover))); node.append(name); }
     node.append(...bubbles);
     if (shout) node.append(el('strong', 'shout' + (cast.some(({who}) => who === 'spiegel') ? ' backwards' : ''), words(shout)));
     // Each cloud with words is as wide as its longest line, and hangs above the one who speaks, inside the picture. That is
@@ -200,14 +200,15 @@ export function createComics({data, keep}) {
         if (long < box.clientWidth - side - 3) box.style.width = Math.ceil(long + side + box.offsetWidth - box.clientWidth + 1) + 'px';
       }
       let top = node.querySelector('figcaption') && !low ? node.querySelector('figcaption').offsetHeight + 12 : 8;
+      const middle = bubble => { const actor = actors[bubble.dataset.who]; return actor.offsetLeft + actor.offsetWidth / 2; };
       bubbles.forEach((bubble, i) => {
-        const x = cast[bubble.dataset.who].x / 100 * width, wide = bubble.offsetWidth, left = Math.max(8, Math.min(width - wide - 8, x - wide / 2));
+        const x = middle(bubble), wide = bubble.offsetWidth, left = Math.max(8, Math.min(width - wide - 8, x - wide / 2));
         bubble.style.left = left + 'px';
         bubble.style.top = top + 'px';
         bubble.style.setProperty('--tail', Math.max(18, Math.min(wide - 18, x - left)) + 'px');
         // The second one a bit lower, or under the first when they would touch.
         const other = bubbles[i + 1];
-        if (other) { const to = cast[other.dataset.who].x / 100 * width, start = Math.max(8, Math.min(width - other.offsetWidth - 8, to - other.offsetWidth / 2)); top += start > left + wide + 4 || start + other.offsetWidth < left - 4 ? 16 : bubble.offsetHeight + 7; }
+        if (other) { const to = middle(other), start = Math.max(8, Math.min(width - other.offsetWidth - 8, to - other.offsetWidth / 2)); top += start > left + wide + 4 || start + other.offsetWidth < left - 4 ? 16 : bubble.offsetHeight + 7; }
       });
     }
     function show(fast) {

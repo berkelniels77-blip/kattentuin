@@ -97,8 +97,8 @@ function renderMap(from) {
     spot.style.top = node.at[1] + '%';
     spot.disabled = !isOpen(node);
     spot.setAttribute('aria-label', (node.boss ? (node.final ? 'Eindbaas: ' : 'Tussenbaas: ') + node.name : 'Puzzel ' + node.number) + (data.done[node.id] ? ', opgelost' : isOpen(node) ? '' : ', nog op slot'));
-    // Whoever you beat sits there as you know him now.
-    if (node.boss) spot.append(person(data.done[node.id] && node.prize !== 'warrelsjaal' ? node.prize : node.boss === 'niemandgroot' ? 'niemand' : node.boss));
+    // Whoever you beat sits there as you know him now. Before that he is only a shadow, without his things.
+    if (node.boss) spot.append((isOpen(node) ? person : portrait)(data.done[node.id] && node.prize !== 'warrelsjaal' ? node.prize : node.boss === 'niemandgroot' ? 'niemand' : node.boss));
     spot.onclick = () => { sfx.tap(); play(node); };
     chart.append(spot);
   });
