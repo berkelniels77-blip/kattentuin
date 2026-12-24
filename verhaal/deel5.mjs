@@ -23,8 +23,8 @@ export const strips = {
     {decor: 'wolkentrap', cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: 'Ik ga mee. Dat is iets heel anders.'}]}
   ]],
   hoogte: [[
-    {decor: 'wolken', cast: [{who: 'maat', x: 28, feel: 'dozy'}, {who: 'ik', x: 78}], say: [{who: 'maat', text: by('maat', {luna: 'Niet naar beneden kijken. Niet kijken. Niet kijken.', doemsnor: 'Een keizer heeft geen hoogtevrees.'})}, {who: 'ik', text: 'Je hebt je ogen dicht.'}]},
-    {decor: 'wolken', half: true, cast: [{who: 'maat', x: 50, feel: 'dozy'}], say: [{who: 'maat', text: 'Dat kijkt een stuk beter.'}]},
+    {decor: 'wolken', cast: [{who: 'maat', x: 28, feel: 'sleeps'}, {who: 'ik', x: 78}], say: [{who: 'maat', text: by('maat', {luna: 'Niet naar beneden kijken. Niet kijken. Niet kijken.', doemsnor: 'Een keizer heeft geen hoogtevrees.'})}, {who: 'ik', text: 'Je hebt je ogen dicht.'}]},
+    {decor: 'wolken', half: true, cast: [{who: 'maat', x: 50, feel: 'sleeps'}], say: [{who: 'maat', text: 'Dat kijkt een stuk beter.'}]},
     {decor: 'wolkengat', half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: 'Let op de gaten.'}]},
     {decor: 'wolkengat', cast: [{who: 'warreluitvinder', x: 26}, {who: 'ik', x: 78}], say: [{who: 'warreluitvinder', text: 'Daar hing vroeger ook nog wolk. En daarboven licht.'}]}
   ]],
@@ -136,7 +136,7 @@ export const strips = {
     {decor: 'avondsterren', cast: [{who: 'peperkoek', x: 26}, {who: 'ik', x: 78}], caption: 'Zoiets moet je vieren.', say: [{who: 'peperkoek', text: 'Ik trakteer. Maar niet op mezelf.'}]}
   ]],
   slot: [[
-    {decor: 'avondsterren', table: [80, 280], cast: [{who: 'mosbaard', x: 13, up: 13, feel: 'dozy'}, {who: 'espresso', x: 31, up: 13, feel: 'dozy'}, {who: 'mochi', x: 50, up: 13, feel: 'glad'}, {who: 'peperkoek', x: 69, up: 13, feel: 'glad'}, {who: 'dwaallicht', x: 87, up: 13, feel: 'glad'}], caption: 'Een week later is de tuin voller dan ooit.'},
+    {decor: 'avondsterren', table: [80, 280], cast: [{who: 'mosbaard', x: 13, up: 13, feel: 'sleeps'}, {who: 'espresso', x: 31, up: 13, feel: 'sleeps'}, {who: 'mochi', x: 50, up: 13, feel: 'glad'}, {who: 'peperkoek', x: 69, up: 13, feel: 'glad'}, {who: 'dwaallicht', x: 87, up: 13, feel: 'glad'}], caption: 'Een week later is de tuin voller dan ooit.'},
     {decor: 'avondsterren', table: [112, 248], half: true, cast: [{who: 'nachtwaker', x: 50, up: 11}], say: [{who: 'nachtwaker', text: 'Ssst. Ik ben aan het werk.'}]},
     {decor: 'avondsterren', table: [112, 248], half: true, cast: [{who: 'sterre', x: 50, up: 11}], say: [{who: 'sterre', text: 'Straks wordt het ochtend.'}]},
     {decor: 'avondsterren', table: [28, 186, 342], cast: [{who: 'warreluitvinder', x: 30, up: 11}, {who: 'sterre', x: 74, up: 11}], say: [{who: 'warreluitvinder', text: 'Ze gaan niet weg. Ze komen terug. Elke avond.'}]}

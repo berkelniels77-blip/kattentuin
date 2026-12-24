@@ -55,7 +55,7 @@ export const strips = {
   mosbaard: [[
     {decor: 'oudeboom', cast: [{who: 'mosbaard', x: 50, feel: 'glad'}], say: [{who: 'mosbaard', text: 'Goed… Jullie… zijn… sneller… dan… mijn… klimop…'}]},
     {decor: 'bos', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: 'Wie was die paarse kat?'}]},
-    {decor: 'oudeboom', half: true, cast: [{who: 'mosbaard', x: 50, feel: 'dozy'}], say: [{who: 'mosbaard', text: 'Hij… droeg… iets… zwaars… Een… zzz…'}]},
+    {decor: 'oudeboom', half: true, cast: [{who: 'mosbaard', x: 50, feel: 'sleeps'}], say: [{who: 'mosbaard', text: 'Hij… droeg… iets… zwaars… Een… zzz…'}]},
     {decor: 'bos', cast: [{who: 'warrelsjaal', x: 28}, {who: 'ik', x: 78}], say: [{who: 'warrelsjaal', text: 'Hij slaapt. Wat jammer nou. Kom, door.'}]}
   ]],
   meer: [[
@@ -133,9 +133,9 @@ export const choices = {
     {id: 'oorwarmers', label: 'Oorwarmers', cat: 'maat', says: {who: 'maat', text: by('maat', {luna: 'Wat zeg je? O. Lekker stil hier.', doemsnor: 'WAT ZEG JE? ZE ZITTEN GOED.'})}},
     {id: 'das', label: 'Sjaal', cat: 'maat', says: {who: 'maat', text: by('maat', {luna: 'Hij ruikt naar thuis.', doemsnor: 'Mijn cape heeft eindelijk gezelschap.'})}}]},
   mosbaard: {key: 'baard', ask: 'Hij slaapt diep. Wat doe je met zijn baard?', options: [
-    {id: 'vlechtjes', label: 'Vlechtjes', cat: 'mosbaard', says: {who: 'warrelsjaal', text: 'Honderd jaar stoer gestaan. En dan dit.'}},
-    {id: 'bloemen', label: 'Bloemen', cat: 'mosbaard', says: {who: 'maat', text: 'Nu ruikt hij ook lekker.'}},
-    {id: 'vogelhuis', label: 'Vogelhuisje', cat: 'mosbaard', says: {who: 'mosbaard', text: 'Zzz… welkom… thuis… zzz…'}}]},
+    {id: 'vlechtjes', label: 'Vlechtjes', cat: 'mosbaard', feel: 'sleeps', says: {who: 'warrelsjaal', text: 'Honderd jaar stoer gestaan. En dan dit.'}},
+    {id: 'bloemen', label: 'Bloemen', cat: 'mosbaard', feel: 'sleeps', says: {who: 'maat', text: 'Nu ruikt hij ook lekker.'}},
+    {id: 'vogelhuis', label: 'Vogelhuisje', cat: 'mosbaard', feel: 'sleeps', says: {who: 'mosbaard', text: 'Zzz… welkom… thuis… zzz…'}}]},
   rimpel: {key: 'gezicht', ask: 'Rimpel wil iets wat echt van hem is. Wat teken je erbij?', options: [
     {id: 'sproeten', label: 'Sproetjes', cat: 'rimpel', says: {who: 'rimpel', text: 'Stipjes! Net kleine belletjes!'}},
     {id: 'krulsnor', label: 'Krulsnor', cat: 'rimpel', says: {who: 'rimpel', text: 'Ik voel me meteen een stuk wijzer.'}},

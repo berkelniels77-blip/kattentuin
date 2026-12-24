@@ -130,7 +130,7 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 /* What you chose, and what somebody thinks of it. */
 .choice > .chosen { grid-template-columns: 124px minmax(0, 1fr) 62px; align-items: center; gap: 12px; min-height: 104px; margin-bottom: 10px; }
 .chosen .option-art { height: 96px; border: 3px solid #3b2630; border-radius: 18px; background: #fff; }
-.chosen .option-art .cat-live { width: 100px; height: 100px; }
+.chosen .option-art .cat-live { width: 100px; height: 100px; clip-path: inset(-30px -20px 10px); }
 .bubble.reply { position: relative; justify-self: end; width: auto; max-width: none; margin: 0; padding: 8px 13px 10px; font-size: 1rem; transform-origin: 100% 60%; }
 .bubble.reply::after { top: 50%; right: -11px; left: auto; width: 12px; height: 15px; margin: 0; clip-path: path("M0 0V15Q4 10 12 7 4 5 0 0Z"); }
 .bubble.reply::before { top: 50%; right: -7px; left: auto; width: 12px; height: 15px; margin: 0; clip-path: path("M0 2.5V12Q3 8.500 7.500 7 3 5.500 0 2.500Z"); }

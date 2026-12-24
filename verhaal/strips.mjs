@@ -23,6 +23,8 @@ export function portrait(who, choice = {}, hall = false) {
   cat.classList.toggle('mirrored', who === 'spiegel');
   return cat;
 }
+// How somebody feels: glad, small and dozy pass, whoever sleeps goes on sleeping.
+const feels = (cat, feel) => feel === 'sleeps' ? mood(cat, 'dozy', 0) : mood(cat, feel, feel === 'dozy' ? 1500 : 3200);
 // These cats are only a head; the others have shoulders, so they stand a little higher.
 const onlyHead = who => /skin-(miso|pixel|mochi|luna|kaneel|mint|parel|nova|aurora|saffier)\.svg$/.test(fileOf(who));
 export const speakUp = (who, at = 0) => hit('mew', CAST[who]?.voice || 69, {vol: .15, at});
@@ -88,6 +90,7 @@ export function createComics({data, keep}) {
           const button = el('button', 'option'), text = el('span', '', option.label), picture = el('span', 'option-art' + (option.cat ? ' who' : ''));
           button.type = 'button';
           if (option.cat) picture.append(portrait(whoIs(option.cat, data.choice), {...then.choice, [key]: option.id}, true)); else picture.innerHTML = option.decor ? decor(option.decor, then) : pictures[key][option.id]();
+          if (option.feel) feels(picture.firstChild, option.feel);
           if (option.help) text.append(el('small', '', option.help));
           button.append(picture, text);
           button.onclick = () => { sfx.care(); option.says ? answer(option, button) : end(option.id); };
@@ -99,7 +102,7 @@ export function createComics({data, keep}) {
       };
       // You chose: the other answers go away, and somebody says what he thinks of it. When he is on the picture himself, he
       // says it from there.
-      const answer = ({id: chosen, says, cat}, button) => {
+      const answer = ({id: chosen, says, cat, feel}, button) => {
         const list = $('choice').lastElementChild, who = whoIs(says.who, data.choice), picture = button.querySelector('.option-art'), reply = el('p', 'bubble reply', valueOf(says.text, data.choice)), self = cat && whoIs(cat, data.choice) === who, speaker = self ? picture.firstChild : portrait(who, {...then.choice, [question.key]: chosen});
         list.className = self ? 'chosen self' : 'chosen';
         list.replaceChildren(picture, reply);
@@ -119,7 +122,7 @@ export function createComics({data, keep}) {
         if (calm()) return;
         picture.animate([{transform: 'scale(.7) rotate(-6deg)'}, {transform: 'scale(1.09) rotate(3deg)', offset: .55}, {transform: 'none'}], {duration: 420, easing: 'cubic-bezier(.3,.7,.3,1)'});
         reply.animate([{opacity: 0, transform: 'scale(.3)'}, {opacity: 1, transform: 'scale(1.05)', offset: .7}, {transform: 'none'}], {duration: 300, delay: 160, fill: 'backwards', easing: 'ease-out'});
-        for (const cat of new Set([speaker, picture.querySelector('.cat-live')])) if (cat) { hop(cat, 10, 200); mood(cat, 'glad', 1500); }
+        for (const cat of new Set([speaker, picture.querySelector('.cat-live')])) if (cat) { hop(cat, 10, 200); if (!feel || cat === speaker && !self) mood(cat, 'glad', 1500); }
       };
       const last = () => page === pages.length - 1 && at === panels.length - 1;
       const me = telling = {
@@ -178,8 +181,15 @@ export function createComics({data, keep}) {
     if (cover) { back.style.background = sky; back.firstElementChild.setAttribute('viewBox', '0 -150 360 660'); const name = el('h2', 'cover-title', words(title)); name.prepend(el('small', '', words(cover))); node.append(name); }
     node.append(...bubbles);
     if (shout) node.append(el('strong', 'shout' + (cast.some(({who}) => who === 'spiegel') ? ' backwards' : ''), words(shout)));
-    // Each cloud with words is as wide as its longest line, and hangs above the one who speaks, inside the picture.
+    // Each cloud with words is as wide as its longest line, and hangs above the one who speaks, inside the picture. That is
+    // measured as if nothing moves: a page that turns or a cloud that still has to pop up has another size.
     function place() {
+      const moving = [$('strip'), $('pages'), node, ...bubbles].flatMap(part => part.getAnimations?.() || []).map(animation => [animation, animation.currentTime]);
+      for (const [animation] of moving) animation.cancel();
+      measure();
+      for (const [animation, time] of moving) { animation.play(); animation.currentTime = time; }
+    }
+    function measure() {
       const {width} = node.getBoundingClientRect();
       if (!width) return;
       for (const box of node.querySelectorAll('.bubble, figcaption')) {
@@ -203,7 +213,7 @@ export function createComics({data, keep}) {
     function show(fast) {
       node.classList.add('shown');
       place();
-      cast.forEach(({feel}, i) => { if (feel) setTimeout(() => mood(actors[i].firstChild, feel, feel === 'dozy' ? 1500 : 3200), feel === 'dozy' ? 0 : 420); });
+      cast.forEach(({feel}, i) => { if (feel) setTimeout(() => feels(actors[i].firstChild, feel), feel === 'dozy' || feel === 'sleeps' ? 0 : 420); });
       node.scrollIntoView({block: 'nearest', behavior: calm() ? 'auto' : 'smooth'});
       if (fast || calm()) return;
       hit('brush', 60, {vol: .1}); hit('wood', 62, {vol: .14});

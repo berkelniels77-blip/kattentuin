@@ -77,7 +77,7 @@ function depends(text, id) {
 }
 for (const id of Object.keys(strips)) for (const {decor, cast = [], say = [], caption, shout, half} of pagesOf(id).flat()) {
   assert(decors.includes(decor), id + ': decor ' + decor + ' ontbreekt');
-  for (const {who} of cast) assert(own(who) || who === 'maat' || art(who), id + ': ' + who + ' heeft geen tekening');
+  for (const {who, feel} of cast) { assert(own(who) || who === 'maat' || art(who), id + ': ' + who + ' heeft geen tekening'); assert(!feel || ['glad', 'small', 'dozy', 'sleeps'].includes(feel), id + ': ' + who + ' voelt iets dat niet bestaat'); }
   for (const {who} of say) assert(cast.some(item => item.who === who), id + ': ' + who + ' praat maar staat er niet');
   assert(say.length < 3 && !(half && say.length > 1), id + ': te veel tekst in één plaatje');
   for (const text of [caption, shout, ...say.map(item => item.text)]) depends(text, id);

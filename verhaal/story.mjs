@@ -14,9 +14,10 @@ export const CAST = {
 };
 
 // The comics. A picture: decor (decor.mjs), who is in it (x: where, in percent), what they say and what the storyteller
-// says. half: two of these next to each other. feel: glad, small (a fright) or dozy. A comic is a list of pictures, or a
-// list of pages with pictures. grey: without colours. past: long ago. who 'maat' is the friend you took along (chapter 3),
-// 'spiegel' your own cat in the water. A text can depend on something you chose (kies.mjs). cover: the front of a chapter.
+// says. half: two of these next to each other. feel: glad, small (a fright), dozy for a moment, or sleeps. grey: without
+// colours. past: long ago. cover: the front of a chapter. A comic is a list of pictures, or a list of pages with pictures.
+// who 'maat' is the friend you took along (chapter 3), 'spiegel' your own cat in the water. A text can depend on something
+// you chose (kies.mjs).
 export const strips = {
   begin: [
     {decor: 'tuin', cast: [{who: 'ik', x: 50, feel: 'dozy'}], say: [{who: 'ik', text: 'Goedemorgen… Hé. Waar is iedereen?'}]},

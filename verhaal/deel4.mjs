@@ -49,7 +49,7 @@ export const strips = {
     {decor: 'bar', cast: [{who: 'espresso', x: 50, big: true}], say: [{who: 'espresso', text: 'UIT? Wie aan mijn stekker komt, krijgt een drankje. Over zijn hoofd!'}]}
   ]],
   omgevallen: [[
-    {decor: 'bar', cast: [{who: 'espresso', x: 50, feel: 'dozy'}], caption: 'Na kop veertig viel hij om.', say: [{who: 'espresso', text: 'Ik… zie… de… bodem…'}]},
+    {decor: 'bar', cast: [{who: 'espresso', x: 50, feel: 'sleeps'}], caption: 'Na kop veertig viel hij om.', say: [{who: 'espresso', text: 'Ik… zie… de… bodem…'}]},
     {decor: 'cafe', half: true, cast: [{who: 'nachtwaker', x: 50}], say: [{who: 'nachtwaker', text: 'Slaapt met zijn ogen open. Vakman.'}]},
     {decor: 'koffiestraat', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: 'Van wie is die lamp in de toren?'}]},
     {decor: 'koffiestraat', cast: [{who: 'nachtwaker', x: 26}, {who: 'warrelsjaal', x: 78}], say: [{who: 'nachtwaker', text: 'De burgemeester heeft de sleutel.'}, {who: 'warrelsjaal', text: 'Die geeft hem nooit. Jammer. Naar huis dan maar?'}]}
@@ -73,7 +73,7 @@ export const strips = {
     {decor: 'raadzaal', cast: [{who: 'stempel', x: 28}, {who: 'maat', x: 80}], say: [{who: 'stempel', text: 'En om dat formulier te krijgen, is er ook een formulier.'}, {who: 'maat', text: by('maat', {luna: 'Ik krijg het hier benauwd.', doemsnor: 'Dit is de wreedste heerser die ik ken.'})}]}
   ]],
   sleutel: [[
-    {decor: 'raadzaal', cast: [{who: 'stempel', x: 50, feel: 'dozy'}], say: [{who: 'stempel', text: 'Goedgekeurd. Goedgekeurd. Alles… goedgekeurd…'}]},
+    {decor: 'raadzaal', cast: [{who: 'stempel', x: 50, feel: 'sleeps'}], say: [{who: 'stempel', text: 'Goedgekeurd. Goedgekeurd. Alles… goedgekeurd…'}]},
     {decor: 'raadzaal', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: 'Waarom liet u het licht aan?'}]},
     {decor: 'raadzaal', half: true, cast: [{who: 'stempel', x: 50}], say: [{who: 'stempel', text: 'Als het donker wordt, gaat iedereen naar huis.'}]},
     {decor: 'raadzaal', cast: [{who: 'stempel', x: 28}, {who: 'ik', x: 78}], say: [{who: 'stempel', text: 'En dan is het zo stil hier. Neem de sleutel maar.'}]}
@@ -110,9 +110,9 @@ export const strips = {
     {decor: 'hendel', cast: [{who: 'warreluitvinder', x: 24}, {who: 'ik', x: 78}], caption: 'Samen trokken ze aan de hendel.', shout: 'KLIK.'},
     {decor: 'stadnacht', caption: 'Raam voor raam werd het donker.'},
     {decor: 'steegnacht', half: true, cast: [{who: 'nachtwaker', x: 50, feel: 'glad'}], say: [{who: 'nachtwaker', text: 'Nacht! Het is NACHT! Ik moet aan het werk!'}]},
-    {decor: 'steegnacht', half: true, cast: [{who: 'nachtwaker', x: 50, feel: 'dozy'}], caption: 'Hij sliep voor hij bij de deur was.'}
+    {decor: 'steegnacht', half: true, cast: [{who: 'nachtwaker', x: 50, feel: 'sleeps'}], caption: 'Hij sliep voor hij bij de deur was.'}
   ], [
-    {decor: 'steegnacht', cast: [{who: 'kaneel', x: 18, feel: 'dozy'}, {who: 'espresso', x: 40, feel: 'dozy'}, {who: 'stempel', x: 62, feel: 'dozy'}, {who: 'mint', x: 84, feel: 'dozy'}], caption: 'En de hele stad met hem.'},
+    {decor: 'steegnacht', cast: [{who: 'kaneel', x: 18, feel: 'sleeps'}, {who: 'espresso', x: 40, feel: 'sleeps'}, {who: 'stempel', x: 62, feel: 'sleeps'}, {who: 'mint', x: 84, feel: 'sleeps'}], caption: 'En de hele stad met hem.'},
     {decor: 'steegnacht', cast: [{who: 'warreluitvinder', x: 30}, {who: 'ik', x: 80}], say: [{who: 'warreluitvinder', text: 'Eén klein lampje. Voor wie nog naar huis moet.'}]}
   ]],
   geensterren: [[
