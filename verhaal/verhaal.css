@@ -297,7 +297,7 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .passer { position: fixed; z-index: 7; left: 0; top: 42%; width: 104px; height: 104px; }
 .passer .says { left: 88px; top: -26px; max-width: 168px; }
 .passer .says::after { left: 12px; }
-.card-window { max-width: 400px; }
+.card-window { max-width: 400px; margin-inline: auto; }
 .plain { display: grid; gap: 10px; margin: 14px 0 20px; padding: 0; list-style: none; font-size: 1.0625rem; }
 .plain li { padding-left: 24px; background: radial-gradient(circle at 7px .62em, var(--accent) 0 5px, transparent 5.5px); }
 .card-window .ghost { margin-top: 10px; }
