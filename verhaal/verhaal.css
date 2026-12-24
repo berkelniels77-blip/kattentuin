@@ -11,7 +11,9 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .map .tabs button:disabled { opacity: .6; }
 .map .tabs svg { width: 17px; height: 17px; }
 .chart { flex: 1; display: grid; place-items: center; min-height: 0; container-type: size; }
-.chart-sheet { position: relative; aspect-ratio: 360 / 520; width: min(100%, 40dvh); }
+/* No transition: with less motion there is a very short one on everything (basis.css), and then the map would still have its
+   old height at the moment that it scrolls to where you are. */
+.chart-sheet { position: relative; aspect-ratio: 360 / 520; width: min(100%, 40dvh); transition: none; }
 @supports (width: 1cqh) { .chart-sheet { width: auto; height: min(100cqh, 100cqw * 520 / 360); } }
 .chart-sheet > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .chart-sheet > svg:first-child { border-radius: 30px; }

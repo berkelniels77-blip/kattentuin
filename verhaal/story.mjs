@@ -192,8 +192,8 @@ for (const chapter of chapters) {
   for (const node of chapter.nodes) { node.chapter = chapter; if (!node.boss) node.number = ++number; }
 }
 export const nodes = chapters.flatMap(chapter => chapter.nodes);
-// The comics in the order in which you read them.
-export const order = new Map([...new Set(nodes.flatMap(({before, after}) => [before, after].flat()).filter(id => typeof id === 'string'))].map((id, i) => [id, i]));
+// The comics in the order in which you read them. Where it depends on whom you set free, both have a place.
+export const order = new Map([...new Set(nodes.flatMap(({before, after}) => [before, after].flat()).flatMap(id => typeof id === 'function' ? ['vonkpoot', 'spreukpoot'].map(helper => id({helper})) : id || []))].map((id, i) => [id, i]));
 export const pagesOf = id => Array.isArray(strips[id][0]) ? strips[id] : [strips[id]];
 export const boardOf = (node, choice, round = 0) => node.rounds ? node.rounds[round].board : typeof node.board === 'function' ? node.board(choice) : node.id;
 export const valueOf = (value, choice) => typeof value === 'function' ? value(choice) : value;

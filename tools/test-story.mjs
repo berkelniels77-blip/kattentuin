@@ -37,6 +37,7 @@ for (const choice of ways) for (const node of nodes) {
 }
 assert.deepEqual([...used].sort(), Object.keys(puzzels).sort(), 'Een puzzel wordt niet gebruikt');
 assert.deepEqual([...seen].sort(), Object.keys(strips).sort(), 'Een strip wordt niet gebruikt');
+assert.deepEqual([...order.keys()].sort(), Object.keys(strips).sort(), 'Een strip heeft geen plek in de volgorde');
 for (const [id, puzzle] of Object.entries(first)) {
   const {n, regions, solution} = puzzle, full = {n, regions, solution, quota: 1, clues: []}, found = solvePuzzle(full, 2);
   assert(regions.length === n * n && new Set(regions).size === n, id + ' heeft niet ' + n + ' kleuren');
