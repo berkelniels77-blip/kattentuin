@@ -124,6 +124,7 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .choice > .three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .three .option { gap: 5px; padding: 6px 4px 10px; font-size: 1rem; line-height: 1.12; }
 .three .option > span:last-child { align-self: center; }
+.three .option-art:not(.who) { justify-self: center; aspect-ratio: 3 / 2; max-width: 100%; }
 .choice > .rows { grid-template-columns: 1fr; gap: 7px; }
 .rows .option { grid-template: auto / 82px 1fr; align-items: center; gap: 12px; padding: 6px 12px 9px 6px; border-radius: 18px; text-align: left; }
 .rows .option-art { height: 52px; border-radius: 13px; } .rows .option-art .cat-live { width: 58px; height: 58px; }
