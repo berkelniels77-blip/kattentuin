@@ -55,11 +55,17 @@ export function buildBoards(puzzleRows, gameRows, limit = 50) {
   return boards;
 }
 
-export function createScoreStore({classicLevels, campaignLevels, runScore}) {
-  const maxRuns = Math.max(classicLevels.size, campaignLevels.size);
+// The levels from before Christmas 2026 keep the numbers they had ('classic' and '005', 1 to 650). The new ones ('006',
+// ../puzzels.json) count on top of them, so there every number is 10000 higher.
+export const newFrom = 10000;
+const catalogs = ['classic', '005', '006'];
+
+// levels(name): a promise of the levels of one list, a Map from its number to {n, solution}.
+export function createScoreStore({levels, runScore}) {
+  const maxRuns = 3000;
   const rankingSql = `
     SELECT p.name, SUM(s.points) AS score, COUNT(*) AS levels,
-      COALESCE(progress.current_level, MIN(${campaignLevels.size}, MAX(s.level) + 1)) AS currentLevel,
+      COALESCE(progress.current_level, COUNT(*) + 1) AS currentLevel,
       progress.coins AS coins
     FROM players p JOIN scores s ON p.id = s.player
     LEFT JOIN player_progress progress ON p.id = progress.player
@@ -78,15 +84,17 @@ export function createScoreStore({classicLevels, campaignLevels, runScore}) {
       !/[\p{C}]/u.test(name) && typeof token === 'string' && /^[a-f0-9]{32}$/.test(token) &&
       Array.isArray(runs) && runs.length <= maxRuns &&
       (!hasProgress || (Number.isInteger(currentLevel) && currentLevel >= 1 &&
-        currentLevel <= campaignLevels.size && Number.isInteger(coins) && coins >= 0 && coins <= 2147483647)) &&
+        currentLevel <= 100000 && Number.isInteger(coins) && coins >= 0 && coins <= 2147483647)) &&
       (includeRanking === undefined || typeof includeRanking === 'boolean') && gamesOk;
   }
 
-  function validatedScores(runs) {
+  // Every run is played again here, so nobody can make up a score.
+  async function validatedScores(runs) {
     const scores = new Map();
     for (const run of runs) {
-      if (run?.catalog !== undefined && run.catalog !== '005') return null;
-      const level = (run?.catalog === '005' ? campaignLevels : classicLevels).get(run?.id);
+      const name = run?.catalog ?? 'classic';
+      if (!catalogs.includes(name)) return null;
+      const level = (await levels(name)).get(name === '006' ? run.id - newFrom : run?.id);
       const points = level ? runScore(level, run.attempts) : 0;
       if (!points || scores.has(run.id)) return null;
       scores.set(run.id, points);
@@ -101,7 +109,7 @@ export function createScoreStore({classicLevels, campaignLevels, runScore}) {
 
   async function saveScores(db, input) {
     if (!validSubmission(input)) return null;
-    const scores = validatedScores(input.runs);
+    const scores = await validatedScores(input.runs);
     if (!scores) return null;
 
     const player = await playerId(input.token);

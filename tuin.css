@@ -118,7 +118,8 @@ html { overflow-x: hidden; }
   padding: max(12px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
 }
 .game-bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
-.game-bar h2 { font-size: 1.375rem; text-align: center; font-variant-numeric: tabular-nums; }
+.game-bar h2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 10px; font-size: 1.375rem; text-align: center; font-variant-numeric: tabular-nums; }
+.game-bar small { color: var(--ink-soft); font-size: 1.0625rem; font-weight: 700; } .game-bar small[hidden] { display: none; }
 .game-bar .round { background: var(--tint); }
 .status-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 34px; }
 .lives { display: flex; gap: 4px; }
@@ -216,36 +217,20 @@ html { overflow-x: hidden; }
 [data-theme="dark"] .cell::before { box-shadow: inset -1px -1px 0 rgb(255 255 255 / .16), inset 1px 1px 0 rgb(255 255 255 / .16); }
 :root[data-platform=android][data-theme=dark] .cell, :root[data-platform=android][data-theme=dark] .region-strip span { --fill: var(--android-dark-tile, var(--tile)); }
 
-/* Special rules (drawn by world-ui.mjs): hatched, outlined, counted around, or joined. */
-.cell.puzzle-forbidden::before { background-image: repeating-linear-gradient(-45deg, rgb(53 36 47 / .42) 0 2px, transparent 2px 7px); }
+/* Lines and numbers from square to square (../verhaal/borden.mjs): one layer under the cats, one on top of them. */
 .clue-lines, .clue-tags { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .clue-tags { z-index: 2; }
 .clue { transition: opacity .3s; animation: fade-in .4s ease-out; }
 .clue.full { opacity: .34; }
-.clue-line, .clue-ring { fill: none; stroke: var(--edge); stroke-width: 2.4px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.clue-ring { fill: rgb(255 255 255 / .3); }
-.tag { fill: var(--edge); }
-.clue-edge { fill: none; stroke: rgb(53 36 47 / .55); stroke-width: 5.4px; vector-effect: non-scaling-stroke; }
-.light .clue-line { stroke: #fff; stroke-width: 2.8px; }
-.light .tag { stroke: #fff; stroke-width: 2.4px; vector-effect: non-scaling-stroke; }
-.tag-text, .around-text { font-weight: 800; text-anchor: middle; }
-.tag-text { fill: #fff; }
-.around { fill: #fff; }
-.around-text { fill: var(--edge); }
 .board.won :is(.clue-lines, .clue-tags) { opacity: 0; transition: opacity .3s; }
-/* Which pictures are in this level, and what they mean. */
-.puzzle-rules { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; width: 100%; min-height: 44px; margin-top: 2px; padding: 6px 0; color: var(--ink-soft); font-size: .9375rem; text-align: center; }
-.puzzle-rules span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-@media (max-width: 380px) { .puzzle-rules { column-gap: 14px; margin-inline: -8px; width: calc(100% + 16px); font-size: .875rem; } .puzzle-rules .key { width: 21px; height: 21px; } }
-.key { flex: none; width: 24px; height: 24px; overflow: visible; }
-.key-bed { fill: var(--tint); }
-.key-hatch { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; opacity: .55; }
-.key :is(.clue-line, .clue-ring) { stroke: var(--ink); stroke-width: 2.2px; }
-.key .tag { fill: var(--ink); }
-.key .tag-text { fill: var(--paper); }
-.key .around { fill: var(--ink); }
-.key .around-text { fill: var(--paper); }
-.key-head { fill: var(--ink); }
+/* The big screen that says that all levels are new. */
+.unlock-stage > .unlock-art > .levels-art { grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: stretch; gap: 6px; width: min(64vw, 230px); height: min(64vw, 230px); }
+.levels-art > span { display: grid; place-items: center; border-radius: 18px; } .levels-art > span > .sign-art { width: 74%; height: 74%; }
+/* What is special about this level, in a picture and a few words. */
+.puzzle-rules { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; width: 100%; min-height: 44px; margin-top: 2px; padding: 6px 0; color: var(--ink-soft); font-size: .9375rem; text-align: center; }
+.puzzle-rules > span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.sign-art { flex: none; display: block; width: 30px; height: 30px; } .sign-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@media (max-width: 380px) { .puzzle-rules { column-gap: 12px; margin-inline: -8px; width: calc(100% + 16px); font-size: .875rem; } .puzzle-rules .sign-art { width: 26px; height: 26px; } }
 .feedback { min-height: 2.7em; padding-top: 9px; font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--ink-soft); text-align: center; text-wrap: balance; }
 .feedback.won { color: var(--ink); font-size: 1.5rem; font-weight: 800; }
 .game-actions { display: grid; justify-items: center; gap: 12px; width: 100%; max-width: 420px; margin-inline: auto; }
@@ -722,9 +707,9 @@ html { overflow-x: hidden; }
 #update { width: min(340px, calc(100% - 40px)); margin: auto; padding: 26px 22px 22px; border-radius: 30px; text-align: center; }
 #update p { margin: 8px 0 18px; color: var(--ink-soft); }
 dialog.rules ul { display: grid; gap: 18px; margin: 16px 0 22px; padding: 0; list-style: none; }
-dialog.rules li { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 16px; }
+dialog.rules li { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 16px; }
 dialog.rules strong { display: block; font-size: 1.0625rem; }
-dialog.rules .key { width: 38px; height: 38px; }
+dialog.rules li .sign-art { width: 40px; height: 40px; } dialog.rules li span:not(.sign-art) { color: var(--ink-soft); }
 
 /* ---------- Klassement ---------- */
 .rank-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }

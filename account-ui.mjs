@@ -95,7 +95,7 @@ export function initAccount({card, home, nickname}) {
   }
   function side(name, info, time) {
     const box = el('div', 'account-side');
-    box.append(el('strong', '', name), el('span', '', 'Level ' + amount(info.level)), el('span', '', amount(info.coins) + ' muntjes'), ...(time ? [el('small', '', when(time))] : []));
+    box.append(el('strong', '', name), el('span', '', amount(info.level) + ' puzzels'), el('span', '', amount(info.coins) + ' muntjes'), ...(time ? [el('small', '', when(time))] : []));
     return box;
   }
   function clashView() {
@@ -131,7 +131,7 @@ export function initAccount({card, home, nickname}) {
             if (back.dataset.sure) return busy(back, () => bringBack(item.id));
             back.dataset.sure = '1'; back.textContent = 'Zeker weten?';
           }, 'claim');
-          info.append(el('strong', '', when(item.saved)), el('small', '', 'Level ' + amount(item.card.level) + ', ' + amount(item.card.coins) + ' muntjes'));
+          info.append(el('strong', '', when(item.saved)), el('small', '', amount(item.card.level) + ' puzzels, ' + amount(item.card.coins) + ' muntjes'));
           row.append(info, back);
           return row;
         }) : [el('li', '', 'Nog geen. Elke dag bewaren we er één.')]));

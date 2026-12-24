@@ -8,7 +8,7 @@ import {dutchDay,weekKey,weights,pickMode,randomFloat,chooseLevel} from './rules
 const here=path.dirname(fileURLToPath(import.meta.url));
 const root=path.dirname(here);
 const db=new DatabaseSync(path.join(here,'nightmare-test.sqlite'));
-const catalog=JSON.parse(await readFile(path.join(root,'campaign.json'),'utf8')).puzzles;
+const catalog=JSON.parse(await readFile(path.join(here,'borden.json'),'utf8')).puzzles;
 db.exec(`CREATE TABLE IF NOT EXISTS spins (day TEXT PRIMARY KEY, week TEXT NOT NULL, mode TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS completions (day TEXT PRIMARY KEY, mode TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS debug_clock (id INTEGER PRIMARY KEY CHECK(id=1), offset_days INTEGER NOT NULL DEFAULT 0);
@@ -63,8 +63,8 @@ export async function handleNightmareRequest(req,res){
     const files={'/nightmare-test/':'nightmare-test/index.html',
       '/nightmare-test/index.html':'nightmare-test/index.html','/nightmare-test/app.mjs':'nightmare-test/app.mjs',
       '/nightmare-test/rules.mjs':'nightmare-test/rules.mjs','/nightmare-test/show.mjs':'nightmare-test/show.mjs','/nightmare-test/style.css':'nightmare-test/style.css',
-      '/nightmare-test/campaign.json':'campaign.json','/nightmare-test/solver.mjs':'solver.mjs',
-      '/campaign.json':'campaign.json','/solver.mjs':'solver.mjs',
+      '/nightmare-test/borden.json':'nightmare-test/borden.json','/nightmare-test/solver.mjs':'solver.mjs',
+      '/solver.mjs':'solver.mjs',
       ...Object.fromEntries(['basis.css','show.css','language.js','capy-fx.mjs','cat-life.mjs','puzzle-show.mjs','visitors.mjs','wheel-show.mjs','spellen/sfx.mjs','spellen/spel.css','fonts/gabarito.woff2','assets/cat.svg','assets/skin-miso.svg'].map(file=>['/'+file,file]))};
     if(!Object.hasOwn(files,url.pathname))return send(res,404,{error:'Niet gevonden'});
     const file=path.join(root,files[url.pathname]);

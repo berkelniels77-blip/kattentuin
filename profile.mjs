@@ -161,7 +161,7 @@ export function initProfile({read, write, facts, me, today, home, feedback}) {
     write('trophies', {...saved(), news: false});
     button.classList.remove('has-gift');
     const parts = await announce(name, now, familyOf(cat) || 'tuin');
-    if (parts) reveal(parts, now, open, {cat, art, got, numbers: [[level, 'Level'], [cats, 'Katjes'], [pass, 'Battlepass']]});
+    if (parts) reveal(parts, now, open, {cat, art, got, numbers: [[level, 'Puzzels'], [cats, 'Katjes'], [pass, 'Battlepass']]});
   }
   async function other(board, player) {
     if (player.name === me().name) return own();
@@ -172,10 +172,10 @@ export function initProfile({read, write, facts, me, today, home, feedback}) {
     $('profile-wait').textContent = '';
     if (!profile) {
       say(failed ? 'Geen verbinding. Probeer het zo nog eens.' : 'Deze speler heeft het spel nog niet bijgewerkt. Trofeeën komen vanzelf.');
-      return reveal(parts, now, open, {shadow: true, numbers: [[player.currentLevel, 'Level']]});
+      return reveal(parts, now, open, {shadow: true, numbers: [[player.levels, 'Puzzels']]});
     }
     const {level, cats, pass} = me(), mine = saved().got, won = got => Object.values(got || {}).filter(Boolean).length;
-    reveal(parts, now, open, {cat: profile.cat, got: profile.trophies || {}, numbers: [], against: [['Level', level, profile.level || player.currentLevel], ['Katjes', cats, profile.cats], ['Battlepass', pass, profile.pass], ['Trofeeën', won(mine), won(profile.trophies)]]});
+    reveal(parts, now, open, {cat: profile.cat, got: profile.trophies || {}, numbers: [], against: [['Puzzels', level, profile.level || player.levels], ['Katjes', cats, profile.cats], ['Battlepass', pass, profile.pass], ['Trofeeën', won(mine), won(profile.trophies)]]});
   }
   // On the leaderboard: a button over every line, and on the podium everybody's own cat.
   function decorate(line, board, player) {

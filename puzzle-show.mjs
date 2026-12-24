@@ -109,6 +109,8 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
   const {fx, wake} = sky;
   const box = node => { const r = node.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, size: r.width, top: r.top, bottom: r.bottom, left: r.left, right: r.right}; };
 
+  // place: where a square lies now, for a board that turns.
+  let place = index => index;
   let level = null, cells = [], heads = [], marks = [], groups = [], full = new Set(), cheered = new Map(), streak = 0, found = 0, over = true, lateAt = 0, late = 0;
   const myCat = () => boardCat?.querySelector('.cat-live');
   const catIn = index => cells[index]?.querySelector('.cat-live');
@@ -164,6 +166,7 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
   // Returns after how many milliseconds the board is ready to be thought about.
   function open(next) {
     arrange(next);
+    place = next.place || (index => index);
     const {n} = level;
     heads = next.heads;
     full = filled();
@@ -240,15 +243,17 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
     if (calm()) return;
     fresh.slice(0, 4).forEach((group, i) => setTimeout(() => sweep(group), i * 130));
     const cat = fresh[0].cells.find(i => marks[i] === 1);
-    const words = fresh.length > 2 ? lines.triple : fresh.length > 1 ? lines.double : lines[fresh[0].kind];
+    const words = fresh.length > 2 ? lines.triple : fresh.length > 1 ? lines.double : lines[lies(fresh[0])];
     // Right after a new cat its own words go first.
     setTimeout(() => { if (!over) speak(cat, words); }, time - hitAt < 200 ? 620 : 60);
   }
+  // On a board that turned, a row stands up.
+  const lies = group => { if (group.kind === 'bed') return 'bed'; const [a, b] = [group.cells[0], group.cells[1]].map(place); return Math.abs(a - b) === 1 ? 'row' : 'column'; };
   function sweep(group) {
-    const spots = group.cells.map(i => box(cells[i])), first = spots[0], end = spots.at(-1), size = first.size;
+    const spots = group.cells.filter(i => cells[i].offsetParent && !cells[i].classList.contains('hole')).map(i => box(cells[i])).sort((a, b) => a.x + a.y - b.x - b.y), first = spots[0], end = spots.at(-1), size = first.size;
     if (group.kind === 'bed') spots.forEach(({x, y}, i) => fx.add({kind: 'ring', x, y, reach: size * .62, wide: 5, color: '#fff', life: .5, age: -i * .028}));
     else {
-      const down = group.kind === 'column';
+      const down = lies(group) === 'column';
       fx.add({kind: 'beam', x: down ? first.x : first.left, y: down ? first.top : first.y, toX: down ? end.x : end.right, toY: down ? end.bottom : end.y, wide: size, life: .55});
       for (const {x, y} of [first, end]) fx.burst('spark', x, y, 5, {color: ['#fff', '#ffe08a'], speed: 90, up: 50, g: 90, size: .75, life: .6});
     }
@@ -511,7 +516,7 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
     if (calm()) return;
     wake();
     // Measured once: asking every square where it is, in between moving them, makes a phone stutter.
-    const all = box(board), size = all.size / level.n, spot = i => ({x: all.left + (i % level.n + .5) * size, y: all.top + (Math.floor(i / level.n) + .5) * size}), from = spot(index);
+    const all = box(board), size = all.size / level.n, spot = i => { const at = place(i); return {x: all.left + (at % level.n + .5) * size, y: all.top + (Math.floor(at / level.n) + .5) * size}; }, from = spot(index);
     // The crosses jump off the board.
     cells.forEach((cell, i) => {
       if (!cell.querySelector('.cross')) return;

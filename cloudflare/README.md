@@ -20,7 +20,7 @@ Voer vanuit de projectmap uit:
 node tools/test-d1-optimization.mjs
 ```
 
-De test gebruikt een tijdelijke lokale SQLite-database en verandert geen echte spelersgegevens. Getest worden onder meer: nieuwe, gelijke, verbeterde en lagere scores, voortgang, naamswijziging, rangschikking, heropenen/accountwissel en een toekomstige catalogus met 750 levels.
+De test gebruikt een tijdelijke lokale SQLite-database en verandert geen echte spelersgegevens. Getest worden onder meer: nieuwe, gelijke, verbeterde en lagere scores, voortgang, naamswijziging, rangschikking, heropenen/accountwissel, en oude en nieuwe levels naast elkaar.
 
 De meting met 600 levels geeft:
 
@@ -48,7 +48,18 @@ Bijspelscores worden op de telefoon bijgehouden en kunnen dus niet worden nagere
 
 Sinds 24 december 2026 sturen Blokkendoos en Tuinrenner de som van alle potjes in plaats van de hoogste score, en doet Kattenpost (`post`) mee. De telefoon telt op (`total` in de opslag van elk spel, zie `ranking-sync.mjs`); de server bewaart nog steeds het hoogste getal dat hij krijgt, en dat is nu het nieuwste totaal.
 
-**Volgorde bij uitrol:**
+## Nieuwe levels (24 december 2026)
+
+Alle levels van het hoofdspel zijn vervangen. De oude punten blijven staan en de nieuwe tellen erbij op:
+
+- `levels.json` (`classic`) en `campaign.json` (`005`) zijn weg. Van die levels staan alleen de maat en de oplossing nog in `oud.json`, zodat een telefoon die nog niet was bijgewerkt haar oude scores alsnog kan insturen. Level 601 tot en met 650 telt nu ook mee.
+- De nieuwe levels (`006`, `../puzzels.json`) krijgen in de tabel `scores` hun eigen nummers: 10000 plus het nummer van het level.
+- De Worker heeft zelf geen levels meer aan boord. Hij haalt `puzzels.json` en `cloudflare/oud.json` van GitHub Pages en onthoudt ze tien minuten. Lukt dat niet, dan antwoordt hij met 503 en stuurt de telefoon het later nog een keer.
+- `current_level` is het aantal opgeloste puzzels plus één, van vroeger en nu samen.
+
+**Volgorde bij uitrol:** eerst de twee levelbestanden online, dan de Worker, dan de app.
+
+## Volgorde bij een gewone uitrol
 
 1. Maak een D1-export als back-up.
 2. Publiceer deze Worker.

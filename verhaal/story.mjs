@@ -4,6 +4,7 @@
 import * as deel3 from './deel3.mjs';
 import * as deel4 from './deel4.mjs';
 import * as deel5 from './deel5.mjs';
+import {rules as shared} from './uitleg.mjs';
 
 export const CAST = {
   ik: {fur: '#f4a94a'},   // whoever you are now (rol.mjs)
@@ -148,18 +149,10 @@ export const rules = {
   roet: {text: 'Bij een zwarte pootafdruk ligt nooit een kat.'}, dak: {text: 'Bij één van de drie kruimels ligt een kat.', help: 'Tik op de sneeuw om hem weg te vegen. Bij één van de drie kruimels ligt een kat.'},
   kelder: {text: 'Bij één van de drie kruimels ligt een kat.', help: 'De lamp zwaait, dus onthoud de kleuren. Bij een gevonden kat blijft het licht. Bij één van de drie kruimels ligt een kat.'},
   streng: {text: 'De Schildwacht is streng: je hebt maar twee visjes.'}, ketting: {text: 'Elke kat die je vindt breekt twee kettingen.'},
-  // From chapter 3 on; a board can have two of them at the same time. title: above the little lesson the first time.
-  grijs: {title: 'Zonder kleur', text: 'Elke kat brengt haar kleur terug.', help: 'De kleuren zijn weg, maar de vakken zijn er nog: kijk naar de randen.'},
-  wijzers: {title: 'Wegwijzers', text: 'Een wegwijzer wijst altijd naar een kat.', help: 'Die kan dichtbij liggen, maar ook ver weg. Tik op een bordje om te zien waar het heen wijst.'},
-  spiegel: {title: 'Spiegelwater', text: 'Elke kat heeft een spiegelbeeld aan de overkant.', help: 'Wat jij aan de ene kant zet, komt vanzelf ook aan de overkant.'},
-  mist: {title: 'Mist', text: 'Rond elke kat die je vindt, trekt de mist op.', help: 'In de mist zie je geen kleuren. Begin waar het helder is.'},
-  muizen: {title: 'Muizen', text: 'Een muis telt de stappen tot de eerste kat.', help: 'Dichterbij zit er dus geen. Schuin telt ook als één stap. Tik op een muis om te zien hoe ver zij kijkt.'},
-  draden: {title: 'Draden', text: 'Op elke draad zit precies één kat.', help: 'Zit er een kat op een draad, dan gaan de lampjes uit.'},
-  leugens: {title: 'Een leugenaar', text: 'Eén muis liegt. De rest spreekt de waarheid.', help: 'Zoek uit wie er liegt: haar getal klopt niet.'},
-  lampen: {title: 'Lampen uit', text: 'Elke kat doet de lampen om zich heen uit.', help: 'Dat scheelt jou de kruisjes. Kijk goed waar nog licht brandt.'},
-  gaten: {title: 'Gaten', text: 'Waar geen wolk hangt, ligt geen kat.', help: 'Het bord heeft een andere vorm, maar in elke rij en kolom ligt nog steeds één kat.'},
-  dubbel: {title: 'Alles dubbel', text: 'Twee katten in elke rij, kolom en kleur.', help: 'Raken doen ze elkaar nog steeds niet. Op een schroeiplek ligt nooit een kat.'},
-  beelden: {title: 'Sterrenbeelden', text: 'Het getal telt de katten op het sterrenbeeld.', help: 'Volg de lijn van ster naar ster.'},
+  // From chapter 3 on; a board can have two of them at the same time. The words are in uitleg.mjs, because the levels of the
+  // main game have these rules too. In the clouds a hole and a double board are a little different.
+  ...shared, gaten: {title: 'Gaten', text: 'Waar geen wolk hangt, ligt geen kat.', help: 'Het bord heeft een andere vorm, maar in elke rij en kolom ligt nog steeds één kat.'},
+  dubbel: {...shared.dubbel, help: 'Raken doen ze elkaar nog steeds niet. Op een schroeiplek ligt nooit een kat.'},
   alles: {title: 'Alles door elkaar', text: 'Alles wat je onderweg hebt geleerd, twee tegelijk. En af en toe valt er een ster: vang hem!'},
   'baas-klimop': {text: 'Klimop groeit over het bord. Veeg het weg!'}, 'baas-omgekeerd': {text: 'Na elke kat klapt het bord in spiegelbeeld.'},
   'baas-grauw': {text: 'Hij vangt steeds de kleur van twee vakken.'}, 'baas-dwaal': {text: 'Zijn lichtjes liegen: daar zit nooit een kat.'}, 'baas-nevel': {text: 'Na elke kat trekt de mist dicht. Even wachten helpt.'},

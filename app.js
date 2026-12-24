@@ -12,14 +12,16 @@ import { initFeedback } from './effects.js';
 import { maxLives, replay, runScore } from './game.js';
 import { initWeekly } from './weekly.mjs';
 import { dutchDay, isoDay, speedPoints, speedWindow } from './economy.mjs';
-import * as worldUi from './world-ui.mjs';
+import {blank, both, furnish, introduce, isGrey, layout, lightsOut, paint as paintBoard, prepare, refresh, rulesOf, show as pointAt, sign, tileOf, told} from './level-ui.mjs';
+import {earlier, isOld} from './oud.mjs';
 import {rarityOf} from './rarity.mjs';
 import {unlock} from './unlock.mjs';
 import {catFile, initTravel, travelCats} from './travel.mjs';
 import {enliven, liveCat, loadCat} from './cat-life.mjs';
 import {createShow, crossArt, headArt} from './puzzle-show.mjs';
 import {count, curtain, initHomeShow} from './home-show.mjs';
-import {worlds, worldColors} from './worlds.mjs';
+import {worldOf, worldSize} from './worlds.mjs';
+import {turnBoard} from './nightmare-test/show.mjs';
 import {chosenCat} from './season.mjs';
 import {applySeason, tintBar} from './season.mjs';
 import {followScene} from './scene.mjs';
@@ -34,16 +36,17 @@ import {applyRankingAcknowledgement, buildRankingChanges, totalOf} from './ranki
 
 const byId = id => document.getElementById(id);
 const board = byId('board');
-const colors = ['#eabd49','#eb91ba','#67b9d9','#a78ada','#8ec66f','#48a9a4','#f4a877','#b1c6da','#ad7958','#f5b8ce','#91a88a','#d6c0ec'];
-const colorNames = ['geel','roze','blauw','paars','groen','turkoois','oranje','grijsblauw','bruin','lichtroze','saliegroen','lichtlila'];
 const scoreText = value => value.toLocaleString(globalThis.Language?.locale || 'nl-NL');
 const prefix = 'kattentuin.v1.' + new URL('./', import.meta.url).pathname + '.';
 let lastTap = null;
 let stroke = null;
 const doubleTapMs = 310;
 let levels = [], level, attempts, marks, cells, regionIcons;
-let worldLevels = [], classicLevels = [];
+// order: which square lies where, because some boards turn (level-ui.mjs).
+let order = [];
 let best = new Map();
+// What you did in the levels that were here before (oud.mjs).
+let past = {runs:new Map(), coins:0, speedy:0};
 let profile;
 let flash;
 let awardedCoins = 0;
@@ -54,11 +57,9 @@ let lastWallet;
 let walletSync;
 let rankingSyncInFlight;
 const rankingSyncKey = 'ranking-sync.001';
-let replayingReset = false;
 // Before a level is on the screen its marks appear at once; after that every change is part of the show.
 let lively = false;
 let beginTimer;
-const resetKey = 'level-reset.0042';
 
 function pauseClock() {
   if (clockStarted === null) return;
@@ -68,28 +69,18 @@ function pauseClock() {
 function playedTime() {
   return Math.round(elapsedMs + (clockStarted === null ? 0 : performance.now() - clockStarted));
 }
-function normalNextLevel() {
-  return levels.find(item => !best.has(item.id) && !read('level.' + item.id, {}).completed && !read(levelKey(item), {}).completed);
-}
-function resetReplay() {
-  const reset = read(resetKey, null);
-  return reset?.next < reset.until ? reset : null;
-}
-function nextLevel() {
-  const reset = resetReplay();
-  return reset ? levels[reset.next - 1] : normalNextLevel();
-}
-const levelKey = item => (item.campaign ? 'campaign.005.' : item.world && !item.legacy ? 'world.004.' : 'level.') + item.id;
-function nextPuzzle() { return nextLevel(); }
+const levelKey = item => 'campaign.006.' + item.id;
+const nextLevel = () => levels.find(item => !best.has(item.id) && !read(levelKey(item), {}).completed);
+// Every puzzle you ever solved, the old levels too.
+const solved = () => past.runs.size + best.size;
 function speedMeter() {
   if (document.hidden) return;
   const meter=byId('puzzle-speed');
   const state=level && !byId('game').hidden ? replay(level,attempts) : null;
   meter.hidden=!state || state.won || !state.lives;
   if (meter.hidden) return;
-  const profile=worldUi.speedProfile(level);
-  const elapsed=playedTime(), end=speedWindow(profile).end*1000;
-  const left=Math.max(0,end-elapsed), bonus=speedPoints(profile,elapsed);
+  const elapsed=playedTime(), end=speedWindow(level).end*1000;
+  const left=Math.max(0,end-elapsed), bonus=speedPoints(level,elapsed);
   const progress=byId('puzzle-speed-progress');
   progress.max=end;
   progress.value=left;
@@ -134,9 +125,6 @@ function image(file, directory = './assets/') {
   img.alt = '';
   return img;
 }
-function score() {
-  return [...best.values()].reduce((sum, run) => sum + run.score, 0);
-}
 function clearTaps() {
   if (stroke) saveRun();
   stroke = null;
@@ -161,7 +149,8 @@ function showHome(moveFocus = true) {
 }
 // What waits for you on the home screen, one thing at a time: the cat of the new year, a present for Christmas, a cat of a new country, the wheel.
 function openDay() { if (!newYear.visit() && !presents.visit() && !travel.visit()) visitWheel(); }
-function openLevel(next, reset = false) {
+function openLevel(item, reset = false) {
+  const next = prepare(item);
   show.leave();
   pauseClock();
   clearTimeout(beginTimer);
@@ -171,24 +160,21 @@ function openLevel(next, reset = false) {
   catMood();
   byId('gains').hidden = true;
   level = next;
-  worldUi.clearClues();
   awardedCoins = 0;
-  const rewind = resetReplay();
-  replayingReset = rewind?.next === level.id;
-  const saved = reset ? {} : replayingReset ? (rewind.run || {}) : read(levelKey(level), {});
+  const saved = reset ? {} : read(levelKey(level), {});
   elapsedMs = saved.elapsedMs || 0;
   speedBonus = 0;
   // The three basic rules are only spelled out in the first levels; later they are under the settings button.
-  byId('rule-strip').hidden = level.id > 5 && level.quota !== 2;
-  const size = level.n ** 2;
-  marks = Array.isArray(saved.marks) && saved.marks.length === size
-    ? saved.marks.map(mark => mark === 2 ? 2 : 0)
-    : Array(size).fill(0);
-  // Older saves stored cats directly. Keep only cats that match this solution.
-  const legacyCats = level.solution.filter(index => saved.marks?.[index] === 1);
-  attempts = replay(level, saved.attempts) ? saved.attempts : legacyCats;
-  for (const cat of replay(level, attempts).cats) marks[cat] = 1;
+  byId('rule-strip').hidden = level.id > 5;
+  attempts = replay(level, saved.attempts) ? saved.attempts : [];
+  const {cats} = replay(level, attempts);
+  marks = blank(level);
+  if (saved.marks?.length === marks.length) saved.marks.forEach((mark, index) => { if (mark === 2) marks[index] ||= 2; });
+  else for (const cat of level.lampen ? level.slapers || [] : []) for (const index of lightsOut(level, cat)) marks[index] ||= 2;
+  for (const cat of cats) marks[cat] = 1;
+  order = layout(level, cats.size);
   byId('level-number').textContent = level.id;
+  nameBoard();
   board.style.setProperty('--n', level.n);
   const moments = show.plan(level);
   cells = [...level.regions].map((region, index) => {
@@ -196,43 +182,37 @@ function openLevel(next, reset = false) {
     cell.className = 'cell';
     cell.type = 'button';
     cell.style.setProperty('--delay', moments[index] + 'ms');
-    cell.tabIndex = index ? -1 : 0;
-    const tile=worldUi.tileColor(level,parseInt(region,36)) || colors[parseInt(region, 36)];
-    cell.style.setProperty('--tile',tile);
-    cell.style.setProperty('--android-dark-tile',worldUi.androidDarkTile(tile));
+    cell.tabIndex = -1;
     cell.dataset.index = index;
     cell.onclick = event => { if (event.detail === 0) cross(index); };
     cell.onkeydown = event => keyCell(event, index);
-    // Outline every colored area: mark sides that face another area (r*) or the board edge (e*).
-    const n = level.n, row = Math.floor(index / n), col = index % n;
-    for (const [side, other, edge] of [['t', index - n, row === 0], ['r', index + 1, col === n - 1],
-      ['b', index + n, row === n - 1], ['l', index - 1, col === 0]]) {
-      if (edge) cell.classList.add('e' + side);
-      else if (level.regions[other] !== region) cell.classList.add('r' + side);
-    }
     return cell;
   });
-  regionIcons = Array.from({length:level.n}, (_, index) => {
+  cells[order.find(index => level.regions[index] !== '.')].tabIndex = 0;
+  regionIcons = Array.from({length:level.beds}, () => {
     const span = document.createElement('span');
-    const tile=worldUi.tileColor(level,index) || colors[index];
-    span.style.setProperty('--tile',tile);
-    span.style.setProperty('--android-dark-tile',worldUi.androidDarkTile(tile));
     span.append(headArt());
     return span;
   });
   byId('region-strip').replaceChildren(...regionIcons);
-  board.replaceChildren(...cells);
+  board.replaceChildren(...order.map(index => cells[index]));
+  furnish(level, board, cells);
+  rulesOf(level, byId('puzzle-rules'));
+  colorBoard();
   byId('home').hidden = true;
   byId('game').hidden = false;
   tintBar();
-  write('active', level.id);
   if (reset) saveRun();
   lively = false;
   render();
   lively = true;
-  const introduction=worldUi.introduce(level,read,write);
+  const introduction=introduce(level, read('rules.006', []), seen => write('rules.006', seen), {cross:() => crossArt(), cat:deep => {
+    const cat = liveCat(skinFile(selectedSkin()));
+    if (deep) cat.classList.add('deep');
+    return cat;
+  }});
   const state = replay(level, attempts);
-  const fresh = !replayingReset && !state.won && !best.has(level.id) && !read(levelKey(level), {}).completed;
+  const fresh = !state.won && !best.has(level.id) && !read(levelKey(level), {}).completed;
   chipCell = fresh ? chipSpot({solved:weekly.solvedToday(), wheel:read('wheel', {}), open:level.solution.filter(cat => !state.cats.has(cat)), id:level.id}) : -1;
   byId('chip-here').hidden = chipCell < 0;
   const startClock=()=>{
@@ -240,13 +220,29 @@ function openLevel(next, reset = false) {
     if (clockStarted===null && !state.won && state.lives && !document.hidden && !byId('game').hidden && level===next) clockStarted=performance.now();
   };
   // The clock waits until the board has grown, or until your first tap.
-  const ready = show.open({level, cells, heads:regionIcons, marks, lives:state.lives, over:state.won || !state.lives});
+  const ready = show.open({level, cells, heads:regionIcons, marks, lives:state.lives, over:state.won || !state.lives, place:index => order.indexOf(index)});
   if (introduction) introduction.addEventListener('close',startClock,{once:true});
   else if (ready) {
     beginTimer = setTimeout(startClock, ready);
     board.addEventListener('pointerdown', startClock, {capture:true, once:true});
   } else startClock();
   byId('back').focus();
+}
+// The colours and borders, and the little heads under the board. from: a wave starts on this square.
+function colorBoard(from) {
+  paintBoard(level, cells, marks, order, from);
+  regionIcons.forEach((icon, bed) => {
+    const cell = cells[level.regions.indexOf(bed.toString(36))];
+    icon.style.setProperty('--tile', isGrey(level, bed.toString(36), marks) ? '#a3a8b8' : tileOf(level, bed.toString(36)));
+    const dark = cell.style.getPropertyValue('--android-dark-tile');
+    if (dark) icon.style.setProperty('--android-dark-tile', dark);
+  });
+}
+// A drawing has a name. Without its colours you first have to find out what it is.
+function nameBoard() {
+  const name = byId('level-name'), secret = level.grijs && !replay(level, attempts).won;
+  name.hidden = !level.name;
+  name.textContent = !level.name ? '' : secret ? '?' : level.name;
 }
 // The gold chip of the casino week lay under this cat: it jumps up, turns round and flies to the top. One more turn at the wheel.
 let chipCell = -1;
@@ -273,16 +269,6 @@ async function foundChip(index) {
 }
 function saveRun() {
   const {won, lives} = replay(level, attempts);
-  if (replayingReset) {
-    const reset = resetReplay();
-    if (reset?.next === level.id) {
-      const progress = won ? {...reset,next:level.id+1,run:null} :
-        {...reset,run:{marks,attempts,elapsedMs:playedTime()}};
-      write(resetKey,progress);
-    }
-    worldUi.showClues(level,cells,marks,attempts);
-    return 0;
-  }
   const previous = read(levelKey(level), {});
   const alreadyCompleted = previous.completed === true || best.has(level.id);
   const reward = won && !alreadyCompleted ? 6 + 2 * lives : 0;
@@ -291,7 +277,7 @@ function saveRun() {
     elapsedMs: playedTime(), speedBonus: previous.speedBonus ?? (speedBonus || undefined),
     coinReward: previous.coinReward ?? (alreadyCompleted ? 10 : reward || undefined)
   });
-  worldUi.showClues(level,cells,marks,attempts);
+  refresh(level, board, marks);
   return reward;
 }
 function focusCell(index, focus) {
@@ -309,16 +295,14 @@ function keyCell(event, index) {
     else cross(index);
     return;
   }
-  const n = level.n;
-  const offsets = {
-    ArrowLeft: index % n ? -1 : 0,
-    ArrowRight: index % n < n - 1 ? 1 : 0,
-    ArrowUp: index >= n ? -n : 0,
-    ArrowDown: index < n * (n - 1) ? n : 0
-  };
-  if (!Object.hasOwn(offsets, event.key)) return;
+  const {n} = level, from = order.indexOf(index);
+  const step = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-n, ArrowDown:n}[event.key];
+  if (!step) return;
   event.preventDefault();
-  focusCell(index + offsets[event.key], true);
+  // Over the holes in the board, until the edge.
+  for (let at = from + step; at >= 0 && at < n * n && (Math.abs(step) > 1 || Math.floor(at / n) === Math.floor(from / n)); at += step) {
+    if (level.regions[order[at]] !== '.') return focusCell(order[at], true);
+  }
 }
 // Pointer input paints immediately. Pointer capture keeps a stroke alive outside the board.
 board.onpointerdown = event => {
@@ -328,11 +312,12 @@ board.onpointerdown = event => {
   event.preventDefault();
   const index = Number(cell.dataset.index);
   focusCell(index, false);
+  // A signpost, a mouse and the like show which squares they are about.
+  if (level.fixed.has(index)) { lastTap = null; pointAt(level, cells, index); return; }
   const now = performance.now();
   if (lastTap?.index === index && now - lastTap.time <= doubleTapMs) {
     if (canPlay(index)) {
-      marks[index] = lastTap.before;
-      renderCell(index);
+      setMark(index, lastTap.before);
       placeCat(index);
     }
     lastTap = null;
@@ -351,10 +336,13 @@ function paint(index) {
   stroke.visited.add(index);
   if (!canPlay(index)) return;
   if (marks[index] === stroke.value) return;
-  marks[index] = stroke.value;
-  renderCell(index);
+  setMark(index, stroke.value);
   if (stroke.value === 2) feedback('cross');
   show.changed(index);
+}
+// One square, or two in the mirror water.
+function setMark(index, value) {
+  for (const at of both(level, index)) if (marks[at] !== 1 && !level.fixed.has(at) && marks[at] !== value) { marks[at] = value; renderCell(at); }
 }
 board.onpointermove = event => {
   if (!stroke || event.pointerId !== stroke.id) return;
@@ -400,39 +388,46 @@ document.addEventListener('visibilitychange', () => {
 });
 function canPlay(index) {
   const state = replay(level, attempts);
-  return !state.won && state.lives > 0 && marks[index] !== 1;
+  return !state.won && state.lives > 0 && marks[index] !== 1 && !level.fixed.has(index);
 }
 function cross(index) {
+  if (level.fixed.has(index)) pointAt(level, cells, index);
   if (!canPlay(index)) return;
-  marks[index] = marks[index] === 2 ? 0 : 2;
+  setMark(index, marks[index] === 2 ? 0 : 2);
   if (marks[index] === 2) feedback('cross');
   saveRun();
-  renderCell(index);
   show.changed(index);
 }
 function placeCat(index) {
   if (!canPlay(index)) return;
-  attempts.push(index);
+  const hit = level.solution.includes(index);
+  // In the mirror water you find two cats at once, but a mistake costs one fish.
+  attempts.push(...(hit ? both(level, index).filter(at => marks[at] !== 1) : [index]));
   const state = replay(level, attempts);
-  const hit = state.cats.has(index);
-  marks[index] = hit ? 1 : 2;
+  for (const at of both(level, index)) marks[at] = hit ? 1 : 2;
+  const dark = hit && level.lampen ? lightsOut(level, index).concat(level.spiegel ? lightsOut(level, both(level, index)[1] ?? index) : []).filter(at => !marks[at]) : [];
+  for (const at of dark) marks[at] = 2;
   if (state.won || !state.lives) pauseClock();
-  if (state.won && !replayingReset && !best.has(level.id) && !read(levelKey(level), {}).completed) {
-    speedBonus=speedPoints(worldUi.speedProfile(level),playedTime());
-  }
+  if (state.won && !best.has(level.id) && !read(levelKey(level), {}).completed) speedBonus=speedPoints(level,playedTime());
   awardedCoins = saveRun();
-  if (state.won && !replayingReset) {
+  if (state.won) {
     const points = runScore(level, attempts);
     if (points > (best.get(level.id)?.score ?? 0)) {
-      best.set(level.id, {score:points, attempts:attempts.slice(), catalog:level.campaign?'005':undefined});
-      write((level.campaign?'best.005.':'best.') + level.id, attempts);
+      best.set(level.id, {score:points, attempts:attempts.slice()});
+      write('best.006.' + level.id, attempts);
       if (profile) syncRanking(profile, false).catch(() => {});
     }
   }
   catMood(state.won ? 'won' : hit ? 'happy' : 'sad', !state.lives);
-  render(hit ? '' : 'Daar kan geen kat zitten. Je bent een visje kwijt.');
-  if (hit && index === chipCell) foundChip(index);
-  if (hit) show.hit(index, regionIcons[parseInt(level.regions[index], 36)]);
+  render(hit ? '' : 'Daar kan geen kat zitten. Je bent een visje kwijt.', dark, index);
+  if (hit && both(level, index).includes(chipCell)) foundChip(chipCell);
+  if (hit) {
+    if (level.grijs || level.mist) colorBoard(index);
+    show.hit(index, regionIcons[parseInt(level.regions[index], 36)]);
+    for (const at of both(level, index).slice(1)) setTimeout(() => { if (marks[at] === 1) show.hit(at, regionIcons[parseInt(level.regions[at], 36)]); }, 260);
+    if (state.won) nameBoard();
+    else if (level.molen) turnAround(state.cats.size);
+  }
   else {
     show.miss(index, state.lives);
     if (!state.lives) show.out();
@@ -441,13 +436,9 @@ function placeCat(index) {
       {duration:330});
   }
   if (state.won) {
-    if (replayingReset) {
-      if (profile) syncRanking(profile, false).catch(() => {});
-    } else {
-      const done = level;
-      // A new puzzle in the casino week: a card for your poker hand.
-      weekly.win(level).then(xp => { if (xp != null) poker.won(byId('gains'), () => level === done && !byId('game').hidden && !byId('gains').hidden); });
-    }
+    const done = level;
+    // A new puzzle in the casino week: a card for your poker hand.
+    weekly.win(level).then(xp => { if (xp != null) poker.won(byId('gains'), () => level === done && !byId('game').hidden && !byId('gains').hidden); });
     refreshWallet();
     show.win(index);
     board.classList.add('won');
@@ -465,6 +456,22 @@ function placeCat(index) {
     flash = setTimeout(() => cell.classList.remove('miss'), 360);
   }
 }
+// After a cat the board makes a quarter turn. Everything on it stays upright.
+function turnAround(found) {
+  const done = level;
+  setTimeout(() => {
+    if (level !== done || byId('game').hidden) return;
+    clearTaps();
+    order = layout(level, found);
+    // Without moving the squares that already lie there: only the grid changes.
+    const layers = [...board.children].filter(node => !node.classList.contains('cell'));
+    board.replaceChildren(...order.map(index => cells[index]), ...layers);
+    colorBoard();
+    cells.forEach((_, index) => nameCell(index));
+    feedback('flap');
+    turnBoard(board, 'turn', 0);
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 720);
+}
 // Your cat on the edge of the board: happy or sad for a moment. It stays sad when all lives are gone.
 let moodTimer;
 function catMood(mood, stay) {
@@ -476,53 +483,77 @@ function catMood(mood, stay) {
   cat.classList.add(mood);
   if (!stay) moodTimer = setTimeout(() => cat.classList.remove(mood), mood === 'won' ? 2900 : mood === 'sad' ? 1500 : 600);
 }
-// Every fifty levels a new world opens.
+// Once, for whoever played the levels that were here before: they are all new, and nothing is lost.
+function tellNewLevels() {
+  const art = document.createElement('div'), tiles = worldOf(1).colors, on = {0:'cactus', 2:'wijzers', 4:'kommen', 6:'stenen', 8:'muizen'};
+  art.className = 'levels-art';
+  for (let i = 0; i < 9; i++) {
+    const tile = document.createElement('span');
+    tile.style.background = tiles[[0, 2, 6, 2, 2, 6, 3, 3, 11][i]];
+    if (on[i]) tile.append(sign(on[i]));
+    art.append(tile);
+  }
+  write('levels-006', true);
+  unlock({name:scoreText(levels.length) + ' nieuwe levels', art, detail:'Iedereen begint weer bij level 1. Je punten, muntjes en katten houd je.', after:openDay});
+}
+// Every twenty-five levels a new world opens.
 function newWorld(done) {
-  const world = done.campaign && done.id % 50 === 0 && worlds[done.id / 50];
-  if (!world) return;
-  const art = document.createElement('div'), tints = worldColors(world), beds = [0, 0, 1, 2, 0, 1, 2, 3, 3];
+  if (done.id % worldSize || done.id >= levels.length) return;
+  const world = worldOf(done.id + 1), art = document.createElement('div'), beds = [0, 0, 1, 2, 0, 1, 2, 3, 3];
   art.className = 'world-art';
-  art.innerHTML = '<svg viewBox="0 0 96 96">' + beds.map((bed, i) => '<rect x="' + (4 + i % 3 * 30) + '" y="' + (4 + Math.floor(i / 3) * 30) + '" width="28" height="28" rx="8" fill="' + tints[bed] + '"/>').join('') + '</svg>';
+  art.innerHTML = '<svg viewBox="0 0 96 96">' + beds.map((bed, i) => '<rect x="' + (4 + i % 3 * 30) + '" y="' + (4 + Math.floor(i / 3) * 30) + '" width="28" height="28" rx="8" fill="' + world.colors[bed * 2] + '"/>').join('') + '</svg>';
   setTimeout(() => {
-    if (level === done && !byId('game').hidden) unlock({name:world.name, art, detail:'Een nieuwe wereld is open: level ' + (done.id + 1) + ' tot en met ' + (done.id + 50) + '.'});
+    if (level === done && !byId('game').hidden) unlock({name:world.name, art, detail:'Een nieuwe wereld is open: level ' + (done.id + 1) + ' tot en met ' + (done.id + worldSize) + '.'});
   }, 1700);
 }
-function renderCell(index) {
+const isWrong = index => marks[index] === 2 && !level.solution.includes(index) && both(level, index).some(at => attempts.includes(at));
+function nameCell(index) {
+  const {n, regions} = level, spot = order.indexOf(index), bed = regions[index], cell = cells[index];
+  if (bed === '.') return;
+  const place = 'Rij ' + (Math.floor(spot / n) + 1) + ', kolom ' + (spot % n + 1) + ', ', there = told(level, index) || (isWrong(index) ? 'rood kruisje' : ['leeg','kat','kruisje'][marks[index]]);
+  const color = cell.classList.contains('fogged') ? 'mist' : isGrey(level, bed, marks) ? 'geen kleur' : 'gebied ' + (parseInt(bed, 36) + 1);
+  cell.setAttribute('aria-label', place + color + ', ' + there);
+}
+// late: this one is drawn a little later (the lamps go out one after the other).
+function renderCell(index, late = 0) {
+  if (level.fixed.has(index)) return nameCell(index);
+  if (late) return void setTimeout(() => { if (marks[index] === 2 && cells[index]?.isConnected) renderCell(index); }, late);
   const mark = marks[index];
   const cell = cells[index];
-  const wrong = mark === 2 && attempts.includes(index) && !level.solution.includes(index);
+  const wrong = isWrong(index);
   const skin = mark === 1 ? selectedSkin() : '';
   const signature = mark + ':' + (skin || (wrong ? 'wrong' : ''));
   if (cell.dataset.mark === signature) return;
   cell.dataset.mark = signature;
-  const description = wrong ? 'rood kruisje' : ['leeg','kat','kruisje'][mark];
-  const color = level.world?'gebied '+(parseInt(level.regions[index],36)+1):colorNames[parseInt(level.regions[index], 36)];
-  cell.setAttribute('aria-label', `Rij ${Math.floor(index / level.n) + 1}, kolom ${index % level.n + 1}, ${color}, ${description}`);
+  nameCell(index);
   if (mark === 1) cell.replaceChildren(liveCat(skinFile(skin)));
   else if (mark === 2) cell.replaceChildren(lively ? show.cross(wrong) : crossArt({wrong}));
   else if (lively) show.wipe(index);
   else cell.replaceChildren();
+  cell.classList.toggle('deep', !!level.spiegel && index >= cells.length / 2);
   if (lively && mark !== 1) show.press(index);
 }
-function render(message = '') {
-  const {lives, won, cats} = replay(level, attempts);
-  for (const [index] of cells.entries()) renderCell(index);
-  const regionCounts=Array(level.n).fill(0);
-  for (const index of cats) regionCounts[parseInt(level.regions[index],36)]++;
-  for (const [index,icon] of regionIcons.entries()) icon.classList.toggle('placed',regionCounts[index]===(level.quota || 1));
-  worldUi.showClues(level,cells,marks,attempts);
+// late: squares that change one after the other, seen from the square `from`.
+function render(message = '', late = [], from = 0) {
+  const {lives, won, cats} = replay(level, attempts), {n} = level;
+  for (const [index] of cells.entries()) renderCell(index, late.includes(index) ? 160 + Math.hypot(index % n - from % n, Math.floor(index / n) - Math.floor(from / n)) * 70 : 0);
+  if (late.length) feedback('lights');
+  const regionCounts=Array(level.beds).fill(0);
+  for (const index of [...cats, ...level.slapers || []]) regionCounts[parseInt(level.regions[index],36)]++;
+  for (const [index,icon] of regionIcons.entries()) icon.classList.toggle('placed',regionCounts[index]===level.quota);
+  refresh(level, board, marks);
   byId('lives').setAttribute('aria-label', lives + ' van ' + maxLives + ' levens');
   for (const [index, icon] of [...byId('lives').children].entries()) icon.classList.toggle('spent', index >= lives);
-  const next=won && nextPuzzle();
+  const next=won && nextLevel();
   byId('next').hidden = !next;
   byId('done').hidden = !(won && !next);
   byId('retry').hidden = lives !== 0;
   byId('feedback').classList.toggle('won', won);
-  if (won) show.letters(byId('feedback'), replayingReset ? 'Opnieuw opgelost! Je kunt verder.' : show.praise(lives === maxLives));
+  if (won) show.letters(byId('feedback'), show.praise(lives === maxLives));
   else byId('feedback').textContent = !lives ? 'Je visjes zijn op. Probeer het nog een keer.' : message || (level.id > 8 ? '' : 'Tik voor een kruisje, tik twee keer voor een kat.');
   // What this win brought in, each on its own little chip.
   const gains = byId('gains');
-  gains.hidden = !won || replayingReset;
+  gains.hidden = !won;
   if (gains.hidden) return;
   const chip = (icon, label, i) => {
     const item = document.createElement('li');
@@ -535,7 +566,7 @@ function render(message = '') {
 }
 
 byId('back').onclick = byId('done').onclick = event => curtain(event.currentTarget, () => showHome());
-byId('next').onclick = () => { if (replay(level, attempts).won) { const next = nextPuzzle(); if (next) openLevel(next); else showHome(); } };
+byId('next').onclick = () => { if (replay(level, attempts).won) { const next = nextLevel(); if (next) openLevel(next); else showHome(); } };
 byId('retry').onclick = () => openLevel(level, true);
 // Settings shows whether the whole game is on the device; setupUpdates fills this in.
 let checkOffline = () => {};
@@ -597,13 +628,11 @@ function publishCat() {
 }
 function coins(wardrobe = inventory()) {
   const stored = savedKeys();
-  const earned = [...levels.filter(item=>item.campaign),...classicLevels,...worldLevels].reduce((total, item) => {
-    // Without a level save or a classic best score this level cannot have earned coins.
-    if (!stored.has(levelKey(item)) && (item.world || !stored.has('best.' + item.id))) return total;
+  const earned = levels.reduce((total, item) => {
+    if (!stored.has(levelKey(item))) return total;
     const saved = read(levelKey(item), {});
-    if (!saved.completed && (item.world || !runScore(item,read('best.'+item.id,null)))) return total;
-    return total + (saved.coinReward ?? 10);
-  }, 0);
+    return total + (saved.completed ? saved.coinReward ?? 10 : 0);
+  }, past.coins);
   return earned + weekly.coins() + (read('wheel', {}).coins || 0) + (read('poker', null)?.coins || 0) - Object.values(wardrobe.paid).reduce((sum, amount) => sum + amount, 0) + (read('capybara', null)?.earned || 0) - (read('capybara', null)?.spent || 0);
 }
 function refreshWallet() {
@@ -923,6 +952,7 @@ byId('shop-open').onclick = byId('wallet-open').onclick = () => openCats(false);
 byId('cats-open').onclick = () => openCats(true);
 window.addEventListener('storage', event => {
   if (!event.key?.startsWith(prefix)) return;
+  if (isOld(event.key.slice(prefix.length))) past = earlier(read, savedKeys());
   refreshWallet();
   if (byId('shop-dialog').open) renderShop();
   if (level) cells.forEach((_, index) => renderCell(index));
@@ -996,14 +1026,13 @@ async function rankingRequest(options) {
   if (!response.ok) throw Error('Klassement onbereikbaar');
   return response.json();
 }
-// The live leaderboard server knows campaign levels 1–600. Newer worlds stay out of the ranking until the
-// server has the new catalog, so it never refuses a player's whole sync.
-const rankedCampaign = 600;
+// On the server the new levels have their own numbers, so they count on top of the old ones.
+const rankedFrom = 10000;
 function rankingChanges(player, includeRanking) {
   const synced = read(rankingSyncKey, {scores:{}});
-  const currentLevel = Math.min(nextLevel()?.id ?? levels.length, rankedCampaign);
+  const currentLevel = solved() + 1;
   const balance = Math.max(0, coins());
-  const ranked = new Map([...best].filter(([id, run]) => run.catalog !== '005' || id <= rankedCampaign));
+  const ranked = new Map([...past.runs, ...[...best].map(([id, run]) => [rankedFrom + id, {...run, catalog:'006'}])]);
   return buildRankingChanges({player, best:ranked, synced, currentLevel, coins:balance, includeRanking, games:sideGameScores()});
 }
 // What you have in each side game, read from its own save (never written here). Every round counts (ranking-sync.mjs).
@@ -1084,7 +1113,9 @@ function boardLine(board, player) {
   name.textContent = player.name + (me ? globalThis.Language?.current === 'nl' ? ' (jij)' : ' (you)' : '');
   if (board === 'puzzel') {
     const details = document.createElement('small');
-    details.textContent = 'Level ' + player.currentLevel;
+    // This lies inside the name, so it has to be translated here.
+    const solvedText = player.levels === 1 ? '1 puzzel' : scoreText(player.levels) + ' puzzels';
+    details.textContent = globalThis.Language?.t(solvedText) ?? solvedText;
     name.append(details);
   }
   li.append(cat, name, points);
@@ -1162,16 +1193,16 @@ let speedy = {size:-1, count:0};
 function trophyFacts() {
   const {owned} = inventory(), wheel = read('wheel', {}), poker = read('poker', {});
   // Only a new level can have a new speed bonus.
-  if (speedy.size !== best.size) speedy = {size:best.size, count:levels.reduce((sum, item) => sum + (best.has(item.id) && read(levelKey(item), {}).speedBonus > 0 ? 1 : 0), 0)};
+  if (speedy.size !== best.size) speedy = {size:best.size, count:past.speedy + levels.reduce((sum, item) => sum + (best.has(item.id) && read(levelKey(item), {}).speedBonus > 0 ? 1 : 0), 0)};
   return {
-    puzzles:best.size, flawless:[...best.values()].filter(run => run.score >= 160).length, speedy:speedy.count,
+    puzzles:solved(), flawless:[...past.runs.values(), ...best.values()].filter(run => run.score >= 160).length, speedy:speedy.count,
     cats:owned.filter(id => !styleOf(id)).length, styles:owned.filter(id => styleOf(id)).length, ...weekly.trophies(), coins:Math.max(0, coins()),
     story:Object.keys(read('verhaal.001', {}).done || {}).length, farm:read('farm.001', {}).level, blocks:read('blokken.001', {}).best, runner:read('renner.001', {}).best, bus:read('bus.001', {}).level,
     mail:read('nacht.001', {}).best, capybara:read('capybara', {}).level, provinces:Object.keys(read('provinces', {}).visits || {}).length, countries:travelCats(read('travel', null)).length,
     newYear:owned.includes('pass-' + yearCat.id), luckyCat:!!wheel.cats?.includes('gelukskat'), poker:hands.findIndex(hand => hand.id === poker.best) >= 4
   };
 }
-const profileCard = () => { const {owned, selected} = inventory(); return {name:profile?.name, token:profile?.token, cat:selected, art:skinFile(selected), level:nextLevel()?.id ?? levels.length, cats:owned.filter(id => !styleOf(id)).length, pass:weekly.level()}; };
+const profileCard = () => { const {owned, selected} = inventory(); return {name:profile?.name, token:profile?.token, cat:selected, art:skinFile(selected), level:solved(), cats:owned.filter(id => !styleOf(id)).length, pass:weekly.level()}; };
 window.addEventListener('online', () => { if (profile) syncRanking(profile, false).catch(() => {}); });
 // A tap next to a window closes it, just like the cross.
 for (const id of ['news-dialog', 'wheel-dialog', 'shop-dialog', 'help-dialog', 'ranking-dialog', 'pass-dialog', 'poker-dialog', 'account-dialog']) {
@@ -1273,54 +1304,24 @@ async function setupUpdates() {
 
 
 try {
-  const catalog=async path=>{
-    const response=await fetch(path);
-    if (!response.ok) throw Error('Puzzels ontbreken');
-    return response.json();
-  };
-  // The retired world tour only matters for coins earned there (saves named world.004.*).
-  // Players who never played it skip downloading and parsing that catalog.
-  const playedWorldTour=[...savedKeys()].some(key=>key.startsWith('world.004.'));
-  const [classic,worlds,campaign]=await Promise.all([
-    catalog('./levels.json'), playedWorldTour ? catalog('./world-catalog.json') : {puzzles:[]}, catalog('./campaign.json')
-  ]);
-  classicLevels = classic;
-  levels = campaign.puzzles.map(item=>({...item,campaign:true}));
-  worldLevels=worlds.puzzles;
+  const response = await fetch('./puzzels.json');
+  if (!response.ok) throw Error('Puzzels ontbreken');
+  levels = (await response.json()).puzzles;
+  past = earlier(read, savedKeys());
   await weekly.start();
-  for (const item of classicLevels) {
-    const attempts = read('best.' + item.id, null);
-    const points = runScore(item, attempts);
+  for (const item of levels) {
+    const attempts = read('best.006.' + item.id, null), points = runScore(item, attempts);
     if (points) best.set(item.id, {score:points, attempts});
   }
-  for (const item of levels) {
-    const attempts=read('best.005.'+item.id,null), points=runScore(item,attempts);
-    if (points>(best.get(item.id)?.score || 0)) best.set(item.id,{score:points,attempts,catalog:'005'});
-  }
-  // Preserve an unfinished old board, including its marks, fish and timer.
-  const pending=normalNextLevel();
-  if (pending && !read('campaign.005.'+pending.id,null)) {
-    const old=read('level.'+pending.id,null);
-    if (old && !old.completed && (old.attempts?.length || old.marks?.some(Boolean))) {
-      levels[pending.id-1]={...classicLevels[pending.id-1],world:pending.world,legacy:true};
-    }
-  }
-  if (!read(resetKey,null)) {
-    const oldLevel=pending?.id ?? levels.length+1;
-    write(resetKey,oldLevel>240 ? {next:238,until:oldLevel} : {next:0,until:0});
-  }
   profile = read('ranking', null);
-  if (profile) {
-    resetReplay();
-    syncRanking(profile, false).catch(() => {});
-  }
+  if (profile) syncRanking(profile, false).catch(() => {});
   byId('play').disabled = false;
-  accounts = initAccount({card:() => ({level:nextLevel()?.id ?? levels.length, coins:Math.max(0, coins())}), home:() => !byId('home').hidden && !document.querySelector('dialog[open]'), nickname:() => read('ranking', null)?.name});
+  accounts = initAccount({card:() => ({level:solved(), coins:Math.max(0, coins())}), home:() => !byId('home').hidden && !document.querySelector('dialog[open]'), nickname:() => read('ranking', null)?.name});
   profiles = initProfile({read, write, facts:trophyFacts, me:profileCard, today, feedback, home:() => !byId('home').hidden && !document.querySelector('dialog[open], .midnight')});
   showHome(false);
   if (!read('seen-news-016', false)) news.showModal();
   capy.nudge();
-  openDay();
+  if (past.runs.size && !read('levels-006', false)) tellNewLevels(); else openDay();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));
   setInterval(speedMeter,120);
 } catch (error) {

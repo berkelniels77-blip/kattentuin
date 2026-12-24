@@ -14,7 +14,7 @@ export function initFeedback(read, write) {
     if (name === 'sound') slider.onchange = () => sfx.cat(2);
   }
   // What only makes a sound and gives no tap in your hand.
-  const soft = new Set(['head','puff','flap','squeak','tick','bang','gong']);
+  const soft = new Set(['head','puff','flap','lights','squeak','tick','bang','gong']);
   let lastCross = -Infinity;
   let lastHaptic = -Infinity;
   // WebKit provides a light system tick when a native switch is activated during a gesture.

@@ -242,7 +242,7 @@ export function validateThemes(config) {
 }
 
 export function speedWindow(puzzle) {
-  const full = Math.round(7 + 1.05*puzzle.n + Math.min(16,puzzle.logic.rating/35) + (puzzle.quota===2 ? 5 : 0));
+  const full = Math.round(7 + 1.05*puzzle.n + Math.min(16,puzzle.logic.rating/35) + (puzzle.quota===2 ? 5 : 0) + 3*(puzzle.kinds?.length || 0));
   return {full, medium:Math.round(full*1.65), end:Math.round(full*2.45)};
 }
 export function speedPoints(puzzle,elapsedMs) {

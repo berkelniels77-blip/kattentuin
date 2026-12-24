@@ -3,7 +3,6 @@ import {unlock} from './unlock.mjs';
 import {giveGift,questEvents,activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,isoDay,itemLabels,nextMidnight,
   recordWeekPuzzle,takeBonusXp,validateThemes,visit,weekStart} from './economy.mjs';
 import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
-import {speedProfile} from './world-ui.mjs';
 import {timeLeft} from './pass-doom.mjs';
 import {mountScene} from './scene.mjs';
 import {itemArt} from './capy-art.mjs';
@@ -407,7 +406,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     },
     win(level) {
       return change(current=>recordWeekPuzzle(current,config,dutchDay(Date.now()),
-        (level.campaign?'campaign.005.':level.world && !level.legacy?'world.004.':'level.')+level.id,puzzleXp(speedProfile(level))));
+        'campaign.006.'+level.id,puzzleXp(level)));
     },
     // For the trophies: days in a row, and the passes that were played to the end.
     trophies:()=>({streak:data().daily?.streak || 0,passes:Object.values(data().weeks || {}).filter(week=>week.xp>=requiredXp(stageCount)).length}),

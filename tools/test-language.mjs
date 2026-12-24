@@ -28,10 +28,20 @@ for (const theme of JSON.parse(read('themes.json')).themes) {
 const {dailyQuests, gameQuests} = await import('../battle-quests.mjs');
 for (let day = 21; day < 28; day++) for (const quest of dailyQuests('2026-12-' + day)) check(quest.label, 'battle-quests.mjs');
 for (const week of ['2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04']) for (const quest of gameQuests(week)) check(quest.label, 'battle-quests.mjs');
-for (const file of ['economy.mjs', 'locker.mjs', 'provinces.mjs', 'pass-items.mjs', 'solver.mjs', 'worlds.mjs', 'rarity.mjs', 'boerderij/rules.mjs', 'nightmare-test/rules.mjs', 'spellen/renner/rules.mjs', 'capy.js', 'capy-items.mjs', 'capy-rooms.mjs', 'app.js', 'travel.mjs', 'extras.mjs', 'newyear.mjs', 'spellen/post/post.mjs']) {
+for (const file of ['economy.mjs', 'locker.mjs', 'provinces.mjs', 'pass-items.mjs', 'rarity.mjs', 'boerderij/rules.mjs', 'nightmare-test/rules.mjs', 'spellen/renner/rules.mjs', 'capy.js', 'capy-items.mjs', 'capy-rooms.mjs', 'app.js', 'travel.mjs', 'extras.mjs', 'newyear.mjs', 'spellen/post/post.mjs']) {
   for (const [, value] of read(file).matchAll(/\b(?:label|one|description|name|help|explain|short|welcome): ?'((?:[^'\\]|\\.)+)'/g)) if (!/^(heg|waslijn|kar)$|^Kies $/.test(value)) check(value, file);
 }
 for (const step of Object.values((await import('../provinces.mjs')).help).flat()) check(step, 'provinces.mjs');
+// The levels: the special rules, the worlds, the drawings, and what a screen reader says about a square.
+for (const rule of Object.values((await import('../verhaal/uitleg.mjs')).rules)) for (const text of Object.values(rule)) check(text, 'verhaal/uitleg.mjs');
+for (const {name} of (await import('../worlds.mjs')).worlds) check(name, 'worlds.mjs');
+const {told, prepare} = await import('../level-ui.mjs');
+for (const level of JSON.parse(read('puzzels.json')).puzzles) {
+  if (level.name) check(level.name, 'puzzels.json');
+  const ready = prepare(level);
+  for (const i of ready.fixed) if (level.regions[i] !== '.') check('Rij 1, kolom 2, gebied 3, ' + told(ready, i), 'level-ui.mjs');
+}
+for (const text of ['600 nieuwe levels', 'Iedereen begint weer bij level 1. Je punten, muntjes en katten houd je.', 'Speciale regels', '1 puzzel', '12 puzzels', '601 puzzels, 40 muntjes', 'Rij 1, kolom 2, mist, leeg', 'Rij 1, kolom 2, geen kleur, kruisje']) check(text, 'app.js');
 // Everything the cats say.
 const {lines} = await import('../puzzle-show.mjs'), {chat} = await import('../home-show.mjs');
 for (const [name, list] of [...Object.entries(lines), ...Object.entries(chat)]) for (const line of [list].flat()) check(line.replace('{n}', '3'), 'wat de katten zeggen: ' + name);

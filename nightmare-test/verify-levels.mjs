@@ -6,7 +6,7 @@ import {
   position, inversePosition, makeMaze, mazeNeighbors, edgeKey, fogScan
 } from './rules.mjs';
 
-const catalog=JSON.parse(fs.readFileSync(new URL('../campaign.json',import.meta.url),'utf8')).puzzles;
+const catalog=JSON.parse(fs.readFileSync(new URL('./borden.json',import.meta.url),'utf8')).puzzles;
 const tiers=['beginner','normal','advanced'];
 const solved=new Map();
 const result={catalog:catalog.length,candidates:0,doublePairs:0,shiftingPairs:0,mazes:0,selections:0};

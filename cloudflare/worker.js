@@ -1,11 +1,22 @@
 import {runScore} from '../game.js';
-import catalog from '../levels.json';
-import campaign from '../campaign.json';
 import {buildBoards, createScoreStore, gameTableSql, gamesSql} from './score-store.js';
 
-const levels = new Map(catalog.map(level => [level.id, level]));
-const campaignLevels = new Map(campaign.puzzles.map(level => [level.id, level]));
-const {puzzleSql, saveScores} = createScoreStore({classicLevels:levels, campaignLevels, runScore});
+// The levels come from the site of the game itself, so new levels need no new Worker. They stay in memory for ten minutes.
+const lists = new Map();
+const numbered = list => new Map(list.map(([n, solution], index) => [index + 1, {n, solution}]));
+async function levels(env, name) {
+  const file = name === '006' ? 'puzzels.json' : 'cloudflare/oud.json', known = lists.get(file);
+  if (known && Date.now() - known.at < 600000) return known.maps[name];
+  const response = await fetch(env.GAME_ORIGIN + '/kattentuin/' + file, {cf:{cacheTtl:300}});
+  if (!response.ok) {
+    if (known) return known.maps[name];
+    throw Error('Levels onbereikbaar: ' + response.status);
+  }
+  const data = await response.json();
+  const maps = name === '006' ? {'006':new Map(data.puzzles.map(level => [level.id, level]))} : {classic:numbered(data.classic), '005':numbered(data.campaign)};
+  lists.set(file, {at:Date.now(), maps});
+  return maps[name];
+}
 
 // The table for the side games is new; creating it when it already exists changes nothing.
 let tableReady = null;
@@ -24,7 +35,7 @@ async function readSubmission(request) {
     const {value, done} = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > 100000) {
+    if (size > 400000) {
       await reader.cancel();
       return null;
     }
@@ -49,13 +60,17 @@ export default {
       }});
     }
 
+    const {puzzleSql, saveScores} = createScoreStore({levels:name => levels(env, name), runScore});
     await ensureGameTable(env.DB);
     if (request.method === 'POST') {
       if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') {
         return json({error:'Gebruik application/json'}, 415);
       }
       const input = await readSubmission(request);
-      const saved = await saveScores(env.DB, input);
+      let saved;
+      // Without the list of levels nothing can be checked. The phone sends it again later.
+      try { saved = await saveScores(env.DB, input); }
+      catch (error) { console.error(error); return json({error:'Even niet bereikbaar'}, 503); }
       if (saved === null) return json({error:'Ongeldige speler of ronde'}, 400);
       // `games: true` tells the app this server keeps the side-game scores too.
       if (input.includeRanking === false) return json({saved, games:true});

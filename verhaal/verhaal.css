@@ -1,4 +1,4 @@
-/* The story: the map, the comics and what lies on the boards. The puzzle itself looks like every other one (../tuin.css). */
+/* The story: the map, the comics and what the bosses throw on the boards. The puzzle itself looks like every other one (../tuin.css), and so do its special rules (../borden.css). */
 html, body { height: 100%; }
 body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 
@@ -162,41 +162,10 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .on-net.half { opacity: .55; }
 .on-lichtje > svg { animation: dance 1.6s ease-in-out infinite alternate; }
 @keyframes dance { from { transform: translateY(5%) rotate(-7deg); } to { transform: translateY(-9%) rotate(7deg) scale(1.06); } }
-.piece > svg { filter: drop-shadow(0 1.5px 0 rgb(40 24 40 / .28)); }
 .on-wijzer > svg, .on-muis > svg { width: 84% !important; height: 84% !important; } .on-schroei > svg { width: 82% !important; height: 82% !important; }
 .dark { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .9; transition: opacity .6s; }
 .dark.storm { opacity: .94; }
 .board.won ~ .cover { opacity: 0; transition: opacity .4s; }
-
-/* The rules of chapter 3, 4 and 5 on the board (borden.mjs). */
-:root { --fog: #d2dbe2; }
-.cell.hole { visibility: hidden; }
-.cell.fogged::before { background-image: radial-gradient(circle at 30% 20%, rgb(255 255 255 / .42), transparent 72%); box-shadow: none; }
-.cell.fogged:nth-child(3n)::before { background-image: radial-gradient(circle at 80% 90%, rgb(255 255 255 / .5), transparent 80%); }
-.cell.fogged:nth-child(5n + 1)::before { background-image: radial-gradient(circle at 100% 30%, rgb(108 132 150 / .16), transparent 75%); }
-.cell.fogged:nth-child(7n + 4)::before { background-image: radial-gradient(circle at 10% 100%, rgb(108 132 150 / .17), transparent 80%); }
-.waves .cell::before { transition: background-color .45s var(--wave, 0ms) ease-out; }
-.wire path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.wire-dark { stroke: #35242f; stroke-width: 5.5px; } .wire-light { stroke: #ffd34f; stroke-width: 2.2px; }
-.bulb { fill: #fff6c4; stroke: #35242f; stroke-width: 1.8px; vector-effect: non-scaling-stroke; } .bulb-glow { fill: #fff3b0; opacity: .55; }
-.wire.full { opacity: .6; } .wire.full :is(.wire-light, .bulb-glow) { opacity: 0; } .wire.full .bulb { fill: #8d8792; }
-.sign path { stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.sign-dark { fill: none; stroke: rgb(35 30 70 / .8); stroke-width: 5px; } .sign-light { fill: none; stroke-width: 2.4px; }
-.sign-star { stroke: #2b2550; stroke-width: 1.8px; } .sign-tag { stroke: #2b2550; stroke-width: 2px; vector-effect: non-scaling-stroke; }
-.sign-count { fill: #2b2550; font-size: .32px; font-weight: 800; text-anchor: middle; }
-.lamps .cell::before { background-image: radial-gradient(circle at 50% 44%, rgb(255 250 214 / .85), rgb(255 240 170 / .28) 46%, transparent 72%); }
-.lamps .cell:is([data-mark="2"], [data-mark="3"])::before { background-image: linear-gradient(rgb(20 17 42 / .6), rgb(20 17 42 / .6)); }
-.lamps .cell[data-mark="2"] .cross { stroke: #fff; opacity: .34; }
-.deep > .cat-live, .cat-live.deep { rotate: 180deg; }
-.water { position: absolute; z-index: 1; inset: 50% 0 0; border-radius: 0 0 10px 10px; background: linear-gradient(rgb(78 150 235 / .28), rgb(32 74 176 / .38)); }
-.water svg { position: absolute; bottom: calc(100% - 1px); left: 0; width: 100%; height: 7px; fill: rgb(78 150 235 / .28); }
-.water i { position: absolute; height: 2.5px; border-radius: 2px; background: #fff; opacity: .4; animation: ripple 4.5s ease-in-out infinite alternate; }
-.water i:nth-of-type(1) { top: 24%; left: 8%; width: 24%; } .water i:nth-of-type(2) { top: 55%; left: 56%; width: 30%; animation-delay: -1.5s; } .water i:nth-of-type(3) { top: 82%; left: 26%; width: 20%; animation-delay: -3s; }
-@keyframes ripple { to { transform: translateX(26%) scaleX(.7); opacity: .16; } }
-.lit { position: absolute; z-index: 1; inset: 12%; border-radius: 30%; box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px rgb(53 36 47 / .5); background: rgb(255 255 255 / .42); pointer-events: none; }
-.liar > svg { filter: drop-shadow(0 1.5px 0 #d8303f) drop-shadow(0 -1.5px 0 #d8303f) drop-shadow(1.5px 0 0 #d8303f) drop-shadow(-1.5px 0 0 #d8303f); }
-.mini-piece { position: absolute; z-index: 1; inset: 8%; } .mini-piece > svg { display: block; width: 100%; height: 100%; }
-.says.busted { position: absolute; z-index: 5; top: 0; left: 50%; white-space: nowrap; }
 
 /* Who you are for the next five puzzles. */
 .roles { text-align: center; }
@@ -208,18 +177,6 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .role-art svg { overflow: visible; }
 @media (max-width: 359px) { .role-list { gap: 6px; } .role { font-size: .75rem; letter-spacing: -.02em; } }
 
-/* The lesson the first time you meet a rule. */
-.lesson { text-align: center; }
-.lesson p { margin: 12px 0 0; font-size: 1.125rem; font-weight: 700; text-wrap: balance; }
-.lesson small { display: block; margin: 6px 0 18px; color: var(--ink-soft); font-size: 1rem; text-wrap: balance; }
-.lesson-board { width: min(100%, 250px); margin: 14px auto 0; }
-.lesson-board.row { display: flex; justify-content: center; width: auto; } .lesson-board.row > * { width: 58px; height: 58px; margin-inline: -3px; }
-.board.mini { --path: 2px; --round: 10px; grid-template: repeat(var(--high), minmax(0, 1fr)) / repeat(var(--wide), minmax(0, 1fr)); aspect-ratio: var(--wide) / var(--high); }
-.board.mini .water { inset-block-start: 50%; }
-.mini .comes { animation: comes .5s .55s cubic-bezier(.3, .7, .3, 1.4) backwards; } .mini .later { animation-delay: 1s; }
-.mini .stays { animation: comes .4s 1s backwards; } .mini.lamps .goes-out::before { animation: goes-out .3s 1s backwards; }
-@keyframes comes { from { opacity: 0; transform: scale(.2); } }
-@keyframes goes-out { from { background-image: none; } }
 
 /* Espresso's cup fills up. */
 .rush { flex: none; width: 44px; height: 35px; margin-left: auto; overflow: visible; }

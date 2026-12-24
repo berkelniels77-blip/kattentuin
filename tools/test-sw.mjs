@@ -43,9 +43,10 @@ function follow(from) {
     for (const reference of found(/url\(["']?(?!data:)([^"')]+)["']?\)/g)) add(resolve(reference, from), from);
   } else {
     if (!from.endsWith('.json')) for (const reference of found(/(?:from|import)\s*\(?\s*'(\.{1,2}\/[^']+)'/g)) add(resolve(reference, from), from);
-    // Names in the code, the theme list and the manifest: ./assets/x.svg, ../campaign.json, and bare names such as 'coin.svg'.
+    // Names in the code, the theme list and the manifest: ./assets/x.svg, ../puzzels.json, ./borden.json beside the page, and
+    // bare names such as 'coin.svg'.
     for (const reference of found(/['"`/]((?:assets|fonts)\/[\w-]+\.\w+)/g)) add(reference, from);
-    for (const name of found(/['"`/]([\w-]+\.(?:json|svg|webp|png))/g)) for (const path of ['assets/' + name, name]) if (exists(path)) add(path, from);
+    for (const name of found(/['"`/]([\w-]+\.(?:json|svg|webp|png))/g)) for (const path of ['assets/' + name, name, resolve('./' + name, from)]) if (exists(path)) add(path, from);
   }
 }
 for (const page of pages) add(page, 'de paginalijst');

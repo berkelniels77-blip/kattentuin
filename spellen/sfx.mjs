@@ -63,6 +63,7 @@ export const sfx = {
   pop: () => loose('pop', .55, 2) || hit('bubble', 66, {vol: .24}),
   flap: () => loose('flap', .5, 1) || hit('shaker', 60, {vol: .1}),
   squeak: () => loose('trill', .3, 1, {long: .2}) || hit('chirp', 81, {vol: .1}),
+  lights: () => loose('light', .6, 1) || hit('wood', 60, {vol: .3}),
   tick: () => loose('tick', .5, .8) || hit('block', 60, {vol: .16}),
   bang: () => { play('confetti', {vol: .8}) || hit('drum', 60, {vol: .5}); run('box', [7, 9, 12], {at: .06, step: .04, vol: .1}); },
   gong: () => play('gong', {vol: 1}) || hit('bell', 48, {vol: .5}),

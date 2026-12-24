@@ -630,7 +630,7 @@ $('simulate-week').onclick=async()=>{simulation=[];remote=await api('debug/week'
 $('regenerate-test').onclick=()=>{local.regenerated=(local.regenerated||0)+1;local.runs=Object.fromEntries(Object.entries(local.runs||{}).filter(([key])=>key.startsWith('daily:')));persist();$('simulation-status').textContent='Nieuwe oefenpuzzels klaargezet. Dagelijkse puzzel blijft dezelfde.';};
 $('reset-test').onclick=async()=>{remote=await api('debug/reset',{});local={};simulation=[];persist();$('simulation-status').textContent='Teststand en testserver gereset.';renderDebug();};
 $('simulate-pass').onclick=()=>{local.passTest=Math.min(40,(local.passTest||0)+2);persist();renderDebug();};
-catalog=(await(await fetch('../campaign.json')).json()).puzzles;
+catalog=(await(await fetch('./borden.json')).json()).puzzles;
 if(live){
   // For the players this page is only for practising; the night of today is in ../spellen/post.
   document.title='Oefenen · Kattentuin';

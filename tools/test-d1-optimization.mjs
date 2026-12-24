@@ -2,16 +2,17 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {DatabaseSync} from 'node:sqlite';
 import {runScore} from '../game.js';
-import {buildBoards, createScoreStore, gamesSql, sideGames} from '../cloudflare/score-store.js';
+import {buildBoards, createScoreStore, gamesSql, newFrom, sideGames} from '../cloudflare/score-store.js';
 import {applyRankingAcknowledgement, buildRankingChanges, countedOf, sideGameCaps, totalOf} from '../ranking-sync.mjs';
 
 const root = new URL('../', import.meta.url);
 const schema = await readFile(new URL('cloudflare/schema.sql', root), 'utf8');
-const classic = JSON.parse(await readFile(new URL('levels.json', root), 'utf8'));
-const campaign = JSON.parse(await readFile(new URL('campaign.json', root), 'utf8')).puzzles;
-const classicLevels = new Map(classic.map(level => [level.id, level]));
-const campaignLevels = new Map(campaign.map(level => [level.id, level]));
-const store = createScoreStore({classicLevels, campaignLevels, runScore});
+// The levels from before Christmas 2026: only their size and solution are left, to check old scores.
+const old = JSON.parse(await readFile(new URL('cloudflare/oud.json', root), 'utf8'));
+const numbered = list => list.map(([n, solution], index) => ({id:index + 1, n, solution})), byId = list => new Map(list.map(level => [level.id, level]));
+const campaign = numbered(old.campaign), campaignLevels = byId(campaign), fresh = JSON.parse(await readFile(new URL('puzzels.json', root), 'utf8')).puzzles;
+const lists = {classic:byId(numbered(old.classic)), '005':campaignLevels, '006':byId(fresh)};
+const store = createScoreStore({levels:async name => lists[name], runScore});
 
 class D1Statement {
   constructor(db, sql, values = []) { this.db = db; this.sql = sql; this.values = values; }
@@ -205,12 +206,22 @@ assert.equal(optimizedFirst, campaign.length + 2);
 assert.equal(optimizedImproved, 1);
 assert.equal(optimizedRepeat, 0);
 
-const futureLevels = new Map(Array.from({length:750}, (_, index) => [index + 1, {id:index + 1}]));
-const futureStore = createScoreStore({classicLevels:futureLevels, campaignLevels:futureLevels, runScore:() => 160});
-const futureDb = new LocalD1();
-assert.equal(futureStore.maxRuns, 750);
-assert.equal(await futureStore.saveScores(futureDb, base({runs:[{id:750, catalog:'005', attempts:[]}], currentLevel:750})), 3, 'meer dan 600 levels ondersteund');
-futureDb.close();
+// The new levels count on top of the old ones: level 1 of now is another level than level 1 of then.
+{
+  const both = new LocalD1(), now = level => ({...perfectRun(level), id:newFrom + level.id, catalog:'006'});
+  assert.equal(await store.saveScores(both, base({runs:[perfectRun(first)], currentLevel:2})), 3);
+  assert.equal(await store.saveScores(both, base({runs:[now(fresh[0])], currentLevel:3})), 2, 'nieuw level 1 naast oud level 1');
+  const [row] = (await both.prepare(store.rankingSql).all()).results;
+  assert.deepEqual([row.score, row.levels, row.currentLevel], [320, 2, 3], 'punten van toen en nu bij elkaar');
+  assert.equal(await store.saveScores(both, base({runs:[{...now(fresh[0]), id:1}]})), null, 'een nieuw level onder een oud nummer geweigerd');
+  assert.equal(await store.saveScores(both, base({runs:[{...now(fresh[0]), attempts:[]}]})), null, 'een nieuw level zonder oplossing geweigerd');
+  assert.equal(await store.saveScores(both, base({runs:[{...now(fresh[0]), catalog:'007'}]})), null, 'onbekende lijst geweigerd');
+  assert.equal(await store.saveScores(new LocalD1(), base({runs:[...allRuns, ...fresh.map(now)], currentLevel:campaign.length + fresh.length + 1})), campaign.length + fresh.length + 2, 'alles van toen en nu in één keer');
+  const broken = createScoreStore({levels:async () => { throw Error('weg'); }, runScore});
+  await assert.rejects(() => broken.saveScores(both, base({runs:[now(fresh[1])]})), 'zonder lijst wordt er niets opgeslagen');
+  assert.equal(await broken.saveScores(both, base({runs:[], currentLevel:9})), 1, 'maar zonder nieuwe rondes maakt dat niets uit');
+  both.close();
+}
 
 console.log(JSON.stringify({
   tests:'geslaagd', levelsMeasured:campaign.length,

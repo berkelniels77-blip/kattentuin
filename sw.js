@@ -1,16 +1,16 @@
 const scope = self.registration.scope;
 const prefix = 'kattentuin:' + scope + ':';
-const cacheName = prefix + 'v75-kerst';
+const cacheName = prefix + 'v76-levels';
 const absolute = path => new URL(path, scope).href;
 const entry = absolute('./index.html');
 const assets = new Set([
   // Every file here must exist: one missing file and the whole update is refused (tools/test-sw.mjs checks it).
-  './index.html', './manifest.webmanifest', './basis.css', './tuin.css', './show.css', './capy-house.css', './profile.css', './fonts/gabarito.woff2',
+  './index.html', './manifest.webmanifest', './basis.css', './tuin.css', './show.css', './borden.css', './capy-house.css', './profile.css', './fonts/gabarito.woff2',
   './language.js', './app.js', './game.js', './effects.js', './sound.mjs', './songs.mjs', './voices.mjs', './wheel.js', './hub.mjs', './scene.mjs', './season.mjs', './ranking-sync.mjs', './rarity.mjs', './locker.mjs', './provinces.mjs', './province-map.mjs', './unlock.mjs', './travel.mjs', './travel-map.mjs', './extras.mjs', './newyear.mjs', './kerst.mjs', './cat-life.mjs', './puzzle-show.mjs', './visitors.mjs', './home-show.mjs', './window-show.mjs', './wheel-show.mjs', './worlds.mjs',
   './weekly.mjs', './economy.mjs', './pass-items.mjs', './pass-doom.mjs', './pass-track.mjs', './battle-quests.mjs', './questlog.mjs',
   './capy.js', './capy-house.mjs', './capy-items.mjs', './capy-rooms.mjs', './capy-things.mjs', './capy-outfits.mjs', './capy-pet.mjs', './capy-fx.mjs', './capy-sound.mjs', './capy-game.mjs', './capy-art.mjs',
-  './capy-body.webp', './capy-head.webp', './capy-ear-near.webp', './capy-ear-far.webp', './world-ui.mjs', './palettes.mjs', './solver.mjs',
-  './campaign.json', './levels.json', './world-catalog.json', './themes.json',
+  './capy-body.webp', './capy-head.webp', './capy-ear-near.webp', './capy-ear-far.webp', './level-ui.mjs', './oud.mjs', './worlds.mjs', './palettes.mjs', './solver.mjs',
+  './puzzels.json', './themes.json',
   // The side games
   './spellen/spel.css', './spellen/kit.mjs', './spellen/sfx.mjs',
   './spellen/blokken/index.html', './spellen/blokken/blokken.css', './spellen/blokken/blokken.mjs', './spellen/blokken/rules.mjs',
@@ -20,8 +20,8 @@ const assets = new Set([
   './boerderij/world3d.mjs', './boerderij/view3d.mjs', './boerderij/mesh.mjs', './boerderij/gl3d.mjs', './boerderij/world-gl.mjs', './boerderij/view-gl.mjs',
   './spellen/post/index.html', './spellen/post/post.css', './spellen/post/post.mjs', './spellen/post/rules.mjs',
   './verhaal/index.html', './verhaal/verhaal.css', './verhaal/verhaal.mjs', './verhaal/story.mjs', './verhaal/puzzels.mjs', './verhaal/decor.mjs', './verhaal/bazen.mjs', './verhaal/gifts.mjs',
-  './verhaal/taal.js', './verhaal/strips.mjs', './verhaal/borden.mjs', './verhaal/regels.mjs', './verhaal/kies.mjs', './verhaal/spullen.mjs', './verhaal/rol.mjs', './verhaal/puzzels3.mjs', './verhaal/deel3.mjs', './verhaal/deel4.mjs', './verhaal/deel5.mjs', './verhaal/verf.mjs', './verhaal/decor3.mjs', './verhaal/decor4.mjs', './verhaal/decor5.mjs',
-  './nightmare-test/index.html', './nightmare-test/style.css', './nightmare-test/app.mjs', './nightmare-test/rules.mjs', './nightmare-test/show.mjs',
+  './verhaal/taal.js', './verhaal/strips.mjs', './verhaal/borden.mjs', './verhaal/regels.mjs', './verhaal/uitleg.mjs', './verhaal/kies.mjs', './verhaal/spullen.mjs', './verhaal/rol.mjs', './verhaal/puzzels3.mjs', './verhaal/deel3.mjs', './verhaal/deel4.mjs', './verhaal/deel5.mjs', './verhaal/verf.mjs', './verhaal/decor3.mjs', './verhaal/decor4.mjs', './verhaal/decor5.mjs',
+  './nightmare-test/index.html', './nightmare-test/style.css', './nightmare-test/app.mjs', './nightmare-test/rules.mjs', './nightmare-test/show.mjs', './nightmare-test/borden.json',
   // Drawings: signs, app icons and every cat
   './assets/geluid.bin', './assets/muziek.bin', './assets/cat.svg', './assets/coin.svg', './assets/ster.svg', './assets/bliksem.svg', './assets/fish.png', './assets/mascot.webp', './capy-portrait.webp',
   './assets/spel-tuin.svg', './assets/spel-hoeve.svg', './assets/spel-blokken.svg', './assets/spel-renner.svg', './assets/spel-bus.svg', './assets/spel-post.svg',

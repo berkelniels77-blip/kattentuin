@@ -18,8 +18,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: Every level is provably UNIQUE and well formed
-        run: node tools/audit-levels.mjs
+      - name: "Levels: one solution, no guessing, and none looks like another one"
+        run: node tools/test-levels.mjs
       - name: Android colors stay off iPhone and iPad
         run: node tools/test-android-colors.mjs
       - name: Leaderboard sync, score store and the tabs per game (local SQLite, no network)
@@ -57,4 +57,4 @@ jobs:
       - name: Everything on screen has an English text
         run: node tools/test-language.mjs
       - name: JSON catalogs parse
-        run: node -e "for (const f of ['campaign.json','levels.json','world-catalog.json','themes.json','manifest.webmanifest']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
+        run: node -e "for (const f of ['puzzels.json','nightmare-test/borden.json','cloudflare/oud.json','themes.json','manifest.webmanifest']) JSON.parse(require('fs').readFileSync(f,'utf8'))"

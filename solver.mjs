@@ -1,14 +1,5 @@
-// The special rules, in the words of the player. How they look on the board: world-ui.mjs.
-export const mechanics = {
-  forbidden: {label:'Gearceerde vakjes', description:'In een gearceerd vakje mag geen kat staan.'},
-  zone: {label:'Omlijnd gebied', description:'In de omlijning zit precies het aantal katten dat erbij staat. De kleuren maken daarbij niet uit.'},
-  diagonal: {label:'Schuine omlijning', description:'In de schuine omlijning zit precies het aantal katten dat erbij staat.'},
-  number: {label:'Getal in een rondje', description:'Zoveel katten zitten er in de vakjes eromheen, ook schuin. Het vakje zelf telt niet mee.'},
-  link: {label:'Verbonden vakjes', description:'In precies één van de twee vakjes zit een kat.'},
-  hidden: {label:'Verborgen gebied', description:'Na drie zetten verschijnt er een omlijning met een eigen aantal katten.'},
-  expert: {label:'Twee katten', description:'Zet twee katten in elke rij, elke kolom en elke kleur. Ze raken elkaar nergens.'}
-};
-
+// Solves a plain board (one or two cats in every row, column and colour), and says how a player would do it. For practising
+// (nightmare-test/) and for the first chapters of the story; the levels have tools/level-solver.mjs.
 export function nearby(index, n) {
   const y = Math.floor(index / n), x = index % n;
   const cells = [];

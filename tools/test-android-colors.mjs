@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import {androidDarkTile, mixSrgb} from '../world-ui.mjs';
+import {androidDarkTile, mixSrgb} from '../level-ui.mjs';
 
 const root = new URL('../', import.meta.url);
 const html = await readFile(new URL('index.html', root), 'utf8');

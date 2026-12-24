@@ -1,8 +1,8 @@
-// The special rules of the story as plain sums: which squares a signpost points at, how far a mouse counts, what the fog
-// hides. No screen in here: verhaal.mjs plays with it, tools/make-story.mjs makes puzzles with it and
-// tools/test-story.mjs checks them.
+// The special rules of the story and of the levels as plain sums: which squares a signpost points at, how far a mouse counts,
+// what the fog hides. No screen in here: verhaal.mjs and level-ui.mjs play with it, tools/make-story.mjs and tools/level-maker.mjs
+// make puzzles with it, tools/test-story.mjs and tools/test-levels.mjs check them.
 //
-// What can be in a puzzle (puzzels.mjs), besides n, regions and solution:
+// What can be in a puzzle (puzzels.mjs, levels/), besides n, regions and solution:
 //   roet      [squares]            a paw print: no cat here
 //   gaten     [squares]            holes: this square is not there at all
 //   wijzers   [[square, way]]      a signpost: somewhere that way is a cat (ways: 0 is up, and then with the clock)
@@ -15,6 +15,17 @@
 //   grijs     true                 no colours until you find the cat of that colour (only to see, not to know)
 //   lampen    true                 every cat turns off the lights around it (that saves you the crosses)
 //   dubbel    true                 two cats in every row, column and colour
+// And only in the levels of the main game:
+//   cactus    [squares]            a cactus: no cat here
+//   stenen    [[square, count]]    a die: this many cats around it, slanted too
+//   kommen    [squares]            a fish bowl: exactly one cat right beside it, not slanted
+//   hekken    [[count, [squares]]] a fence: this many cats inside
+//   slapers   [squares]            a cat that lies there already; not in the solution, it counts for its row, column and bed
+//   ruzie     true                 cats also stay away from each other's knight's moves
+//   leeg      true                 there is one bed too many, and that one stays empty
+//   rondom    true                 the edges go on: left touches right, and the top touches the bottom
+//   stukken   true                 a colour can lie in two places: still one cat for both together
+//   molen     true                 the board turns after every cat (only to see, not to know)
 export const ways = [[-1, 0], [-1, 1], [0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1]];
 const place = (i, n) => [Math.floor(i / n), i % n];
 // All squares from here to the edge.
@@ -32,8 +43,20 @@ export const across = (i, n) => n * n - 1 - i;
 export const lifted = (cat, n) => Array.from({length: n * n}, (_, i) => i).filter(i => { const [r, c] = place(cat, n), [y, x] = place(i, n), a = Math.abs(r - y), b = Math.abs(c - x); return a <= 2 && b <= 2 && a + b < 4; });
 // Where you can see: what was clear from the start, and around every cat that was found.
 export const clear = (puzzle, cats) => new Set([...puzzle.mist, ...cats.flatMap(cat => lifted(cat, puzzle.n))]);
+export const beside = (i, n) => [i % n ? i - 1 : -1, i % n < n - 1 ? i + 1 : -1, i - n, i + n < n * n ? i + n : -1].filter(k => k >= 0);
+export const knights = (i, n) => { const [r, c] = place(i, n); return [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]].flatMap(([y, x]) => r + y >= 0 && c + x >= 0 && r + y < n && c + x < n ? [(r + y) * n + c + x] : []); };
+// The squares that a die counts.
+export const eight = (i, n) => ring(i, 1, n);
+// Where no other cat can be, next to a cat: the squares around it, in a quarrel the knight's moves too, and past the edge.
+export function near(i, {n, ruzie, rondom}) {
+  if (!rondom) return ruzie ? [...eight(i, n), ...knights(i, n)] : eight(i, n);
+  const [r, c] = place(i, n);
+  return [-1, 0, 1].flatMap(y => [-1, 0, 1].map(x => (r + y + n) % n * n + (c + x + n) % n)).filter(k => k !== i);
+}
+// Where the cat of a fish bowl can be.
+export const round = (bowl, puzzle) => { const no = taken(puzzle); return beside(bowl, puzzle.n).filter(i => !no.has(i)); };
 // Here something lies or nothing is, so never a cat.
-export const taken = puzzle => new Set([...puzzle.roet || [], ...puzzle.gaten || [], ...(puzzle.wijzers || []).map(([i]) => i), ...(puzzle.muizen || []).map(([i]) => i)]);
+export const taken = puzzle => new Set([...puzzle.roet || [], ...puzzle.gaten || [], ...puzzle.cactus || [], ...puzzle.kommen || [], ...(puzzle.stenen || []).map(([i]) => i), ...(puzzle.wijzers || []).map(([i]) => i), ...(puzzle.muizen || []).map(([i]) => i)]);
 export const perLine = puzzle => puzzle.dubbel ? 2 : 1;
 // Does a mouse tell the truth about these cats?
 export const honest = ([mouse, far], cats, n) => Math.min(...cats.map(cat => steps(mouse, cat, n))) === far;
