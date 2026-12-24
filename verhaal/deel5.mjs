@@ -136,15 +136,15 @@ export const strips = {
     {decor: 'avondsterren', cast: [{who: 'peperkoek', x: 26}, {who: 'ik', x: 78}], caption: 'Zoiets moet je vieren.', say: [{who: 'peperkoek', text: 'Ik trakteer. Maar niet op mezelf.'}]}
   ]],
   slot: [[
-    {decor: 'avondsterren', table: true, cast: [{who: 'mosbaard', x: 13, feel: 'dozy'}, {who: 'espresso', x: 31, feel: 'dozy'}, {who: 'mochi', x: 50, feel: 'glad'}, {who: 'peperkoek', x: 69, feel: 'glad'}, {who: 'dwaallicht', x: 87, feel: 'glad'}], caption: 'Een week later is de tuin voller dan ooit.'},
-    {decor: 'avondsterren', table: true, half: true, cast: [{who: 'nachtwaker', x: 50}], say: [{who: 'nachtwaker', text: 'Ssst. Ik ben aan het werk.'}]},
-    {decor: 'avondsterren', table: true, half: true, cast: [{who: 'sterre', x: 50}], say: [{who: 'sterre', text: 'Straks wordt het ochtend.'}]},
-    {decor: 'avondsterren', table: true, cast: [{who: 'warreluitvinder', x: 30}, {who: 'sterre', x: 74}], say: [{who: 'warreluitvinder', text: 'Ze gaan niet weg. Ze komen terug. Elke avond.'}]}
+    {decor: 'avondsterren', table: [80, 280], cast: [{who: 'mosbaard', x: 13, up: 13, feel: 'dozy'}, {who: 'espresso', x: 31, up: 13, feel: 'dozy'}, {who: 'mochi', x: 50, up: 13, feel: 'glad'}, {who: 'peperkoek', x: 69, up: 13, feel: 'glad'}, {who: 'dwaallicht', x: 87, up: 13, feel: 'glad'}], caption: 'Een week later is de tuin voller dan ooit.'},
+    {decor: 'avondsterren', table: [112, 248], half: true, cast: [{who: 'nachtwaker', x: 50, up: 11}], say: [{who: 'nachtwaker', text: 'Ssst. Ik ben aan het werk.'}]},
+    {decor: 'avondsterren', table: [112, 248], half: true, cast: [{who: 'sterre', x: 50, up: 11}], say: [{who: 'sterre', text: 'Straks wordt het ochtend.'}]},
+    {decor: 'avondsterren', table: [28, 186, 342], cast: [{who: 'warreluitvinder', x: 30, up: 11}, {who: 'sterre', x: 74, up: 11}], say: [{who: 'warreluitvinder', text: 'Ze gaan niet weg. Ze komen terug. Elke avond.'}]}
   ], [
-    {decor: 'avondsterren', table: true, cast: [{who: 'ik', x: 28}, {who: 'warreluitvinder', x: 74}], say: [{who: 'ik', text: 'Je hebt dus gewoon geholpen.'}, {who: 'warreluitvinder', text: 'Vertel het aan niemand.'}]},
-    {decor: 'avondsterren', table: true, half: true, cast: [{who: 'iemand', x: 50}], say: [{who: 'iemand', text: 'Te laat. Ik heet nu Iemand.'}]},
-    {decor: 'avondsterren', table: true, half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: '…Schuif eens op.'}]},
-    {decor: 'avondsterren', table: true, cast: [{who: 'ik', x: 38}, {who: 'warreluitvinder', x: 60}], caption: 'Einde. Voor nu.', low: true}
+    {decor: 'avondsterren', table: [28, 184, 342], cast: [{who: 'ik', x: 28, up: 11}, {who: 'warreluitvinder', x: 74, up: 11}], say: [{who: 'ik', text: 'Je hebt dus gewoon geholpen.'}, {who: 'warreluitvinder', text: 'Vertel het aan niemand.'}]},
+    {decor: 'avondsterren', table: [112, 248], half: true, cast: [{who: 'iemand', x: 50, up: 11}], say: [{who: 'iemand', text: 'Te laat. Ik heet nu Iemand.'}]},
+    {decor: 'avondsterren', table: [112, 248], half: true, cast: [{who: 'warreluitvinder', x: 50, up: 11}], say: [{who: 'warreluitvinder', text: '…Schuif eens op.'}]},
+    {decor: 'avondsterren', table: [58, 298], cast: [{who: 'ik', x: 38, up: 11}, {who: 'warreluitvinder', x: 60, up: 11}], caption: 'Einde. Voor nu.', low: true}
   ]]
 };
 

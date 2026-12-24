@@ -46,7 +46,7 @@ export function createComics({data, keep}) {
       let panels = [], page = -1, at = -1;
       $('choice').hidden = true;
       $('turn').hidden = false;
-      dialog.classList.remove('asks');
+      dialog.classList.remove('asks', 'answered');
       const end = choice => {
         if (telling !== me) return;
         telling = null;
@@ -74,6 +74,8 @@ export function createComics({data, keep}) {
           sheet.animate([{transform: 'perspective(1400px) translateX(38%) rotateY(-38deg)', transformOrigin: '0 50%', opacity: 0}, {transform: 'none', transformOrigin: '0 50%', opacity: 1}], {duration: 380, easing: 'cubic-bezier(.2,.7,.3,1)'});
         }
       }
+      // The pictures become smaller when there is something below them, and once more when that is in your own language.
+      const settle = () => { const down = () => { me.place(); $('pages').scrollTop = 9999; }; down(); requestAnimationFrame(down); };
       const ask = () => {
         const {key, options} = question, box = $('choice'), list = box.lastElementChild;
         $('turn').hidden = true;
@@ -92,9 +94,7 @@ export function createComics({data, keep}) {
           return button;
         }));
         if (!calm()) box.animate([{opacity: 0, transform: 'translateY(26px)'}, {opacity: 1, transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.3,.7,.3,1.2)'});
-        // The pictures may have become smaller.
-        me.place();
-        $('pages').scrollTop = 9999;
+        settle();
         list.querySelector('button').focus();
       };
       // You chose: the other answers go away, and somebody says what he thinks of it. When he is on the picture himself, he
@@ -111,6 +111,8 @@ export function createComics({data, keep}) {
         $('turn').hidden = false;
         $('turn').textContent = 'Verder';
         $('skip').hidden = true;
+        dialog.classList.add('answered');
+        settle();
         $('turn').focus();
         if (question.key === 'donder') thunder(chosen);
         speakUp(who, question.key === 'donder' ? .95 : .12);
@@ -157,7 +159,7 @@ export function createComics({data, keep}) {
     const cast = people.map(item => ({...item, name: item.who, who: whoIs(item.who, choice)}));
     const node = el('figure', 'panel' + (half ? ' half' : '') + (low ? ' low' : '') + (grey ? ' grey' : '') + (past ? ' past' : '') + (aside ? ' aside' : '') + (cover ? ' cover-page' : '') + (say.length > 1 ? ' two' : '') + (caption && say.length && !low ? ' told' : '') + (cast.length > 3 ? ' many' : '')), back = el('div', 'panel-back'), stage = el('div', 'panel-cast'), before = el('div', 'panel-front');
     back.innerHTML = decor(name, then);
-    before.innerHTML = front(table ? 'tafel' : name, then);
+    before.innerHTML = front(table ? 'tafel' : name, {...then, table});
     const actors = cast.map(({who, x, up = 0, big, cracks}) => {
       const actor = el('span', 'actor' + (big ? ' giant' : '') + (onlyHead(who) ? ' head' : ''));
       actor.style.setProperty('--x', x);

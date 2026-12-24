@@ -111,14 +111,14 @@ function renderMap(from) {
   }
   const walker = el('span', 'walker'), start = from && chapter.nodes.find(node => node.id === from.id), team = [walker];
   walker.append(long ? portrait('ik', data.choice, inHall(here)) : liveCat(chosenCat().art));
-  // The lamp you brought lights up the map around you.
-  if (long && data.choice.lamp) { walker.classList.add('glows'); walker.style.setProperty('--lamp', tones.lamp[data.choice.lamp]); }
   // Whoever you took along at the edge of the wood walks behind you.
   if (long && data.choice.maat && data.done['3-10']) { const pal = el('span', 'walker pal'); pal.append(person(whoIs('maat', data.choice))); team.unshift(pal); }
   // In front of a boss your cat stands beside him.
   const [left, top] = here.boss ? [here.at[0] + (here.at[0] > 40 ? -19 : 19), here.at[1] + (long ? 1.7 : 7)] : here.at;
-  for (const one of team) { one.style.left = left + '%'; one.style.top = top + '%'; }
   chart.append(...team);
+  // The lamp you brought lights up the map behind you.
+  if (long && data.choice.lamp) { const light = el('span', 'walker light'); light.style.setProperty('--lamp', tones.lamp[data.choice.lamp]); chart.querySelector('.road').after(light); team.push(light); }
+  for (const one of team) { one.style.left = left + '%'; one.style.top = top + '%'; }
   const walks = start && start !== here && !calm(), view = chart.parentElement;
   // The place where you are is a bit below the middle, so you see what comes next.
   const scrollTo = node => Math.max(0, node.at[1] / 100 * chart.offsetHeight - view.clientHeight * .6);
@@ -129,7 +129,7 @@ function renderMap(from) {
     line.setAttribute('d', road(chapter.nodes));
     const far = line.getTotalLength(), near = target => { let best = 0, least = 1e9; for (let i = 0; i <= 600; i++) { const p = line.getPointAtLength(far * i / 600), d = Math.hypot(p.x - target[0], p.y - target[1]); if (d < least) { least = d; best = i / 600; } } return best; };
     const begin = near(seat(start)), end = near(seat(all.at(-1)));
-    team.forEach((one, k) => one.animate(Array.from({length: 25}, (_, i) => { const p = line.getPointAtLength(far * (begin + (end - begin) * i / 24)); return {left: p.x / 3.6 + '%', top: p.y / high * 100 + '%', transform: `translate(-50%, ${-92 - Math.abs(Math.sin(i / 24 * Math.PI * 4)) * 22}%)`}; }), {duration: 1300, delay: one === walker ? 250 : 430, fill: 'backwards', easing: 'ease-in-out'}));
+    team.forEach((one, k) => one.animate(Array.from({length: 25}, (_, i) => { const p = line.getPointAtLength(far * (begin + (end - begin) * i / 24)); return {left: p.x / 3.6 + '%', top: p.y / high * 100 + '%', transform: `translate(-50%, ${-92 - Math.abs(Math.sin(i / 24 * Math.PI * 4)) * 22}%)`}; }), {duration: 1300, delay: one.classList.contains('pal') ? 430 : 250, fill: 'backwards', easing: 'ease-in-out'}));
     for (let i = 0; i < 4; i++) setTimeout(() => { if (!$('map').hidden) hit('wood', ladder(i), {vol: .16}); }, 420 + i * 320);
     if (long) setTimeout(() => view.scrollTo({top: scrollTo(here), behavior: 'smooth'}), 260);
   }

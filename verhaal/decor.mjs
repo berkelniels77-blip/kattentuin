@@ -29,8 +29,8 @@ const scenes = {
 const fronts = {
   pot: () => `<path d="M122 108h116l-14 92h-88Z" fill="#c8744c"/><path d="M114 96h132v22H114Z" fill="#dd8a5e"/><path d="M122 118h116l-1.5 9H123.5Z" fill="#a85a38"/><path d="M150 146q30 14 60 0" fill="none" stroke="#dd8a5e" stroke-width="5" stroke-linecap="round"/>`,
   kerker: () => bars(108, 254, 30, '#8b99a0'),
-  // The table at the party, with what you chose.
-  tafel: ({choice: {feest} = {}}) => feest ? `<path d="M-6 172h372v34H-6Z" fill="#fff6e6"/><path d="M-6 172h372v8q-11 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-24 0Z" fill="#e0564f"/>${[34, 180, 326].map(x => food[feest](x, 175)).join('')}` : ''
+  // The table at the party, with what you chose. table: where the plates are.
+  tafel: ({choice: {feest} = {}, table = []}) => feest ? `<path d="M-6 172h372v34H-6Z" fill="#fff6e6"/><path d="M-6 172h372v8q-11 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-24 0Z" fill="#e0564f"/>${table.map(x => food[feest](x, 176)).join('')}` : ''
 };
 
 // ---------- The maps ----------

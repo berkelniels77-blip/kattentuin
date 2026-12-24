@@ -97,9 +97,9 @@ for (const [key, drawn] of Object.entries({...tones, nies: puffs, beeld: signs, 
 assert.deepEqual(known({lamp: 'potje', feest: 'taart'}, order.get('licht')), {});
 assert.deepEqual(known({lamp: 'potje', feest: 'taart'}, order.get('licht') + 1), {lamp: 'potje'});
 for (const name of decors) { const plain = decor(name), other = decor(name, {choice: ways.at(-1), done: true, count: 10}); assert(!/undefined|NaN/.test(plain + other), name + ' is niet goed getekend'); }
-assert(ways.every(choice => !/undefined|NaN/.test(front('tafel', {choice}))));
+assert(ways.every(choice => !/undefined|NaN/.test(front('tafel', {choice, table: [20, 180]}))));
 for (const {who, line, gives} of crowd) { assert(art(who) && ['kruis', 'licht', 'vis'].includes(gives), who + ' helpt niet'); depends(line, 'wat ' + who + ' zegt'); }
-for (const [who, says] of Object.entries(talk)) for (const line of Object.values(says).flat()) depends(line, 'wat ' + who + ' zegt');
+for (const [who, says] of Object.entries(talk)) for (const [when, list] of Object.entries(says)) for (const line of [list].flat()) { depends(line, 'wat ' + who + ' zegt'); assert(when === 'hit' || typeof line === 'string', who + ': alleen wat hij zegt bij een kat mag van een keuze afhangen'); }
 for (const chapter of chapters) {
   const bosses = chapter.nodes.filter(node => node.boss), count = chapter.nodes.length - bosses.length;
   assert(decors.includes(chapter.map) && chapter.nodes.at(-1).final && bosses.every(({prize}) => storyCats[prize]), 'Hoofdstuk ' + chapter.id + ' klopt niet');
