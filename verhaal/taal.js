@@ -836,5 +836,7 @@ Language.add({
   "onder": "down",
   "linksonder": "down and left",
   "links": "left",
-  "linksboven": "up and left"
+  "linksboven": "up and left",
+  "Met welke kat speel je?": "Which cat will you play as?",
+  "Voor puzzel {n} tot en met {n}.": "For puzzles $1 to $2."
 });

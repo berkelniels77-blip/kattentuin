@@ -8,10 +8,11 @@ import {across, taken} from './regels.mjs';
 import {art, dimLines, drawLines, dress, facesOf, kindsOf, lesson, pointOut, shades, water} from './borden.mjs';
 import {decor} from './decor.mjs';
 import {createCover} from './bazen.mjs';
-import {asset, crack, createComics, el, fileOf, furOf, portrait, speakUp, thunder} from './strips.mjs';
+import {hero, asset, crack, createComics, el, fileOf, furOf, heroNow, portrait, setHero, speakUp, thunder} from './strips.mjs';
+import {rolesFor, samePerson, stretches, stretchOf} from './rol.mjs';
 import {storyCats} from './gifts.mjs';
 import {dressed, putOn, tones} from './spullen.mjs';
-import {buzz, calm, chosenCat, store} from '../spellen/kit.mjs';
+import {buzz, calm, store} from '../spellen/kit.mjs';
 import {createShow, crossArt, headArt} from '../puzzle-show.mjs';
 import {createSky} from '../capy-fx.mjs';
 import {hop, liveCat, loadCat, mood, pick} from '../cat-life.mjs';
@@ -23,14 +24,53 @@ import {rarityOf} from '../rarity.mjs';
 
 const $ = id => document.getElementById(id), puzzels = {...first, ...puzzels3};
 const save = store('verhaal.001'), data = save.load({});
-for (const part of ['done', 'choice', 'read', 'gifts']) data[part] ||= {};
+for (const part of ['done', 'choice', 'read', 'gifts', 'hero']) data[part] ||= {};
 const keep = () => save.save(data);
 const tell = createComics({data, keep});
 const felt = {cat: 12, miss: 35, win: 30};
 const feedback = (kind, step = 0) => { sfx[kind]?.(kind === 'cat' ? Math.round(step / 2) : step); if (felt[kind]) buzz(felt[kind]); };
 const theme = document.documentElement.dataset.theme;
 // Everybody as you know them by now, and your own cat; in the city hall that one is in disguise.
-const inHall = node => ['stadhuis', 'raadzaal'].includes(node?.place), person = who => portrait(who, data.choice), myCat = place => putOn(liveCat(chosenCat().art), dressed('ik', {vermomming: data.choice.vermomming}, inHall(place)));
+const inHall = node => ['stadhuis', 'raadzaal'].includes(node?.place), person = who => portrait(who, data.choice), myCat = place => portrait('ik', {...data.choice, lamp: ''}, inHall(place));
+
+// ---------- Who you are ----------
+// data.hero: for every piece of the story who you were there.
+const heroOf = stretch => { const who = data.hero[stretch.id]; return rolesFor(stretch, data.choice).includes(who) ? who : ''; };
+// On the map you are who you were last, or who you will be next when that is known.
+function heroOnMap() {
+  const next = upNext(), at = next ? stretches.indexOf(stretchOf(next)) : stretches.length - 1;
+  setHero(stretches.slice(0, at + 1).reverse().map(heroOf).find(Boolean) || 'miso');
+}
+// Before the first puzzle of a piece you choose. Only cats you will not meet there are in the list.
+function chooseHero(stretch) {
+  const known = heroOf(stretch);
+  if (known) { setHero(known); return Promise.resolve(); }
+  return new Promise(done => {
+    const dialog = $('role');
+    $('role-for').textContent = `Voor puzzel ${stretch.first} tot en met ${stretch.last}.`;
+    $('role-list').replaceChildren(...rolesFor(stretch, data.choice).map(who => {
+      const button = el('button', 'role'), picture = el('span', 'role-art');
+      button.type = 'button';
+      picture.append(person(who));
+      button.append(picture, el('span', '', CAST[who].name));
+      button.onclick = () => {
+        data.hero[stretch.id] = who;
+        keep();
+        setHero(who);
+        sfx.care();
+        speakUp(who);
+        const cat = picture.firstChild;
+        hop(cat, 12); mood(cat, 'glad', 900);
+        $('role-list').inert = true;
+        setTimeout(() => { $('role-list').inert = false; dialog.close(); done(); }, calm() ? 0 : 420);
+      };
+      return button;
+    }));
+    dialog.oncancel = event => event.preventDefault();
+    dialog.showModal();
+    $('role-list').scrollTop = 0;
+  });
+}
 
 // ---------- The map ----------
 const isOpen = node => { const i = nodes.findIndex(item => item.id === node.id); return !i || !!data.done[nodes[i - 1].id]; };
@@ -68,6 +108,7 @@ const friends = {
 };
 const songs = {3: 'bos', 4: 'stad', 5: 'sterren'};
 function renderMap(from) {
+  heroOnMap();
   const chapter = chapters[page], next = upNext(), here = chapter.nodes.find(node => node.id === next?.id) || chapter.nodes.at(-1), chart = $('chart'), high = highOf(chapter), long = high > 520;
   music.start(songs[chapter.id] || 'verhaal');
   $('chapters').replaceChildren(...chapters.map((item, i) => {
@@ -97,12 +138,17 @@ function renderMap(from) {
     spot.style.top = node.at[1] + '%';
     spot.disabled = !isOpen(node);
     spot.setAttribute('aria-label', (node.boss ? (node.final ? 'Eindbaas: ' : 'Tussenbaas: ') + node.name : 'Puzzel ' + node.number) + (data.done[node.id] ? ', opgelost' : isOpen(node) ? '' : ', nog op slot'));
+    // Niemand is on this map twice, first small and then big. You see him only where he is now.
+    const there = nodes.some(other => other.boss === 'niemand' && data.done[other.id]);
+    if (node.boss === (there ? 'niemand' : 'niemandgroot')) { spot.classList.add('gone'); spot.textContent = there ? '✓' : '?'; }
+    // And you never see the cat you are.
+    else if (node.boss && data.done[node.id] && samePerson(node.prize, heroNow())) { spot.classList.add('gone'); spot.textContent = '✓'; }
     // Whoever you beat sits there as you know him now. Before that he is only a shadow, without his things.
-    if (node.boss) spot.append((isOpen(node) ? person : portrait)(data.done[node.id] && node.prize !== 'warrelsjaal' ? node.prize : node.boss === 'niemandgroot' ? 'niemand' : node.boss));
+    else if (node.boss) spot.append((isOpen(node) ? person : portrait)(data.done[node.id] && node.prize !== 'warrelsjaal' ? node.prize : node.boss === 'niemandgroot' ? 'niemand' : node.boss));
     spot.onclick = () => { sfx.tap(); play(node); };
     chart.append(spot);
   });
-  for (const [who, x, y, when] of friends[chapter.id]) if (!when || data.done[when]) {
+  for (const [who, x, y, when] of friends[chapter.id]) if ((!when || data.done[when]) && !samePerson(who, heroNow())) {
     const friend = el('span', 'friend');
     friend.style.left = x + '%'; friend.style.top = y + '%';
     friend.append(person(who));
@@ -110,7 +156,7 @@ function renderMap(from) {
     chart.append(friend);
   }
   const walker = el('span', 'walker'), start = from && chapter.nodes.find(node => node.id === from.id), team = [walker];
-  walker.append(long ? portrait('ik', data.choice, inHall(here)) : liveCat(chosenCat().art));
+  walker.append(long ? portrait('ik', data.choice, inHall(here)) : liveCat(hero().art));
   // Whoever you took along at the edge of the wood walks behind you.
   if (long && data.choice.maat && data.done['3-10']) { const pal = el('span', 'walker pal'); pal.append(person(whoIs('maat', data.choice))); team.unshift(pal); }
   // In front of a boss your cat stands beside him.
@@ -139,7 +185,8 @@ function renderMap(from) {
     sfx.tap();
     if (!done) return play(here);
     if (page < chapters.length - 1) { page++; return renderMap(); }
-    tell('slot');
+    setHero(heroOf(stretches.at(-1)) || heroNow());
+    tell('slot').then(heroOnMap);
   };
 }
 
@@ -149,7 +196,7 @@ const board = $('board'), sky = createSky($('game'), 420);
 let node = null, round = 0, puzzle = null, marks = [], cells = [], heads = [], lives = 3, tint = [], grey = {}, over = true, locked = false, fixed = new Set(), used = {}, moves = '', stroke = null, lastTap = null, waiting = 0;
 const mate = () => whoIs(valueOf(node.boss || node.mate, data.choice), data.choice), lines = () => { const says = talk[node.talk || mate()]; return {...says, hit: says.hit.map(text => valueOf(text, data.choice))}; }, boardCat = () => $('board-cat').querySelector('.cat-live');
 const trickNow = () => node.rounds?.[round] || {};
-const show = createShow({game: $('game'), board, livesRow: $('lives'), boardCat: $('board-cat'), feedback, catFile: () => chosenCat().art, sky, talk: () => trickNow().line ? {...lines(), start: [trickNow().line]} : lines(), visits: () => !node?.boss});
+const show = createShow({game: $('game'), board, livesRow: $('lives'), boardCat: $('board-cat'), feedback, catFile: () => hero().art, sky, talk: () => trickNow().line ? {...lines(), start: [trickNow().line]} : lines(), visits: () => !node?.boss});
 const cover = createCover({cover: $('cover'), board: () => ({n: puzzle.n, cells, marks, solution: puzzle.solution, regions: puzzle.regions}), fx: sky.fx, wake: sky.wake, boss: boardCat, paint: () => paintBoard(), drink: () => tones.drankje[data.choice.drankje || 'koffie'], burn: list => {
   for (const i of list) if (marks[i] === 2 && !fixed.has(i)) { marks[i] = 0; renderCell(i); }
   keepRun();
@@ -162,7 +209,8 @@ const talesAfter = place => [valueOf(place.after, data.choice)].flat().filter(Bo
 async function play(next) {
   // The game was closed before you read what came after the last puzzle? Then that comes first.
   const last = nodes[nodes.indexOf(next) - 1];
-  if (last && !data.done[next.id]) for (const id of talesAfter(last)) if (!data.read[id]) await tell(id);
+  if (last && !data.done[next.id]) for (const id of talesAfter(last)) if (!data.read[id]) { setHero(heroOf(stretchOf(last)) || rolesFor(stretchOf(last), data.choice)[0]); await tell(id); }
+  await chooseHero(stretchOf(next));
   for (const id of [next.before || []].flat()) if (!data.read[id] || data.done[next.id]) await tell(id);
   // Closed the game in the middle of a comic with a question? Then it is asked now.
   if (next.needs && !data.choice[choices[next.needs].key]) await tell(next.needs);
@@ -311,7 +359,7 @@ function nameCell(i) {
   cell.setAttribute('aria-label', `Rij ${Math.floor(i / n) + 1}, kolom ${i % n + 1}, ${hidden ? mark || piece ? state : hidden : `kleur ${parseInt(regions[i], 36) + 1}, ${state}`}`);
 }
 function renderCell(i) {
-  const mark = marks[i], cell = cells[i], look = mark + (mark === 1 ? chosenCat().id : '');
+  const mark = marks[i], cell = cells[i], look = mark + (mark === 1 ? hero().id : '');
   nameCell(i);
   if (cell.dataset.mark === look) return;
   cell.dataset.mark = look;
@@ -350,7 +398,8 @@ function drawState() {
   if (button.dataset.who !== helper + mate()) {
     button.dataset.who = helper + mate();
     const who = helper === 'tip' ? mate() : helper === 'doemsnor' ? 'doemsnorvrij' : helper;
-    button.replaceChildren(person(who), el('span', '', helper === 'tip' ? 'Tip van ' + CAST[who].name : helperWords[helper]));
+    // Whoever sits behind the board is not on the button too.
+    button.replaceChildren(...helper === 'tip' ? [] : [person(who)], el('span', '', helper === 'tip' ? 'Tip van ' + CAST[who].name : helperWords[helper]));
   }
   button.disabled = !!used.helper;
 }
@@ -365,7 +414,7 @@ function teach(kind) {
   small.querySelector('h2').textContent = title;
   small.querySelector('p').textContent = text;
   small.querySelector('small').textContent = help || '';
-  place.replaceChildren(...kind === 'alles' ? ['mosbaard', 'espresso', 'nachtwaker', 'rimpel', 'stempel'].map(person) : [lesson(kind, {cat: deep => { const cat = liveCat(chosenCat().art); if (deep) cat.classList.add('deep'); return cat; }, cross: () => crossArt(), tiles: colors})]);
+  place.replaceChildren(...kind === 'alles' ? ['mosbaard', 'espresso', 'nachtwaker', 'rimpel', 'stempel'].filter(who => !samePerson(who, heroNow())).map(person) : [lesson(kind, {cat: deep => { const cat = liveCat(hero().art); if (deep) cat.classList.add('deep'); return cat; }, cross: () => crossArt(), tiles: colors})]);
   place.classList.toggle('row', kind === 'alles');
   setTimeout(() => { if ($('game').hidden || document.querySelector('dialog[open]')) { delete data.read['les-' + kind]; return keep(); } small.showModal(); sound('page', {vol: .5}); }, calm() ? 0 : 620);
 }
@@ -505,6 +554,7 @@ function placeCat(i) {
 function passBy(who, words, time = 3600) {
   $('game').querySelector('.passer')?.remove();
   const helper = el('span', 'passer');
+  helper.dataset.who = who;
   helper.append(person(who), el('span', 'says', words));
   $('game').append(helper);
   speakUp(who, .3);
@@ -520,7 +570,14 @@ function throwFish(helper, wait) {
 }
 function dropFish(who, words) {
   used.fish = true;
-  cover.later(() => { if (!over) throwFish(passBy(who, words), .7); }, 1500);
+  // Somebody who is behind the board already throws it from there.
+  cover.later(() => {
+    if (over) return;
+    if (who !== mate()) return throwFish(passBy(who, words), .7);
+    show.mumble(valueOf(words, data.choice), 3600);
+    speakUp(who, .3);
+    throwFish($('board-cat'), .7);
+  }, 1500);
 }
 function right(i) {
   const fresh = both(i).filter(at => marks[at] !== 1), head = at => heads[parseInt(puzzle.regions[at], 36)];
@@ -626,15 +683,25 @@ function startRush(on) {
 
 // ---------- Together ----------
 // In the last fight all your friends stand under the board, and after every cat one of them does something for you.
+// The friend you took along is on the button already, so not here.
+const helpers = () => crowd.filter(({who}) => who !== whoIs('maat', data.choice) && !samePerson(who, heroNow()));
+// Whoever looks in from the side is not in the row for a moment.
+function stepOut() {
+  const away = $('game').querySelector('.passer')?.dataset.who;
+  for (const cat of $('crowd').children) cat.classList.toggle('out', cat.dataset.who === away);
+}
 function crowdRow() {
   const row = $('crowd');
   row.hidden = !node.help;
   if (!node.help) return row.replaceChildren();
-  row.replaceChildren(...crowd.slice(0, 6 + round * 5).map(({who}, i) => { const cat = person(who); cat.style.setProperty('--i', i); return cat; }));
+  row.replaceChildren(...helpers().slice(0, 6 + round * 5).map(({who}, i) => { const cat = person(who); cat.dataset.who = who; cat.style.setProperty('--i', i); return cat; }));
+  stepOut();
 }
 function joinIn() {
   if (over) return;
-  const {who, line, gives} = crowd[(node.rounds.slice(0, round).reduce((sum, _, i) => sum + catsIn(i), 0) + found() - 1) % crowd.length], helper = passBy(who, valueOf(line, data.choice), 3000);
+  const team = helpers(), {who, line, gives} = team[(node.rounds.slice(0, round).reduce((sum, _, i) => sum + catsIn(i), 0) + found() - 1) % team.length], helper = passBy(who, valueOf(line, data.choice), 3000);
+  stepOut();
+  setTimeout(stepOut, 3150);
   if (who === 'donderstaartwolk') cover.later(() => thunder(data.choice.donder), 500);
   [...$('crowd').children].forEach((cat, i) => { hop(cat, 18, i * 40); mood(cat, 'glad', 1400); });
   if (gives === 'vis' && lives < 3) return throwFish(helper, .6);
@@ -744,7 +811,7 @@ $('helper').onclick = () => {
   if (helper === 'tip') delete data.missed;
   const {regions, solution} = puzzle, left = solution.filter(i => marks[i] !== 1 && !both(i).some(at => marks[at] === 1)), me = $('helper');
   speakUp(helper === 'tip' ? mate() : helper);
-  hop(me.firstChild, 16);
+  hop(helper === 'tip' ? boardCat() : me.firstChild, 16);
   if (helper === 'doemsnor') {
     // The boss has to be quiet until you found three cats, and four squares get a cross.
     used.halt = 3;
@@ -801,4 +868,4 @@ openMap();
 // The drawings of whoever you meet in this chapter are read in advance.
 for (const node of chapters[page].nodes) for (const who of [node.boss, node.prize, valueOf(node.mate, data.choice)]) if (who && who !== 'spiegel') loadCat(fileOf(whoIs(who, data.choice)));
 // The very first time the story begins by itself.
-if (!data.read.begin) tell('begin');
+if (!data.read.begin) chooseHero(stretches[0]).then(() => { renderMap(); return tell('begin'); });

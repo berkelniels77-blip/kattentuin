@@ -39,6 +39,8 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .spot.boss .cat-live { width: 72px; height: 72px; margin-top: -6px; pointer-events: none; }
 .spot.boss.locked .cat-live { filter: brightness(0) opacity(.5); }
 .spot.boss.halfway { width: 72px; height: 72px; } .spot.boss.halfway .cat-live { width: 62px; height: 62px; margin-top: -5px; }
+.spot.boss.gone { font-size: 1.75rem; }
+.spot.boss.done.gone { color: #3c9a68; }
 .spot.boss.done { background: #fff; box-shadow: 0 0 0 4px #3c9a68, 0 6px 0 4px rgb(30 18 34 / .32); }
 .walker, .friend { position: absolute; width: 58px; height: 58px; }
 .walker { z-index: 3; transform: translate(-50%, -92%); pointer-events: none; }
@@ -196,6 +198,16 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .mini-piece { position: absolute; z-index: 1; inset: 8%; } .mini-piece > svg { display: block; width: 100%; height: 100%; }
 .says.busted { position: absolute; z-index: 5; top: 0; left: 50%; white-space: nowrap; }
 
+/* Who you are for the next five puzzles. */
+.roles { text-align: center; }
+.roles p { margin: 6px 0 14px; color: var(--ink-soft); font-size: 1rem; font-weight: 600; }
+.role-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.role { display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; padding: 10px 2px 9px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 7%, transparent); font-size: .875rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.role:active { transform: scale(.96); }
+.role-art, .role-art .cat-live { display: block; width: 60px; height: 60px; }
+.role-art svg { overflow: visible; }
+@media (max-width: 359px) { .role-list { gap: 6px; } .role { font-size: .75rem; letter-spacing: -.02em; } }
+
 /* The lesson the first time you meet a rule. */
 .lesson { text-align: center; }
 .lesson p { margin: 12px 0 0; font-size: 1.125rem; font-weight: 700; text-wrap: balance; }
@@ -217,6 +229,7 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .crowd { position: fixed; z-index: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) * .5 - 12px); left: 0; display: flex; justify-content: center; pointer-events: none; }
 .crowd[hidden] { display: none; }
 .crowd .cat-live { flex: 0 1 62px; min-width: 0; height: 62px; margin-inline: -9px; animation: breathe 3.4s calc(var(--i) * -.37s) ease-in-out infinite; transform-origin: 50% 100%; }
+.crowd .cat-live.out { visibility: hidden; transition: none !important; }
 .crowd .cat-live:nth-child(even) { translate: 0 -13px; z-index: -1; }
 .last-fight .game-actions { z-index: 1; padding-bottom: 54px; min-height: 0; }
 .fight .says.beside { max-width: min(132px, calc(50vw - 56px)); }
@@ -278,6 +291,7 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .game-actions { position: relative; }
 .helper { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 4px 22px 4px 8px; border-radius: 29px; background: var(--card); font-size: 1.125rem; font-weight: 800; }
 .helper .cat-live { width: 50px; height: 50px; }
+.helper > span:only-child { padding-left: 14px; }
 .helper:disabled { opacity: .5; }
 .helper:not(:disabled):active { transform: scale(.96); }
 .passer { position: fixed; z-index: 7; left: 0; top: 42%; width: 104px; height: 104px; }

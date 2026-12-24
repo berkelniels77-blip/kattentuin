@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {logicProfile, solvePuzzle} from '../solver.mjs';
 import {CAST, boardOf, chapters, choices, crowd, nodes, order, pagesOf, rules, strips, talk, valueOf, whoIs} from '../verhaal/story.mjs';
+import {person, rolesFor, stretches} from '../verhaal/rol.mjs';
 import {puzzels as first} from '../verhaal/puzzels.mjs';
 import {puzzels3} from '../verhaal/puzzels3.mjs';
 import {across, honest, perLine, ray, taken} from '../verhaal/regels.mjs';
@@ -109,6 +110,18 @@ for (const chapter of chapters) {
   const high = chapter.high || 520, spots = chapter.nodes.map(({at: [x, y], boss}) => [x * 3.6, y / 100 * high, boss ? 40 : 23]);
   spots.forEach(([x, y, r], i) => { assert(x > r - 8 && x < 368 - r && y > r - 4 && y < high, chapter.nodes[i].id + ' ligt naast de kaart'); spots.slice(0, i).forEach(([a, b, s], k) => assert(Math.hypot(x - a, y - b) > r + s - 6, chapter.nodes[i].id + ' ligt over ' + chapter.nodes[k].id)); });
 }
+// Nobody is there twice: not in a comic, not behind the board and beside it, and not as the cat you wear.
+for (const maat of ['luna', 'doemsnor']) for (const id of order.keys()) for (const {cast = []} of pagesOf(id).flat()) {
+  const there = cast.map(({who}) => person(whoIs(valueOf(who, {maat}), {maat})));
+  assert.equal(new Set(there).size, there.length, id + ': iemand staat er twee keer in');
+}
+assert.equal(new Set(crowd.map(({who}) => person(who))).size, crowd.length);
+for (const maat of [undefined, 'luna', 'doemsnor']) for (const stretch of stretches) {
+  const roles = rolesFor(stretch, {maat}), there = stretch.nodes.flatMap(({before, after, mate, boss}) => [valueOf(mate, {maat}), boss, ...[before, after].flat().flatMap(id => typeof id === 'string' ? pagesOf(id).flat().flatMap(({cast = []}) => cast.map(({who}) => who)) : [])]).filter(Boolean).map(who => person(whoIs(who, {maat})));
+  assert(roles.length >= 4 && new Set(roles).size === roles.length, stretch.id + ' heeft te weinig katten om uit te kiezen');
+  for (const who of roles) assert(art(who) && CAST[who].name && !there.includes(person(who)), who + ' staat dubbel in ' + stretch.id);
+}
+assert(stretches.every(({first, last}) => last - first <= 4) && stretches.flatMap(({nodes}) => nodes).length === nodes.length);
 // Every cat you earn has a place in the locker, and comes exactly once.
 for (const {id} of Object.values(storyCats)) assert(art(id) && (styleOf('pass-' + id)?.story || families.some(({cats}) => cats.includes('pass-' + id))), id + ' heeft geen plek bij je katten');
 assert.deepEqual(Object.keys(storyCats).sort(), nodes.filter(node => node.prize).map(node => node.prize).sort());

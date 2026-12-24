@@ -6,11 +6,11 @@ import * as deel4 from './deel4.mjs';
 import * as deel5 from './deel5.mjs';
 
 export const CAST = {
-  ik: {fur: '#f4a94a'},   // the cat you wear
+  ik: {fur: '#f4a94a'},   // whoever you are now (rol.mjs)
   warrel: {name: 'Warrel', fur: '#a88be0', voice: 55}, warrelsjaal: {name: 'Warrel', fur: '#a88be0', voice: 55}, mochi: {name: 'Mochi', fur: '#fff6e8', voice: 74},
   peperkoek: {name: 'Peperkoekkat', fur: '#c4813f', voice: 69}, roetsnor: {name: 'Roetsnor', fur: '#45424c', voice: 48}, schildwacht: {name: 'Schildwacht', fur: '#f3b04f', voice: 58},
   vonkpoot: {name: 'Vonkpoot', fur: '#b7b1bd', voice: 67}, spreukpoot: {name: 'Spreukpoot', fur: '#4c4152', voice: 64}, doemsnor: {name: 'Keizer Doemsnor', fur: '#8f9ba3', voice: 43},
-  doemsnorvrij: {name: 'Doemsnor', fur: '#c9c4cf', voice: 60}, luna: {name: 'Luna', fur: '#cbbdf2', voice: 71}, miso: {fur: '#ffdd9a'}, pixel: {fur: '#5b5661'}, kaneel: {fur: '#e0a06a'}, mint: {fur: '#a9dfc6'}
+  doemsnorvrij: {name: 'Doemsnor', fur: '#c9c4cf', voice: 60}, luna: {name: 'Luna', fur: '#cbbdf2', voice: 71}, miso: {name: 'Miso', fur: '#ffdd9a', voice: 69}, pixel: {name: 'Pixel', fur: '#5b5661', voice: 66}, kaneel: {name: 'Kaneel', fur: '#e0a06a', voice: 70}, mint: {name: 'Mint', fur: '#a9dfc6', voice: 72}
 };
 
 // The comics. A picture: decor (decor.mjs), who is in it (x: where, in percent), what they say and what the storyteller

@@ -57,9 +57,9 @@ for (const chapter of story.chapters) {
     for (const text of [node.go || 'Versla ' + node.name, ...['', ', opgelost', ', nog op slot'].map(end => (node.final ? 'Eindbaas: ' : 'Tussenbaas: ') + node.name + end)]) check(text, 'baas');
   }
 }
-tell(['Maanlicht!', 'Halt!', 'Betrapt!'], 'verhaal.mjs');
+tell(['Maanlicht!', 'Met welke kat speel je?', 'Halt!', 'Betrapt!'], 'verhaal.mjs');
 for (const text of ['Speel puzzel 3', 'Puzzel 3, opgelost', 'Puzzel 3, nog op slot', 'Naar hoofdstuk 2', 'Hoofdstuk 1', 'Hoofdstuk 4, nog op slot', 'Rij 1, kolom 2, kleur 3, pootafdruk', 'Rij 1, kolom 2, kleur 3, rood kruisje', 'Rij 1, kolom 2, kleur 3, wegwijzer naar rechtsboven', 'Rij 1, kolom 2, wegwijzer naar links', 'Rij 1, kolom 2, kleur 3, muis 2', 'Rij 1, kolom 2, kleur 3, schroeiplek', 'Rij 1, kolom 2, mist', 'Rij 1, kolom 2, geen kleur', 'Rij 1, kolom 2, kat',
-  'Strip, bladzijde 1 van 2', 'Tip van Luna', 'Nog 5 katten tot je wint', 'Lees het slot nog een keer', 'Verslagen!', 'Vonk!', 'Spreuk!', 'Halt!', 'Een vallende ster!']) check(text, 'verhaal.mjs');
+  'Strip, bladzijde 1 van 2', 'Voor puzzel 1 tot en met 5.', 'Tip van Luna', 'Nog 5 katten tot je wint', 'Lees het slot nog een keer', 'Verslagen!', 'Vonk!', 'Spreuk!', 'Halt!', 'Een vallende ster!']) check(text, 'verhaal.mjs');
 assert(Object.keys(puzzels3).length > 100);
 assert.deepEqual([...missing], [], 'Nog niet vertaald');
 // Nothing in that list that nobody says, and nothing twice.

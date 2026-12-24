@@ -4,12 +4,15 @@
 import {applySeason, isCasino, isDoom, isWinter, meteor, aurora, chosenCat, wearCat} from '../season.mjs';
 import {initWindowShow} from '../window-show.mjs';
 export {isCasino, isDoom, isWinter, meteor, aurora, chosenCat, wearCat};
+// Who you are on this page. In the story you are somebody else than the cat you wear.
+let me = chosenCat;
+export const playAs = who => { me = who; };
 
 const root = new URL('../', import.meta.url);
 // Every side game wears this week's Battlepass colors (not in the Node tests).
 if (typeof document !== 'undefined') {
   applySeason();
-  initWindowShow({catFile: () => chosenCat().art, fur: () => chosenCat().fur});
+  initWindowShow({catFile: () => me().art, fur: () => me().fur});
 }
 const prefix = 'kattentuin.v1.' + root.pathname;
 

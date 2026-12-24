@@ -4,7 +4,7 @@
 import {CAST, choices, order, pagesOf, valueOf, whoIs} from './story.mjs';
 import {decor, front} from './decor.mjs';
 import {dressed, known, pictures, putOn} from './spullen.mjs';
-import {buzz, calm, chosenCat} from '../spellen/kit.mjs';
+import {buzz, calm, playAs} from '../spellen/kit.mjs';
 import {hop, liveCat, loadCat, mood} from '../cat-life.mjs';
 import {sfx} from '../spellen/sfx.mjs';
 import {hit, play} from '../sound.mjs';
@@ -12,14 +12,21 @@ import {hit, play} from '../sound.mjs';
 const $ = id => document.getElementById(id);
 export const asset = file => new URL('../assets/' + file, import.meta.url).href;
 export const el = (tag, className, content) => { const node = document.createElement(tag); if (className) node.className = className; if (content) node.textContent = content; return node; };
-// Your own cat, or your own cat in the water, or somebody else.
+// Who you are now: one of the cats of the story (rol.mjs).
+let me = 'miso';
+export const heroNow = () => me;
+export const setHero = who => { me = who; };
+export const hero = () => ({id: me, art: asset('skin-' + me + '.svg'), fur: CAST[me].fur});
+playAs(hero);
+// You, or you in the water, or somebody else.
 const mine = who => who === 'ik' || who === 'spiegel';
-export const fileOf = who => mine(who) ? chosenCat().art : asset('skin-' + (CAST[who].art || who) + '.svg');
-export const furOf = who => mine(who) ? chosenCat().fur : CAST[who].fur;
+export const fileOf = who => mine(who) ? hero().art : asset('skin-' + (CAST[who].art || who) + '.svg');
+export const furOf = who => mine(who) ? hero().fur : CAST[who].fur;
 // A living picture of somebody, with what you gave him. hall: in the city hall your own cat has a disguise. Whoever is in
 // the water looks the other way, and says everything backwards (verhaal.css).
 export function portrait(who, choice = {}, hall = false) {
-  const cat = putOn(liveCat(fileOf(who)), dressed(who, choice, hall), who === 'dwaallicht' && choice.kleurtje);
+  // You carry your own things, and what the cat you are got before.
+  const self = mine(who) ? me : who, cat = putOn(liveCat(fileOf(who)), [...self === who ? [] : dressed(self, choice), ...dressed(who, choice, hall)], self === 'dwaallicht' && choice.kleurtje);
   cat.classList.toggle('mirrored', who === 'spiegel');
   return cat;
 }
@@ -27,7 +34,7 @@ export function portrait(who, choice = {}, hall = false) {
 const feels = (cat, feel) => feel === 'sleeps' ? mood(cat, 'dozy', 0) : mood(cat, feel, feel === 'dozy' ? 1500 : 3200);
 // These cats are only a head; the others have shoulders, so they stand a little higher.
 const onlyHead = who => /skin-(miso|pixel|mochi|luna|kaneel|mint|parel|nova|aurora|saffier)\.svg$/.test(fileOf(who));
-export const speakUp = (who, at = 0) => hit('mew', CAST[who]?.voice || 69, {vol: .15, at});
+export const speakUp = (who, at = 0) => hit('mew', CAST[mine(who) ? me : who]?.voice || 69, {vol: .15, at});
 // The new thunder of Donderstaart, as you chose it.
 const thunders = {
   boem() { play('boom', {vol: .9}) || hit('drum', 60, {vol: .6}); play('crash', {vol: .35, pitch: -6, at: .06}); },
