@@ -14,8 +14,9 @@ export const strips = {
     {decor: 'leeglucht', cast: [{who: 'ik', x: 24}, {who: 'warreluitvinder', x: 76}], say: [{who: 'ik', text: 'Vorige week hingen ze er nog.'}, {who: 'warreluitvinder', text: 'Ze wordt steeds sneller.'}]},
     {decor: 'leeglucht', half: true, cast: [{who: 'luna', x: 50}], say: [{who: 'luna', text: 'Alleen de maan hangt er nog.'}]},
     {decor: 'leeglucht', half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: 'Die krijgt ze niet los.'}]},
-    {decor: 'dakstad', cast: [{who: 'ik', x: 20}, {who: 'maat', x: 48}, {who: 'roetsnor', x: 82, feel: 'glad'}], say: [{who: 'ik', text: 'Hoe komen we daar?'}, {who: 'roetsnor', text: 'Ik kan trappen niezen.'}]}
-  ], [
+    {decor: 'dakstad', cast: [{who: 'ik', x: 20}, {who: 'maat', x: 48}, {who: 'roetsnor', x: 82, feel: 'glad'}], say: [{who: 'ik', text: 'Hoe komen we daar?'}, {who: 'roetsnor', text: 'Ik kan trappen niezen. In elke kleur.'}]}
+  ]],
+  trap: [[
     {decor: 'wolkentrap', shout: 'HATSJOE!', caption: 'Zo ontstond de Wolkentrap.'},
     {decor: 'dakstad', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: 'En jij? Toevallig dezelfde kant op?'}]},
     {decor: 'dakstad', half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: 'Nee.'}]},
@@ -41,8 +42,13 @@ export const strips = {
     {decor: 'donderwolk', half: true, cast: [{who: 'donderstaart', x: 50}], say: [{who: 'donderstaart', text: 'O. Ik had op nee gerekend.'}]},
     {decor: 'donderwolk', cast: [{who: 'donderstaart', x: 28}, {who: 'ik', x: 80}], say: [{who: 'donderstaart', text: 'Dan moet ik nu dus boos worden. BOEM!'}, {who: 'ik', text: 'Moet dat?'}]}
   ]],
+  keel: [[
+    {decor: 'donderwolk', cast: [{who: 'donderstaart', x: 50, feel: 'small'}], say: [{who: 'donderstaart', text: 'Er zit iets in mijn keel. Ik geloof… dat hij terugkomt!'}]},
+    {decor: 'wolken', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: 'Je donder?'}]},
+    {decor: 'donderwolk', half: true, cast: [{who: 'donderstaart', x: 50, feel: 'glad'}], say: [{who: 'donderstaart', text: 'Mag ik hem deze keer zelf uitkiezen?'}]}
+  ]],
   donder: [[
-    {decor: 'bliksem', shout: 'KRAKABOEM!', caption: 'En daar was hij weer.'},
+    {decor: 'bliksem', shout: by('donder', {boem: 'KRAKABOEM!', toeter: 'TETTERETET!', kwaak: 'KWAAAK!'}), caption: 'En daar was hij weer.'},
     {decor: 'donderwolk', half: true, cast: [{who: 'donderstaart', x: 50, feel: 'small'}], say: [{who: 'donderstaart', text: 'Ik schrik er zelf van.'}]},
     {decor: 'donderwolk', half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: 'Sorry van je donder.'}]},
     {decor: 'donderwolk', cast: [{who: 'donderstaart', x: 28, feel: 'glad'}, {who: 'warreluitvinder', x: 80}], say: [{who: 'donderstaart', text: 'Zand erover. Roep me als je boven bent. Dan laat ik van me horen.'}]}
@@ -88,13 +94,13 @@ export const strips = {
     {decor: 'wolkentrap', cast: [{who: 'mosbaard', x: 14}, {who: 'espresso', x: 32}, {who: 'nachtwaker', x: 50}, {who: 'stempel', x: 68}, {who: 'rimpel', x: 86, feel: 'glad'}], caption: 'Achter hen klonken voetstappen. Veel voetstappen.'},
     {decor: 'wolkentrap', half: true, cast: [{who: 'mosbaard', x: 50}], say: [{who: 'mosbaard', text: 'Ik… ben… maandag… al… vertrokken…'}]},
     {decor: 'wolkentrap', half: true, cast: [{who: 'stempel', x: 50}], say: [{who: 'stempel', text: 'Deze trap had geen vergunning. Nu wel.'}]},
-    {decor: 'wolken', cast: [{who: 'espresso', x: 28}, {who: 'nachtwaker', x: 78, feel: 'glad'}], say: [{who: 'espresso', text: 'Ik-heb-koffie-voor-iedereen!'}, {who: 'nachtwaker', text: 'Ik heb GESLAPEN. Acht uur!'}]}
+    {decor: 'wolken', cast: [{who: 'espresso', x: 28}, {who: 'nachtwaker', x: 78, feel: 'glad'}], say: [{who: 'espresso', text: by('drankje', {koffie: 'Ik-heb-koffie-voor-iedereen!', milkshake: 'Ik-heb-milkshakes-voor-iedereen!', munt: 'Ik-heb-thee-voor-iedereen!'})}, {who: 'nachtwaker', text: 'Ik heb GESLAPEN. Acht uur!'}]}
   ]],
   sterre: [[
     {decor: 'koepel', caption: 'Onder de koepel hing het vol. Elke ster die er ooit was.', cast: [{who: 'ik', x: 14}, {who: 'warreluitvinder', x: 88}]},
     {decor: 'koepel', half: true, cast: [{who: 'sterre', x: 50}], say: [{who: 'sterre', text: 'Niet aanraken. Ze zijn breekbaar.'}]},
-    {decor: 'koepel', half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: by('groet', {hoi: 'Hoi.', sorry: 'Sorry.'})}]},
-    {decor: 'koepel', cast: [{who: 'sterre', x: 28}, {who: 'warreluitvinder', x: 78}], say: [{who: 'sterre', text: by('groet', {hoi: 'Zeven jaar. En dan ‘hoi’?', sorry: 'Zeven jaar heb ik op dat woord gewacht.'})}, {who: 'warreluitvinder', text: by('groet', {hoi: 'Ik heb lang gezocht naar iets beters.', sorry: 'Ik liep langzaam.'})}]}
+    {decor: 'koepel', half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: by('groet', {hoi: 'Hoi.', sorry: 'Sorry.', weer: 'Lekker weertje, hè?'})}]},
+    {decor: 'koepel', cast: [{who: 'sterre', x: 28}, {who: 'warreluitvinder', x: 78}], say: [{who: 'sterre', text: by('groet', {hoi: 'Zeven jaar. En dan ‘hoi’?', sorry: 'Zeven jaar heb ik op dat woord gewacht.', weer: 'We zijn binnen, Warrel.'})}, {who: 'warreluitvinder', text: by('groet', {hoi: 'Ik heb lang gezocht naar iets beters.', sorry: 'Ik liep langzaam.', weer: 'Ik raakte in paniek.'})}]}
   ], [
     {decor: 'koepel', cast: [{who: 'ik', x: 24}, {who: 'sterre', x: 76}], say: [{who: 'ik', text: 'De hele nacht is leeg.'}, {who: 'sterre', text: 'Maar hier zijn ze veilig. Hier valt er nooit meer één.'}]},
     {decor: 'koepel', half: true, cast: [{who: 'sterre', x: 50}], say: [{who: 'sterre', text: 'Iedereen gaat weg. Jij ook. Zij blijven.'}]},
@@ -108,7 +114,10 @@ export const strips = {
   ], [
     {decor: 'koepelbarst', half: true, cast: [{who: 'sterre', x: 50, feel: 'small'}], say: [{who: 'sterre', text: 'Wie is dát?'}]},
     {decor: 'koepelbarst', half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: 'Niemand.'}]},
-    {decor: 'koepelbarst', cast: [{who: 'sterre', x: 26}, {who: 'warreluitvinder', x: 76}], say: [{who: 'sterre', text: 'Hoezo, niemand?'}, {who: 'warreluitvinder', text: 'Leg ik later uit.'}]},
+    {decor: 'koepelbarst', cast: [{who: 'sterre', x: 26}, {who: 'warreluitvinder', x: 76}], say: [{who: 'sterre', text: 'Hoezo, niemand?'}, {who: 'warreluitvinder', text: 'Leg ik later uit.'}]}
+  ], [
+    {decor: 'koepelbarst', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: by('cadeau', {feestmuts: 'Hij heeft zijn feestmuts nog op.', strik: 'Hij heeft zijn strikje nog om.', bloem: 'Hij heeft zijn bloem nog.'})}]},
+    {decor: 'koepelbarst', half: true, cast: [{who: 'maat', x: 50}], say: [{who: 'maat', text: 'Dan is hij niet helemaal weg.'}]},
     {decor: 'koepelbarst', cast: [{who: 'warreluitvinder', x: 32}, {who: 'sterre', x: 74}], caption: 'En toen zei hij het. Gewoon, hardop.', say: [{who: 'warreluitvinder', text: 'Ik help je.'}]}
   ]],
   iemand: [[
@@ -123,22 +132,46 @@ export const strips = {
   ], [
     {decor: 'volsterren', caption: 'En één voor één gingen ze weer aan.', low: true}
   ]],
+  feest: [[
+    {decor: 'avondsterren', cast: [{who: 'peperkoek', x: 26}, {who: 'ik', x: 78}], caption: 'Zoiets moet je vieren.', say: [{who: 'peperkoek', text: 'Ik trakteer. Maar niet op mezelf.'}]}
+  ]],
   slot: [[
-    {decor: 'avondsterren', cast: [{who: 'mosbaard', x: 13, feel: 'dozy'}, {who: 'espresso', x: 31, feel: 'dozy'}, {who: 'mochi', x: 50, feel: 'glad'}, {who: 'peperkoek', x: 69, feel: 'glad'}, {who: 'dwaallicht', x: 87, feel: 'glad'}], caption: 'Een week later is de tuin voller dan ooit.'},
-    {decor: 'avondsterren', half: true, cast: [{who: 'nachtwaker', x: 50}], say: [{who: 'nachtwaker', text: 'Ssst. Ik ben aan het werk.'}]},
-    {decor: 'avondsterren', half: true, cast: [{who: 'sterre', x: 50}], say: [{who: 'sterre', text: 'Straks wordt het ochtend.'}]},
-    {decor: 'avondsterren', cast: [{who: 'warreluitvinder', x: 30}, {who: 'sterre', x: 74}], say: [{who: 'warreluitvinder', text: 'Ze gaan niet weg. Ze komen terug. Elke avond.'}]}
+    {decor: 'avondsterren', table: true, cast: [{who: 'mosbaard', x: 13, feel: 'dozy'}, {who: 'espresso', x: 31, feel: 'dozy'}, {who: 'mochi', x: 50, feel: 'glad'}, {who: 'peperkoek', x: 69, feel: 'glad'}, {who: 'dwaallicht', x: 87, feel: 'glad'}], caption: 'Een week later is de tuin voller dan ooit.'},
+    {decor: 'avondsterren', table: true, half: true, cast: [{who: 'nachtwaker', x: 50}], say: [{who: 'nachtwaker', text: 'Ssst. Ik ben aan het werk.'}]},
+    {decor: 'avondsterren', table: true, half: true, cast: [{who: 'sterre', x: 50}], say: [{who: 'sterre', text: 'Straks wordt het ochtend.'}]},
+    {decor: 'avondsterren', table: true, cast: [{who: 'warreluitvinder', x: 30}, {who: 'sterre', x: 74}], say: [{who: 'warreluitvinder', text: 'Ze gaan niet weg. Ze komen terug. Elke avond.'}]}
   ], [
-    {decor: 'avondsterren', cast: [{who: 'ik', x: 28}, {who: 'warreluitvinder', x: 74}], say: [{who: 'ik', text: 'Je hebt dus gewoon geholpen.'}, {who: 'warreluitvinder', text: 'Vertel het aan niemand.'}]},
-    {decor: 'avondsterren', half: true, cast: [{who: 'iemand', x: 50}], say: [{who: 'iemand', text: 'Te laat. Ik heet nu Iemand.'}]},
-    {decor: 'avondsterren', half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: '…Schuif eens op.'}]},
-    {decor: 'avondsterren', cast: [{who: 'ik', x: 38}, {who: 'warreluitvinder', x: 60}], caption: 'Einde. Voor nu.', low: true}
+    {decor: 'avondsterren', table: true, cast: [{who: 'ik', x: 28}, {who: 'warreluitvinder', x: 74}], say: [{who: 'ik', text: 'Je hebt dus gewoon geholpen.'}, {who: 'warreluitvinder', text: 'Vertel het aan niemand.'}]},
+    {decor: 'avondsterren', table: true, half: true, cast: [{who: 'iemand', x: 50}], say: [{who: 'iemand', text: 'Te laat. Ik heet nu Iemand.'}]},
+    {decor: 'avondsterren', table: true, half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: '…Schuif eens op.'}]},
+    {decor: 'avondsterren', table: true, cast: [{who: 'ik', x: 38}, {who: 'warreluitvinder', x: 60}], caption: 'Einde. Voor nu.', low: true}
   ]]
 };
 
 export const choices = {
+  leeg: {key: 'nies', ask: 'Welke trap wordt het?', options: [
+    {id: 'suikerspin', label: 'Suikerspin', says: {who: 'roetsnor', text: 'Moet ik daar wel eerst wat van eten.'}},
+    {id: 'slagroom', label: 'Slagroom', says: {who: 'roetsnor', text: 'Zo schoon. Zo ken ik mezelf niet.'}},
+    {id: 'bosbes', label: 'Bosbes', says: {who: 'roetsnor', text: 'Dat gaat nooit meer uit de was.'}}]},
+  keel: {key: 'donder', ask: 'Hoe klinkt zijn nieuwe donder?', options: [
+    {id: 'boem', label: 'Klassiek', says: {who: 'donderstaart', text: 'Aan een klassieker verander je niks.'}},
+    {id: 'toeter', label: 'Trompet', says: {who: 'donderstaart', text: 'Eindelijk. Muziek.'}},
+    {id: 'kwaak', label: 'Eend', says: {who: 'donderstaart', text: 'Deze steelt niemand.'}}]},
+  weide: {key: 'beeld', ask: 'Er is nog plek voor een sterrenbeeld. Wat teken je?', options: [
+    {id: 'vis', label: 'De Vis', says: {who: 'maat', text: 'Daar krijg ik honger van.'}},
+    {id: 'kroon', label: 'De Kroon', says: {who: 'maat', text: by('maat', {luna: 'Die past precies op de Grote Kat.', doemsnor: 'Eindelijk. Erkenning.'})}},
+    {id: 'hart', label: 'Het Hart', says: {who: 'warreluitvinder', text: 'Dat is een scheve appel. …Mooi, hoor.'}}]},
+  verslagen: {key: 'cadeau', ask: 'Niemand kreeg ooit een cadeautje. Wat geef je hem?', options: [
+    {id: 'feestmuts', label: 'Een feestmuts', cat: 'niemand', says: {who: 'niemand', text: 'Niemand ziet er nu feestelijk uit.'}},
+    {id: 'strik', label: 'Een strikje', cat: 'niemand', says: {who: 'niemand', text: 'Niemand is zo netjes als ik.'}},
+    {id: 'bloem', label: 'Een bloem', cat: 'niemand', says: {who: 'niemand', text: 'Niemand houdt van bloemen. Echt waar.'}}]},
   zenuwen: {key: 'groet', ask: 'Wat zegt Warrel als eerste?', options: [
-    {id: 'hoi', label: '‘Hoi.’', help: 'Begin klein.', cat: 'warreluitvinder'}, {id: 'sorry', label: '‘Sorry.’', help: 'Begin bij het begin.', cat: 'sterre'}]}
+    {id: 'hoi', label: '‘Hoi.’', help: 'Begin klein.', cat: 'warreluitvinder'}, {id: 'sorry', label: '‘Sorry.’', help: 'Begin bij het begin.', cat: 'sterre'},
+    {id: 'weer', label: '‘Lekker weertje, hè?’', help: 'Doemsnor zweert erbij.', cat: 'doemsnorvrij'}]},
+  feest: {key: 'feest', ask: 'Wat komt er op tafel?', options: [
+    {id: 'taart', label: 'Taart', says: {who: 'espresso', text: 'Zeven-lagen-ik-had-even-tijd!'}},
+    {id: 'vis', label: 'Visjes', says: {who: 'mochi', text: 'Er zijn er genoeg. Ik heb ze geteld. Twee keer.'}},
+    {id: 'pannenkoeken', label: 'Pannenkoeken', says: {who: 'stempel', text: 'Goedgekeurd. In drievoud.'}}]}
 };
 
 export const talk = {
@@ -153,16 +186,16 @@ export const talk = {
   stempelvriend: {start: ['U heeft mijn toestemming.'], hit: ['Akkoord. Stempel erop.', 'Alles netjes volgens plan.'], miss: ['Dat vakje hoort bij een andere balie.'], think: ['Ik heb de wachtrij afgeschaft. Wat een rust.'], last: 'Eén visje. Ik vraag er met spoed een aan.', won: 'Met vriendelijke groet: hoera.'},
   nachtwakervriend: {start: ['Ik ben UITGESLAPEN.'], hit: ['Welterusten!', 'Slaap zacht.'], miss: ['Zelfs dat vind ik niet erg. Ik heb geslapen!'], think: ['Ik heb gedroomd. Over slapen.'], last: 'Eén visje. Ik houd de wacht.', won: 'Hier ga ik nóg beter van slapen.'},
   dwaallichtvriend: {start: ['Volg mij! Nu echt de goede kant op.'], hit: ['Straal!', 'Daar wordt het licht!'], miss: ['Verdwaald? Kan gebeuren.'], think: ['Ik schijn je even bij.'], last: 'Eén visje. Ik brand extra hard.', won: 'Glansrijk!'},
-  donderstaartvriend: {start: ['Ik donder je eroverheen!'], hit: ['BOEM!', 'KNAL!'], miss: ['Die sloeg mis. Mag ook eens.'], think: ['Hoor je dat? Nee? Wacht maar.'], last: 'Eén visje. Tromgeroffel!', won: 'Dat was een klapper!'},
+  donderstaartvriend: {start: ['Ik donder je eroverheen!'], hit: [by('donder', {boem: 'BOEM!', toeter: 'TETTERETET!', kwaak: 'KWAAAK!'}), by('donder', {boem: 'KNAL!', toeter: 'TOET!', kwaak: 'KWAK!'})], miss: ['Die sloeg mis. Mag ook eens.'], think: ['Hoor je dat? Nee? Wacht maar.'], last: 'Eén visje. Tromgeroffel!', won: 'Dat was een klapper!'},
   roetsnorvriend: {start: ['Ik blaas. Maar nu van trots.'], hit: ['Een pluim! Een zwarte.', 'Schoon werk.'], miss: ['Roetvlekje. Veeg ik wel weg.'], think: ['Die trap is van mij, hè. Zelf geniesd.'], last: 'Eén visje. Ik zal hem niet roken.', won: 'Ik heb een brok in mijn keel. O nee, roet.'},
   schildwachtvriend: {start: ['Regel één: niet opgeven.'], hit: ['Voorbeeldig.', 'Dat staat in geen enkel boek. Mooi.'], miss: ['Ik heb het niet opgeschreven.'], think: ['Ik geef normaal geen hints. Nu ook niet.'], last: 'Eén visje. Een regel mag best eens buigen.', won: 'Met lof. En een stempel van Stempel.'}
 };
 
 // In the last fight everybody helps, one after the other. gives: crosses out wrong squares, light closes every hole, or a fish.
 export const crowd = [
-  {who: 'mosbaard', line: 'Ik… houd… je… vast…', gives: 'kruis'}, {who: 'rimpel', line: 'Plons! Pak aan!', gives: 'licht'}, {who: 'espresso', line: 'Koffie-voor-het-gat!', gives: 'licht'},
+  {who: 'mosbaard', line: 'Ik… houd… je… vast…', gives: 'kruis'}, {who: 'rimpel', line: 'Plons! Pak aan!', gives: 'licht'}, {who: 'espresso', line: by('drankje', {koffie: 'Koffie-voor-het-gat!', milkshake: 'Milkshake-voor-het-gat!', munt: 'Thee-voor-het-gat!'}), gives: 'licht'},
   {who: 'roetsnor', line: 'Ik blaas TERUG!', gives: 'kruis'}, {who: 'stempel', line: 'Afgewezen! Met stempel!', gives: 'kruis'}, {who: 'dwaallicht', line: 'Hier is licht. Echt licht!', gives: 'licht'},
-  {who: 'mochi', line: 'Ik durf óók!', gives: 'vis'}, {who: 'nachtwaker', line: 'Niet tijdens MIJN dienst!', gives: 'kruis'}, {who: 'donderstaartwolk', line: 'BOEM! Eén keer, maar hard!', gives: 'licht'},
+  {who: 'mochi', line: 'Ik durf óók!', gives: 'vis'}, {who: 'nachtwaker', line: 'Niet tijdens MIJN dienst!', gives: 'kruis'}, {who: 'donderstaartwolk', line: by('donder', {boem: 'BOEM! Eén keer, maar hard!', toeter: 'TOET! Eén keer, maar hard!', kwaak: 'KWAK! Eén keer, maar hard!'}), gives: 'licht'},
   {who: 'peperkoek', line: 'Neem een hap van mij!', gives: 'vis'}, {who: 'schildwacht', line: 'Halt! Regels zijn regels!', gives: 'kruis'}, {who: 'vonkpoot', line: 'Vonk erin!', gives: 'licht'},
   {who: 'spreukpoot', line: 'Sim sala samen!', gives: 'kruis'}, {who: 'luna', line: 'Ik ben niet bang. Echt niet!', gives: 'licht'}, {who: 'doemsnorvrij', line: 'VANDAAG KNIELT ER NIEMAND!', gives: 'kruis'},
   {who: 'warreluitvinder', line: 'Ik help! Hoor je dat? Ik help!', gives: 'licht'}, {who: 'sterre', line: 'Vang! Deze is van ons allemaal.', gives: 'licht'}
@@ -173,13 +206,13 @@ export const chapter = {
   id: 5, name: 'De Sterrenvanger', map: 'kaart5', high: 2124,
   areas: ['De Wolkentrap', 'De donderwolken', 'De Sterrenweide', 'Het Observatorium'],
   nodes: [
-    {area: 0, count: 10, rule: 'gaten', place: 'wolken', mate: ['warreluitvinder', hier], more: {1: {before: 'leeg'}, 6: {before: 'hoogte'}}},
+    {area: 0, count: 10, rule: 'gaten', place: 'wolken', mate: ['warreluitvinder', hier], more: {1: {before: ['leeg', 'trap']}, 6: {before: 'hoogte'}}},
     {area: 1, count: 10, rule: 'dubbel', place: 'donderwolk', mate: [hier, 'warreluitvinder'], more: {1: {before: 'gestolen'}}},
-    {boss: 'donderstaart', name: 'Donderstaart', prize: 'donderstaartwolk', place: 'donderwolk', before: 'beschuldigd', after: 'donder', rounds: [{trick: 'onweer'}, {trick: 'inslag', line: 'Nu wordt het menens. Boem!'}]},
+    {boss: 'donderstaart', name: 'Donderstaart', prize: 'donderstaartwolk', place: 'donderwolk', before: 'beschuldigd', after: ['keel', 'donder'], rounds: [{trick: 'onweer'}, {trick: 'inslag', line: 'Nu wordt het menens. Boem!'}]},
     {area: 2, count: 10, rule: 'beelden', place: 'sterrenweide', mate: ['warreluitvinder', hier], more: {1: {before: 'weide'}, 6: {before: 'vroeger'}}},
     {boss: 'niemand', name: 'Niemand', prize: 'niemand', place: 'gat', before: 'niemand', after: 'verslagen', rounds: [{trick: 'gaatjes'}, {trick: 'leegte', line: 'Een hele kleur minder. Mist niemand.'}]},
     {area: 3, count: 10, rule: 'alles', place: 'observatorium', friends: ['mosbaard', 'rimpel', 'dwaallicht', 'espresso', 'donderstaart', 'stempel', 'nachtwaker', 'roetsnor', 'schildwacht', 'warreluitvinder'], more: {1: {before: 'zenuwen'}, 6: {before: 'vrienden'}}},
     {boss: 'sterre', name: 'Sterre', prize: 'sterre', place: 'koepel', needs: 'zenuwen', before: 'sterre', after: 'barst', rounds: [{trick: 'net'}, {trick: 'sterrenstof', line: 'Kijk dan hoe mooi ze zijn!'}, {trick: 'koepel', line: 'Dan draai ik de hele hemel om!'}]},
-    {boss: 'niemandgroot', id: 'slot', name: 'Niemand', prize: 'iemand', place: 'leegoog', final: true, after: ['iemand', 'slot'], help: true, rounds: [{trick: 'gaatjes', big: true}, {trick: 'leegte', big: true, line: 'MEER.'}, {trick: 'verslind', big: true, line: 'WAAROM ZIJN JULLIE MET ZO VEEL?'}]}
+    {boss: 'niemandgroot', id: 'slot', name: 'Niemand', prize: 'iemand', place: 'leegoog', final: true, after: ['iemand', 'feest', 'slot'], help: true, rounds: [{trick: 'gaatjes', big: true}, {trick: 'leegte', big: true, line: 'MEER.'}, {trick: 'verslind', big: true, line: 'WAAROM ZIJN JULLIE MET ZO VEEL?'}]}
   ]
 };

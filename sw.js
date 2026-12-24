@@ -20,7 +20,7 @@ const assets = new Set([
   './boerderij/world3d.mjs', './boerderij/view3d.mjs', './boerderij/mesh.mjs', './boerderij/gl3d.mjs', './boerderij/world-gl.mjs', './boerderij/view-gl.mjs',
   './spellen/post/index.html', './spellen/post/post.css', './spellen/post/post.mjs', './spellen/post/rules.mjs',
   './verhaal/index.html', './verhaal/verhaal.css', './verhaal/verhaal.mjs', './verhaal/story.mjs', './verhaal/puzzels.mjs', './verhaal/decor.mjs', './verhaal/bazen.mjs', './verhaal/gifts.mjs',
-  './verhaal/taal.js', './verhaal/strips.mjs', './verhaal/borden.mjs', './verhaal/regels.mjs', './verhaal/kies.mjs', './verhaal/puzzels3.mjs', './verhaal/deel3.mjs', './verhaal/deel4.mjs', './verhaal/deel5.mjs', './verhaal/verf.mjs', './verhaal/decor3.mjs', './verhaal/decor4.mjs', './verhaal/decor5.mjs',
+  './verhaal/taal.js', './verhaal/strips.mjs', './verhaal/borden.mjs', './verhaal/regels.mjs', './verhaal/kies.mjs', './verhaal/spullen.mjs', './verhaal/puzzels3.mjs', './verhaal/deel3.mjs', './verhaal/deel4.mjs', './verhaal/deel5.mjs', './verhaal/verf.mjs', './verhaal/decor3.mjs', './verhaal/decor4.mjs', './verhaal/decor5.mjs',
   './nightmare-test/index.html', './nightmare-test/style.css', './nightmare-test/app.mjs', './nightmare-test/rules.mjs', './nightmare-test/show.mjs',
   // Drawings: signs, app icons and every cat
   './assets/geluid.bin', './assets/muziek.bin', './assets/cat.svg', './assets/coin.svg', './assets/ster.svg', './assets/bliksem.svg', './assets/fish.png', './assets/mascot.webp', './capy-portrait.webp',

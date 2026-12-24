@@ -1,12 +1,12 @@
 // The scenery of the story: the backgrounds of the comics (360 × 200) and the maps. Here the places of chapter 1 and 2,
 // made of the pieces in verf.mjs; the other chapters have a file of their own. A decor can have a front: that stands
 // before the cats.
-import {stars, nightSky, sky, glow, paw, crumb, pickets, cushion, house, tree, bricks, snowOn, castle, bars, garden, cave, gate} from './verf.mjs';
+import {stars, nightSky, sky, glow, paw, crumb, pickets, cushion, house, tree, bricks, snowOn, castle, bars, garden, cave, gate, single} from './verf.mjs';
+import {food} from './spullen.mjs';
 import {scenes3} from './decor3.mjs';
 import {scenes4} from './decor4.mjs';
 import {scenes5} from './decor5.mjs';
 
-let serial = 0;
 const scenes = {
   tuin: () => garden(false, cushion(66, 176, '#e79fb2', '#d88299') + cushion(176, 186, '#8fb9e2', '#76a3d1') + cushion(292, 174, '#f0cb7b', '#deb35b')),
   spoor: () => garden(false, cushion(292, 168, '#f0cb7b', '#deb35b') + cushion(52, 172, '#e79fb2', '#d88299') + [[112, 192, 28], [138, 176, 34], [166, 186, 30], [190, 168, 36], [220, 176, 34], [240, 158, 40]].map(([x, y, turn], i) => paw(x, y, turn + 30, 1.25 - i * .07)).join('')),
@@ -28,7 +28,9 @@ const scenes = {
 };
 const fronts = {
   pot: () => `<path d="M122 108h116l-14 92h-88Z" fill="#c8744c"/><path d="M114 96h132v22H114Z" fill="#dd8a5e"/><path d="M122 118h116l-1.5 9H123.5Z" fill="#a85a38"/><path d="M150 146q30 14 60 0" fill="none" stroke="#dd8a5e" stroke-width="5" stroke-linecap="round"/>`,
-  kerker: () => bars(108, 254, 30, '#8b99a0')
+  kerker: () => bars(108, 254, 30, '#8b99a0'),
+  // The table at the party, with what you chose.
+  tafel: ({choice: {feest} = {}}) => feest ? `<path d="M-6 172h372v34H-6Z" fill="#fff6e6"/><path d="M-6 172h372v8q-11 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-23 0-12 11-24 0Z" fill="#e0564f"/>${[34, 180, 326].map(x => food[feest](x, 175)).join('')}` : ''
 };
 
 // ---------- The maps ----------
@@ -57,10 +59,9 @@ Object.assign(scenes, scenes3, scenes4, scenes5);
 // Every map has its own height.
 const heights = {kaart1: 520, kaart2: 520, kaart3: 2124, kaart4: 2124, kaart5: 2124};
 
-// Gradients have a name; every drawing gets names of its own, so two on one page never share one.
-const own = text => { const tag = 'dec' + serial++; return text.replace(/ id="(\w+)"/g, ` id="${tag}$1"`).replace(/url\(#(\w+)\)/g, `url(#${tag}$1)`); };
 const picture = (inside, high) => `<svg viewBox="0 0 360 ${high}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${inside}</svg>`;
-// state: only for the long maps: {done: the chapter is finished, count: how many of its first ten puzzles are solved}.
-export const decor = (name, state = {}) => own(picture(scenes[name](state), heights[name] || 200));
-export const front = name => fronts[name] ? own(picture(fronts[name](), 200)) : '';
+// state: {choice: what you chose, so you see it back}, and for the long maps {done: the chapter is finished, count: how many
+// of its first ten puzzles are solved}.
+export const decor = (name, state = {}) => single(picture(scenes[name](state), heights[name] || 200));
+export const front = (name, state = {}) => fronts[name] ? single(picture(fronts[name](state), 200)) : '';
 export const decors = Object.keys(scenes);

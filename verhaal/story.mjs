@@ -162,7 +162,7 @@ export const rules = {
   alles: {title: 'Alles door elkaar', text: 'Alles wat je onderweg hebt geleerd, twee tegelijk. En af en toe valt er een ster: vang hem!'},
   'baas-klimop': {text: 'Klimop groeit over het bord. Veeg het weg!'}, 'baas-omgekeerd': {text: 'Na elke kat klapt het bord in spiegelbeeld.'},
   'baas-grauw': {text: 'Hij vangt steeds de kleur van twee vakken.'}, 'baas-dwaal': {text: 'Zijn lichtjes liegen: daar zit nooit een kat.'}, 'baas-nevel': {text: 'Na elke kat trekt de mist dicht. Even wachten helpt.'},
-  'baas-koffie': {text: 'Koffie druipt omlaag over het bord. Veeg maar op.'}, 'baas-haast': {text: 'Vind snel een kat, anders gaat er een kop overheen.'},
+  'baas-koffie': {text: 'Zijn drankjes druipen over het bord. Veeg maar op.'}, 'baas-haast': {text: 'Vind snel een kat, anders gaat er een kop overheen.'},
   'baas-formulier': {text: 'Papierwerk! Eén tik stempelt, nog een tik scheurt.'}, 'baas-lint': {text: 'Steeds gaat er een rij of kolom even dicht.'}, 'baas-stil': {text: 'Geen trucs meer. Hij vertelt.'},
   'baas-onweer': {text: 'Het is donker. Kijk goed bij elke flits.'}, 'baas-inslag': {text: 'De bliksem brandt kruisjes weg, maar nooit een kat.'},
   'baas-gaatjes': {text: 'Er vallen gaten in het bord. Ze gaan vanzelf weer dicht.'}, 'baas-leegte': {text: 'Steeds verdwijnt er een hele kleur. Even geduld.'}, 'baas-verslind': {text: 'Alles verdwijnt. Maar je bent niet alleen.'},
@@ -192,6 +192,8 @@ for (const chapter of chapters) {
   for (const node of chapter.nodes) { node.chapter = chapter; if (!node.boss) node.number = ++number; }
 }
 export const nodes = chapters.flatMap(chapter => chapter.nodes);
+// The comics in the order in which you read them.
+export const order = new Map([...new Set(nodes.flatMap(({before, after}) => [before, after].flat()).filter(id => typeof id === 'string'))].map((id, i) => [id, i]));
 export const pagesOf = id => Array.isArray(strips[id][0]) ? strips[id] : [strips[id]];
 export const boardOf = (node, choice, round = 0) => node.rounds ? node.rounds[round].board : typeof node.board === 'function' ? node.board(choice) : node.id;
 export const valueOf = (value, choice) => typeof value === 'function' ? value(choice) : value;

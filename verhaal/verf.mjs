@@ -49,3 +49,27 @@ export const post = (x, y, size, color, light) => `<g transform="translate(${x} 
 export const wire = (x1, y1, x2, y2, hang, color, wide = 2.4) => `<path d="M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + hang} ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="${wide}"/>`;
 // The shape of a cat that is only a shadow, or a reflection.
 export const shadowCat = (x, y, size, color, more = '') => `<g transform="translate(${x} ${y}) scale(${size})"><path d="M-30 40q0-18 12-24-13-9-13-27L-30-40l19 14q11-4 22 0l19-14 1 29q0 18-13 27 12 6 12 24Z" fill="${color}"/>${more}</g>`;
+// Points with a line in between: a constellation. dot: the colour of the stars.
+export const beads = (points, color, dot, r = 3) => `<path d="M${points.map(([x, y]) => x + ' ' + y).join('L')}" fill="none" stroke="${color}" stroke-width="${(r * .75).toFixed(1)}" stroke-linejoin="round"/>` + points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${dot}"/>`).join('');
+// The little lamp that may stay on: a moon, a star or a fish on a string.
+const shades = {
+  maan: '<path d="M4-11a11.5 11.5 0 1 0 7.500 14.500A9.500 9.500 0 0 1 4-11Z"/>', ster: '<path d="M0-12 3.500-4 12-3.200 5.600 2.600 7.500 11 0 6.600-7.500 11-5.600 2.600-12-3.200-3.500-4Z"/>',
+  vis: '<path d="M-7 0-14-6v12Z"/><path d="M-9 0Q-3-9 5-8q7 1 9 8-2 7-9 8-8 1-14-8Z"/>'
+};
+export const lampion = (kind, x, y, size = 1) => `<g transform="translate(${x} ${y}) scale(${size})"><path d="M0-17v8" stroke="#3b2630" stroke-width="1.600"/><circle r="17" fill="#ffe08a" opacity=".32"/><g fill="#ffe08a" stroke="#8a5a1c" stroke-width="1.500" stroke-linejoin="round">${shades[kind]}</g>${kind === 'vis' ? '<circle cx="7" cy="-2" r="1.500" fill="#8a5a1c"/>' : ''}</g>`;
+// Many of them on a string from edge to edge. points: where they hang.
+export const lampions = (kind, points, size) => points.map(([x, y]) => lampion(kind, x, y, size)).join('');
+// The colours of the stairs that Roetsnor sneezes: the clouds and their shadow, and three banks of clouds further away.
+export const puffs = {suikerspin: ['#ffb7d5', '#e58bb4', '#a85a92', '#cc7fb0', '#f3aacb'], slagroom: ['#fff6e8', '#d9cde4', '#a497c4', '#cbbedd', '#f3e8e0'], bosbes: ['#8fa5f2', '#5f74c8', '#4357ae', '#6076cf', '#8ea2ee']};
+// The new constellation: the points of a fish, a crown or a heart, in a box of 100 by 80.
+export const signs = {
+  vis: [[4, 20], [22, 40], [4, 62], [22, 40], [46, 16], [76, 20], [96, 40], [76, 60], [46, 64], [22, 40]],
+  kroon: [[8, 68], [4, 20], [28, 42], [50, 10], [72, 42], [96, 20], [92, 68], [8, 68]],
+  hart: [[50, 74], [14, 42], [10, 18], [32, 8], [50, 24], [68, 8], [90, 18], [86, 42], [50, 74]]
+};
+export const sign = (kind, x, y, size, color, dot) => `<g transform="translate(${x} ${y}) scale(${size})">${beads(signs[kind], color, dot, 3.4 / size ** .5)}</g>`;
+// A ribbon of the colour that the Dwaallicht was allowed to keep.
+export const ribbon = (color, y, wide = 360) => `<g fill="none" stroke="${color}" stroke-linecap="round"><path d="M-20 ${y + 40}Q${wide * .24} ${y - 34} ${wide * .5} ${y + 8}T${wide + 20} ${y - 16}" stroke-width="22" opacity=".3"/><path d="M-20 ${y + 62}Q${wide * .3} ${y - 8} ${wide * .56} ${y + 30}T${wide + 20} ${y + 4}" stroke-width="9" opacity=".42"/></g>`;
+// Gradients have a name; every drawing gets names of its own, so two on one page never share one.
+let serial = 0;
+export const single = text => { const tag = 'dec' + serial++; return text.replace(/ id="(\w+)"/g, ` id="${tag}$1"`).replace(/url\(#(\w+)\)/g, `url(#${tag}$1)`); };

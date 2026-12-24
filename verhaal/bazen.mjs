@@ -11,7 +11,7 @@ const ART = {
   poot: '<svg viewBox="0 0 48 48"><g transform="translate(24 27) rotate(18) scale(1.75)" fill="#1d1a24"><path d="M0-1c4.5 0 7 3.5 6 6.6-.9 2.5-3.8 1.2-6 1.2s-5.1 1.3-6-1.2C-7 2.5-4.5-1 0-1Z"/><ellipse cx="-7.5" cy="-2.5" rx="2.2" ry="2.9"/><ellipse cx="-2.8" cy="-6.3" rx="2.3" ry="3.1"/><ellipse cx="2.8" cy="-6.3" rx="2.3" ry="3.1"/><ellipse cx="7.5" cy="-2.5" rx="2.2" ry="2.9"/></g></svg>',
   kruimel: '<svg viewBox="0 0 48 48"><g fill="#8a5426"><path d="m31 5 7-1 5 6-2 7-8 1-4-6Z"/><path d="m22 5 4 1 0 4-4 0Zm20 17 3 3-3 3-3-3Z"/></g><g fill="#d59a55"><path d="m31.5 5.5 6-1 4 5-2 5.5-6 .5-3-5Z"/></g><circle cx="35" cy="8.5" r="1.3" fill="#8a5426"/><circle cx="38.5" cy="12" r="1.2" fill="#8a5426"/></svg>',
   klimop: '<svg viewBox="0 0 48 48"><path d="M3 45Q16 38 20 27T43 5" fill="none" stroke="#4d6b35" stroke-width="4" stroke-linecap="round"/><g fill="#6f9a47" stroke="#33472a" stroke-width="2" stroke-linejoin="round"><path d="M20 28q-13 2-17-9 5 1 7-3 5 2 7-2 5 6 3 14Z"/><path d="M26 22q2-13 14-14-2 5 2 7-4 3-2 7-7 4-14 0Z"/><path d="M17 33q9-3 16 5-5 0-6 5-5-2-9 0-3-5-1-10Z"/></g><g fill="none" stroke="#a9cf72" stroke-width="1.6" stroke-linecap="round"><path d="M18 26q-6-1-10-5m20 0q4-5 9-7M19 35q5 0 9 4"/></g></svg>',
-  koffie: '<svg viewBox="0 0 48 48"><path d="M7 17q0-11 13-11 5-4 12 0 10 0 10 11 3 9-5 14v7q0 5-4 5t-4-5v-3q-3 2-6 1v3q0 4-3.5 4T16 39v-5Q5 30 7 17Z" fill="#6b3d22"/><path d="M12 17q2-7 11-7" fill="none" stroke="#b9804f" stroke-width="3" stroke-linecap="round"/><circle cx="33" cy="20" r="2.6" fill="#8a5432"/><circle cx="26" cy="27" r="2" fill="#8a5432"/></svg>',
+  koffie: '<svg viewBox="0 0 48 48"><path d="M7 17q0-11 13-11 5-4 12 0 10 0 10 11 3 9-5 14v7q0 5-4 5t-4-5v-3q-3 2-6 1v3q0 4-3.5 4T16 39v-5Q5 30 7 17Z" fill="var(--drink0)"/><path d="M12 17q2-7 11-7" fill="none" stroke="var(--drink1)" stroke-width="3" stroke-linecap="round"/><circle cx="33" cy="20" r="2.6" fill="var(--drink2)"/><circle cx="26" cy="27" r="2" fill="var(--drink2)"/></svg>',
   papier: '<svg viewBox="0 0 48 48"><path d="M7 4h26l8 8v32H7Z" fill="#fffdf4" stroke="#3b2630" stroke-width="2.2" stroke-linejoin="round"/><path d="M33 4v8h8" fill="#e8dfc8" stroke="#3b2630" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 17h19M13 23h21M13 29h14" stroke="#a99c82" stroke-width="2.6" stroke-linecap="round"/><path d="M13 37h9" stroke="#3b2630" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 4"/><g class="seal"><circle cx="31" cy="34" r="8.5" fill="none" stroke="#d13b48" stroke-width="3"/><path d="m31 28.5 1.6 3.5 3.8.4-2.8 2.6.8 3.8-3.4-1.9-3.4 1.9.8-3.8-2.8-2.6 3.8-.4Z" fill="#d13b48"/></g></svg>',
   lint: '<svg viewBox="0 0 48 48" preserveAspectRatio="none"><path d="M-1 13h50v22H-1Z" fill="#fff" stroke="#3b2630" stroke-width="1.5"/><path d="M-1 13h11L-1 24Zm27 0h13L17 35H4Zm23 6v13l-3 3H33Z" fill="#d8404a"/></svg>',
   gat: '<svg viewBox="0 0 48 48"><path d="M24 1q13-1 19 9 7 12 1 24-7 13-20 13-14 0-20-12Q-1 22 6 11 12 1 24 1Z" fill="#05071c"/><path d="M24 4q11-1 17 8 6 11 0 21-6 11-17 11-12 0-17-10Q2 23 8 13 13 4 24 4Z" fill="none" stroke="#7f8bf0" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/><path d="M24 15q7 0 9 6t-4 10-11 1-3-11" fill="none" stroke="#2c3480" stroke-width="2.6" stroke-linecap="round"/></svg>',
@@ -22,8 +22,9 @@ const ART = {
 const dirt = new Set(['roet', 'sneeuw', 'klimop', 'koffie']), walls = new Set(['ketting', 'lint', 'gat']), stubborn = new Set(['papier', 'net']);
 
 // cover: the layer. board(): {n, cells, marks, solution, regions}. fx, wake: what flies. boss(): the cat behind the board.
-// paint(): the colours of the board again (a trick took one). burn(squares): lightning took these crosses away.
-export function createCover({cover, board, fx, wake, boss, paint, burn}) {
+// drink(): the colours of what Espresso spills. paint(): the colours of the board again (a trick took one). burn(squares):
+// lightning took these crosses away.
+export function createCover({cover, board, fx, wake, boss, drink, paint, burn}) {
   const lying = new Map(), timers = new Set(), grey = new Set();
   let lamp = 0, haze = false, quiet = false;
   const spot = i => { const box = board().cells[i].getBoundingClientRect(); return {x: box.left + box.width / 2, y: box.top + box.height / 2, size: box.width}; };
@@ -79,7 +80,7 @@ export function createCover({cover, board, fx, wake, boss, paint, burn}) {
       if (kind === 'lichtje') fx.burst('spark', x, y, 5, {color: ['#a5fbe6', '#f4fff9'], speed: 90 * scale, up: 30, g: 40, size: .7 * scale, life: .5});
       node.animate([{transform: 'none', opacity: 1}, {transform: 'rotate(80deg) scale(.1)', opacity: 0}], {duration: 380, easing: 'ease-in', fill: 'forwards'}).onfinish = () => node.remove();
     } else {
-      const drop = {roet: ['smoke', ['#2b2731', '#45404e'], 'brush'], sneeuw: ['flake', ['#ffffff'], 'shaker'], klimop: ['leaf', ['#6f9a47', '#a9cf72', '#4d6b35'], 'brush'], koffie: ['drop', ['#6b3d22', '#a06a42'], 'shaker']}[kind];
+      const drop = {roet: ['smoke', ['#2b2731', '#45404e'], 'brush'], sneeuw: ['flake', ['#ffffff'], 'shaker'], klimop: ['leaf', ['#6f9a47', '#a9cf72', '#4d6b35'], 'brush'], koffie: ['drop', drink().slice(0, 2), 'shaker']}[kind];
       if (how === 'wipe' && drop) { if (kind !== 'koffie' || !play('scrub', {vol: .4, long: .16, pitch: Math.random() * 4})) hit(drop[2], 60, {vol: .2}); fx.burst(drop[0], x, y, 6, {color: drop[1], speed: 90 * scale, up: 40, g: kind === 'roet' ? -50 : kind === 'sneeuw' ? 90 : 340, size: .8 * scale, life: .6, drag: 2}); }
       node.animate([{transform: 'none', opacity: 1}, {transform: kind === 'lint' ? 'scaleY(.1)' : 'scale(1.15) translateX(14%)', opacity: 0}], {duration: how === 'wipe' ? 180 : kind === 'lint' ? 260 : 900, easing: 'ease-out', fill: 'forwards'}).onfinish = () => node.remove();
     }
@@ -236,7 +237,7 @@ export function createCover({cover, board, fx, wake, boss, paint, burn}) {
       const {n} = board(), {open} = free();
       play('pour', {vol: .55, long: .7}) || hit('shaker', 60, {vol: .3});
       buzz(18);
-      throwAt(mix(open.filter(i => i < n * (n - 2))).slice(0, count), 'koffie', {color: ['#6b3d22', '#8a5432', '#a06a42'], shape: 'drop'});
+      throwAt(mix(open.filter(i => i < n * (n - 2))).slice(0, count), 'koffie', {color: drink(), shape: 'drop'});
       if (calm() || cover.dataset.drip) return;
       cover.dataset.drip = 1;
       const drip = () => later(() => {

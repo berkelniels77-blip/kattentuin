@@ -3,12 +3,14 @@
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {logicProfile, solvePuzzle} from '../solver.mjs';
-import {CAST, boardOf, chapters, choices, crowd, nodes, pagesOf, rules, strips, talk, valueOf, whoIs} from '../verhaal/story.mjs';
+import {CAST, boardOf, chapters, choices, crowd, nodes, order, pagesOf, rules, strips, talk, valueOf, whoIs} from '../verhaal/story.mjs';
 import {puzzels as first} from '../verhaal/puzzels.mjs';
 import {puzzels3} from '../verhaal/puzzels3.mjs';
 import {across, honest, perLine, ray, taken} from '../verhaal/regels.mjs';
 import {answers, think} from './story-solver.mjs';
-import {decors} from '../verhaal/decor.mjs';
+import {decor, decors, front} from '../verhaal/decor.mjs';
+import {dressed, food, known, pictures, tones} from '../verhaal/spullen.mjs';
+import {puffs, signs} from '../verhaal/verf.mjs';
 import {giveStoryCats, storyCats} from '../verhaal/gifts.mjs';
 import {styleOf, families} from '../locker.mjs';
 
@@ -16,7 +18,7 @@ const puzzels = {...first, ...puzzels3}, used = new Set(), seen = new Set(), art
 const own = who => who === 'ik' || who === 'spiegel', source = readFileSync(new URL('../verhaal/verhaal.mjs', import.meta.url), 'utf8');
 // Every choice there is, on its own and with the others at their first answer.
 const keys = Object.values(choices).map(({key, options}) => [key, options.map(({id}) => id)]), base = Object.fromEntries(keys.map(([key, [one]]) => [key, one]));
-const ways = [{}, base, ...keys.map(([key, [, other]]) => ({...base, [key]: other})), Object.fromEntries(keys.map(([key, [, other]]) => [key, other]))];
+const ways = [{}, base, ...keys.flatMap(([key, [, ...others]]) => others.map(other => ({...base, [key]: other}))), ...[1, -1].map(at => Object.fromEntries(keys.map(([key, ids]) => [key, ids.at(at)])))];
 for (const choice of ways) for (const node of nodes) {
   for (let round = 0; round < (node.rounds?.length || 1); round++) {
     const id = boardOf(node, choice, round);
@@ -63,15 +65,41 @@ for (const [id, puzzle] of Object.entries(puzzels3)) {
   for (const [count, stars] of puzzle.beelden || []) assert.equal(stars.filter(cell => solution.includes(cell)).length, count, id + ': een sterrenbeeld telt verkeerd');
   if (puzzle.spiegel) assert(solution.every(cell => solution.includes(across(cell, n))), id + ' is niet gespiegeld');
 }
-for (const id of Object.keys(strips)) for (const {decor, cast = [], say = [], caption, half} of pagesOf(id).flat()) {
+// A text that depends on a choice has a version for every answer, and comes after the question.
+const stripOf = new Map(Object.entries(choices).map(([id, choice]) => [choice.key, {id, ...choice}]));
+function depends(text, id) {
+  if (typeof text !== 'function') return;
+  const [key, versions] = text.about, question = stripOf.get(key);
+  assert(question && text.all.every(Boolean), id + ': een tekst hangt af van ' + key + ', maar dat wordt niet gevraagd');
+  assert.deepEqual([...versions].sort(), question.options.map(option => option.id).sort(), id + ': een tekst die van ' + key + ' afhangt, mist een kant');
+  if (order.has(id)) assert(order.get(question.id) < order.get(id), id + ': een tekst hangt af van ' + key + ', maar dat wordt pas later gevraagd');
+}
+for (const id of Object.keys(strips)) for (const {decor, cast = [], say = [], caption, shout, half} of pagesOf(id).flat()) {
   assert(decors.includes(decor), id + ': decor ' + decor + ' ontbreekt');
   for (const {who} of cast) assert(own(who) || who === 'maat' || art(who), id + ': ' + who + ' heeft geen tekening');
   for (const {who} of say) assert(cast.some(item => item.who === who), id + ': ' + who + ' praat maar staat er niet');
   assert(say.length < 3 && !(half && say.length > 1), id + ': te veel tekst in één plaatje');
-  for (const text of [caption, ...say.map(item => item.text)]) if (typeof text === 'function') assert(text.all.length === 2 && text.all.every(Boolean), id + ': een tekst die van een keuze afhangt, mist een kant');
+  for (const text of [caption, shout, ...say.map(item => item.text)]) depends(text, id);
 }
-for (const {options} of Object.values(choices)) assert.equal(options.length, 2);
-for (const {who, gives} of crowd) assert(art(who) && ['kruis', 'licht', 'vis'].includes(gives), who + ' helpt niet');
+// Every question: two or three answers, each with a picture, and somebody there to say something about it.
+const things = {lamp: 'ik', warm: 'luna', baard: 'mosbaard', gezicht: 'rimpel', slaap: 'nachtwaker', cadeau: 'niemand', vermomming: 'ik'};
+for (const [id, {key, ask, options}] of Object.entries(choices)) {
+  assert(strips[id] && order.has(id) && ask && options.length > 1 && options.length < 4, id + ': de vraag klopt niet');
+  for (const {id: answer, label, cat, decor: place, says} of options) {
+    const drawn = cat ? own(cat) || cat === 'maat' || art(cat) : place ? decors.includes(place) : /<svg/.test(pictures[key]?.[answer]?.());
+    assert(answer && label && drawn, id + ': ' + answer + ' heeft geen plaatje');
+    if (says) { assert(says.who === 'maat' || art(says.who), id + ': ' + says.who + ' heeft geen tekening'); depends(says.text, id); }
+    if (things[key]) assert(dressed(things[key], {maat: 'luna', [key]: answer}, true).includes(answer), answer + ' is niet getekend');
+  }
+}
+for (const [key, drawn] of Object.entries({...tones, nies: puffs, beeld: signs, feest: food})) assert.deepEqual(Object.keys(drawn).sort(), [...stripOf.get(key).options.map(({id}) => id)].sort(), 'Bij de keuze ' + key + ' mist een tekening');
+// You see back what you chose, but never before you chose it.
+assert.deepEqual(known({lamp: 'potje', feest: 'taart'}, order.get('licht')), {});
+assert.deepEqual(known({lamp: 'potje', feest: 'taart'}, order.get('licht') + 1), {lamp: 'potje'});
+for (const name of decors) { const plain = decor(name), other = decor(name, {choice: ways.at(-1), done: true, count: 10}); assert(!/undefined|NaN/.test(plain + other), name + ' is niet goed getekend'); }
+assert(ways.every(choice => !/undefined|NaN/.test(front('tafel', {choice}))));
+for (const {who, line, gives} of crowd) { assert(art(who) && ['kruis', 'licht', 'vis'].includes(gives), who + ' helpt niet'); depends(line, 'wat ' + who + ' zegt'); }
+for (const [who, says] of Object.entries(talk)) for (const line of Object.values(says).flat()) depends(line, 'wat ' + who + ' zegt');
 for (const chapter of chapters) {
   const bosses = chapter.nodes.filter(node => node.boss), count = chapter.nodes.length - bosses.length;
   assert(decors.includes(chapter.map) && chapter.nodes.at(-1).final && bosses.every(({prize}) => storyCats[prize]), 'Hoofdstuk ' + chapter.id + ' klopt niet');

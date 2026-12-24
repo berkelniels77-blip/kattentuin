@@ -8,8 +8,9 @@ import {across, taken} from './regels.mjs';
 import {art, dimLines, drawLines, dress, facesOf, kindsOf, lesson, pointOut, shades, water} from './borden.mjs';
 import {decor} from './decor.mjs';
 import {createCover} from './bazen.mjs';
-import {asset, crack, createComics, el, fileOf, furOf, portrait, speakUp} from './strips.mjs';
+import {asset, crack, createComics, el, fileOf, furOf, portrait, speakUp, thunder} from './strips.mjs';
 import {storyCats} from './gifts.mjs';
+import {dressed, putOn, tones} from './spullen.mjs';
 import {buzz, calm, chosenCat, store} from '../spellen/kit.mjs';
 import {createShow, crossArt, headArt} from '../puzzle-show.mjs';
 import {createSky} from '../capy-fx.mjs';
@@ -28,6 +29,8 @@ const tell = createComics({data, keep});
 const felt = {cat: 12, miss: 35, win: 30};
 const feedback = (kind, step = 0) => { sfx[kind]?.(kind === 'cat' ? Math.round(step / 2) : step); if (felt[kind]) buzz(felt[kind]); };
 const theme = document.documentElement.dataset.theme;
+// Everybody as you know them by now, and your own cat; in the city hall that one is in disguise.
+const inHall = node => ['stadhuis', 'raadzaal'].includes(node?.place), person = who => portrait(who, data.choice), myCat = place => putOn(liveCat(chosenCat().art), dressed('ik', {vermomming: data.choice.vermomming}, inHall(place)));
 
 // ---------- The map ----------
 const isOpen = node => { const i = nodes.findIndex(item => item.id === node.id); return !i || !!data.done[nodes[i - 1].id]; };
@@ -81,7 +84,7 @@ function renderMap(from) {
   const done = chapter.nodes.every(node => data.done[node.id]);
   chart.parentElement.classList.toggle('long', long);
   chart.style.setProperty('--high', high);
-  chart.innerHTML = decor(chapter.map, {done, count: chapter.nodes.filter(node => data.done[node.id] && node.number <= 10).length}) + `<svg class="road" viewBox="0 0 360 ${high}" aria-hidden="true"><path d="${road(chapter.nodes)}"/><path class="gone" d="${road(chapter.nodes, chapter.nodes.indexOf(here))}"/></svg>`;
+  chart.innerHTML = decor(chapter.map, {choice: data.choice, done, count: chapter.nodes.filter(node => data.done[node.id] && node.number <= 10).length}) + `<svg class="road" viewBox="0 0 360 ${high}" aria-hidden="true"><path d="${road(chapter.nodes)}"/><path class="gone" d="${road(chapter.nodes, chapter.nodes.indexOf(here))}"/></svg>`;
   for (const {name, at, from: begin} of chapter.areas || []) {
     const sign = el('h3', 'area-sign' + (isOpen(chapter.nodes.find(node => node.number === begin)) ? '' : ' ahead'), name);
     sign.style.top = at + '%';
@@ -95,21 +98,23 @@ function renderMap(from) {
     spot.disabled = !isOpen(node);
     spot.setAttribute('aria-label', (node.boss ? (node.final ? 'Eindbaas: ' : 'Tussenbaas: ') + node.name : 'Puzzel ' + node.number) + (data.done[node.id] ? ', opgelost' : isOpen(node) ? '' : ', nog op slot'));
     // Whoever you beat sits there as you know him now.
-    if (node.boss) spot.append(portrait(data.done[node.id] && node.prize !== 'warrelsjaal' ? node.prize : node.boss === 'niemandgroot' ? 'niemand' : node.boss));
+    if (node.boss) spot.append(person(data.done[node.id] && node.prize !== 'warrelsjaal' ? node.prize : node.boss === 'niemandgroot' ? 'niemand' : node.boss));
     spot.onclick = () => { sfx.tap(); play(node); };
     chart.append(spot);
   });
   for (const [who, x, y, when] of friends[chapter.id]) if (!when || data.done[when]) {
     const friend = el('span', 'friend');
     friend.style.left = x + '%'; friend.style.top = y + '%';
-    friend.append(portrait(who));
+    friend.append(person(who));
     friend.onclick = () => { hop(friend.firstChild, 14); mood(friend.firstChild, 'glad', 1100); speakUp(who); };
     chart.append(friend);
   }
   const walker = el('span', 'walker'), start = from && chapter.nodes.find(node => node.id === from.id), team = [walker];
-  walker.append(liveCat(chosenCat().art));
+  walker.append(long ? portrait('ik', data.choice, inHall(here)) : liveCat(chosenCat().art));
+  // The lamp you brought lights up the map around you.
+  if (long && data.choice.lamp) { walker.classList.add('glows'); walker.style.setProperty('--lamp', tones.lamp[data.choice.lamp]); }
   // Whoever you took along at the edge of the wood walks behind you.
-  if (long && data.choice.maat && data.done['3-10']) { const pal = el('span', 'walker pal'); pal.append(portrait(whoIs('maat', data.choice))); team.unshift(pal); }
+  if (long && data.choice.maat && data.done['3-10']) { const pal = el('span', 'walker pal'); pal.append(person(whoIs('maat', data.choice))); team.unshift(pal); }
   // In front of a boss your cat stands beside him.
   const [left, top] = here.boss ? [here.at[0] + (here.at[0] > 40 ? -19 : 19), here.at[1] + (long ? 1.7 : 7)] : here.at;
   for (const one of team) { one.style.left = left + '%'; one.style.top = top + '%'; }
@@ -142,10 +147,10 @@ function renderMap(from) {
 const colors = ['#eabd49', '#eb91ba', '#67b9d9', '#a78ada', '#8ec66f', '#48a9a4', '#f4a877', '#b1c6da', '#ad7958'];
 const board = $('board'), sky = createSky($('game'), 420);
 let node = null, round = 0, puzzle = null, marks = [], cells = [], heads = [], lives = 3, tint = [], grey = {}, over = true, locked = false, fixed = new Set(), used = {}, moves = '', stroke = null, lastTap = null, waiting = 0;
-const mate = () => whoIs(valueOf(node.boss || node.mate, data.choice), data.choice), lines = () => talk[node.talk || mate()], boardCat = () => $('board-cat').querySelector('.cat-live');
+const mate = () => whoIs(valueOf(node.boss || node.mate, data.choice), data.choice), lines = () => { const says = talk[node.talk || mate()]; return {...says, hit: says.hit.map(text => valueOf(text, data.choice))}; }, boardCat = () => $('board-cat').querySelector('.cat-live');
 const trickNow = () => node.rounds?.[round] || {};
 const show = createShow({game: $('game'), board, livesRow: $('lives'), boardCat: $('board-cat'), feedback, catFile: () => chosenCat().art, sky, talk: () => trickNow().line ? {...lines(), start: [trickNow().line]} : lines(), visits: () => !node?.boss});
-const cover = createCover({cover: $('cover'), board: () => ({n: puzzle.n, cells, marks, solution: puzzle.solution, regions: puzzle.regions}), fx: sky.fx, wake: sky.wake, boss: boardCat, paint: () => paintBoard(), burn: list => {
+const cover = createCover({cover: $('cover'), board: () => ({n: puzzle.n, cells, marks, solution: puzzle.solution, regions: puzzle.regions}), fx: sky.fx, wake: sky.wake, boss: boardCat, paint: () => paintBoard(), drink: () => tones.drankje[data.choice.drankje || 'koffie'], burn: list => {
   for (const i of list) if (marks[i] === 2 && !fixed.has(i)) { marks[i] = 0; renderCell(i); }
   keepRun();
 }});
@@ -158,7 +163,7 @@ async function play(next) {
   // The game was closed before you read what came after the last puzzle? Then that comes first.
   const last = nodes[nodes.indexOf(next) - 1];
   if (last && !data.done[next.id]) for (const id of talesAfter(last)) if (!data.read[id]) await tell(id);
-  if (next.before && (!data.read[next.before] || data.done[next.id])) await tell(next.before);
+  for (const id of [next.before || []].flat()) if (!data.read[id] || data.done[next.id]) await tell(id);
   // Closed the game in the middle of a comic with a question? Then it is asked now.
   if (next.needs && !data.choice[choices[next.needs].key]) await tell(next.needs);
   const run = data.run?.id === next.id ? data.run : null;
@@ -204,8 +209,10 @@ function open(next, at = 0, run = null) {
   crumbs.clear();
   const place = node.place || old || (node.boss === 'roetsnor' ? 'stookhok' : 'troon'), kinds = kindsOf(base);
   if (!bright.has(place)) document.documentElement.dataset.theme = 'dark'; else if (theme) document.documentElement.dataset.theme = theme; else delete document.documentElement.dataset.theme;
-  $('backdrop').innerHTML = decor(place);
+  $('backdrop').innerHTML = decor(place, {choice: data.choice});
   $('game').classList.toggle('fight', !!node.boss);
+  // What you ordered is what he spills.
+  tones.drankje[data.choice.drankje || 'koffie'].forEach((color, i) => $('game').style.setProperty('--drink' + i, color));
   $('game').classList.toggle('last-fight', !!node.help);
   $('game-title').textContent = node.boss ? node.name : 'Puzzel ' + node.number;
   // One line for every rule on this board.
@@ -275,7 +282,7 @@ function setCat() {
   const holder = $('board-cat'), who = mate();
   holder.style.setProperty('--fur', furOf(who));
   holder.style.setProperty('--aura', `rgb(${auras[who] || '124 240 106 / .5'})`);
-  const cat = portrait(who);
+  const cat = person(who);
   holder.firstElementChild.replaceChildren(cat);
   holder.classList.remove('sad', 'won', 'happy', 'dives', 'fallen');
   holder.classList.toggle('backwards', who === 'spiegel');
@@ -309,7 +316,7 @@ function renderCell(i) {
   if (cell.dataset.mark === look) return;
   cell.dataset.mark = look;
   if (fixed.has(i)) return;
-  if (mark === 1) cell.replaceChildren(liveCat(chosenCat().art));
+  if (mark === 1) cell.replaceChildren(myCat(node));
   else if (mark) cell.replaceChildren(lively ? show.cross(mark === 3) : crossArt({wrong: mark === 3}));
   else if (lively) show.wipe(i);
   else cell.replaceChildren();
@@ -343,7 +350,7 @@ function drawState() {
   if (button.dataset.who !== helper + mate()) {
     button.dataset.who = helper + mate();
     const who = helper === 'tip' ? mate() : helper === 'doemsnor' ? 'doemsnorvrij' : helper;
-    button.replaceChildren(portrait(who), el('span', '', helper === 'tip' ? 'Tip van ' + CAST[who].name : helperWords[helper]));
+    button.replaceChildren(person(who), el('span', '', helper === 'tip' ? 'Tip van ' + CAST[who].name : helperWords[helper]));
   }
   button.disabled = !!used.helper;
 }
@@ -358,7 +365,7 @@ function teach(kind) {
   small.querySelector('h2').textContent = title;
   small.querySelector('p').textContent = text;
   small.querySelector('small').textContent = help || '';
-  place.replaceChildren(...kind === 'alles' ? ['mosbaard', 'espresso', 'nachtwaker', 'rimpel', 'stempel'].map(who => portrait(who)) : [lesson(kind, {cat: deep => { const cat = liveCat(chosenCat().art); if (deep) cat.classList.add('deep'); return cat; }, cross: () => crossArt(), tiles: colors})]);
+  place.replaceChildren(...kind === 'alles' ? ['mosbaard', 'espresso', 'nachtwaker', 'rimpel', 'stempel'].map(person) : [lesson(kind, {cat: deep => { const cat = liveCat(chosenCat().art); if (deep) cat.classList.add('deep'); return cat; }, cross: () => crossArt(), tiles: colors})]);
   place.classList.toggle('row', kind === 'alles');
   setTimeout(() => { if ($('game').hidden || document.querySelector('dialog[open]')) { delete data.read['les-' + kind]; return keep(); } small.showModal(); sound('page', {vol: .5}); }, calm() ? 0 : 620);
 }
@@ -498,7 +505,7 @@ function placeCat(i) {
 function passBy(who, words, time = 3600) {
   $('game').querySelector('.passer')?.remove();
   const helper = el('span', 'passer');
-  helper.append(portrait(who), el('span', 'says', words));
+  helper.append(person(who), el('span', 'says', words));
   $('game').append(helper);
   speakUp(who, .3);
   if (calm()) setTimeout(() => helper.remove(), time);
@@ -623,11 +630,12 @@ function crowdRow() {
   const row = $('crowd');
   row.hidden = !node.help;
   if (!node.help) return row.replaceChildren();
-  row.replaceChildren(...crowd.slice(0, 6 + round * 5).map(({who}, i) => { const cat = portrait(who); cat.style.setProperty('--i', i); return cat; }));
+  row.replaceChildren(...crowd.slice(0, 6 + round * 5).map(({who}, i) => { const cat = person(who); cat.style.setProperty('--i', i); return cat; }));
 }
 function joinIn() {
   if (over) return;
-  const {who, line, gives} = crowd[(node.rounds.slice(0, round).reduce((sum, _, i) => sum + catsIn(i), 0) + found() - 1) % crowd.length], helper = passBy(who, line, 3000);
+  const {who, line, gives} = crowd[(node.rounds.slice(0, round).reduce((sum, _, i) => sum + catsIn(i), 0) + found() - 1) % crowd.length], helper = passBy(who, valueOf(line, data.choice), 3000);
+  if (who === 'donderstaartwolk') cover.later(() => thunder(data.choice.donder), 500);
   [...$('crowd').children].forEach((cat, i) => { hop(cat, 18, i * 40); mood(cat, 'glad', 1400); });
   if (gives === 'vis' && lives < 3) return throwFish(helper, .6);
   if (gives === 'licht') return cover.later(() => { cover.clean(); sound('sparkle', {vol: .6}); if (!calm()) { const box = board.getBoundingClientRect(); sky.fx.add({kind: 'ring', x: box.left + box.width / 2, y: box.top + box.height / 2, reach: box.width * .8, wide: 26, color: '#fff3b0', life: .8}); sky.wake(); } }, calm() ? 0 : 900);

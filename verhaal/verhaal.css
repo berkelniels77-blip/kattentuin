@@ -42,6 +42,9 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .walker { z-index: 3; transform: translate(-50%, -92%); pointer-events: none; }
 .walker .cat-live, .friend .cat-live, .actor .cat-live, .option-art .cat-live, .passer .cat-live, .helper .cat-live { display: block; width: 100%; height: 100%; }
 .walker.pal { z-index: 2; width: 44px; height: 44px; margin: 9px 0 0 -31px; }
+/* The lamp you brought. */
+.walker.glows::before { content: ""; position: absolute; z-index: -1; inset: -52px; border-radius: 50%; background: radial-gradient(closest-side, var(--lamp), transparent); opacity: .42; }
+.walker > .cat-live > svg, .friend svg, .spot.boss svg, .actor svg, .passer svg, .helper svg, .crowd svg, .board-cat .cat-live svg { overflow: visible; }
 .walker > .cat-live { transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
 .friend { z-index: 2; width: 46px; height: 46px; translate: -50% -100%; }
 .map-foot { display: grid; gap: 9px; text-align: center; }
@@ -110,6 +113,28 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 .option-art { display: block; height: 74px; border-radius: 14px; overflow: hidden; }
 .option-art > svg { display: block; width: 100%; height: 100%; }
 .option-art .cat-live { width: 78px; height: 78px; margin-inline: auto; }
+.option-art .cat-live > svg { overflow: visible; }
+/* A tall hat may stick out of the top. */
+.option-art.who { overflow: visible; clip-path: inset(-20px 0 0 round 0 0 14px 14px); }
+/* Three answers: next to each other when they are a picture and a word, under each other when there is more to read. */
+.choice > .three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.three .option { gap: 5px; padding: 6px 4px 10px; font-size: 1rem; line-height: 1.12; }
+.three .option > span:last-child { align-self: center; }
+.choice > .rows { grid-template-columns: 1fr; gap: 7px; }
+.rows .option { grid-template: auto / 82px 1fr; align-items: center; gap: 12px; padding: 6px 12px 9px 6px; border-radius: 18px; text-align: left; }
+.rows .option-art { height: 52px; border-radius: 13px; } .rows .option-art .cat-live { width: 58px; height: 58px; }
+/* What you chose, and what somebody thinks of it. */
+.choice > .chosen { grid-template-columns: 124px minmax(0, 1fr) 62px; align-items: center; gap: 12px; min-height: 104px; margin-bottom: 10px; }
+.chosen .option-art { height: 96px; border: 3px solid #3b2630; border-radius: 18px; background: #fff; }
+.chosen .option-art .cat-live { width: 100px; height: 100px; }
+.bubble.reply { position: relative; justify-self: end; width: auto; max-width: none; margin: 0; padding: 8px 13px 10px; font-size: 1rem; transform-origin: 100% 60%; }
+.bubble.reply::after { top: 50%; right: -11px; left: auto; width: 12px; height: 15px; margin: 0; clip-path: path("M0 0V15Q4 10 12 7 4 5 0 0Z"); }
+.bubble.reply::before { top: 50%; right: -7px; left: auto; width: 12px; height: 15px; margin: 0; clip-path: path("M0 2.5V12Q3 8.500 7.500 7 3 5.500 0 2.500Z"); }
+.chosen .speaker { width: 62px; height: 62px; }
+.choice > .self { grid-template-columns: 124px minmax(0, 1fr); gap: 16px; }
+.self .reply { justify-self: start; transform-origin: 0 60%; }
+.self .reply::after { right: auto; left: -11px; clip-path: path("M12 0V15Q8 10 0 7 8 5 12 0Z"); }
+.self .reply::before { right: auto; left: -7px; clip-path: path("M12 2.500V12Q9 8.500 4.500 7 9 5.500 12 2.500Z"); }
 
 /* ---------- The puzzles ---------- */
 .backdrop { position: fixed; z-index: -1; inset: auto 0 0; height: clamp(150px, 30dvh, 300px); opacity: .55; -webkit-mask: linear-gradient(transparent, #000 62%); mask: linear-gradient(transparent, #000 62%); }
@@ -181,7 +206,7 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 
 /* Espresso's cup fills up. */
 .rush { flex: none; width: 44px; height: 35px; margin-left: auto; overflow: visible; }
-.rush-coffee { transform: translateY(calc((1 - var(--full, 0)) * 22px)); transition: transform .25s linear; }
+.rush-coffee { fill: var(--drink0); transform: translateY(calc((1 - var(--full, 0)) * 22px)); transition: transform .25s linear; }
 .rush.almost { animation: heartbeat .7s ease-in-out infinite; }
 /* All your friends, in the last fight. */
 .crowd { position: fixed; z-index: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) * .5 - 12px); left: 0; display: flex; justify-content: center; pointer-events: none; }
@@ -268,6 +293,7 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
   :is(.strip, .asks) .pages { gap: 7px; grid-auto-rows: minmax(170px, 1fr); } .panel { min-height: 150px; } .bubble, .panel figcaption { font-size: .8125rem; }
   .half .actor { --size: min(54cqh, 60cqw); } .two .actor { --size: min(46cqh, 36cqw); } .told .actor { --size: min(44cqh, 34cqw); } .two.told .actor { --size: min(38cqh, 32cqw); }
   .option { grid-template-rows: 52px auto; } .option-art { height: 52px; } .option-art .cat-live { width: 56px; height: 56px; }
+  .rows .option { padding-block: 4px 7px; font-size: 1rem; } .rows .option-art { height: 44px; } .rows .option small { font-size: .8125rem; margin: 0; } .choice h2 { margin-bottom: 7px; font-size: 1.0625rem; }
 }
 /* On its side: the board on the right, everything else beside it. */
 @media (orientation: landscape) and (max-height: 560px) {

@@ -46,9 +46,9 @@ const story = await import('../verhaal/story.mjs'), {puzzels3} = await import('.
 pageTexts('verhaal/index.html');
 const texts = value => typeof value === 'string' ? [value] : typeof value === 'function' ? value.all || [] : value && typeof value === 'object' ? Object.values(value).flatMap(texts) : [];
 const tell = (list, from) => { for (const text of list.filter(Boolean)) { used.add(text); check(text, from); } };
-for (const name of Object.keys(story.strips)) for (const {say = [], caption, shout} of story.pagesOf(name).flat()) tell([...say.flatMap(line => texts(line.text)), ...texts(caption), shout], 'strip ' + name);
-for (const {ask, options} of Object.values(story.choices)) tell([ask, ...options.flatMap(option => [option.label, option.help])], 'keuze');
-tell([...texts(story.talk), story.dropped, ...texts(story.rules), ...story.crowd.map(({line}) => line)], 'verhaal');
+for (const name of Object.keys(story.strips)) for (const {say = [], caption, shout} of story.pagesOf(name).flat()) tell([...say.flatMap(line => texts(line.text)), ...texts(caption), ...texts(shout)], 'strip ' + name);
+for (const {ask, options} of Object.values(story.choices)) tell([ask, ...options.flatMap(option => [option.label, option.help, ...texts(option.says?.text)])], 'keuze');
+tell([...texts(story.talk), story.dropped, ...texts(story.rules), ...story.crowd.flatMap(({line}) => texts(line))], 'verhaal');
 for (const {name} of Object.values(story.CAST)) tell([name], 'wie');
 for (const chapter of story.chapters) {
   tell([chapter.name, ...(chapter.areas || []).map(({name}) => name)], 'hoofdstuk');

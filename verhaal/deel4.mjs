@@ -39,14 +39,14 @@ export const strips = {
     {decor: 'cafe', cast: [{who: 'maat', x: 26}, {who: 'warrelsjaal', x: 78}], say: [{who: 'maat', text: 'Ga je het hem vragen?'}, {who: 'warrelsjaal', text: 'Wat? Niks. Hoezo? Koffie?'}]}
   ]],
   espresso: [[
-    {decor: 'cafe', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: by('foto', {vraag: 'Warrel, ben jij dat op die foto?', wacht: 'Mooie foto hangt hier.'})}]},
-    {decor: 'cafe', half: true, cast: [{who: 'warrelsjaal', x: 50}], say: [{who: 'warrelsjaal', text: by('foto', {vraag: 'Oude foto. Slecht licht.', wacht: '…Hm.'})}]},
+    {decor: 'cafe', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: by('foto', {vraag: 'Warrel, ben jij dat op die foto?', wacht: 'Mooie foto hangt hier.', mee: 'Hij past precies in mijn tas.'})}]},
+    {decor: 'cafe', half: true, cast: [{who: 'warrelsjaal', x: 50}], say: [{who: 'warrelsjaal', text: by('foto', {vraag: 'Oude foto. Slecht licht.', wacht: '…Hm.', mee: 'Welke foto? Ik zag geen foto.'})}]},
     {decor: 'bar', cast: [{who: 'espresso', x: 50, big: true}], shout: 'VOLGENDE!'},
     {decor: 'bar', half: true, cast: [{who: 'espresso', x: 50}], say: [{who: 'espresso', text: 'Hoi-wat-wil-je-drinken-snel-ik-heb-haast!'}]},
     {decor: 'cafe', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: 'Heb jij ooit geslapen?'}]}
   ], [
     {decor: 'bar', cast: [{who: 'espresso', x: 30}, {who: 'ik', x: 80}], say: [{who: 'espresso', text: 'Eén keer. In 2019. Niks voor mij.'}, {who: 'ik', text: 'Wij willen het licht uitdoen.'}]},
-    {decor: 'bar', cast: [{who: 'espresso', x: 50, big: true}], say: [{who: 'espresso', text: 'UIT? Wie aan mijn stekker komt, krijgt koffie!'}]}
+    {decor: 'bar', cast: [{who: 'espresso', x: 50, big: true}], say: [{who: 'espresso', text: 'UIT? Wie aan mijn stekker komt, krijgt een drankje. Over zijn hoofd!'}]}
   ]],
   omgevallen: [[
     {decor: 'bar', cast: [{who: 'espresso', x: 50, feel: 'dozy'}], caption: 'Na kop veertig viel hij om.', say: [{who: 'espresso', text: 'Ik… zie… de… bodem…'}]},
@@ -95,23 +95,27 @@ export const strips = {
   ]],
   boven: [[
     {decor: 'werkplaats', caption: 'Bovenin de toren brandde de Grote Lamp.', cast: [{who: 'ik', x: 14}, {who: 'maat', x: 88}]},
-    {decor: 'werkplaats2', half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: by('briefje', {nee: '‘Nee.’ Was dat nou een antwoord?', sjaal: 'Heb je… heb je mijn sjaal bij je?'})}]},
+    {decor: 'werkplaats2', half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: by('briefje', {nee: '‘Nee.’ Was dat nou een antwoord?', sjaal: 'Heb je… heb je mijn sjaal bij je?', tekening: 'Is dit een vis? Of ben ik dat?'})}]},
     {decor: 'werkplaats2', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: 'Jij hebt hem gebouwd.'}]},
     {decor: 'werkplaats', cast: [{who: 'warreluitvinder', x: 26}, {who: 'ik', x: 80}], say: [{who: 'warreluitvinder', text: 'Als die lamp uitgaat, zie je wat ik heb gedaan.'}, {who: 'ik', text: 'Ga opzij, Warrel.'}]}
   ], [
     {decor: 'werkplaats2', cast: [{who: 'warreluitvinder', x: 50, big: true}], say: [{who: 'warreluitvinder', text: 'Nee. Deze keer help ik je écht niet.'}]}
   ]],
-  hendel: [[
+  spijt: [[
     {decor: 'werkplaats', cast: [{who: 'warreluitvinder', x: 26, feel: 'small'}, {who: 'ik', x: 80}], say: [{who: 'warreluitvinder', text: 'Sindsdien help ik niemand meer.'}, {who: 'ik', text: 'Je hebt mij de hele weg geholpen.'}]},
     {decor: 'werkplaats2', half: true, cast: [{who: 'warreluitvinder', x: 50}], say: [{who: 'warreluitvinder', text: 'Per ongeluk.'}]},
-    {decor: 'werkplaats2', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: 'Honderd keer?'}]},
-    {decor: 'hendel', cast: [{who: 'warreluitvinder', x: 24}, {who: 'ik', x: 78}], caption: 'Samen trokken ze aan de hendel.', shout: 'KLIK.'}
-  ], [
+    {decor: 'werkplaats2', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: 'Honderd keer?'}]}
+  ]],
+  hendel: [[
+    {decor: 'hendel', cast: [{who: 'warreluitvinder', x: 24}, {who: 'ik', x: 78}], caption: 'Samen trokken ze aan de hendel.', shout: 'KLIK.'},
     {decor: 'stadnacht', caption: 'Raam voor raam werd het donker.'},
     {decor: 'steegnacht', half: true, cast: [{who: 'nachtwaker', x: 50, feel: 'glad'}], say: [{who: 'nachtwaker', text: 'Nacht! Het is NACHT! Ik moet aan het werk!'}]},
-    {decor: 'steegnacht', half: true, cast: [{who: 'nachtwaker', x: 50, feel: 'dozy'}], caption: 'Hij sliep voor hij bij de deur was.'},
-    {decor: 'steegnacht', cast: [{who: 'kaneel', x: 18, feel: 'dozy'}, {who: 'espresso', x: 40, feel: 'dozy'}, {who: 'stempel', x: 62, feel: 'dozy'}, {who: 'mint', x: 84, feel: 'dozy'}], caption: 'En de hele stad met hem.'}
+    {decor: 'steegnacht', half: true, cast: [{who: 'nachtwaker', x: 50, feel: 'dozy'}], caption: 'Hij sliep voor hij bij de deur was.'}
   ], [
+    {decor: 'steegnacht', cast: [{who: 'kaneel', x: 18, feel: 'dozy'}, {who: 'espresso', x: 40, feel: 'dozy'}, {who: 'stempel', x: 62, feel: 'dozy'}, {who: 'mint', x: 84, feel: 'dozy'}], caption: 'En de hele stad met hem.'},
+    {decor: 'steegnacht', cast: [{who: 'warreluitvinder', x: 30}, {who: 'ik', x: 80}], say: [{who: 'warreluitvinder', text: 'Eén klein lampje. Voor wie nog naar huis moet.'}]}
+  ]],
+  geensterren: [[
     {decor: 'leeglucht', cast: [{who: 'ik', x: 20}, {who: 'maat', x: 50}, {who: 'warreluitvinder', x: 80}], caption: 'Eindelijk was het donker genoeg om de sterren te zien.'},
     {decor: 'leeglucht', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: 'Welke sterren?'}]},
     {decor: 'leeglucht', half: true, cast: [{who: 'warreluitvinder', x: 50, feel: 'small'}], say: [{who: 'warreluitvinder', text: 'Dat is het. Dát wilde ik niet laten zien.'}]},
@@ -120,10 +124,32 @@ export const strips = {
 };
 
 export const choices = {
+  slaaptips: {key: 'slaap', ask: 'Wat geef jij de nachtwaker?', options: [
+    {id: 'slaapmuts', label: 'Slaapmuts', cat: 'nachtwaker', says: {who: 'nachtwaker', text: 'Past over mijn pet. Nu ben ik dubbel moe.'}},
+    {id: 'knuffel', label: 'Knuffelmuis', cat: 'nachtwaker', says: {who: 'nachtwaker', text: 'Hij kijkt me aan. Hij slaapt ook niet.'}},
+    {id: 'kussen', label: 'Nekkussen', cat: 'nachtwaker', says: {who: 'nachtwaker', text: 'Zacht. Zeven jaar te laat, maar zacht.'}}]},
   foto: {key: 'foto', ask: 'Vraag je Warrel naar de foto?', options: [
-    {id: 'vraag', label: 'Gewoon vragen', help: 'Vrienden hebben geen geheimen.', cat: 'warrelsjaal'}, {id: 'wacht', label: 'Nog even wachten', help: 'Vrienden hebben geduld.', decor: 'foto'}]},
+    {id: 'vraag', label: 'Gewoon vragen', help: 'Vrienden hebben geen geheimen.', cat: 'warrelsjaal'}, {id: 'wacht', label: 'Nog even wachten', help: 'Vrienden hebben geduld.', cat: 'ik'},
+    {id: 'mee', label: 'De foto meenemen', help: 'Even lenen. Voor later.', decor: 'foto'}]},
+  espresso: {key: 'drankje', ask: 'Wat bestel je?', options: [
+    {id: 'koffie', label: 'Koffie', says: {who: 'espresso', text: 'Klassieker-goede-keus-komt-eraan!'}},
+    {id: 'milkshake', label: 'Milkshake', says: {who: 'espresso', text: 'Roze-plakkerig-prachtig!'}},
+    {id: 'munt', label: 'Muntthee', says: {who: 'espresso', text: 'Gezond!-Maakt-ook-vlekken!'}}]},
+  stadhuis: {key: 'vermomming', ask: 'Je mag alleen naar binnen als je er belangrijk uitziet.', options: [
+    {id: 'snor', label: 'Nepsnor', cat: 'ik', says: {who: 'schildwacht', text: 'Welkom terug, meneer de directeur.'}},
+    {id: 'zonnebril', label: 'Zonnebril', cat: 'ik', says: {who: 'schildwacht', text: 'U bent vast heel geheim. Loop maar door.'}},
+    {id: 'bolhoed', label: 'Bolhoed', cat: 'ik', says: {who: 'schildwacht', text: 'Hoe netter de hoed, hoe minder vragen. Regel 12.'}}]},
   briefjes: {key: 'briefje', ask: 'Wat schrijf je terug?', options: [
-    {id: 'nee', label: '‘Nee.’', help: 'Kort. Daar houdt hij van.', decor: 'briefje'}, {id: 'sjaal', label: '‘Je bent je sjaal vergeten.’', help: 'Het is koud boven.', decor: 'trapsjaal'}]}
+    {id: 'nee', label: '‘Nee.’', help: 'Kort. Daar houdt hij van.', decor: 'briefje'}, {id: 'sjaal', label: '‘Je bent je sjaal vergeten.’', help: 'Het is koud boven.', decor: 'trapsjaal'},
+    {id: 'tekening', label: 'Een tekening van een vis', help: 'Daar wordt iedereen blij van.'}]},
+  spijt: {key: 'warrelgroet', ask: 'Wat krijgt Warrel van je?', options: [
+    {id: 'knuffel', label: 'Een knuffel', says: {who: 'warreluitvinder', text: 'Oké. Zo is het wel genoeg. …Nog heel even.'}},
+    {id: 'pootje', label: 'Een boks', says: {who: 'warreluitvinder', text: 'Au. Stevige poot heb jij.'}},
+    {id: 'knikje', label: 'Een knikje', says: {who: 'warreluitvinder', text: 'Dat was precies genoeg.'}}]},
+  hendel: {key: 'lampje', ask: 'Welk lampje hangen jullie op?', options: [
+    {id: 'maan', label: 'Maantje', says: {who: 'warreluitvinder', text: 'Voor als de echte een avondje vrij heeft.'}},
+    {id: 'ster', label: 'Sterretje', says: {who: 'warreluitvinder', text: 'Een ster. Ja. Daar hangen er… genoeg van. Toch?'}},
+    {id: 'vis', label: 'Visje', says: {who: 'warreluitvinder', text: 'Een vis. Logisch. Niemand verdwaalt met een vis.'}}]}
 };
 
 export const talk = {
@@ -144,7 +170,7 @@ export const chapter = {
     {area: 2, count: 10, rule: 'leugens', place: 'stadhuis', mate: ['nachtwaker', 'warrelsjaal', hier], more: {1: {before: 'stadhuis'}, 6: {before: 'archief'}}},
     {boss: 'stempel', name: 'Burgemeester Stempel', prize: 'stempel', place: 'raadzaal', before: 'stempel', after: 'sleutel', rounds: [{trick: 'formulier'}, {trick: 'lint', line: 'Nieuwe regel! Deze rij is gesloten!'}]},
     {area: 3, count: 10, rule: 'lampen', place: 'torentrap', mate: ['nachtwaker', hier], more: {1: {before: 'toren'}, 6: {before: 'briefjes'}}},
-    {boss: 'warreluitvinder', id: 'warrel', talk: 'warrelbaas', name: 'Warrel', prize: 'warreluitvinder', place: 'werkplaats2', final: true, needs: 'briefjes', before: 'boven', after: 'hendel', rounds: [
+    {boss: 'warreluitvinder', id: 'warrel', talk: 'warrelbaas', name: 'Warrel', prize: 'warreluitvinder', place: 'werkplaats2', final: true, needs: 'briefjes', before: 'boven', after: ['spijt', 'hendel', 'geensterren'], rounds: [
       {trick: 'roet', line: 'Dit heb ik van Roetsnor. Ik let op, weet je.'}, {trick: 'ketting', line: 'En dit is van Doemsnor.'}, {trick: 'draai', line: 'Keer nou gewoon om!'},
       {trick: 'stil', line: '…Ik heb niks meer.', tells: ['Ze heet Sterre.', 'We wilden één lampje maken.', 'Voor als je in het donker naar huis moet.', 'Maar zij wilde er nog een. En nog een.', 'Toen was het licht op.', 'Dus ging ze het ergens anders halen.', 'Ik had nee moeten zeggen.']}]}
   ]

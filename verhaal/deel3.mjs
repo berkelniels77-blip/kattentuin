@@ -37,6 +37,11 @@ export const strips = {
     {decor: 'bos', half: true, cast: [{who: 'maat', x: 50}], say: [{who: 'maat', text: by('maat', {luna: 'Ze wijzen niet naar plekken. Ze wijzen naar katten!', doemsnor: 'In mijn kasteel wezen alle bordjes naar mij.'})}]},
     {decor: 'bos', cast: [{who: 'ik', x: 26, feel: 'small'}, {who: 'warrelsjaal', x: 74}], say: [{who: 'ik', text: 'Die heuvel bewoog.'}, {who: 'warrelsjaal', text: 'Heuvels bewegen niet. Doorlopen. Sneller.'}]}
   ]],
+  koud: [[
+    {decor: 'bos', cast: [{who: 'maat', x: 28, feel: 'small'}, {who: 'ik', x: 78}], caption: 'Hoe dieper het bos, hoe kouder.', say: [{who: 'maat', text: by('maat', {luna: 'Brr. Mijn oren vriezen eraf.', doemsnor: 'Een keizer rilt niet. Hij trilt. Met opzet.'})}]},
+    {decor: 'bos', half: true, cast: [{who: 'warrelsjaal', x: 50}], say: [{who: 'warrelsjaal', text: 'Mijn sjaal krijg je niet.'}]},
+    {decor: 'bos', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: 'Ik heb nog iets in mijn tas.'}]}
+  ]],
   mos: [[
     {decor: 'oudeboom', cast: [{who: 'mosbaard', x: 50, big: true}], caption: 'Het was geen heuvel.'},
     {decor: 'oudeboom', half: true, cast: [{who: 'mosbaard', x: 50}], say: [{who: 'mosbaard', text: 'Ik… sta… hier… al… honderd… jaar…'}]},
@@ -86,9 +91,9 @@ export const strips = {
     {decor: 'mist', cast: [{who: 'warrelsjaal', x: 50}], say: [{who: 'warrelsjaal', text: '…Gelezen.'}]}
   ]],
   stem: [[
-    {decor: 'mistlicht', cast: [{who: 'ik', x: 26}, {who: 'warrelsjaal', x: 74}], caption: by('mistpad', {volg: 'Het lichtje danste vooruit. Drie rondjes om dezelfde struik.', luister: 'Warrel liep voorop. Zonder één keer te twijfelen.'})},
-    {decor: 'mist', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: by('mistpad', {volg: 'Goed. We volgen hem niet meer.', luister: 'Je bent hier eerder geweest.'})}]},
-    {decor: 'mist', half: true, cast: [{who: 'warrelsjaal', x: 50}], say: [{who: 'warrelsjaal', text: by('mistpad', {volg: 'Ik zeg niks. Ik denk het heel hard.', luister: 'Ik gok gewoon goed.'})}]},
+    {decor: 'mistlicht', cast: [{who: 'ik', x: 26}, {who: 'warrelsjaal', x: 74}], caption: by('mistpad', {volg: 'Het lichtje danste vooruit. Drie rondjes om dezelfde struik.', luister: 'Warrel liep voorop. Zonder één keer te twijfelen.', wacht: 'Ze wachtten een uur. De mist wachtte ook.'})},
+    {decor: 'mist', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: by('mistpad', {volg: 'Goed. We volgen hem niet meer.', luister: 'Je bent hier eerder geweest.', wacht: 'Goed. We lopen weer.'})}]},
+    {decor: 'mist', half: true, cast: [{who: 'warrelsjaal', x: 50}], say: [{who: 'warrelsjaal', text: by('mistpad', {volg: 'Ik zeg niks. Ik denk het heel hard.', luister: 'Ik gok gewoon goed.', wacht: 'Jammer. Ik stond net lekker.'})}]},
     {decor: 'mistlicht', cast: [{who: 'maat', x: 26, feel: 'small'}, {who: 'ik', x: 76}], say: [{who: 'maat', text: 'Horen jullie dat? Het zoemt.'}]}
   ]],
   lichtval: [[
@@ -97,9 +102,13 @@ export const strips = {
     {decor: 'mistlicht', half: true, cast: [{who: 'dwaallicht', x: 50, feel: 'glad'}], say: [{who: 'dwaallicht', text: 'Mooi hè? Allemaal zelf gevangen!'}]},
     {decor: 'lantaarn', cast: [{who: 'dwaallicht', x: 28, big: true}, {who: 'warrelsjaal', x: 82}], say: [{who: 'dwaallicht', text: 'Jullie kleuren kunnen er ook nog wel bij.'}, {who: 'warrelsjaal', text: 'Kijk niet recht in het licht.'}]}
   ]],
-  lampje: [[
+  kleuren: [[
     {decor: 'lantaarnstuk', caption: 'De lantaarn brak. En alle kleuren vlogen naar huis.', shout: 'PLING!'},
-    {decor: 'lantaarnstuk', half: true, cast: [{who: 'dwaallicht', x: 50, feel: 'small'}], say: [{who: 'dwaallicht', text: 'O jee. Dit krijg ik op mijn kop.'}]},
+    {decor: 'lantaarnstuk', half: true, grey: true, cast: [{who: 'dwaallicht', x: 50, feel: 'small'}], say: [{who: 'dwaallicht', text: 'Nu ben ik een lampje zonder licht.'}]},
+    {decor: 'bos', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: 'Eéntje mag je houden.'}]}
+  ]],
+  lampje: [[
+    {decor: 'lantaarnstuk', half: true, cast: [{who: 'dwaallicht', x: 50, feel: 'glad'}], say: [{who: 'dwaallicht', text: 'Dank je! Maar dit krijg ik wel op mijn kop.'}]},
     {decor: 'bos', half: true, cast: [{who: 'ik', x: 50}], say: [{who: 'ik', text: 'Bij wie?'}]},
     {decor: 'lantaarnstuk', cast: [{who: 'dwaallicht', x: 30}, {who: 'maat', x: 78}], say: [{who: 'dwaallicht', text: 'Mag ik niet zeggen. Alles moest naar de stad. Daar is het nooit donker.'}]}
   ], [
@@ -112,10 +121,32 @@ export const strips = {
 };
 
 export const choices = {
+  licht: {key: 'lamp', ask: 'Wat neem je mee tegen het donker?', options: [
+    {id: 'lantaarn', label: 'Lantaarn', cat: 'ik', says: {who: 'warrelsjaal', text: 'Handig. Dan zien ze ons ook eerder.'}},
+    {id: 'potje', label: 'Vuurvliegjes', cat: 'ik', says: {who: 'luna', text: 'Ze zijn met z’n zevenen. Ik heb ze namen gegeven.'}},
+    {id: 'maansteen', label: 'Maansteen', cat: 'ik', says: {who: 'luna', text: 'Die is van mij. Niet laten vallen. Echt niet.'}}]},
   bosrand: {key: 'maat', ask: 'Wie neem je mee?', options: [
-    {id: 'luna', label: 'Luna', help: 'Wijst je bij een baas een kat aan.', cat: 'luna'}, {id: 'doemsnor', label: 'Doemsnor', help: 'Houdt een baas een tijdje tegen.', cat: 'doemsnorvrij'}]},
+    {id: 'luna', label: 'Luna', help: 'Wijst je bij een baas een kat aan.', cat: 'luna', says: {who: 'luna', text: 'Goed. Dicht bij elkaar blijven. Heel dicht.'}},
+    {id: 'doemsnor', label: 'Doemsnor', help: 'Houdt een baas een tijdje tegen.', cat: 'doemsnorvrij', says: {who: 'doemsnorvrij', text: 'Ik word… meegenomen? Uit vrije wil?'}}]},
+  koud: {key: 'warm', ask: 'Wat krijgt je maatje aan?', options: [
+    {id: 'muts', label: 'Muts', cat: 'maat', says: {who: 'maat', text: by('maat', {luna: 'Hij zakt over mijn ogen. Nu durf ik alles.', doemsnor: 'Een kroon. Van wol. Vooruit dan.'})}},
+    {id: 'oorwarmers', label: 'Oorwarmers', cat: 'maat', says: {who: 'maat', text: by('maat', {luna: 'Wat zeg je? O. Lekker stil hier.', doemsnor: 'WAT ZEG JE? ZE ZITTEN GOED.'})}},
+    {id: 'das', label: 'Sjaal', cat: 'maat', says: {who: 'maat', text: by('maat', {luna: 'Hij ruikt naar thuis.', doemsnor: 'Mijn cape heeft eindelijk gezelschap.'})}}]},
+  mosbaard: {key: 'baard', ask: 'Hij slaapt diep. Wat doe je met zijn baard?', options: [
+    {id: 'vlechtjes', label: 'Vlechtjes', cat: 'mosbaard', says: {who: 'warrelsjaal', text: 'Honderd jaar stoer gestaan. En dan dit.'}},
+    {id: 'bloemen', label: 'Bloemen', cat: 'mosbaard', says: {who: 'maat', text: 'Nu ruikt hij ook lekker.'}},
+    {id: 'vogelhuis', label: 'Vogelhuisje', cat: 'mosbaard', says: {who: 'mosbaard', text: 'Zzz… welkom… thuis… zzz…'}}]},
+  rimpel: {key: 'gezicht', ask: 'Rimpel wil iets wat echt van hem is. Wat teken je erbij?', options: [
+    {id: 'sproeten', label: 'Sproetjes', cat: 'rimpel', says: {who: 'rimpel', text: 'Stipjes! Net kleine belletjes!'}},
+    {id: 'krulsnor', label: 'Krulsnor', cat: 'rimpel', says: {who: 'rimpel', text: 'Ik voel me meteen een stuk wijzer.'}},
+    {id: 'wimpers', label: 'Lange wimpers', cat: 'rimpel', says: {who: 'rimpel', text: 'Ik knipper en het gaat waaien!'}}]},
   mist: {key: 'mistpad', ask: 'Wat doe je?', options: [
-    {id: 'volg', label: 'Het lichtje volgen', help: 'Het ziet er best gezellig uit.', decor: 'mistlicht'}, {id: 'luister', label: 'Naar Warrel luisteren', help: 'Hij kijkt voor het eerst bang.', cat: 'warrelsjaal'}]}
+    {id: 'volg', label: 'Het lichtje volgen', help: 'Het ziet er best gezellig uit.', decor: 'mistlicht'}, {id: 'luister', label: 'Naar Warrel luisteren', help: 'Hij kijkt voor het eerst bang.', cat: 'warrelsjaal'},
+    {id: 'wacht', label: 'Blijven staan', help: 'Mist gaat vanzelf weg. Toch?', decor: 'mist'}]},
+  kleuren: {key: 'kleurtje', ask: 'Welke kleur mag hij houden?', options: [
+    {id: 'roze', label: 'Roze', cat: 'dwaallicht', says: {who: 'dwaallicht', text: 'Ik ben een zonsondergang!'}},
+    {id: 'goud', label: 'Goud', cat: 'dwaallicht', says: {who: 'dwaallicht', text: 'Ik glim! Kijk dan! Ik GLIM!'}},
+    {id: 'paars', label: 'Paars', cat: 'dwaallicht', says: {who: 'warrelsjaal', text: 'Goede smaak heb jij.'}}]}
 };
 
 export const talk = {
@@ -133,11 +164,11 @@ export const chapter = {
   areas: ['De grijze tuin', 'Het Dwaalbos', 'Het Spiegelmeer', 'De mist'],
   nodes: [
     {area: 0, count: 10, rule: 'grijs', place: 'avond', mate: 'luna', more: {1: {before: 'licht', after: 'kleur'}, 10: {after: 'bosrand'}}},
-    {area: 1, count: 10, rule: 'wijzers', place: 'bos', needs: 'bosrand', mate: [hier, 'warrelsjaal'], more: {4: {before: 'verdwaald'}}},
+    {area: 1, count: 10, rule: 'wijzers', place: 'bos', needs: 'bosrand', mate: [hier, 'warrelsjaal'], more: {4: {before: 'verdwaald'}, 7: {before: 'koud'}}},
     {boss: 'mosbaard', name: 'Mosbaard', prize: 'mosbaard', place: 'oudeboom', before: 'mos', after: 'mosbaard', rounds: [{trick: 'klimop'}, {trick: 'klimop', line: 'Dan… groeit… het… harder…'}]},
     {area: 2, count: 10, rule: 'spiegel', place: 'meer', mate: ['warrelsjaal', hier], more: {1: {before: 'meer'}, 6: {before: 'weerspiegeling'}}},
     {boss: 'spiegel', id: 'rimpel', go: 'Versla je spiegelbeeld', name: 'Je spiegelbeeld', prize: 'rimpel', place: 'meer', before: 'uithetwater', after: 'rimpel', rounds: [{trick: 'omgekeerd'}, {trick: 'omgekeerd', line: 'Nu doen we het samen!'}]},
     {area: 3, count: 10, rule: 'mist', place: 'mist', mate: [hier, 'warrelsjaal'], more: {1: {before: 'mist'}, 6: {needs: 'mist', before: 'stem'}}},
-    {boss: 'dwaallicht', name: 'Dwaallicht', prize: 'dwaallicht', place: 'lantaarn', final: true, before: 'lichtval', after: 'lampje', rounds: [{trick: 'grauw'}, {trick: 'dwaal', line: 'Kom maar kijken! Hier is iets. Echt!'}, {trick: 'nevel', line: 'Dan doe ik alles in de mist!'}]}
+    {boss: 'dwaallicht', name: 'Dwaallicht', prize: 'dwaallicht', place: 'lantaarn', final: true, before: 'lichtval', after: ['kleuren', 'lampje'], rounds: [{trick: 'grauw'}, {trick: 'dwaal', line: 'Kom maar kijken! Hier is iets. Echt!'}, {trick: 'nevel', line: 'Dan doe ik alles in de mist!'}]}
   ]
 };

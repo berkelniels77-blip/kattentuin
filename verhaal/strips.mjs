@@ -1,7 +1,9 @@
 // The comics of the story: one picture for every tap, page after page, and sometimes a question at the end. What is in a
-// comic is in story.mjs; the places are drawn by decor.mjs. verhaal.mjs asks for one with tell('begin').
-import {CAST, choices, pagesOf, valueOf, whoIs} from './story.mjs';
+// comic is in story.mjs; the places are drawn by decor.mjs, and what you chose by spullen.mjs. verhaal.mjs asks for one with
+// tell('begin').
+import {CAST, choices, order, pagesOf, valueOf, whoIs} from './story.mjs';
 import {decor, front} from './decor.mjs';
+import {dressed, known, pictures, putOn} from './spullen.mjs';
 import {buzz, calm, chosenCat} from '../spellen/kit.mjs';
 import {hop, liveCat, loadCat, mood} from '../cat-life.mjs';
 import {sfx} from '../spellen/sfx.mjs';
@@ -14,15 +16,23 @@ export const el = (tag, className, content) => { const node = document.createEle
 const mine = who => who === 'ik' || who === 'spiegel';
 export const fileOf = who => mine(who) ? chosenCat().art : asset('skin-' + (CAST[who].art || who) + '.svg');
 export const furOf = who => mine(who) ? chosenCat().fur : CAST[who].fur;
-// A living picture of somebody. Whoever is in the water looks the other way, and says everything backwards (verhaal.css).
-export function portrait(who) {
-  const cat = liveCat(fileOf(who));
+// A living picture of somebody, with what you gave him. hall: in the city hall your own cat has a disguise. Whoever is in
+// the water looks the other way, and says everything backwards (verhaal.css).
+export function portrait(who, choice = {}, hall = false) {
+  const cat = putOn(liveCat(fileOf(who)), dressed(who, choice, hall), who === 'dwaallicht' && choice.kleurtje);
   cat.classList.toggle('mirrored', who === 'spiegel');
   return cat;
 }
 // These cats are only a head; the others have shoulders, so they stand a little higher.
 const onlyHead = who => /skin-(miso|pixel|mochi|luna|kaneel|mint|parel|nova|aurora|saffier)\.svg$/.test(fileOf(who));
 export const speakUp = (who, at = 0) => hit('mew', CAST[who]?.voice || 69, {vol: .15, at});
+// The new thunder of Donderstaart, as you chose it.
+const thunders = {
+  boem() { play('boom', {vol: .9}) || hit('drum', 60, {vol: .6}); play('crash', {vol: .35, pitch: -6, at: .06}); },
+  toeter() { [67, 67, 67, 72].forEach((note, i) => hit('reed', note, {at: i * .13, vol: .3, long: i < 3 ? .1 : .55})); },
+  kwaak() { play('quack', {vol: 1, pitch: -5}) || hit('reed', 52, {vol: .34, long: .3}); }
+};
+export const thunder = (kind = 'boem') => thunders[kind]();
 
 // data: the save of the story ({read, choice}); keep() writes it down.
 export function createComics({data, keep}) {
@@ -31,6 +41,8 @@ export function createComics({data, keep}) {
   function tell(id) {
     return new Promise(done => {
       const dialog = $('strip'), pages = pagesOf(id), question = choices[id];
+      // What you chose shows only in the comics after it, also when you read an old one again.
+      const place = order.get(id) ?? Infinity, then = {choice: known(data.choice, place), hall: place > order.get('stadhuis') && place < order.get('toren')};
       let panels = [], page = -1, at = -1;
       $('choice').hidden = true;
       $('turn').hidden = false;
@@ -47,7 +59,7 @@ export function createComics({data, keep}) {
       function openPage(next) {
         page = next;
         at = -1;
-        panels = pages[page].map(panel => draw(panel, data.choice));
+        panels = pages[page].map(panel => draw(panel, data.choice, then));
         const sheet = $('pages');
         sheet.replaceChildren(...panels.map(panel => panel.node));
         sheet.dataset.count = panels.length;
@@ -63,31 +75,56 @@ export function createComics({data, keep}) {
         }
       }
       const ask = () => {
+        const {key, options} = question, box = $('choice'), list = box.lastElementChild;
         $('turn').hidden = true;
-        $('choice').hidden = false;
+        box.hidden = false;
         dialog.classList.add('asks');
-        $('choice').firstElementChild.textContent = question.ask;
-        $('choice').lastElementChild.replaceChildren(...question.options.map(option => {
-          const button = el('button', 'option'), words = el('span', '', option.label), picture = el('span', 'option-art');
+        box.firstElementChild.textContent = question.ask;
+        // Two answers stand next to each other. Three do too, as long as they are only a picture and a word.
+        list.className = options.length < 3 ? '' : options.some(({help}) => help) ? 'rows' : 'three';
+        list.replaceChildren(...options.map(option => {
+          const button = el('button', 'option'), text = el('span', '', option.label), picture = el('span', 'option-art' + (option.cat ? ' who' : ''));
           button.type = 'button';
-          if (option.cat) picture.append(liveCat(fileOf(option.cat))); else picture.innerHTML = decor(option.decor);
-          words.append(el('small', '', option.help));
-          button.append(picture, words);
-          button.onclick = () => { sfx.care(); end(option.id); };
+          if (option.cat) picture.append(portrait(whoIs(option.cat, data.choice), {...then.choice, [key]: option.id}, true)); else picture.innerHTML = option.decor ? decor(option.decor, then) : pictures[key][option.id]();
+          if (option.help) text.append(el('small', '', option.help));
+          button.append(picture, text);
+          button.onclick = () => { sfx.care(); option.says ? answer(option, button) : end(option.id); };
           return button;
         }));
-        if (!calm()) $('choice').animate([{opacity: 0, transform: 'translateY(26px)'}, {opacity: 1, transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.3,.7,.3,1.2)'});
+        if (!calm()) box.animate([{opacity: 0, transform: 'translateY(26px)'}, {opacity: 1, transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.3,.7,.3,1.2)'});
         // The pictures may have become smaller.
         me.place();
         $('pages').scrollTop = 9999;
-        $('choice').querySelector('button').focus();
+        list.querySelector('button').focus();
+      };
+      // You chose: the other answers go away, and somebody says what he thinks of it. When he is on the picture himself, he
+      // says it from there.
+      const answer = ({id: chosen, says, cat}, button) => {
+        const list = $('choice').lastElementChild, who = whoIs(says.who, data.choice), picture = button.querySelector('.option-art'), reply = el('p', 'bubble reply', valueOf(says.text, data.choice)), self = cat && whoIs(cat, data.choice) === who, speaker = self ? picture.firstChild : portrait(who, {...then.choice, [question.key]: chosen});
+        list.className = self ? 'chosen self' : 'chosen';
+        list.replaceChildren(picture, reply);
+        if (!self) { speaker.classList.add('speaker'); list.append(speaker); }
+        me.chosen = chosen;
+        data.choice[question.key] = chosen;
+        data.read[id] = true;
+        keep();
+        $('turn').hidden = false;
+        $('turn').textContent = 'Verder';
+        $('skip').hidden = true;
+        $('turn').focus();
+        if (question.key === 'donder') thunder(chosen);
+        speakUp(who, question.key === 'donder' ? .95 : .12);
+        if (calm()) return;
+        picture.animate([{transform: 'scale(.7) rotate(-6deg)'}, {transform: 'scale(1.09) rotate(3deg)', offset: .55}, {transform: 'none'}], {duration: 420, easing: 'cubic-bezier(.3,.7,.3,1)'});
+        reply.animate([{opacity: 0, transform: 'scale(.3)'}, {opacity: 1, transform: 'scale(1.05)', offset: .7}, {transform: 'none'}], {duration: 300, delay: 160, fill: 'backwards', easing: 'ease-out'});
+        for (const cat of new Set([speaker, picture.querySelector('.cat-live')])) if (cat) { hop(cat, 10, 200); mood(cat, 'glad', 1500); }
       };
       const last = () => page === pages.length - 1 && at === panels.length - 1;
       const me = telling = {
         place() { for (const panel of panels) panel.place(); },
         next() {
           // Two taps quickly after each other show two pictures, never half of one.
-          if (last()) return question ? undefined : end();
+          if (last()) return question && !me.chosen ? undefined : end(me.chosen);
           if (at === panels.length - 1) openPage(page + 1);
           panels[++at].show();
           if (!last()) return;
@@ -95,7 +132,7 @@ export function createComics({data, keep}) {
           else $('turn').textContent = 'Verder';
         },
         skip() {
-          if (!question) return end();
+          if (!question || me.chosen) return end(me.chosen);
           if (page < pages.length - 1) openPage(pages.length - 1);
           while (at < panels.length - 1) panels[++at].show(true);
           ask();
@@ -116,16 +153,16 @@ export function createComics({data, keep}) {
   addEventListener('resize', () => telling?.place());
 
   // One picture. A text that depends on a choice is a function (kies.mjs).
-  function draw({decor: name, half, grey, past, cast: people = [], say = [], caption, shout, aside, low, cover, title, sky}, choice) {
+  function draw({decor: name, half, grey, past, cast: people = [], say = [], caption, shout, aside, low, cover, title, sky, table}, choice, then) {
     const cast = people.map(item => ({...item, name: item.who, who: whoIs(item.who, choice)}));
     const node = el('figure', 'panel' + (half ? ' half' : '') + (low ? ' low' : '') + (grey ? ' grey' : '') + (past ? ' past' : '') + (aside ? ' aside' : '') + (cover ? ' cover-page' : '') + (say.length > 1 ? ' two' : '') + (caption && say.length && !low ? ' told' : '') + (cast.length > 3 ? ' many' : '')), back = el('div', 'panel-back'), stage = el('div', 'panel-cast'), before = el('div', 'panel-front');
-    back.innerHTML = decor(name);
-    before.innerHTML = front(name);
+    back.innerHTML = decor(name, then);
+    before.innerHTML = front(table ? 'tafel' : name, then);
     const actors = cast.map(({who, x, up = 0, big, cracks}) => {
       const actor = el('span', 'actor' + (big ? ' giant' : '') + (onlyHead(who) ? ' head' : ''));
       actor.style.setProperty('--x', x);
       actor.style.setProperty('--up', up);
-      actor.append(portrait(who));
+      actor.append(portrait(who, then.choice, then.hall));
       if (cracks) crack(actor.firstChild, cracks);
       stage.append(actor);
       return actor;
@@ -176,7 +213,7 @@ export function createComics({data, keep}) {
         setTimeout(() => { if (!telling || !node.isConnected) return; speakUp(who); hop(actors[bubble.dataset.who].firstChild, 9); }, late);
       });
       if (cover) { node.querySelector('.cover-title').animate([{opacity: 0, transform: 'scale(1.9) rotate(-5deg)'}, {opacity: 1, transform: 'scale(.95)', offset: .6}, {transform: 'none'}], {duration: 520, delay: 320, fill: 'backwards', easing: 'cubic-bezier(.3,.7,.3,1)'}); setTimeout(() => { if (telling && node.isConnected) sfx.reveal(); }, 420); }
-      if (shout) { node.querySelector('.shout').animate([{opacity: 0, transform: 'rotate(-8deg) scale(3)'}, {opacity: 1, transform: 'rotate(-8deg) scale(.92)', offset: .6}, {transform: 'rotate(-8deg) scale(1)'}], {duration: 360, delay: 260, fill: 'backwards', easing: 'ease-in'}); setTimeout(() => { sfx.bang(); buzz(30); }, 460); }
+      if (shout) { node.querySelector('.shout').animate([{opacity: 0, transform: 'rotate(-8deg) scale(3)'}, {opacity: 1, transform: 'rotate(-8deg) scale(.92)', offset: .6}, {transform: 'rotate(-8deg) scale(1)'}], {duration: 360, delay: 260, fill: 'backwards', easing: 'ease-in'}); setTimeout(() => { if (name === 'bliksem') thunder(choice.donder); else sfx.bang(); buzz(30); }, 460); }
     }
     return {node, show, place: () => { if (node.classList.contains('shown')) place(); }};
   }
