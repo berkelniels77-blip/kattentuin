@@ -46,6 +46,8 @@ Een GET geeft nog steeds `players` in de oude vorm, voor app-versies die nog op 
 
 Bijspelscores worden op de telefoon bijgehouden en kunnen dus niet worden nagerekend zoals puzzelscores. De server controleert alleen dat het hele getallen onder een maximum zijn.
 
+Sinds 24 december 2026 sturen Blokkendoos en Tuinrenner de som van alle potjes in plaats van de hoogste score, en doet Kattenpost (`post`) mee. De telefoon telt op (`total` in de opslag van elk spel, zie `ranking-sync.mjs`); de server bewaart nog steeds het hoogste getal dat hij krijgt, en dat is nu het nieuwste totaal.
+
 **Volgorde bij uitrol:**
 
 1. Maak een D1-export als back-up.

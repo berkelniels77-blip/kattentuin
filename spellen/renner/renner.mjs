@@ -5,13 +5,14 @@ import {store, buzz, calm, dark, rand, fitCanvas, confetti, countUp, season, isC
 import {sfx} from '../sfx.mjs';
 import {music} from '../../sound.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
+import {totalOf} from '../../ranking-sync.mjs';
 // The cat you chose in Katten Tuin runs here, in its own fur colours.
 const myCat = chosenCat();
 
 const $ = id => document.getElementById(id);
 const save = store('renner.001');
 const data = save.load({});
-let best = Math.max(0, Number(data.best) || 0);
+let best = Math.max(0, Number(data.best) || 0), total = totalOf(data); /* every run together, for the leaderboard */
 const canvas = $('run');
 const ink = '#3b2630';
 
@@ -1377,7 +1378,8 @@ function gameOver() {
   const points = R.score(world.dist, world.fish);
   const record = points > best;
   if (record) best = points;
-  save.save({best, seen: true});
+  total += points;
+  save.save({best, total, seen: true});
   // Battlepass quests: only counts, nothing else leaves this game.
   const metres = Math.floor(world.dist);
   logQuest({'renner-vis': world.caught, 'renner-runs': 1, 'renner-meters': metres});

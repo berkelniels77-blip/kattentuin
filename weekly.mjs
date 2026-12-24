@@ -9,6 +9,7 @@ import {mountScene} from './scene.mjs';
 import {itemArt} from './capy-art.mjs';
 import {extraArt,extraFor,plainExtra,setExtra} from './extras.mjs';
 import {giveYearCat} from './newyear.mjs';
+import {givePresents} from './kerst.mjs';
 import {giveStoryCats} from './verhaal/gifts.mjs';
 import {styleOf} from './locker.mjs';
 import {canTurn} from './wheel-table.mjs';
@@ -51,6 +52,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     visit(current,day);
     giveGift(current);
     giveYearCat(current,isoDay(day));
+    givePresents(current,isoDay(day));
     giveStoryCats(current,read('verhaal.001',null));
     // A style won further along the pass needs its cat. Whoever forgot to collect that one gets it as well.
     for (const id of Object.keys(current.passSkins || {})) {
@@ -415,6 +417,8 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     refresh:()=>change(),
     care:()=>change(current=>event(current,config,dutchDay(Date.now()),'care')),
     coins:()=>data().coins,
+    // Was this present given (kerst.mjs)?
+    gave:name=>Boolean(data().gifts?.[name]),
     items:()=>Object.values(data().passItems || {}).filter(item=>item.type!=='Extra').map(item=>({...item,passExclusive:true})),
     // What this week's pass still has for the capybara; the shop of its house shows it.
     coming() {

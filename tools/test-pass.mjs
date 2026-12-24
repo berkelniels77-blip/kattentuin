@@ -3,6 +3,7 @@
 // Runs in Node (CI) and in a browser page served from the repository root.
 import {extras, kinds} from '../extras.mjs';
 import {giveYearCat, midnight} from '../newyear.mjs';
+import {givePresents, presents} from '../kerst.mjs';
 import {dutchDay, event,giveGift,activeWeek,claimQuest,createState,themeFor,validateThemes} from '../economy.mjs';
 import {allQuests,applyQuestLog,dailyQuests,settleDays,gameQuests,questStart,questState} from '../battle-quests.mjs';
 import {claimMilestone,requiredXp,stageClaimStatus,stageCount,stagePrize} from '../pass-track.mjs';
@@ -101,6 +102,18 @@ if (eve) {
     check(giveYearCat(other, day) === gets && !!other.passSkins?.kat2027 === gets && !giveYearCat(other, day), 'De kat van 2027 klopt niet op ' + day + '.');
   }
   check(dutchDay(midnight) === dayOf('2027-01-01') && dutchDay(midnight - 1) === dayOf('2026-12-31'), 'Middernacht valt op het verkeerde moment.');
+}
+
+// 4b2b. The three presents for Christmas: one a day, the days before as well, the odd cat on 26 December only.
+for (const [day, items, cat] of [['2026-12-23', 0, false], ['2026-12-24', 1, false], ['2026-12-25', 2, false], ['2026-12-26', 2, true], ['2026-12-27', 0, false]]) {
+  const state = createState(), fresh = givePresents(state, day);
+  check(fresh === items > 0 && Object.keys(state.passItems || {}).length === items && !!state.passSkins?.restjes === cat && !givePresents(state, day), 'De kerstcadeautjes kloppen niet op ' + day + '.');
+  for (const id of Object.keys(state.passItems || {})) check(extras[id] && kinds[extras[id].kind], id + ' doet niets.');
+}
+{
+  const state = createState();
+  for (const {day} of presents) check(givePresents(state, day), 'Geen cadeautje op ' + day + '.');
+  check(Object.keys(state.gifts).filter(name => name.startsWith('kerst-')).length === 3, 'Verwacht drie kerstcadeautjes.');
 }
 
 // 4b3. Casino: 4 cats, 3 styles of them, 3 clothes, 8 things and 4 extras. A style brings its cat along.

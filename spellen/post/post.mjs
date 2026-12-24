@@ -7,11 +7,15 @@ import {createSky} from '../../capy-fx.mjs';
 import {enliven, liveCat, mood, pick} from '../../cat-life.mjs';
 import {currentPassLevel, requiredXp} from '../../pass-track.mjs';
 import {isoDay, dutchDay, weekStart} from '../../economy.mjs';
+import {countedOf, totalOf} from '../../ranking-sync.mjs';
 
 const $ = id => document.getElementById(id), root = new URL('../../', import.meta.url), prefix = 'kattentuin.v1.' + root.pathname + '.';
 const save = store('nacht.001') /* the name from when this was another game: everybody keeps their score */, data = save.load({});
 data.days ||= {};
 data.paid ||= {};
+// Every shift together, for the leaderboard; `counted` is how much of the running shift is in it already.
+if (data.run) data.counted = countedOf(data, data.run.score, data.days[data.run.day]);
+data.total = totalOf(data);
 const words = value => value.toLocaleString(globalThis.Language?.locale || 'nl-NL');
 const today = () => isoDay(dutchDay(Date.now()));
 const {fx, wake} = createSky(document.body, 420);
@@ -414,6 +418,8 @@ async function reward() {
 function persist() {
   data.days[game.day] = Math.max(data.days[game.day] || 0, game.score);
   data.best = Math.max(data.best || 0, game.score);
+  data.total += game.score - Math.min(data.counted || 0, game.score);
+  data.counted = game.score;
   data.run = game.over ? null : game;
   // Two weeks is enough for the calendar.
   for (const list of [data.days, data.paid]) for (const day of Object.keys(list).sort().slice(0, -21)) delete list[day];
@@ -421,7 +427,9 @@ function persist() {
 }
 function begin(again) {
   const day = today();
-  game = !again && data.run?.day === day && !data.run.over ? data.run : Object.assign(R.newGame(day), {target: data.days[day] || 0});
+  const goesOn = !again && data.run?.day === day && !data.run.over;
+  game = goesOn ? data.run : Object.assign(R.newGame(day), {target: data.days[day] || 0});
+  if (!goesOn) data.counted = 0;
   for (const node of nodes.values()) node.remove();
   nodes.clear();
   document.body.classList.remove('over');

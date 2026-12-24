@@ -25,11 +25,12 @@ import {applySeason, tintBar} from './season.mjs';
 import {followScene} from './scene.mjs';
 import {extraArt, extraFor, extras, kinds, setExtra, showGarden} from './extras.mjs';
 import {initNewYear, yearCat} from './newyear.mjs';
+import {initPresents} from './kerst.mjs';
 import {music} from './sound.mjs';
 showGarden();
 music.start('tuin');
 applySeason();
-import {applyRankingAcknowledgement, buildRankingChanges} from './ranking-sync.mjs';
+import {applyRankingAcknowledgement, buildRankingChanges, totalOf} from './ranking-sync.mjs';
 
 const byId = id => document.getElementById(id);
 const board = byId('board');
@@ -158,8 +159,8 @@ function showHome(moveFocus = true) {
   profiles?.again();
   if (moveFocus) { play.focus(); openDay(); }
 }
-// What waits for you on the home screen, one thing at a time: the cat of the new year, a cat of a new country, the wheel.
-function openDay() { if (!newYear.visit() && !travel.visit()) visitWheel(); }
+// What waits for you on the home screen, one thing at a time: the cat of the new year, a present for Christmas, a cat of a new country, the wheel.
+function openDay() { if (!newYear.visit() && !presents.visit() && !travel.visit()) visitWheel(); }
 function openLevel(next, reset = false) {
   show.leave();
   pauseClock();
@@ -945,12 +946,13 @@ const weekly=initWeekly({read,write,transact,refreshWallet,openPuzzle() {
 const capy = initCapybara({read, write, coins, refreshWallet, transact, feedback, rewards:weekly});
 // A new country goes first, then the prize wheel of the day.
 const travel = initTravel({read, write, feedback, wear, worn:selectedSkin, done:() => visitWheel()});
-const visitWheel = initWheel({read, write, transact, refreshWallet, feedback, onSpin:weekly.spin, wear, useItem:item => capy.use(item), busy:() => newYear.busy() || travel.busy()});
+const visitWheel = initWheel({read, write, transact, refreshWallet, feedback, onSpin:weekly.spin, wear, useItem:item => capy.use(item), busy:() => newYear.busy() || presents.busy() || travel.busy()});
 const poker = initPoker({read, write, transact, refreshWallet, feedback, openPuzzle() {
   const item = nextLevel();
   if (item) openLevel(item);
 }});
-const newYear = initNewYear({read, write, feedback, wear, owns:() => weekly.skins().some(skin => skin.id === 'pass-' + yearCat.id), refresh:weekly.refresh, done:() => { if (!travel.visit()) visitWheel(); }});
+const newYear = initNewYear({read, write, feedback, wear, owns:() => weekly.skins().some(skin => skin.id === 'pass-' + yearCat.id), refresh:weekly.refresh, done:() => { if (!presents.visit() && !travel.visit()) visitWheel(); }});
+const presents = initPresents({read, write, feedback, wear, gave:weekly.gave, today, refresh:weekly.refresh, done:() => { if (!travel.visit()) visitWheel(); }});
 byId('travel-open').onclick = travel.open;
 const provinces = initProvinces({read, write, feedback, wear, worn:selectedSkin, changed() {
   // Standing in a province means you are in the Netherlands, so its cat is yours too.
@@ -1004,13 +1006,14 @@ function rankingChanges(player, includeRanking) {
   const ranked = new Map([...best].filter(([id, run]) => run.catalog !== '005' || id <= rankedCampaign));
   return buildRankingChanges({player, best:ranked, synced, currentLevel, coins:balance, includeRanking, games:sideGameScores()});
 }
-// The best result of each side game, read from its own save (never written here).
+// What you have in each side game, read from its own save (never written here). Every round counts (ranking-sync.mjs).
 function sideGameScores() {
   const count = value => Number.isInteger(value) && value > 0 ? value : 0;
   return {
     hoeve: count(read('farm.001', null)?.xp),
-    blokken: count(read('blokken.001', null)?.best),
-    renner: count(read('renner.001', null)?.best),
+    blokken: count(totalOf(read('blokken.001', null))),
+    renner: count(totalOf(read('renner.001', null))),
+    post: count(totalOf(read('nacht.001', null))),
     bus: count((read('bus.001', null)?.level ?? 1) - 1)
   };
 }
@@ -1043,11 +1046,12 @@ async function syncRanking(player = profile, includeRanking = true) {
 }
 // One tab per game, and "Algemeen" first: there all points of all games are added up.
 const boardInfo = {
-  algemeen: {name:'Algemeen', explain:'Al je punten uit alle 5 spellen bij elkaar opgeteld.'},
+  algemeen: {name:'Algemeen', explain:'Al je punten uit alle 6 spellen bij elkaar opgeteld.'},
   puzzel: {name:'Puzzels', explain:'Je beste score per level, bij elkaar opgeteld.'},
   hoeve: {name:'Kattenhoeve', explain:'Alle XP die je hoeve heeft verdiend.'},
-  blokken: {name:'Blokkendoos', explain:'Je hoogste score in één potje.'},
-  renner: {name:'Tuinrenner', explain:'Je hoogste score in één run.'},
+  blokken: {name:'Blokkendoos', explain:'Al je potjes bij elkaar opgeteld.'},
+  renner: {name:'Tuinrenner', explain:'Al je runs bij elkaar opgeteld.'},
+  post: {name:'Kattenpost', explain:'Al je diensten bij elkaar opgeteld.'},
   bus: {name:'Kattenbus', explain:'Hoeveel levels je hebt uitgespeeld.'}
 };
 let rankingData = null, rankingBoard = 'algemeen', rankingMessage = '', rankingOld = false;

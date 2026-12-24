@@ -1,5 +1,16 @@
 // The highest numbers the server accepts per side game (cloudflare/score-store.js).
-export const sideGameCaps = {hoeve: 10_000_000, blokken: 1_000_000, renner: 1_000_000, bus: 100_000};
+export const sideGameCaps = {hoeve: 10_000_000, blokken: 1_000_000_000, renner: 1_000_000_000, post: 1_000_000_000, bus: 100_000};
+
+// In Block Box, Garden Runner and Cat Mail every round counts: the leaderboard shows everything you ever scored there, not
+// your best round. Each game keeps that in its own save, as `total`. Rounds from before 24 December 2026 were never kept,
+// so whoever has no total yet starts with the best score; in Cat Mail with the best score of every day we still know.
+const whole = value => Number.isInteger(value) && value > 0 ? value : 0;
+export function totalOf(save) {
+  if (Number.isInteger(save?.total) && save.total >= 0) return save.total;
+  return Math.max(whole(save?.best), Object.values(save?.days || {}).reduce((sum, score) => sum + whole(score), 0));
+}
+// What a round that is still going has put into the total already. Before there was a total, only a best score went in.
+export const countedOf = (save, score, best = save?.best) => Number.isInteger(save?.counted) ? Math.min(save.counted, score) : whole(best) <= score ? score : 0;
 
 export function buildRankingChanges({player, best, synced = {}, currentLevel, coins, includeRanking, games = {}}) {
   const samePlayer = synced.token === player.token;

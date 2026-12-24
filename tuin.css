@@ -727,7 +727,7 @@ dialog.rules strong { display: block; font-size: 1.0625rem; }
 dialog.rules .key { width: 38px; height: 38px; }
 
 /* ---------- Klassement ---------- */
-.rank-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.rank-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
 .rank-tabs button { display: grid; justify-items: center; min-height: 48px; }
 .rank-tabs :is(img, svg) { width: min(48px, 100%); height: auto; aspect-ratio: 1; border-radius: 28%; opacity: .5; transition: opacity .2s, transform .2s, box-shadow .2s; }
 .rank-tabs [aria-selected="true"] :is(img, svg) { opacity: 1; box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--accent); }

@@ -1,6 +1,7 @@
 // The side games keep their own scores on the phone; the server cannot replay them like a puzzle,
 // so it only checks that each is a whole number below a sensible ceiling.
-export const sideGames = {hoeve: 10_000_000, blokken: 1_000_000, renner: 1_000_000, bus: 100_000};
+// Blokkendoos, Tuinrenner and Kattenpost send everything ever scored there, added up on the phone (../ranking-sync.mjs).
+export const sideGames = {hoeve: 10_000_000, blokken: 1_000_000_000, renner: 1_000_000_000, post: 1_000_000_000, bus: 100_000};
 export const boardGames = ['puzzel', ...Object.keys(sideGames)];
 
 export const gameTableSql = `CREATE TABLE IF NOT EXISTS game_scores (

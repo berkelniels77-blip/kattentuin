@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {DatabaseSync} from 'node:sqlite';
 import {runScore} from '../game.js';
 import {buildBoards, createScoreStore, gamesSql, sideGames} from '../cloudflare/score-store.js';
-import {applyRankingAcknowledgement, buildRankingChanges, sideGameCaps} from '../ranking-sync.mjs';
+import {applyRankingAcknowledgement, buildRankingChanges, countedOf, sideGameCaps, totalOf} from '../ranking-sync.mjs';
 
 const root = new URL('../', import.meta.url);
 const schema = await readFile(new URL('cloudflare/schema.sql', root), 'utf8');
@@ -135,7 +135,7 @@ const sideScores = (await gamesDb.prepare(gamesSql).all()).results;
 const oldList = (await gamesDb.prepare(store.rankingSql).all()).results;
 assert.deepEqual(puzzles.slice(0, 50).map(({id, ...rest}) => rest), oldList.map(row => ({...row})), 'de oude lijst voor oude apps blijft gelijk');
 const boards = buildBoards(puzzles, sideScores);
-assert.deepEqual(Object.keys(boards).sort(), ['algemeen', 'blokken', 'bus', 'hoeve', 'puzzel', 'renner']);
+assert.deepEqual(Object.keys(boards).sort(), ['algemeen', 'blokken', 'bus', 'hoeve', 'post', 'puzzel', 'renner']);
 assert.deepEqual(boards.blokken.map(({name, score}) => [name, score]), [['Bo', 3000], ['Testspeler', 1500]]);
 assert.deepEqual(boards.bus.map(({name}) => name), ['Alleen bus', 'Bo'], 'bus: hoogste level eerst');
 assert.deepEqual(boards.renner.map(({name}) => name), ['Testspeler']);
@@ -151,12 +151,12 @@ assert.equal(general.Bo.parts.bus, 2);
 assert.equal(general.Bo.parts.hoeve, 40);
 for (const player of boards.algemeen) {
   const own = game => (boards[game].find(row => row.name === player.name)?.score || 0);
-  assert.equal(player.score, ['puzzel', 'hoeve', 'blokken', 'renner', 'bus'].reduce((sum, game) => sum + own(game), 0),
+  assert.equal(player.score, ['puzzel', 'hoeve', 'blokken', 'renner', 'post', 'bus'].reduce((sum, game) => sum + own(game), 0),
     'algemeen is de optelsom van alle spellen voor ' + player.name);
 }
 assert.ok(boards.algemeen.every((player, index, list) => index === 0 || list[index - 1].score >= player.score), 'algemeen aflopend');
 gamesDb.close();
-assert.deepEqual(buildBoards([], []), {puzzel:[], hoeve:[], blokken:[], renner:[], bus:[], algemeen:[]}, 'lege database');
+assert.deepEqual(buildBoards([], []), {puzzel:[], hoeve:[], blokken:[], renner:[], post:[], bus:[], algemeen:[]}, 'lege database');
 
 // The app only sends a side-game score when it is a new best, and caps it.
 const games = {blokken:800, renner:0, bus:3, hoeve:sideGames.hoeve + 50};
@@ -171,6 +171,20 @@ assert.deepEqual(better.body.games, {blokken:950}, 'alleen het verbeterde spel')
 assert.equal(better.body.runs.length, 0);
 assert.equal(applyRankingAcknowledgement(gamesAck, better.acknowledged).games.blokken, 950);
 assert.equal(applyRankingAcknowledgement(gamesAck, {...better.acknowledged, token:tokenB}).games.bus, undefined, 'accountwissel begint opnieuw');
+
+// Every round counts. Whoever has no total yet starts with the best score; in Cat Mail with the best of every day.
+assert.deepEqual([totalOf(null), totalOf({}), totalOf({best:300}), totalOf({best:300, total:800}), totalOf({total:0, best:5}), totalOf({best:90, days:{a:90, b:40}}), totalOf({best:500, days:{a:90}})], [0, 0, 300, 800, 0, 130, 500]);
+// A round that is still going: in the total already when it is the best one, otherwise not yet.
+assert.deepEqual([countedOf({best:120}, 120), countedOf({best:300}, 120), countedOf({best:300, counted:80}, 120), countedOf({}, 0), countedOf({best:9, counted:50}, 20)], [120, 0, 80, 0, 20]);
+{
+  // Block Box after the update: best 300, a round of 120 going on, that ends at 200, and then a new one of 50.
+  const save = {best:300, game:{score:120}};
+  let total = totalOf(save), counted = countedOf(save, 120);
+  for (const score of [150, 200]) { total += score - counted; counted = score; }
+  counted = 0;
+  total += 50 - counted;
+  assert.equal(total, 550);
+}
 
 const allRuns = campaign.map(perfectRun);
 const initialFullRuns = [imperfectRun(campaign[0]), ...allRuns.slice(1)];

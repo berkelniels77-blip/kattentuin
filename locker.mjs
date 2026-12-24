@@ -8,6 +8,7 @@
 import {provinceStyles} from './provinces.mjs';
 
 // start: the first day of the Battlepass; the season follows from it. A shelf without a start is there all year.
+// secret: you could get it on one day only, so it only counts on the shelf of whoever has it.
 // Cats of the Battlepass, the story and New Year are called pass-<id> in the game, the others just <id>.
 export const families = [
   {id: 'tuin', name: 'Tuinkatten', cats: ['miso', 'pixel', 'mochi', 'luna', 'kaneel', 'mint', 'parel', 'nova', 'aurora', 'saffier']},
@@ -15,7 +16,7 @@ export const families = [
   {id: 'verhaal', name: 'Verhaalkatten', cats: ['pass-mosbaard', 'pass-rimpel', 'pass-dwaallicht', 'pass-espresso', 'pass-stempel', 'pass-niemand', 'pass-sterre']},
   {id: 'pompoen', name: 'Pompoenen', start: '2026-11-02', cats: ['pass-pompoenpoot']},
   {id: 'helden', name: 'Helden', start: '2026-12-14', cats: ['pass-vonkpoot', 'pass-schildwacht', 'pass-donderstaart', 'pass-spreukpoot', 'pass-doemsnor']},
-  {id: 'kerst', name: 'Kerstkatten', start: '2026-12-21', cats: ['pass-belletje', 'pass-peperkoek', 'pass-warrel', 'pass-sneeuwpop', 'pass-rinkel', 'pass-notenkraker', 'pass-kerstengel', 'pass-pegel', 'pass-roetsnor', 'pass-kerstman']},
+  {id: 'kerst', name: 'Kerstkatten', start: '2026-12-21', cats: ['pass-belletje', 'pass-peperkoek', 'pass-warrel', 'pass-sneeuwpop', 'pass-rinkel', 'pass-notenkraker', 'pass-kerstengel', 'pass-pegel', 'pass-roetsnor', 'pass-kerstman', 'pass-restjes'], secret: ['pass-restjes']},
   {id: 'feest', name: 'Feestkatten', start: '2026-12-28', cats: ['pass-oliebol', 'pass-appelflap', 'pass-vuurwerk', 'pass-carbid', 'pass-feestbeest', 'pass-vadertijd', 'pass-kat2027']},
   {id: 'casino', name: 'Casinokatten', start: '2027-01-04', cats: ['pass-croupier', 'pass-jackpot', 'pass-pokerface', 'pass-casinobaas', 'gelukskat']}
 ];
@@ -72,7 +73,8 @@ export function seasonOf(day) {
 // owned: the ids of what you have. An old Battlepass you have nothing of is left out; you cannot get it any more.
 export function shelves(owned, day) {
   const has = new Set(owned), known = new Set(families.flatMap(family => family.cats)), now = seasonOf(day);
-  const shelf = (id, name, cats) => ({id, name, cats: cats.filter(cat => has.has(cat)), total: cats.length});
+  const secret = new Set(families.flatMap(family => family.secret || []));
+  const shelf = (id, name, cats) => ({id, name, cats: cats.filter(cat => has.has(cat)), total: cats.filter(cat => has.has(cat) || !secret.has(cat)).length});
   // A cat that is not on any shelf yet still has a place.
   const stray = [...has].filter(id => !byId.has(id) && !known.has(id));
   const always = families.filter(family => !family.start).map(family => shelf(family.id, family.name, family.id === 'tuin' ? [...family.cats, ...stray] : family.cats));

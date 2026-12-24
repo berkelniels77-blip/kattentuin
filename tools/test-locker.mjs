@@ -34,5 +34,7 @@ now = shelves(['miso', 'pass-doemsnor'], '2026-12-28');
 assert.deepEqual([names(now.season), names(now.before)], [['feest', 'helden'], []], 'Een oude pass zonder katten hoort weg te blijven');
 now = shelves(['miso', 'pass-doemsnor', 'pass-kerstman', 'pass-onbekend'], '2027-03-02');
 assert.deepEqual([names(now.season), names(now.before), now.before[0].cats.length, now.before[0].total], [[], ['winter2026'], 2, 27]);
+// A cat you could get on one day only counts for whoever has it.
+assert.deepEqual([[], ['pass-restjes']].map(own => { const {cats, total} = shelves(['miso', 'pass-kerstman', ...own], '2026-12-27').season.find(shelf => shelf.id === 'kerst'); return [cats.length, total]; }), [[1, 10], [2, 11]]);
 assert(now.always[0].cats.includes('pass-onbekend'), 'Een kat zonder plank is kwijt');
 console.log('Locker klopt: ' + cats.length + ' katten op ' + families.length + ' planken, ' + styles.length + ' stijlen.');

@@ -73,10 +73,14 @@ export function crossArt({drawn = false, wrong = false, late = 0} = {}) {
   const holder = el('div'), kind = wrong ? '' : extraFor('cross'), stars = kind === 'sterretjes';
   if (stars) holder.innerHTML = '<svg class="cross star-cross' + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M20 9.5V30.5"/><path pathLength="1" d="M9.5 20H30.5"/><path pathLength="1" d="M12.8 12.8 27.2 27.2"/><path pathLength="1" d="M27.2 12.8 12.8 27.2"/><circle cx="20" cy="20" r="3.2"/></svg>';
   else if (kind === 'fiches') holder.innerHTML = '<svg class="cross chip-cross' + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path class="chip-rim" d="M20 3v6M20 31v6M3 20h6M31 20h6M8 8l4.2 4.2M27.8 27.8 32 32M32 8l-4.2 4.2M12.2 27.8 8 32"/><path d="M15 15 25 25"/><path d="M25 15 15 25"/></svg>';
+  else if (kind === 'zuurstokken') holder.innerHTML = '<svg class="cross candy-cross' + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true">' + [1, -1].map(side => { const cane = 'd="M25.500 32 14.200 13.600Q11 8.200 7.200 10.600T7.600 18"'; return '<g transform="translate(20 20) scale(' + side + ' 1) translate(-20 -20)"><path class="candy-edge" ' + cane + '/><path class="candy-white" ' + cane + '/><path class="candy-red" ' + cane + '/></g>'; }).join('') + '</svg>';
   else holder.innerHTML = '<svg class="cross' + (wrong ? ' wrong-cross' : '') + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M12 12 28 28"/><path pathLength="1" d="M28 12 12 28"/></svg>';
   if (late) holder.firstChild.style.setProperty('--late', late + 'ms');
   return holder.firstChild;
 }
+// The present a cat jumps out of (Cadeauknal): the paper, its shade and the ribbon.
+const gifts = [['#d8404a', '#a8242f', '#fff6e4'], ['#3aa866', '#20744a', '#ffd34f'], ['#fff6e4', '#e2d2b4', '#d8404a'], ['#5b8fd8', '#33619f', '#fff6e4']];
+const giftArt = (paper, shade, ribbon) => `<svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="#3b2630" stroke-width="2.6" stroke-linejoin="round"><path d="M9 26h42v25q0 4-4 4H13q-4 0-4-4Z" fill="${paper}"/><path d="M41 28h9v23q0 3-3 3h-6Z" fill="${shade}" stroke="none"/><path d="M25 26h10v29H25Z" fill="${ribbon}"/><path d="M9 26h42v25q0 4-4 4H13q-4 0-4-4Z" fill="none"/><g class="lid"><path d="M7 17h46q2 0 2 2v7q0 2-2 2H7q-2 0-2-2v-7q0-2 2-2Z" fill="${paper}"/><path d="M25 17h10v11H25Z" fill="${ribbon}"/><path d="M29 16Q16 17 15 10t7-6q7 1 7 12Zm2 0q13 1 14-6t-7-6q-7 1-7 12Z" fill="${ribbon}"/></g></g></svg>`;
 // A little head in the colour of a bed. It sleeps until its cat is found.
 export function headArt() {
   const holder = el('div');
@@ -200,6 +204,12 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
       fx.burst('spark', x, y, 5, {color: ['#ffe27a', '#ffffff', '#ffb347'], speed: size * 2.4, up: size * .5, g: 120, size: size / 62, life: .5, drag: 2});
       wake();
     }
+    if (marks[index] === 2 && extraFor('cross') === 'zuurstokken') {
+      const {x, y, size} = box(cells[index]);
+      fx.burst('flake', x, y, 3, {color: ['#ffffff'], speed: size * 1.6, up: size * .5, g: 60, size: size / 90, life: .7, drag: 2});
+      fx.burst('crumb', x, y, 3, {color: ['#e0353f', '#ffffff'], speed: size * 2, up: size * .9, g: 420, size: size / 110, life: .55, drag: 1});
+      wake();
+    }
     if (marks[index] === 2 && extraFor('cross') === 'fiches') {
       const {x, y, size} = box(cells[index]);
       fx.add({kind: 'ring', x, y, reach: size * .55, wide: size * .1, color: '#fff', life: .34, age: -.12});
@@ -261,7 +271,7 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
     if (!cat || calm()) return;
     const cell = cells[index], {x, y, size} = box(cell), scale = size / 44, tile = cell.style.getPropertyValue('--tile').trim(), color = /^#[0-9a-f]{6}$/i.test(tile) ? tile : '#f3bc57';
     // A playing card lies on the square, turns over, and there is the cat.
-    const card = extraFor('bang') === 'kaartflip', wait = card ? 300 : 0;
+    const card = extraFor('bang') === 'kaartflip', gift = extraFor('bang') === 'cadeauknal', wait = card ? 300 : gift ? 470 : 0;
     if (card) {
       const back = el('i', 'flip-card'), front = el('i', 'flip-card front');
       cell.append(front, back);
@@ -269,15 +279,35 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
       front.animate([{opacity: 1, transform: 'perspective(300px) scale(1.3) rotateY(-90deg)'}, {opacity: 1, transform: 'perspective(300px) scale(1.180) rotateY(0)', offset: .32}, {opacity: 1, transform: 'scale(1.080)', offset: .75}, {opacity: 0, transform: 'scale(1)'}], {duration: 720, delay: 330, easing: 'ease-out', fill: 'both'}).onfinish = () => front.remove();
       setTimeout(() => { fx.burst(pick(['heart', 'diamond', 'spade', 'club']), x, y, 14, {color: ['#d8303a', '#3b2630', '#fff', '#d8303a'], speed: 250 * scale, up: 120 * scale, g: 300, size: scale * .8, life: 1.1, drag: 1.4}); feedback('flap'); wake(); }, 340);
     }
+    // A present falls on the square, the lid flies off, and out comes the cat.
+    if (gift) {
+      const [paper, shade, ribbon] = another('paper', gifts), drop = el('i', 'gift-drop');
+      drop.innerHTML = giftArt(paper, shade, ribbon);
+      cell.append(drop);
+      drop.animate([{opacity: 0, transform: 'translateY(-150%) rotate(-16deg) scale(1.2)'}, {opacity: 1, transform: 'translateY(-60%) rotate(-8deg) scale(1.2)', offset: .1}, {opacity: 1, transform: 'scale(1.2)', offset: .24, easing: 'ease-out'}, {transform: 'scale(1.42,.86)', offset: .34}, {transform: 'scale(1.12,1.3)', offset: .44}, {transform: 'scale(1.2) rotate(-7deg)', offset: .54}, {transform: 'scale(1.2) rotate(7deg)', offset: .64}, {transform: 'scale(1.2)', offset: .7}, {opacity: 1, transform: 'scale(1.38,.95)', offset: .8}, {opacity: 0, transform: 'scale(1.6)'}], {duration: 620, easing: 'ease-in', fill: 'forwards'}).onfinish = () => drop.remove();
+      drop.querySelector('.lid').animate([{transform: 'none'}, {opacity: 1, transform: 'none', offset: .72}, {opacity: 0, transform: 'translate(' + (index % 2 ? 26 : -26) + 'px,-64px) rotate(' + (index % 2 ? 80 : -80) + 'deg)'}], {duration: 620, fill: 'forwards'});
+      setTimeout(() => { feedback('puff'); fx.burst('flake', x, y + size * .3, 6, {color: ['#fff'], speed: 120 * scale, up: 40 * scale, g: 90, size: scale * .5, life: .7, drag: 2}); wake(); }, 150);
+      setTimeout(() => {
+        fx.add({kind: 'star', x, y, size: 3 * scale, grow: .9, life: .28, spin: 5, color: '#fff3c4'});
+        fx.burst('confetti', x, y, 26, {color: [paper, ribbon, '#ffd34f', '#fff', '#3aa866', '#d8404a'], speed: 390 * scale, up: 220 * scale, g: 430, drag: 1.5, sway: 40, size: scale * .8, life: 1.5});
+        fx.burst('flake', x, y, 12, {color: ['#fff', '#dff1ff'], speed: 250 * scale, up: 120 * scale, g: 70, drag: 1.6, sway: 26, size: scale * .7, life: 1.6});
+        feedback('bang');
+        wake();
+      }, wait);
+    }
     // It bursts out of its square: pieces of the tile fall down, the squares around it make way.
     cell.classList.add('fresh');
-    setTimeout(() => cell.classList.remove('fresh'), 620);
+    setTimeout(() => cell.classList.remove('fresh'), 620 + (gift ? wait : 0));
     cat.firstElementChild.animate([
       {opacity: 0, transform: 'scale(.15) rotate(-30deg)', transformOrigin: '50% 58%'}, {opacity: 1, transform: 'scale(1.5,1.62) rotate(7deg) translateY(-10%)', offset: .34}, {transform: 'scale(1.42,1.2) translateY(-4%)', offset: .5},
       {transform: 'scale(1.2,.82) translateY(6%)', offset: .68}, {transform: 'scale(.94,1.08)', offset: .84}, {transform: 'none', transformOrigin: '50% 58%'}], {duration: 560, delay: wait, fill: 'backwards', easing: 'ease-out'});
-    fx.add({kind: 'ring', x, y, reach: size * 1.35, wide: 9 * scale, color: '#fff', life: .5});
-    fx.burst('shard', x, y, 11 + Math.min(9, streak * 2), {color: [color, mix(color, '#ffffff', .68), mix(color, '#35242f', .78)], speed: 215 * scale, up: 170 * scale, g: 760, size: scale * .95, life: .95, drag: .5});
-    fx.burst('spark', x, y, 7 + Math.min(8, streak), {color: ['#fff', '#ffe08a', '#fff6d8'], speed: 170 * scale, up: 40, g: 60, size: scale * .85, life: .75, drag: 2});
+    const bursts = () => {
+      fx.add({kind: 'ring', x, y, reach: size * 1.35, wide: 9 * scale, color: '#fff', life: .5});
+      fx.burst('shard', x, y, 11 + Math.min(9, streak * 2), {color: [color, mix(color, '#ffffff', .68), mix(color, '#35242f', .78)], speed: 215 * scale, up: 170 * scale, g: 760, size: scale * .95, life: .95, drag: .5});
+      fx.burst('spark', x, y, 7 + Math.min(8, streak), {color: ['#fff', '#ffe08a', '#fff6d8'], speed: 170 * scale, up: 40, g: 60, size: scale * .85, life: .75, drag: 2});
+      wake();
+    };
+    if (gift) setTimeout(bursts, wait); else bursts();
     if (extraFor('bang') === 'knalplof') {
       fx.add({kind: 'star', x, y, size: 3.4 * scale, grow: .9, life: .3, spin: 5, color: '#fff3b0'});
       fx.add({kind: 'ring', x, y, reach: size * 2.3, wide: 13 * scale, color: '#ffd34f', life: .6});
@@ -291,7 +321,8 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
       if (far > 0 && far < 2.9) other.animate([{transform: 'none'}, {transform: 'scale(' + (.8 + far * .055) + ')', offset: .35}, {transform: 'scale(1.05)', offset: .7}, {transform: 'none'}], {duration: 330, delay: far * 34});
     });
     mood(cat, 'glad', 1300);
-    speak(index, streak > 2 && Math.random() < .75 ? lines.streak.replace('{n}', streak) : another('hit', lines.hit));
+    const words = streak > 2 && Math.random() < .75 ? lines.streak.replace('{n}', streak) : another('hit', lines.hit);
+    if (gift) setTimeout(() => { if (performance.now() - hitAt < wait + 200) speak(index, words); }, wait + 40); else speak(index, words);
     // The other cats look up, the nearest one jumps along.
     setTimeout(() => lookAt(x, y, 1300), 60);
     others.slice(0, 3).forEach(([, other], i) => { hop(other, 12, 240 + i * 90); mood(other, 'glad', 1100); });

@@ -4,6 +4,7 @@ import {sfx} from '../sfx.mjs';
 import * as R from './rules.mjs';
 import {store, buzz, calm, toast, confetti, countUp, chosenCat} from '../kit.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
+import {countedOf, totalOf} from '../../ranking-sync.mjs';
 import {followScene} from '../../scene.mjs';
 import {createSky} from '../../capy-fx.mjs';
 import {duck, enliven, hop, mood as feel, shake} from '../../cat-life.mjs';
@@ -26,7 +27,13 @@ const save = store('blokken.001');
 const data = save.load({});
 let game = R.load(data.game);
 let best = Math.max(0, Number(data.best) || 0, game.score);
-const persist = () => save.save({game, best, seen: true});
+// Everything you ever scored here, for the leaderboard, and how much of this round is in it already.
+let total = Math.max(totalOf(data), game.score), counted = countedOf(data, game.score);
+function persist() {
+  total += game.score - counted;
+  counted = game.score;
+  save.save({game, best, total, counted, seen: true});
+}
 
 const cells = [];
 let drag = null;
@@ -326,6 +333,7 @@ function gameOver() {
 }
 function restart() {
   game = R.newGame();
+  counted = 0;
   persist();
   if ($('over').open) $('over').close();
   mood(null);

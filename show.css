@@ -34,6 +34,18 @@
 .cross.chip-cross.drawn { animation: chip-spin .46s calc(var(--late, 0ms)) cubic-bezier(.2, .7, .3, 1) backwards; }
 .cross.chip-cross.drawn path { animation: none; }
 @keyframes chip-spin { from { opacity: 0; transform: translateY(-60%) scale(1.5) rotateY(0); } 45% { opacity: .9; transform: translateY(0) scale(1) rotateY(360deg); } to { transform: rotateY(720deg); } }
+.candy-cross { width: 60%; height: 60%; opacity: .92; }
+.candy-cross path { stroke-dasharray: none; stroke-linejoin: round; }
+.candy-edge { stroke: rgb(59 38 48 / .55); stroke-width: 7.4; }
+.candy-white { stroke: #fff; stroke-width: 5; }
+.candy-cross .candy-red { stroke: #e0353f; stroke-width: 5; stroke-linecap: butt; stroke-dasharray: 3.6 3.8; stroke-dashoffset: -2; }
+.cross.candy-cross.drawn { animation: candy-pop .36s calc(var(--late, 0ms)) cubic-bezier(.3, .7, .3, 1.4) backwards; }
+.cross.candy-cross.drawn path { animation: none; }
+@keyframes candy-pop { from { opacity: 0; transform: translateY(-50%) scale(1.5) rotate(50deg); } 60% { opacity: 1; transform: scale(.88) rotate(-9deg); } }
+/* The present a cat jumps out of (Cadeauknal). */
+.gift-drop { position: absolute; z-index: 3; inset: -8% 2% 0; display: grid; place-items: center; pointer-events: none; transform-origin: 50% 92%; }
+.gift-drop svg { width: 100%; height: 100%; overflow: visible; }
+.gift-drop .lid { transform-box: fill-box; transform-origin: center; }
 /* The card that a cat comes out of (Kaartflip). */
 .flip-card { position: absolute; z-index: 2; inset: -6% 6%; border: 2px solid #fff; border-radius: 18%/14%; background: radial-gradient(circle at 50% 50%, #ffd9a0 0 12%, transparent 13%), repeating-linear-gradient(45deg, #c42a3a 0 4px, #d94a57 4px 8px); box-shadow: 0 3px 8px rgb(30 10 20 / .35); pointer-events: none; }
 .flip-card.front { z-index: 0; background: #fffdf6; }

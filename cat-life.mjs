@@ -122,8 +122,18 @@ function roll(host) {
   const start = Math.atan2(.5, .85), spot = turn => `translate(${(48 + Math.cos(turn) * 23.5 - 68).toFixed(2)}px,${(17 + Math.sin(turn) * 9 - 21.5).toFixed(2)}px)`;
   ball.animate(Array.from({length: 73}, (_, i) => ({transform: i % 72 ? spot(start - i / 72 * Math.PI * 6) : 'none'})), {duration: 2200, easing: 'cubic-bezier(.2,.6,.3,1)'});
 }
+// The Restjeskat has eyes that go their own way, and a fork that wobbles along.
+function reel(host) {
+  const pupils = [...host.querySelectorAll('.cat-pupil')];
+  if (!pupils.length || still.matches || pupils[0].getAnimations().length) return;
+  pupils.forEach((pupil, i) => {
+    const [cx, cy, far] = pupil.dataset.orbit.split(' ').map(Number), own = pupil.querySelector('ellipse'), x = Number(own.getAttribute('cx')), y = Number(own.getAttribute('cy')), from = Math.atan2(y - cy, x - cx);
+    pupil.animate(Array.from({length: 37}, (_, step) => { const turn = from + (i ? -1 : 1) * step / 36 * Math.PI * 4; return {transform: step % 36 ? `translate(${(cx + Math.cos(turn) * far - x).toFixed(2)}px,${(cy + Math.sin(turn) * far - y).toFixed(2)}px)` : 'none'}; }), {duration: 1300, easing: 'cubic-bezier(.3,.1,.3,1)'});
+  });
+  host.querySelector('.cat-fork')?.animate([0, 9, -8, 6, -4, 2, 0].map(turn => ({transform: `rotate(${turn}deg)`, transformOrigin: '52px 33px'})), {duration: 1100, easing: 'ease-out'});
+}
 export function mood(host, name, time = 900) {
-  if (name === 'glad') roll(host);
+  if (name === 'glad') { roll(host); reel(host); }
   clearTimeout(moods.get(host));
   host.classList.remove('is-glad', 'is-dozy', 'is-small');
   if (!name) return;
@@ -184,7 +194,7 @@ function live() {
   timer = 0;
   for (const host of cats) if (!host.isConnected) cats.delete(host);
   const seen = document.hidden || calm() ? [] : [...cats].filter(host => inSight(host) && svgOf(host) && !host.classList.contains('is-dozy') && !host.classList.contains('ducks'));
-  if (seen.length) pick(small)(pick(seen));
+  if (seen.length) { const host = pick(seen); if (Math.random() < .5 && host.querySelector('.cat-pupil')) reel(host); else pick(small)(host); }
   if (cats.size) timer = setTimeout(live, seen.length ? 420 + Math.random() * 2600 / Math.min(4, seen.length) : 2500);
 }
 function start() { if (!timer) timer = setTimeout(live, 900); }
