@@ -62,7 +62,8 @@ export function themeFor(config, monday) {
 function upgradeTheme(week, config, id) {
   const planned = config.themes.find(theme=>theme.start===id);
   if (!planned || (!planned.skin && !planned.passItems) || week.theme.skin || week.theme.passItems) return;
-  if (Object.keys(week.track?.claimed || {}).length) return;
+  // Coins (a number) may have been collected already; a real prize (true) may not.
+  if (Object.values(week.track?.claimed || {}).includes(true)) return;
   week.theme = planned;
 }
 export function activeWeek(state, config, day) {

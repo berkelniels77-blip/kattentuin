@@ -795,3 +795,8 @@ dialog.rules li .sign-art { width: 40px; height: 40px; } dialog.rules li span:no
     .puzzle .puzzle-fit:has(.puzzle-rules:not([hidden])) { width: min(100cqw, calc(100cqh - 214px)); }
   }
 }
+/* Coins on the levels between two prizes: smaller, so the real prizes stand out. */
+.stop.coins-stop { flex-basis: 88px; }
+.stop.coins-stop button { width: 84px; }
+.stop.coins-stop .stop-art { width: 60px; height: 60px; margin: 14px 0; border-radius: 20px; }
+.stop.coins-stop .stop-art img { width: 40px; height: 40px; }

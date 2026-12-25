@@ -6,7 +6,7 @@ import {giveYearCat, midnight} from '../newyear.mjs';
 import {givePresents, presents} from '../kerst.mjs';
 import {dutchDay, event,giveGift,activeWeek,claimQuest,createState,themeFor,validateThemes} from '../economy.mjs';
 import {allQuests,applyQuestLog,dailyQuests,settleDays,gameQuests,questStart,questState} from '../battle-quests.mjs';
-import {claimMilestone,requiredXp,stageClaimStatus,stageCount,stagePrize} from '../pass-track.mjs';
+import {claimMilestone,requiredXp,stageClaimStatus,stageCoins,stageCount,stagePrize} from '../pass-track.mjs';
 import {itemForStage} from '../pass-items.mjs';
 
 const raw = globalThis.process?.versions?.node
@@ -151,6 +151,28 @@ if (casino) {
   const weekly = allQuests(week, id).reduce((sum, q) => sum + q.xp, 0), daily = list.reduce((sum, q) => sum + q.xp, 0);
   check(weekly + 5 * daily >= requiredXp(stageCount), 'Vijf volle dagen plus de weekopdrachten is te weinig voor level 40.');
   console.log('XP: week ' + weekly + ' + 5 dagen ' + 5 * daily + ' / nodig ' + requiredXp(stageCount));
+}
+
+// 4b. From 28 December every level without a prize gives coins, rising from 2 to 30.
+for (const start of ['2026-12-28', '2027-01-04', '2027-01-11']) {
+  const theme = config.themes.find(item => item.start === start) || {start, name: 'Leeg'};
+  const week = {theme, xp: requiredXp(stageCount)}, state = {coins: 5}, coins = [];
+  for (let stage = 2; stage <= stageCount; stage++) {
+    check(stageClaimStatus(state, week, stage) === 'ready', start + ': level ' + stage + ' geeft niets.');
+    const receipt = claimMilestone(state, week, stage);
+    if (receipt?.coins) coins.push(receipt.coins);
+    check(stageClaimStatus(state, week, stage) === 'claimed' && !claimMilestone(state, week, stage), start + ': level ' + stage + ' kan twee keer.');
+  }
+  check(coins[0] === 2 && coins.at(-1) === 30 && coins.every((n, i) => !i || n >= coins[i - 1]), start + ': muntjes lopen niet op van 2 naar 30.');
+  check(state.coins === 5 + coins.reduce((a, b) => a + b, 0), start + ': muntjes zijn niet bijgeschreven.');
+  console.log(start + ': ' + coins.join(' ') + ' = ' + (state.coins - 5));
+}
+check(stageCoins({theme: config.themes.find(theme => theme.start === '2026-12-21')}, 4) === 0, 'De Kerstpass kreeg ook muntjes.');
+{
+  const theme = config.themes.find(item => item.start === '2027-01-04'), week = {theme: {start: theme.start}, xp: requiredXp(5)}, state = {coins: 0};
+  claimMilestone(state, week, 2); claimMilestone(state, week, 3);
+  week.theme = theme;
+  check(stageClaimStatus(state, week, 2) === 'ready' && stageClaimStatus(state, week, 3) === 'claimed', 'Een latere pass verliest een prijs.');
 }
 
 // 5. Older passes are unchanged.

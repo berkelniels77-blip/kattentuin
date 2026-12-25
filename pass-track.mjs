@@ -22,25 +22,43 @@ export function trackSkin(week) {
 
 export const stageReward=(week,stage)=>week.track?.prizes?.[stage] || itemForStage(week,stage);
 
+// From this week on a level without a prize gives coins: 2 on the first one, rising to 30 on the last one.
+const coinsFrom='2026-12-28';
+const hasPrize=(week,stage)=>Boolean(stage===stageCount ? trackSkin(week) : stageReward(week,stage));
+export function stageCoins(week,stage) {
+  if (!(week.theme.start>=coinsFrom) || stage<2 || hasPrize(week,stage)) return 0;
+  const free=[];
+  for (let i=2;i<=stageCount;i++) if (!hasPrize(week,i)) free.push(i);
+  return Math.round(2+28*free.indexOf(stage)/Math.max(1,free.length-1));
+}
+
 export function stagePrize(week,stage) {
+  const coins=stageCoins(week,stage);
+  if (coins) return {coins};
   if (stage===stageCount) return {skin:trackSkin(week)};
   const item=stageReward(week,stage);
   return item?.skin ? {skin:item.skin} : {item};
 }
 
 export function stageClaimStatus(state,week,stage) {
-  const {item,skin}=stagePrize(week,stage);
+  const {item,skin,coins}=stagePrize(week,stage), claimed=week.track?.claimed?.[stage];
+  if (coins) return claimed ? 'claimed' : stage<=currentPassLevel(week) ? 'ready' : 'locked';
   if (!item && !skin) return 'empty';
-  if (stage<=(week.track?.awardedThrough || 0) || week.track?.claimed?.[stage] ||
+  // A number: coins were collected here before this week got its own pass. The prize itself is still to come.
+  if (stage<=(week.track?.awardedThrough || 0) || claimed===true ||
       (item && state.passItems?.[item.id]) || (skin && state.passSkins?.[skin.id])) return 'claimed';
   return stage<=currentPassLevel(week) ? 'ready' : 'locked';
 }
 
 export function claimMilestone(state,week,stage) {
   if (stageClaimStatus(state,week,stage)!=='ready') return null;
-  const {item,skin}=stagePrize(week,stage);
+  const {item,skin,coins}=stagePrize(week,stage);
   const track=week.track ||= {};
-  (track.claimed ||= {})[stage]=true;
+  (track.claimed ||= {})[stage]=coins || true;
+  if (coins) {
+    state.coins=(state.coins || 0)+coins;
+    return {stage,coins};
+  }
   if (item) {
     (track.prizes ||= {})[stage]=item;
     (state.passItems ||= {})[item.id]=item;

@@ -2,7 +2,7 @@ import {rarityOf} from './rarity.mjs';
 import {unlock} from './unlock.mjs';
 import {giveGift,questEvents,activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,isoDay,itemLabels,nextMidnight,
   recordWeekPuzzle,takeBonusXp,validateThemes,visit,weekStart} from './economy.mjs';
-import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
+import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageCoins,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
 import {timeLeft} from './pass-doom.mjs';
 import {mountScene} from './scene.mjs';
 import {itemArt} from './capy-art.mjs';
@@ -181,16 +181,16 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     const list=$('tiers'), scroll=list.scrollLeft;
     // Only the levels with something on them. A week without its own prizes has no trail, just one line about it.
     const all=Array.from({length:stageCount},(_,i)=>i+1);
-    const stops=all.filter(stage=>stageReward(week,stage) || (stage===stageCount && skin));
+    const stops=all.filter(stage=>stageReward(week,stage) || (stage===stageCount && skin) || stageCoins(week,stage));
     list.hidden=!stops.length;
     const ready=stops.filter(stage=>stageClaimStatus(current,week,stage)==='ready');
     if (advanced || !stops.includes(pickedStage)) pickedStage=null;
     list.replaceChildren(...stops.map((stage,index)=>{
-      const prize=stageReward(week,stage), status=stageClaimStatus(current,week,stage), last=stage===stageCount;
-      const prizeSkin=last?skin:prize?.skin, name=prizeSkin?.name || prize?.label || 'Level '+stage;
+      const prize=stageReward(week,stage), status=stageClaimStatus(current,week,stage), last=stage===stageCount, coins=stageCoins(week,stage);
+      const prizeSkin=last?skin:prize?.skin, name=coins?rewardText({coins}):prizeSkin?.name || prize?.label || 'Level '+stage;
       const next=stops[index+1];
       const item=text('li','','stop '+(status==='ready'?'ready':status==='claimed'?'claimed':stage<=level?'open':'locked')+
-        (stage<=level?' reached':'')+(next && next<=level?' passed':'')+(last?' finale':''));
+        (stage<=level?' reached':'')+(next && next<=level?' passed':'')+(coins?' coins-stop':last?' finale':''));
       const button=text('button');
       button.type='button';
       button.dataset.stage=stage;
@@ -202,6 +202,11 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
         image.src='./assets/'+prizeSkin.art;
         image.alt='';
         art.dataset.rarity=rarityOf(prizeSkin.id).key;
+        art.append(image);
+      } else if (coins) {
+        const image=text('img');
+        image.src='./assets/coin.svg';
+        image.alt='';
         art.append(image);
       } else {
         if (prize?.type==='Extra') art.dataset.rarity=rarityOf(plainExtra(prize.id)).key;
@@ -226,8 +231,8 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
       pickedStage=stage;
       for (const button of list.querySelectorAll('button')) button.setAttribute('aria-pressed',Number(button.dataset.stage)===stage);
       const prize=stageReward(week,stage), prizeSkin=stage===stageCount?skin:prize?.skin, xp=requiredXp(stage);
-      const status=stageClaimStatus(current,week,stage), name=prizeSkin?prizeSkin.name+' ('+rarityOf(prizeSkin.id).label.toLowerCase()+')':prize?.label || 'Level '+stage;
-      $('stage-info').textContent=status==='claimed'?name+' is van jou. '+whereIs(prize,prizeSkin):
+      const coins=stageCoins(week,stage), status=stageClaimStatus(current,week,stage), name=coins?rewardText({coins}):prizeSkin?prizeSkin.name+' ('+rarityOf(prizeSkin.id).label.toLowerCase()+')':prize?.label || 'Level '+stage;
+      $('stage-info').textContent=status==='claimed'?(coins?name+' opgehaald.':name+' is van jou. '+whereIs(prize,prizeSkin)):
         stage<=level?name+' is gehaald.':active?name+': nog '+amount(xp-week.xp)+' XP':name+' was te halen op level '+stage+'.';
     }
     function jump(stage) {
@@ -359,6 +364,12 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
   }
 
   function celebrate(receipt) {
+    if (receipt.coins) {
+      $('tiers').querySelector('[data-stage="'+receipt.stage+'"]')?.parentElement.classList.add('won');
+      $('stage-info').textContent=rewardText(receipt)+' opgehaald.';
+      feedback?.('speed');
+      return;
+    }
     const name=receipt.item?.label || receipt.skin?.name;
     if (!name) return;
     const stop=$('tiers').querySelector('[data-stage="'+receipt.stage+'"]')?.parentElement;
