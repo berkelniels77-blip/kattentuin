@@ -336,7 +336,8 @@ function setCat() {
   holder.classList.toggle('backwards', who === 'spiegel');
   if (node.boss === 'doemsnor' && round) crack(cat, round);
 }
-function keepRun() { data.run = over ? null : {id: node.id, round, marks, lives, moves, tint, used}; keep(); }
+// Lost to a boss: the rounds before this one stay won.
+function keepRun() { data.run = over ? node.boss && round && lives < 1 ? {id: node.id, round, used: {}} : null : {id: node.id, round, marks, lives, moves, tint, used}; keep(); }
 
 // The colours and the borders of every bed. from: a wave starts on this square.
 const bedFound = bed => puzzle.solution.some(i => puzzle.regions[i] === bed && marks[i] === 1);

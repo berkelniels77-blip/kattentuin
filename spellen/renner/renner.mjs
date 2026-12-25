@@ -1373,8 +1373,10 @@ function crash(kind) {
   buzz(40);
   sfx.crash();
 }
-function gameOver() {
-  state = 'over';
+// Whoever leaves in the middle of a run keeps what it brought in.
+addEventListener('pagehide', () => { if (['run', 'paused', 'count'].includes(state) && world?.dist > 1) { bank(); state = 'over'; } });
+addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+function bank() {
   const points = R.score(world.dist, world.fish);
   const record = points > best;
   if (record) best = points;
@@ -1385,6 +1387,11 @@ function gameOver() {
   logQuest({'renner-vis': world.caught, 'renner-runs': 1, 'renner-meters': metres});
   logBest('renner-run', metres);
   logBest('renner-play', 1);
+  return {points, record, metres};
+}
+function gameOver() {
+  state = 'over';
+  const {points, record, metres} = bank();
   const why = {heg: 'Tegen een heg gebotst', lijn: 'In de was blijven hangen', kar: winter() ? 'Tegen een kar vol cadeaus' : 'Tegen een kar met pompoenen'};
   const titles = {heg: 'Au, mijn snorharen!', lijn: 'Verstrikt in de sokken!', kar: winter() ? 'Cadeaus overal!' : 'Pompoenen overal!'};
   $('over-why').textContent = why[world.why] || 'Botsing!';
@@ -1475,8 +1482,10 @@ function pause() {
 $('go').onclick = begin;
 $('again').onclick = begin;
 $('pause').onclick = pause;
-$('resume').onclick = () => { $('paused').close(); state = 'run'; };
-$('paused').addEventListener('cancel', () => { state = 'run'; });
+// Again a short 3-2-1.
+const resume = () => { state = calm() ? 'run' : 'count'; world.count = 1.5; if (state === 'count') sfx.count(false); };
+$('resume').onclick = () => { $('paused').close(); resume(); };
+$('paused').addEventListener('cancel', resume);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
 function loop(time) {

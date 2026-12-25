@@ -15,7 +15,7 @@ export const rules = {
   rondom: {title: 'Zonder randen', text: 'Links raakt rechts, en boven raakt onder.', help: 'Een kat aan de rand raakt dus ook de overkant.', short: 'de randen raken elkaar'},
   grijs: {title: 'Zonder kleur', text: 'Elke kat brengt haar kleur terug.', help: 'De kleuren zijn weg, maar de vakken zijn er nog: kijk naar de randen.', short: 'een kat brengt kleur'},
   wijzers: {title: 'Wegwijzers', text: 'Een wegwijzer wijst altijd naar een kat.', help: 'Die kan dichtbij liggen, maar ook ver weg. Tik op een bordje om te zien waar het heen wijst.', short: 'wijst naar een kat'},
-  spiegel: {title: 'Spiegelwater', text: 'Elke kat heeft een spiegelbeeld aan de overkant.', help: 'Wat jij aan de ene kant zet, komt vanzelf ook aan de overkant.', short: 'alles in spiegelbeeld'},
+  spiegel: {title: 'Spiegelwater', text: 'Elke kat heeft een spiegelbeeld schuin aan de overkant.', help: 'Wat jij aan de ene kant zet, komt vanzelf ook aan de overkant.', short: 'alles in spiegelbeeld'},
   mist: {title: 'Mist', text: 'Rond elke kat die je vindt, trekt de mist op.', help: 'In de mist zie je geen kleuren. Begin waar het helder is.', short: 'een kat verjaagt de mist'},
   muizen: {title: 'Muizen', text: 'Een muis telt de stappen tot de eerste kat.', help: 'Dichterbij zit er dus geen. Schuin telt ook als één stap. Tik op een muis om te zien hoe ver zij kijkt.', short: 'stappen tot een kat'},
   leugens: {title: 'Een leugenaar', text: 'Eén muis liegt. De rest spreekt de waarheid.', help: 'Zoek uit wie er liegt: haar getal klopt niet.', short: 'één muis liegt'},

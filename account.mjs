@@ -4,7 +4,9 @@
 //
 // The save is everything the game keeps on this device, except what belongs to the device itself (sound, dark mode).
 // `version` is the save that we had last. Did only the other device go on, then that one comes here. Did both go on
-// without knowing of each other, then you choose (clash).
+// without knowing of each other, then the two are put together (samen.mjs). Only when that fails you choose (clash).
+import {together} from './samen.mjs';
+
 const root = new URL('./', import.meta.url), scope = 'kattentuin.v1.' + root.pathname, own = 'kattentuin.account';
 const api = location.origin === 'https://berkelniels77-blip.github.io' ? 'https://kattentuin-accounts.kattentuin-berkelniels77.workers.dev/account' : new URL('api/account', root).href;
 const extraKeys = ['kattentuin.nightmare.live.v1'], ofDevice = new Set(['.dark-mode', '.haptics-enabled', '.music-level', '.sound-level', '.sound-enabled']);
@@ -48,6 +50,15 @@ async function pack(text) {
   return typeof CompressionStream === 'function' ? {body: await zip(bytes, new CompressionStream('gzip')), packed: 1} : {body: bytes, packed: 0};
 }
 
+// What this device and the server last had in common, small enough to keep here.
+const shared = 'kattentuin.account.base';
+async function remember(text) {
+  try { const {body, packed} = await pack(text); let raw = ''; for (const byte of body) raw += String.fromCharCode(byte); if (packed) localStorage.setItem(shared, btoa(raw)); else localStorage.removeItem(shared); } catch { try { localStorage.removeItem(shared); } catch {} }
+}
+async function common() {
+  try { const text = new TextDecoder().decode(await zip(Uint8Array.from(atob(localStorage.getItem(shared)), letter => letter.charCodeAt(0)), new DecompressionStream('gzip'))); return mark(text) === account.mark ? text : null; } catch { return null; }
+}
+
 // ---------- Talking to the server ----------
 export async function ask(method, path, {json, body, headers = {}, time = 12000, raw = false, keepalive = false} = {}) {
   let answer;
@@ -73,6 +84,7 @@ const mine = text => !!account.played && mark(text) !== account.mark;
 function adopt({text, version}, reload) {
   restore(text);
   keep({version, mark: mark(text), played: false, sent: ''});
+  remember(text);
   touched = false;
   if (!(typeof reload === 'function' ? reload() : reload)) return;
   frozen = true;
@@ -92,6 +104,7 @@ async function send({over, last = false} = {}) {
       keep({sent: print});
       const {version} = await ask('PUT', '/save?base=' + (over ?? account.version) + (over === undefined ? '' : '&keep=1'), {body, headers: labels(packed), keepalive: last});
       keep({version, mark: print, played: lastInput > began, saved: Date.now()});
+      remember(text);
       clashing = null;
       tell('ok');
     } catch (error) {
@@ -110,6 +123,19 @@ async function meet(there, reload = true) {
     if (mark(save.text) === account.sent) { keep({version: save.version, mark: account.sent, sent: ''}); tell('ok'); return; }
     if (!mine(text)) return adopt(save, reload);
   } else if (!mine(text)) return adopt(await fetchSave(), reload);
+  try {
+    const before = await common(), save = await fetchSave();
+    // Both as they were stay among the older saves.
+    for (const old of [save.text, text]) { const {body, packed} = await pack(old); await ask('PUT', '/save?base=0&spare=1', {body, headers: labels(packed)}); }
+    await remember(save.text);
+    // With what was played while we were waiting.
+    restore(together(before, snapshot(), save.text));
+    keep({version: save.version, mark: mark(save.text), played: true, sent: ''});
+    touched = true;
+    tell('ok');
+    if (typeof reload === 'function' ? reload() : reload) { frozen = true; location.reload(); }
+    return;
+  } catch (error) { if (error.code) throw error; }
   clashing = {...there, here: account.card || {}};
   tell('clash');
 }
