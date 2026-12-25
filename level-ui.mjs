@@ -60,18 +60,18 @@ export function furnish(level, board, cells) {
 }
 export const refresh = (level, board, marks) => dimLines(board, level, marks);
 export const show = (level, cells, i) => pointOut(cells, {...level, regions: [...level.regions]}, i);
-const names = {wijzer: 'wegwijzer', muis: 'muis', cactus: 'cactus', steen: 'dobbelsteen', kom: 'vissenkom', slaper: 'slapende kat'}, ways = ['boven', 'rechtsboven', 'rechts', 'rechtsonder', 'onder', 'linksonder', 'links', 'linksboven'];
+const names = {wijzer: 'wegwijzer', muis: 'muis', cactus: 'cactus', steen: 'dobbelsteen', kom: 'vissenkom', paard: 'schaakpaard', zon: 'zon', slaper: 'slapende kat'}, ways = ['boven', 'rechtsboven', 'rechts', 'rechtsonder', 'onder', 'linksonder', 'links', 'linksboven'];
 // What a screen reader says about a square that you cannot use.
 export function told(level, i) {
   const [, kind] = things(level).find(([at]) => at === i) || [];
-  return kind && names[kind] + (kind === 'wijzer' ? ' naar ' + ways[level.wijzers.find(([at]) => at === i)[1]] : kind === 'muis' ? ' ' + level.muizen.find(([at]) => at === i)[1] : kind === 'steen' ? ' ' + level.stenen.find(([at]) => at === i)[1] : '');
+  return kind && names[kind] + (kind === 'wijzer' ? ' naar ' + ways[level.wijzers.find(([at]) => at === i)[1]] : kind === 'muis' ? ' ' + level.muizen.find(([at]) => at === i)[1] : kind === 'steen' ? ' ' + level.stenen.find(([at]) => at === i)[1] : kind === 'paard' ? ' ' + level.paarden.find(([at]) => at === i)[1] : kind === 'zon' ? ' ' + level.zonnen.find(([at]) => at === i)[1] : '');
 }
 
 // ---------- The words ----------
 const line = '#3b2630', drawn = inner => `<svg viewBox="0 0 48 48">${inner}</svg>`, head = (x, y, size, fur) => `<path transform="translate(${x} ${y}) scale(${size})" d="M17 18.500c.1-3 2.400-4 4.600-2.300l6.400 4.900q4-1.100 8 0l6.400-4.900c2.200-1.700 4.500-.7 4.600 2.300l.6 12c1.600 11-6.600 18.500-15.600 18.500s-17.200-7.500-15.600-18.500Z" fill="${fur}" stroke="${line}" stroke-width="${2.6 / size}" stroke-linejoin="round"/>`;
 const square = (x, y, size, fill, more = '') => `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="5" fill="${fill}" stroke="${line}" stroke-width="2.600" ${more}/>`, stroke = (d, color = line, wide = 3) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${wide}" stroke-linecap="round" stroke-linejoin="round"/>`;
 export const signs = {
-  cactus: art.cactus, stenen: () => art.steen(3), kommen: art.kom, slapers: art.slaper, wijzers: () => art.wijzer(1), muizen: () => art.muis(2),
+  cactus: art.cactus, stenen: () => art.steen(3), kommen: art.kom, paarden: () => art.paard(2), zonnen: () => art.zon(2), slapers: art.slaper, wijzers: () => art.wijzer(1), muizen: () => art.muis(2),
   leugens: () => art.muis('?'),
   draden: () => drawn(stroke('M6 14Q14 34 26 24T43 32', line, 7) + stroke('M6 14Q14 34 26 24T43 32', '#ffd34f', 3) + `<circle cx="6" cy="14" r="4.500" fill="#fff6c4" stroke="${line}" stroke-width="2.400"/><circle cx="43" cy="32" r="4.500" fill="#fff6c4" stroke="${line}" stroke-width="2.400"/>`),
   beelden: () => drawn(stroke('M9 35 24 13 40 32', '#fff', 7) + stroke('M9 35 24 13 40 32', '#7b6fc4', 3) + [[9, 35], [24, 13], [40, 32]].map(([x, y]) => `<path transform="translate(${x} ${y})" d="m0-8 2.400 5.400 5.800.6-4.400 3.900 1.300 5.800L0 4.800l-5.100 2.900 1.300-5.800-4.400-3.900 5.800-.6Z" fill="#ffd34f" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>`).join('')),

@@ -66,7 +66,16 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     takeBonusXp(current,active,'farm',farm?.id,farm?.pass?.total,day);
     // Battlepass quests from the side games. Only reads their tally; never writes it.
     applyQuestLog(active,isoDay(current.latestWeek),readLog());
-    settleDays(active,isoDay(day));
+    // Older weeks too: a challenge finished on Sunday is still paid out on Monday.
+    for (const week of Object.values(current.weeks)) settleDays(week,isoDay(day));
+    // The goal of Cat Mail, reached on a day when this week had not been opened here yet.
+    const mail=read('nacht.001',null);
+    for (let i=0;i<7;i++) {
+      const date=isoDay(current.latestWeek+i);
+      if (!(mail?.days?.[date]>=3000) || mail.paid?.[date] || active.mail?.[date]) continue;
+      (active.mail ||= {})[date]=true;
+      active.xp=Math.max(active.xp,requiredXp(Math.min(stageCount,currentPassLevel(active)+2)));
+    }
     // XP that was won on the prize wheel; at most ten times a day.
     const {spinDay,xp:wheelXp}=read('wheel',{});
     takeBonusXp(current,active,'wheel','wheel',wheelXp,day,300);
@@ -232,6 +241,10 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     if (advanced && here) jump(here);
     else list.scrollLeft=scroll;
     renderQuests(week,pickedWeek,pickedWeek===latest);
+    const old=pickedWeek===latest?leftBehind(current):0, back=$('pass-before');
+    back.hidden=!old;
+    back.textContent='Vorige week: nog '+old+' klaar';
+    back.onclick=()=>{ pickedWeek=weekBefore(current); pickedStage=undefined; render(); pass.scrollTop=0; };
     // What else there is to do in the casino week. Open the first time you see it.
     const extra=$('casino-extra');
     extra.hidden=!active || theme.mood!=='casino';
@@ -316,6 +329,13 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     }).filter(Boolean));
   }
 
+  // What still waits in the week before this one, and that week.
+  const weekBefore=current=>isoDay(current.latestWeek-7);
+  function leftBehind(current) {
+    const id=weekBefore(current), week=current.weeks[id];
+    if (!week) return 0;
+    return Array.from({length:stageCount},(_,i)=>i+1).filter(stage=>stageClaimStatus(current,week,stage)==='ready').length+allQuests(week,id,undefined).filter(quest=>questState(week,quest)==='ready').length;
+  }
   // The Battlepass line on the home screen: your level, the way to the next one, and what is ready.
   function renderBanner(current,week,level,weekId) {
     const banner=$('pass-open'), theme=week.theme, top=level>=stageCount;
@@ -329,9 +349,9 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     const quests=allQuests(week,weekId,today());
     const tiers=Array.from({length:stageCount},(_,i)=>i+1).filter(stage=>stageClaimStatus(current,week,stage)==='ready').length;
     const ready=tiers+quests.filter(quest=>questState(week,quest)==='ready').length;
-    const alert=$('bp-alert');
-    alert.hidden=!ready;
-    alert.textContent=ready+' klaar';
+    const alert=$('bp-alert'), old=leftBehind(current);
+    alert.hidden=!ready && !old;
+    alert.textContent=(ready || old)+' klaar';
     banner.setAttribute('aria-label','Battlepass '+theme.name+', level '+level+' van '+stageCount+(ready?', '+ready+' klaar om op te halen':''));
     // A gold dot on the wheel while today's present is still waiting.
     const day=dutchDay(Date.now());

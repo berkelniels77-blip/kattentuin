@@ -1,7 +1,7 @@
 // What the special rules look like on a board: signposts, mice, wires and constellations, fog, holes, water and lamps, and the
 // little lesson the first time you meet one. What they mean is in regels.mjs, the words are in uitleg.mjs. The story
 // (verhaal.mjs) and the levels of the main game (../level-ui.mjs) both play with it.
-import {beside, clear, eight, ray, ring} from './regels.mjs';
+import {beside, clear, eight, knights, ray, ring, slants} from './regels.mjs';
 import {calm} from '../cat-life.mjs';
 
 const ink = '#3b2630', el = (tag, className) => { const node = document.createElement(tag); if (className) node.className = className; return node; };
@@ -12,6 +12,9 @@ export const art = {
   muis: far => `<svg viewBox="0 0 48 48"><g stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"><circle cx="12.5" cy="12" r="8" fill="#aab1c1"/><circle cx="35.5" cy="12" r="8" fill="#aab1c1"/><path d="M24 7q15 0 15 15T24 36 9 22 24 7Z" fill="#c9cfdb"/></g><circle cx="12.5" cy="12" r="4" fill="#efb7c4"/><circle cx="35.5" cy="12" r="4" fill="#efb7c4"/><circle cx="18" cy="17" r="2.3" fill="${ink}"/><circle cx="30" cy="17" r="2.3" fill="${ink}"/><path d="M21.8 20.5h4.4L24 23Z" fill="#d9738f"/><rect x="9" y="24.5" width="30" height="21.5" rx="6.5" fill="#fff" stroke="${ink}" stroke-width="2.6"/><text x="24" y="42.5" text-anchor="middle" font-size="21" font-weight="800" fill="${ink}">${far}</text></svg>`,
   cactus: () => `<svg viewBox="0 0 48 48"><g stroke="${ink}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M18 24h-3.500q-5 0-5-5v-3q0-2.700 2.700-2.700t2.700 2.700v2q0 .9.9.9H18Zm12-3h3.500q5 0 5-5v-2q0-2.700-2.700-2.700t-2.700 2.700v1q0 .9-.9.9H30Z" fill="#62a852"/><path d="M17 32V13q0-7 7-7t7 7v19Z" fill="#7cc067"/><path d="M12 32h24l-2.800 11.500H14.800Z" fill="#cf7650"/><path d="M10 29.500h28v5H10Z" fill="#e39168"/></g><path d="M22 13v3m4 4v3m-4 2v2" stroke="#4d8a40" stroke-width="2.200" stroke-linecap="round"/><circle cx="26" cy="6.500" r="3.700" fill="#ff8fb3" stroke="${ink}" stroke-width="2"/></svg>`,
   steen: eyes => `<svg viewBox="0 0 48 48"><path d="M13 7h24q5 0 5 5v24q0 7-7 7H13q-7 0-7-7V14q0-7 7-7Z" fill="#d9cfd8" stroke="${ink}" stroke-width="2.600"/><rect x="6" y="6" width="33" height="33" rx="7.500" fill="#fff" stroke="${ink}" stroke-width="2.600"/><g fill="#c2394c">${{1: [[22.5, 22.5]], 2: [[14.5, 30.5], [30.5, 14.5]], 3: [[13.5, 31.5], [22.5, 22.5], [31.5, 13.5]], 4: [[14.5, 14.5], [30.5, 14.5], [14.5, 30.5], [30.5, 30.5]]}[eyes].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${eyes === 1 ? 5 : 4}"/>`).join('')}</g></svg>`,
+  paard: count => `<svg viewBox="0 0 48 48"><path d="M14 34Q12.500 27 19.500 20.500L13 23.500Q7 23 8.500 17L18.500 8 19 2.500 25.500 6.500Q39 10.500 36.500 34Z" fill="#f3dcb2" stroke="${ink}" stroke-width="2.600" stroke-linejoin="round"/><path d="M27.500 8.500Q35 14 33.500 24" fill="none" stroke="#b98452" stroke-width="3.200" stroke-linecap="round"/><circle cx="19.500" cy="13.500" r="2.200" fill="${ink}"/><rect x="9" y="24.500" width="30" height="21.500" rx="6.500" fill="#fff" stroke="${ink}" stroke-width="2.600"/><text x="24" y="42.500" text-anchor="middle" font-size="21" font-weight="800" fill="${ink}">${count}</text></svg>`,
+  // Its rays point the four slanted ways.
+  zon: count => `<svg viewBox="0 0 48 48"><path d="M3.500 3.500 21.500 11.500 11.500 21.500ZM44.500 3.500 26.500 11.500 36.500 21.500ZM44.500 44.500 26.500 36.500 36.500 26.500ZM3.500 44.500 21.500 36.500 11.500 26.500Z" fill="#f39a3d" stroke="${ink}" stroke-width="2.600" stroke-linejoin="round"/><circle cx="24" cy="24" r="13.500" fill="#ffe27a" stroke="${ink}" stroke-width="2.600"/><text x="24" y="31.500" text-anchor="middle" font-size="21" font-weight="800" fill="${ink}">${count}</text></svg>`,
   kom: () => `<svg viewBox="0 0 48 48"><path d="M13 9h22q10 7 10 18T35 44H13Q3 38 3 27T13 9Z" fill="#e6f6fd"/><path d="M4.500 21q5-3 9.700 0t9.800 0 9.800 0 9.700 0q2.500 15-8.500 23H13Q2 36 4.500 21Z" fill="#8ccff0"/><path d="M13 9h22q10 7 10 18T35 44H13Q3 38 3 27T13 9Z" fill="none" stroke="${ink}" stroke-width="2.600"/><path d="M11 9h26" stroke="${ink}" stroke-width="5" stroke-linecap="round"/><path d="M12.500 9h23" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/><path d="M13 32q6-8 15-3l6.500-4.500q-1.500 7 0 13L28 34q-9 5-15-2Z" fill="#f79a3a" stroke="${ink}" stroke-width="2.200" stroke-linejoin="round"/><circle cx="18" cy="30.500" r="1.600" fill="${ink}"/><circle cx="12" cy="24" r="1.500" fill="#fff"/><circle cx="15" cy="20" r="1" fill="#fff"/></svg>`,
   slaper: () => `<svg viewBox="0 0 48 48"><g class="breath"><path d="M5 35q0-17 20-17 18 0 18 15 0 9-9 9H13q-8 0-8-7Z" fill="#f1e2cc" stroke="${ink}" stroke-width="2.600"/><path d="M30 19q-2 4-1 7m6-5q-2 4 0 7" fill="none" stroke="#d1b48d" stroke-width="2.400" stroke-linecap="round"/></g><path d="M42 33q2 9-9 9H20q-4 0-4-3t4-3h13q4 0 4-3" fill="#f1e2cc" stroke="${ink}" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/><path d="m5.500 29-.8-9q-.2-2.400 2-1.300l5 2.600q3.300-.9 6.600 0l5-2.600q2.200-1.100 2 1.300l-.8 9q0 10-9.500 10T5.500 29Z" fill="#fff3df" stroke="${ink}" stroke-width="2.600" stroke-linejoin="round"/><path d="M8.500 29.500q2 2 4 0m5 0q2 2 4 0" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/><path d="M13.700 32.200h2.600L15 33.700Z" fill="#d9738f"/><path class="zzz" d="M33 5h7l-7 7h7" fill="none" stroke="${ink}" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   schroei: () => `<svg viewBox="0 0 48 48"><path d="m24 4 3.5 10L37 8l-3 11 11 1.5-9.5 6.5 7.5 9.5-11.5-2L30.5 45 24 36.5 17.5 45 16.5 34.5 5 36.5 12.5 27 3 20.5 14 19 11 8l9.5 6Z" fill="#241c38" opacity=".88"/><path d="m24 15 2.5 6 6-1.5-4 5 4 4.5-6-.5L24 34l-2.5-5.5-6 .5 4-4.5-4-5 6 1.5Z" fill="#ffb347"/><circle cx="24" cy="24.5" r="3" fill="#fff0b8"/></svg>`
@@ -20,12 +23,12 @@ export const art = {
 export const kindsOf = puzzle => [
   puzzle.gaten && 'gaten', puzzle.dubbel && 'dubbel', puzzle.grijs && 'grijs', puzzle.mist && 'mist', puzzle.spiegel && 'spiegel', puzzle.wijzers && 'wijzers',
   puzzle.muizen && (puzzle.leugen === undefined ? 'muizen' : 'leugens'), puzzle.draden && 'draden', puzzle.beelden && 'beelden',
-  ...['ruzie', 'leeg', 'stukken', 'rondom', 'cactus', 'stenen', 'kommen', 'hekken', 'slapers', 'lampen', 'molen'].filter(kind => puzzle[kind])
+  ...['ruzie', 'leeg', 'stukken', 'rondom', 'cactus', 'stenen', 'kommen', 'paarden', 'zonnen', 'hekken', 'slapers', 'lampen', 'molen'].filter(kind => puzzle[kind])
 ].filter(Boolean);
 // What lies on a square, as [square, kind, drawing].
 export const things = puzzle => [
   ...(puzzle.wijzers || []).map(([i, way]) => [i, 'wijzer', art.wijzer(way)]), ...(puzzle.muizen || []).map(([i, far]) => [i, 'muis', art.muis(far)]), ...(puzzle.cactus || []).map(i => [i, 'cactus', art.cactus()]),
-  ...(puzzle.stenen || []).map(([i, eyes]) => [i, 'steen', art.steen(eyes)]), ...(puzzle.kommen || []).map(i => [i, 'kom', art.kom()]), ...(puzzle.slapers || []).map(i => [i, 'slaper', art.slaper()])
+  ...(puzzle.stenen || []).map(([i, eyes]) => [i, 'steen', art.steen(eyes)]), ...(puzzle.kommen || []).map(i => [i, 'kom', art.kom()]), ...(puzzle.paarden || []).map(([i, count]) => [i, 'paard', art.paard(count)]), ...(puzzle.zonnen || []).map(([i, count]) => [i, 'zon', art.zon(count)]), ...(puzzle.slapers || []).map(i => [i, 'slaper', art.slaper()])
 ];
 
 // ---------- Squares ----------
@@ -120,7 +123,7 @@ export function dimLines(board, puzzle, marks) {
 // The squares that something on the board is about light up one after the other.
 export function pointOut(cells, puzzle, i) {
   const post = puzzle.wijzers?.find(([at]) => at === i), mouse = puzzle.muizen?.find(([at]) => at === i);
-  const list = post ? ray(i, post[1], puzzle.n) : mouse ? ring(i, mouse[1], puzzle.n) : puzzle.stenen?.some(([at]) => at === i) ? eight(i, puzzle.n) : puzzle.kommen?.includes(i) ? beside(i, puzzle.n) : [];
+  const list = post ? ray(i, post[1], puzzle.n) : mouse ? ring(i, mouse[1], puzzle.n) : puzzle.stenen?.some(([at]) => at === i) ? eight(i, puzzle.n) : puzzle.paarden?.some(([at]) => at === i) ? knights(i, puzzle.n) : puzzle.zonnen?.some(([at]) => at === i) ? slants(i, puzzle.n) : puzzle.kommen?.includes(i) ? beside(i, puzzle.n) : [];
   list.filter(at => puzzle.regions[at] !== '.').forEach((at, k) => {
     const light = el('i', 'lit');
     cells[at].append(light);
@@ -148,6 +151,8 @@ const lessons = {
   cactus: {wide: 5, faces: 'aabbbaaabbccccc', piece: {2: art.cactus(), 6: art.cactus(), 13: art.cactus()}, cat: [8]},
   stenen: {wide: 5, faces: 'aabbbaaabbccccc', piece: {6: art.steen(2)}, cat: [0, 12], lit: [1, 2, 5, 7, 10, 11]},
   kommen: {wide: 5, faces: 'aabbbaaabbccccc', piece: {7: art.kom()}, cat: [8], lit: [2, 6, 12]},
+  paarden: {wide: 5, faces: 'aabbbaaabbccccc', piece: {6: art.paard(1)}, cat: [13], lit: [3, 13]},
+  zonnen: {wide: 5, high: 4, faces: 'aabbbaabbbcccddccddd', piece: {7: art.zon(1)}, cat: [19], lit: [1, 3, 11, 13, 15, 19]},
   hekken: {wide: 5, faces: 'aabbbaaabbccccc', fences: [[2, [1, 2, 3, 6, 7, 8, 11, 12, 13]]], cat: [1, 13]},
   slapers: {wide: 5, faces: 'aabbbaabbbccccc', piece: {1: art.slaper()}, cross: [0, 2, 3, 4, 5, 6, 7, 11], cat: []},
   ruzie: {wide: 5, faces: 'aabbbaabbbccccc', cat: [6], cross: [3, 13]},

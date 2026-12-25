@@ -6,9 +6,10 @@ const thresholds=[0];
 for (let i=0;i<stageCount-1;i++) thresholds.push(thresholds[i]+2+Math.floor(i*16/9));
 export const requiredXp=stage=>thresholds[stage-1];
 
-// Reference pace: ten estimated puzzle seconds per XP. Time spent waiting never increases the award.
+// Reference pace: ten estimated puzzle seconds per XP. Time spent waiting never increases the award. The rating of a level
+// goes from about 5 to 200 (tools/make-levels.mjs), so a late level brings in about 15 XP and an early one about 6.
 export function puzzleXp(puzzle) {
-  return Math.round(Math.min(150,puzzle.n*7+(puzzle.logic?.rating || 0)*.31)/10);
+  return Math.round(Math.min(150,puzzle.n*7+(puzzle.logic?.rating || 0)*.8)/10);
 }
 
 export function currentPassLevel(week) {

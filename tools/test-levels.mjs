@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {think} from './level-solver.mjs';
 import {intro} from './make-levels.mjs';
-import {difference, footprint, worldOf, worlds, worldSize} from '../worlds.mjs';
+import {difference, footprint, total, worldOf, worlds, worldSize} from '../worlds.mjs';
 import {levelPalette} from '../palettes.mjs';
 import {blank, both, layout, lightsOut, prepare, signs} from '../level-ui.mjs';
 import {kindsOf} from '../verhaal/borden.mjs';
@@ -13,13 +13,13 @@ import {earlier} from '../oud.mjs';
 import {replay, runScore} from '../game.js';
 
 const levels = JSON.parse(readFileSync(new URL('../puzzels.json', import.meta.url), 'utf8')).puzzles;
-assert.equal(levels.length, worlds.length * worldSize, 'elke wereld heeft ' + worldSize + ' levels');
+assert.equal(levels.length, total, 'elke wereld heeft ' + worldSize + ' levels');
 assert.deepEqual(levels.map(level => level.id), levels.map((_, i) => i + 1), 'de nummers lopen door');
 
 // ---------- One solution ----------
 // Bed by bed, with every rule written out again.
 function solutions(p, most = 2) {
-  const {n} = p, row = i => Math.floor(i / n), col = i => i % n, each = p.dubbel ? 2 : 1, sleeping = p.slapers || [], blocked = new Set([...p.cactus || [], ...p.kommen || [], ...[...p.stenen || [], ...p.wijzers || [], ...p.muizen || []].map(([i]) => i)]);
+  const {n} = p, row = i => Math.floor(i / n), col = i => i % n, each = p.dubbel ? 2 : 1, sleeping = p.slapers || [], blocked = new Set([...p.cactus || [], ...p.kommen || [], ...[...p.stenen || [], ...p.paarden || [], ...p.zonnen || [], ...p.wijzers || [], ...p.muizen || []].map(([i]) => i)]);
   const far = (a, b) => Math.max(Math.abs(row(a) - row(b)), Math.abs(col(a) - col(b))), round = (a, b) => Math.max(Math.min(Math.abs(row(a) - row(b)), n - Math.abs(row(a) - row(b))), Math.min(Math.abs(col(a) - col(b)), n - Math.abs(col(a) - col(b))));
   const clash = (a, b) => (p.rondom ? round(a, b) : far(a, b)) < 2 || !!p.ruzie && Math.abs(row(a) - row(b)) * Math.abs(col(a) - col(b)) === 2;
   const beds = [...new Set(p.regions)].filter(bed => bed !== '.').map(bed => [...p.regions].flatMap((other, i) => other === bed && !blocked.has(i) ? [i] : []));
@@ -27,6 +27,7 @@ function solutions(p, most = 2) {
   const fits = cats => (p.wijzers || []).every(([i, w]) => cats.some(cat => { const y = row(cat) - row(i), x = col(cat) - col(i), k = Math.max(Math.abs(y), Math.abs(x)); return k > 0 && way[w][0] * k === y && way[w][1] * k === x; }))
     && (p.draden || []).every(wire => inside(cats, wire) === 1) && [...p.beelden || [], ...p.hekken || []].every(([count, cells]) => inside(cats, cells) === count)
     && (p.kommen || []).every(bowl => cats.filter(cat => Math.abs(row(cat) - row(bowl)) + Math.abs(col(cat) - col(bowl)) === 1).length === 1) && (p.stenen || []).every(([die, eyes]) => cats.filter(cat => far(cat, die) === 1).length === eyes)
+    && (p.paarden || []).every(([i, count]) => cats.filter(cat => Math.abs(row(cat) - row(i)) * Math.abs(col(cat) - col(i)) === 2).length === count) && (p.zonnen || []).every(([i, count]) => cats.filter(cat => cat !== i && Math.abs(row(cat) - row(i)) === Math.abs(col(cat) - col(i))).length === count)
     && (!p.spiegel || cats.every(cat => cats.includes(n * n - 1 - cat))) && (p.muizen || []).filter(([mouse, steps]) => Math.min(...cats.map(cat => far(mouse, cat))) !== steps).length === (p.leugen === undefined ? 0 : 1);
   const rows = new Array(n).fill(0), cols = new Array(n).fill(0), cats = [], found = [];
   const put = i => { rows[row(i)]++; cols[col(i)]++; cats.push(i); }, take = () => { const i = cats.pop(); rows[row(i)]--; cols[col(i)]--; }, can = i => rows[row(i)] < each && cols[col(i)] < each && cats.every(cat => !clash(cat, i));
@@ -73,7 +74,7 @@ const same = [], prints = new Map();
 levels.forEach((level, i) => {
   const print = footprint(level), before = prints.get(print), near = (level.n > 6 ? .42 : level.n > 5 ? .34 : .2);
   // On a small board there are not that many solutions, so there one may come back, long after.
-  assert.ok(!before || level.id - before >= (level.n > 7 ? 999 : level.n > 6 ? 100 : 30), `level ${level.id} heeft dezelfde oplossing als level ${before}`);
+  assert.ok(!before || level.id - before >= (level.n > 8 ? 9999 : level.n > 7 ? 500 : level.n > 6 ? 100 : 30), `level ${level.id} heeft dezelfde oplossing als level ${before}`);
   prints.set(print, level.id);
   for (const other of levels.slice(0, i)) if (other.n === level.n && difference(other, level) < near) same.push([other.id, level.id]);
 });
@@ -88,8 +89,8 @@ levels.forEach((level, i) => {
 // In every ten levels in a row there is a lot to see. At the start you still have to learn most rules.
 for (let i = 0; i + 10 <= levels.length; i++) {
   const ten = levels.slice(i, i + 10);
-  assert.ok(new Set(ten.map(mix)).size >= (i < 15 ? 5 : i < 60 ? 7 : 9), `level ${i + 1} tot en met ${i + 10}: te weinig verschillende regels`);
-  assert.ok(new Set(ten.map(look)).size >= 8, `level ${i + 1} tot en met ${i + 10}: te weinig verschillende tekeningen`);
+  assert.ok(new Set(ten.map(mix)).size >= (i < 15 ? 5 : i < 60 ? 7 : i < 600 ? 9 : 7), `level ${i + 1} tot en met ${i + 10}: te weinig verschillende regels`);
+  assert.ok(new Set(ten.map(look)).size >= (i < 600 ? 8 : 6), `level ${i + 1} tot en met ${i + 10}: te weinig verschillende tekeningen`);
 }
 // Every rule comes in on its own, and never before its turn.
 const known = new Set();

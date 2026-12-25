@@ -4,6 +4,8 @@ export const rules = {
   cactus: {title: 'Cactussen', text: 'Op een cactus ligt nooit een kat.', short: 'geen kat'},
   stenen: {title: 'Dobbelstenen', text: 'De ogen tellen de katten eromheen.', help: 'Schuin telt ook mee.', short: 'zoveel katten eromheen'},
   kommen: {title: 'Vissenkommen', text: 'Naast elke kom ligt precies één kat.', help: 'Boven, onder, links of rechts. Schuin telt niet.', short: 'één kat ernaast'},
+  paarden: {title: 'Paarden', text: 'Een paard telt de katten op één paardensprong.', help: 'Dat is twee vakken vooruit en één opzij. Tik op een paard om te zien waar het heen kan.', short: 'zoveel katten op één sprong'},
+  zonnen: {title: 'Zonnen', text: 'Een zon telt de katten op haar schuine stralen.', help: 'De stralen lopen door tot de rand van het bord. Tik op een zon om ze te zien.', short: 'zoveel katten op de stralen'},
   hekken: {title: 'Hekken', text: 'Het getal telt de katten binnen het hek.', short: 'zoveel katten erin'},
   slapers: {title: 'Slaapkop', text: 'Een slapende kat ligt er al, en telt gewoon mee.', help: 'In haar rij, kolom en kleur komt dus geen andere kat.', short: 'telt al mee'},
   ruzie: {title: 'Ruzie', text: 'Katten blijven ook een paardensprong uit elkaar.', help: 'Dat is twee vakken vooruit en één opzij, zoals het paard bij schaken.', short: 'geen paardensprong'},

@@ -11,7 +11,7 @@ import { initCapybara } from './capy.js';
 import { initFeedback } from './effects.js';
 import { maxLives, replay, runScore } from './game.js';
 import { initWeekly } from './weekly.mjs';
-import { dutchDay, isoDay, speedPoints, speedWindow } from './economy.mjs';
+import { dutchDay, isoDay, speedCoins, speedPoints, speedWindow } from './economy.mjs';
 import {blank, both, furnish, introduce, isGrey, layout, lightsOut, paint as paintBoard, prepare, refresh, rulesOf, show as pointAt, sign, tileOf, told} from './level-ui.mjs';
 import {earlier, isOld} from './oud.mjs';
 import {rarityOf} from './rarity.mjs';
@@ -20,7 +20,7 @@ import {catFile, initTravel, travelCats} from './travel.mjs';
 import {enliven, liveCat, loadCat} from './cat-life.mjs';
 import {createShow, crossArt, headArt} from './puzzle-show.mjs';
 import {count, curtain, initHomeShow} from './home-show.mjs';
-import {worldOf, worldSize} from './worlds.mjs';
+import {fileOf, packOf, packSize, total, worldOf, worldSize} from './worlds.mjs';
 import {turnBoard} from './nightmare-test/show.mjs';
 import {chosenCat} from './season.mjs';
 import {applySeason, tintBar} from './season.mjs';
@@ -70,7 +70,32 @@ function playedTime() {
   return Math.round(elapsedMs + (clockStarted === null ? 0 : performance.now() - clockStarted));
 }
 const levelKey = item => 'campaign.006.' + item.id;
-const nextLevel = () => levels.find(item => !best.has(item.id) && !read(levelKey(item), {}).completed);
+const nextLevel = () => levels.find(item => !best.has(item.id) && !earned.has(item.id));
+// The levels lie in packs of 600: everything up to this level, and the ones that come after it are fetched in time.
+let fetching;
+async function loadLevels(id) {
+  while (levels.length < Math.min(total, packOf(id) * packSize)) await (fetching ||= (async () => {
+    const response = await fetch('./' + fileOf(levels.length / packSize + 1));
+    if (!response.ok) throw Error('Puzzels ontbreken');
+    const fresh = (await response.json()).puzzles, stored = savedKeys();
+    for (const item of fresh) {
+      const attempts = stored.has('best.006.' + item.id) ? read('best.006.' + item.id, null) : null, points = runScore(item, attempts);
+      if (points) best.set(item.id, {score:points, attempts});
+    }
+    levels = levels.concat(fresh);
+  })().finally(() => { fetching = undefined; }));
+}
+// What every finished level brought in. Reading a save takes a moment, so each one is read once and after that only when it changes.
+const earned = new Map(), sums = {coins:0, quick:0};
+function tally(id) {
+  const save = read('campaign.006.' + id, {}), before = earned.get(id);
+  if (before) { sums.coins -= before.coins; sums.quick -= before.quick; earned.delete(id); }
+  if (!save.completed) return;
+  const now = {coins:(save.coinReward ?? 10) + speedCoins(save.speedBonus), quick:save.speedBonus > 0 ? 1 : 0};
+  earned.set(id, now);
+  sums.coins += now.coins;
+  sums.quick += now.quick;
+}
 // Every puzzle you ever solved, the old levels too.
 const solved = () => past.runs.size + best.size;
 function speedMeter() {
@@ -89,7 +114,7 @@ function speedMeter() {
     progress.dataset.points=bonus;
   }
   meter.classList.toggle('over',!bonus);
-  const label=bonus?'+'+bonus:'';
+  const label=bonus?'+'+speedCoins(bonus):'';
   const text=byId('puzzle-speed-label');
   if (text.textContent!==label) text.textContent=label;
 }
@@ -108,7 +133,7 @@ function write(key, value) {
   catch { byId('storage').hidden = false; return false; }
 }
 // Names (without prefix) of everything this game has stored. Scanning the stored keys once is much
-// cheaper than parsing a save for each of the 1,800 catalog levels, most of which were never played.
+// cheaper than parsing a save for each level, most of which were never played.
 function savedKeys() {
   const keys = new Set();
   try {
@@ -140,7 +165,9 @@ function showHome(moveFocus = true) {
   tintBar();
   const next = nextLevel();
   const play = byId('play');
-  play.textContent = next ? 'Speel level ' + next.id : 'Alle katten thuis!';
+  const more = !next && levels.length < total;
+  play.textContent = next ? 'Speel level ' + next.id : more ? 'Laden…' : 'Alle katten thuis!';
+  if (more) loadLevels(levels.length + 1).then(() => { if (!byId('home').hidden) showHome(false); }).catch(() => {});
   play.disabled = !next;
   play.onclick = () => { if (next) curtain(play, () => openLevel(next)); };
   refreshWallet();
@@ -272,11 +299,13 @@ function saveRun() {
   const previous = read(levelKey(level), {});
   const alreadyCompleted = previous.completed === true || best.has(level.id);
   const reward = won && !alreadyCompleted ? 6 + 2 * lives : 0;
+  if (won) setTimeout(() => loadLevels(Math.min(total, level.id + 60)).catch(() => {}), 1200);
   write(levelKey(level), {
     marks, attempts, completed: alreadyCompleted || won,
     elapsedMs: playedTime(), speedBonus: previous.speedBonus ?? (speedBonus || undefined),
     coinReward: previous.coinReward ?? (alreadyCompleted ? 10 : reward || undefined)
   });
+  if (won) tally(level.id);
   refresh(level, board, marks);
   return reward;
 }
@@ -494,11 +523,11 @@ function tellNewLevels() {
     art.append(tile);
   }
   write('levels-006', true);
-  unlock({name:scoreText(levels.length) + ' nieuwe levels', art, detail:'Iedereen begint weer bij level 1. Je punten, muntjes en katten houd je.', after:openDay});
+  unlock({name:scoreText(total) + ' nieuwe levels', art, detail:'Iedereen begint weer bij level 1. Je punten, muntjes en katten houd je.', after:openDay});
 }
 // Every twenty-five levels a new world opens.
 function newWorld(done) {
-  if (done.id % worldSize || done.id >= levels.length) return;
+  if (done.id % worldSize || done.id >= total) return;
   const world = worldOf(done.id + 1), art = document.createElement('div'), beds = [0, 0, 1, 2, 0, 1, 2, 3, 3];
   art.className = 'world-art';
   art.innerHTML = '<svg viewBox="0 0 96 96">' + beds.map((bed, i) => '<rect x="' + (4 + i % 3 * 30) + '" y="' + (4 + Math.floor(i / 3) * 30) + '" width="28" height="28" rx="8" fill="' + world.colors[bed * 2] + '"/>').join('') + '</svg>';
@@ -561,8 +590,9 @@ function render(message = '', late = [], from = 0) {
     item.append(image(icon), label);
     return item;
   };
-  gains.replaceChildren(...[['ster.svg', '+' + scoreText(runScore(level, attempts))], ...(speedBonus ? [['bliksem.svg', '+' + speedBonus]] : []),
-    ...(awardedCoins ? [['coin.svg', '+' + awardedCoins]] : [])].map(([icon, label], i) => chip(icon, label, i)));
+  gains.replaceChildren(...[['ster.svg', '+' + scoreText(runScore(level, attempts))], ...(awardedCoins ? [['coin.svg', '+' + awardedCoins]] : [])].map(([icon, label], i) => chip(icon, label, i)));
+  // What you got for being quick stands beside the other coins.
+  if (awardedCoins && speedBonus) gains.lastChild.append(image('bliksem.svg'), '+' + speedCoins(speedBonus));
 }
 
 byId('back').onclick = byId('done').onclick = event => curtain(event.currentTarget, () => showHome());
@@ -627,13 +657,7 @@ function publishCat() {
   try { localStorage.setItem(prefix + 'cat', JSON.stringify({id, art})); } catch {}
 }
 function coins(wardrobe = inventory()) {
-  const stored = savedKeys();
-  const earned = levels.reduce((total, item) => {
-    if (!stored.has(levelKey(item))) return total;
-    const saved = read(levelKey(item), {});
-    return total + (saved.completed ? saved.coinReward ?? 10 : 0);
-  }, past.coins);
-  return earned + weekly.coins() + (read('wheel', {}).coins || 0) + (read('poker', null)?.coins || 0) - Object.values(wardrobe.paid).reduce((sum, amount) => sum + amount, 0) + (read('capybara', null)?.earned || 0) - (read('capybara', null)?.spent || 0);
+  return past.coins + sums.coins + weekly.coins() + (read('wheel', {}).coins || 0) + (read('poker', null)?.coins || 0) - Object.values(wardrobe.paid).reduce((sum, amount) => sum + amount, 0) + (read('capybara', null)?.earned || 0) - (read('capybara', null)?.spent || 0);
 }
 function refreshWallet() {
   const amount = coins();
@@ -952,7 +976,9 @@ byId('shop-open').onclick = byId('wallet-open').onclick = () => openCats(false);
 byId('cats-open').onclick = () => openCats(true);
 window.addEventListener('storage', event => {
   if (!event.key?.startsWith(prefix)) return;
-  if (isOld(event.key.slice(prefix.length))) past = earlier(read, savedKeys());
+  const name = event.key.slice(prefix.length), done = name.match(/^campaign\.006\.(\d+)$/);
+  if (isOld(name)) past = earlier(read, savedKeys());
+  if (done) tally(Number(done[1]));
   refreshWallet();
   if (byId('shop-dialog').open) renderShop();
   if (level) cells.forEach((_, index) => renderCell(index));
@@ -1189,13 +1215,11 @@ byId('ranking-form').onsubmit = async event => {
   }
 };
 // Everything the trophies look at (trophies.mjs), from the saves of all games.
-let speedy = {size:-1, count:0};
 function trophyFacts() {
   const {owned} = inventory(), wheel = read('wheel', {}), poker = read('poker', {});
   // Only a new level can have a new speed bonus.
-  if (speedy.size !== best.size) speedy = {size:best.size, count:past.speedy + levels.reduce((sum, item) => sum + (best.has(item.id) && read(levelKey(item), {}).speedBonus > 0 ? 1 : 0), 0)};
   return {
-    puzzles:solved(), flawless:[...past.runs.values(), ...best.values()].filter(run => run.score >= 160).length, speedy:speedy.count,
+    puzzles:solved(), flawless:[...past.runs.values(), ...best.values()].filter(run => run.score >= 160).length, speedy:past.speedy + sums.quick,
     cats:owned.filter(id => !styleOf(id)).length, styles:owned.filter(id => styleOf(id)).length, ...weekly.trophies(), coins:Math.max(0, coins()),
     story:Object.keys(read('verhaal.001', {}).done || {}).length, farm:read('farm.001', {}).level, blocks:read('blokken.001', {}).best, runner:read('renner.001', {}).best, bus:read('bus.001', {}).level,
     mail:read('nacht.001', {}).best, capybara:read('capybara', {}).level, provinces:Object.keys(read('provinces', {}).visits || {}).length, countries:travelCats(read('travel', null)).length,
@@ -1251,7 +1275,8 @@ async function setupUpdates() {
   function showUpdate() {
     const dialog = byId('update');
     if (registration?.waiting && navigator.serviceWorker.controller) {
-      if (!dialog.open) dialog.showModal();
+      // Never in the middle of a puzzle or over another window: it waits for a quiet home screen.
+      if (!byId('home').hidden && !document.querySelector('dialog[open]')) dialog.showModal();
     } else if (dialog.open) {
       dialog.close();
     }
@@ -1300,19 +1325,16 @@ async function setupUpdates() {
     }
   });
   showUpdate();
+  setInterval(() => { if (registration?.waiting) showUpdate(); }, 3000);
 }
 
 
 try {
-  const response = await fetch('./puzzels.json');
-  if (!response.ok) throw Error('Puzzels ontbreken');
-  levels = (await response.json()).puzzles;
-  past = earlier(read, savedKeys());
+  const stored = savedKeys(), mine = [...stored].flatMap(name => name.match(/^(?:best|campaign)\.006\.(\d+)$/)?.[1] ?? []).map(Number);
+  for (const id of new Set(mine)) tally(id);
+  await loadLevels(Math.min(total, Math.max(0, ...mine) + 1));
+  past = earlier(read, stored);
   await weekly.start();
-  for (const item of levels) {
-    const attempts = read('best.006.' + item.id, null), points = runScore(item, attempts);
-    if (points) best.set(item.id, {score:points, attempts});
-  }
   profile = read('ranking', null);
   if (profile) syncRanking(profile, false).catch(() => {});
   byId('play').disabled = false;

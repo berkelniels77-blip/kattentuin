@@ -241,11 +241,15 @@ export function validateThemes(config) {
   return {themes:[...themes].sort((a,b)=>a.start.localeCompare(b.start))};
 }
 
+// How long you have for the most coins: longer on a big board and longer when you have to think more. The rating of a level
+// (tools/level-solver.mjs) goes from about 5 to 200.
 export function speedWindow(puzzle) {
-  const full = Math.round(7 + 1.05*puzzle.n + Math.min(16,puzzle.logic.rating/35) + (puzzle.quota===2 ? 5 : 0) + 3*(puzzle.kinds?.length || 0));
+  const full = Math.round(6 + 1.1*puzzle.n + .42*puzzle.logic.rating + (puzzle.quota===2 ? 5 : 0) + 3*(puzzle.kinds?.length || 0));
   return {full, medium:Math.round(full*1.65), end:Math.round(full*2.45)};
 }
 export function speedPoints(puzzle,elapsedMs) {
   const {full,medium,end}=speedWindow(puzzle);
   return elapsedMs <= full*1000 ? 40 : elapsedMs <= medium*1000 ? 25 : elapsedMs <= end*1000 ? 10 : 0;
 }
+// The bonus in a save (40, 25 or 10) in coins.
+export const speedCoins = bonus => bonus >= 40 ? 6 : bonus >= 25 ? 4 : bonus > 0 ? 2 : 0;

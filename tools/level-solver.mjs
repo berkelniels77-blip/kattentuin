@@ -2,7 +2,7 @@
 // solve() finds every way to put the cats. think() does it the way a player does: first what follows at once, then a trick,
 // and only when nothing else is left "suppose there is a cat here…". It tells which tricks were needed, so levels can differ
 // in how you have to think and not only in how they look.
-import {across, clear, eight, honest, near as touching, perLine, ray, ring, round, taken, within} from '../verhaal/regels.mjs';
+import {across, clear, eight, honest, knights, near as touching, perLine, ray, ring, round, slants, taken, within} from '../verhaal/regels.mjs';
 
 const lists = new Map();
 const squares = n => { if (!lists.has(n)) lists.set(n, Array.from({length: n * n}, (_, i) => i)); return lists.get(n); };
@@ -22,6 +22,8 @@ export function checks(p) {
   for (const [count, cells] of [...p.beelden || [], ...p.hekken || []]) among(cells, count, count);
   for (const bowl of p.kommen || []) among(round(bowl, p), 1, 1);
   for (const [die, count] of p.stenen || []) among(eight(die, n), count, count);
+  for (const [horse, count] of p.paarden || []) among(knights(horse, n), count, count);
+  for (const [sun, count] of p.zonnen || []) among(slants(sun, n), count, count);
   if (p.spiegel) rules.push(cats => cats.every(cat => cats.includes(across(cat, n))));
   if (p.muizen) rules.push(p.leugen === undefined ? cats => p.muizen.every(mouse => honest(mouse, cats, n)) : cats => p.muizen.filter(mouse => !honest(mouse, cats, n)).length === 1);
   return rules;
@@ -70,7 +72,7 @@ export function think(p) {
   const clues = [
     ...(p.wijzers || []).map(([from, way]) => clue(ray(from, way, n), 1, 99)), ...(p.draden || []).map(cells => clue(cells, 1, 1)),
     ...[...p.beelden || [], ...p.hekken || []].map(([count, cells]) => clue(cells, count, count)), ...(p.kommen || []).map(bowl => clue(round(bowl, p), 1, 1)),
-    ...(p.stenen || []).map(([die, count]) => clue(eight(die, n), count, count))
+    ...(p.stenen || []).map(([die, count]) => clue(eight(die, n), count, count)), ...(p.paarden || []).map(([horse, count]) => clue(knights(horse, n), count, count)), ...(p.zonnen || []).map(([sun, count]) => clue(slants(sun, n), count, count))
   ];
   const mice = (p.muizen || []).map(([from, far]) => ({out: within(from, far, n), there: clue(ring(from, far, n), 1, 99), truth: p.leugen === undefined ? true : null}));
   let groups = [], beds = [], placed = -1;

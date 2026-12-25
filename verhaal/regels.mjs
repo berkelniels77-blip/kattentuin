@@ -19,6 +19,8 @@
 //   cactus    [squares]            a cactus: no cat here
 //   stenen    [[square, count]]    a die: this many cats around it, slanted too
 //   kommen    [squares]            a fish bowl: exactly one cat right beside it, not slanted
+//   paarden   [[square, count]]    a knight: this many cats one jump away, as in chess
+//   zonnen    [[square, count]]    a sun: this many cats on the slanted lines through it, up to the edge
 //   hekken    [[count, [squares]]] a fence: this many cats inside
 //   slapers   [squares]            a cat that lies there already; not in the solution, it counts for its row, column and bed
 //   ruzie     true                 cats also stay away from each other's knight's moves
@@ -45,6 +47,8 @@ export const lifted = (cat, n) => Array.from({length: n * n}, (_, i) => i).filte
 export const clear = (puzzle, cats) => new Set([...puzzle.mist, ...cats.flatMap(cat => lifted(cat, puzzle.n))]);
 export const beside = (i, n) => [i % n ? i - 1 : -1, i % n < n - 1 ? i + 1 : -1, i - n, i + n < n * n ? i + n : -1].filter(k => k >= 0);
 export const knights = (i, n) => { const [r, c] = place(i, n); return [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]].flatMap(([y, x]) => r + y >= 0 && c + x >= 0 && r + y < n && c + x < n ? [(r + y) * n + c + x] : []); };
+// The squares on the slanted lines through this one.
+export const slants = (i, n) => [1, 3, 5, 7].flatMap(way => ray(i, way, n));
 // The squares that a die counts.
 export const eight = (i, n) => ring(i, 1, n);
 // Where no other cat can be, next to a cat: the squares around it, in a quarrel the knight's moves too, and past the edge.
@@ -56,7 +60,7 @@ export function near(i, {n, ruzie, rondom}) {
 // Where the cat of a fish bowl can be.
 export const round = (bowl, puzzle) => { const no = taken(puzzle); return beside(bowl, puzzle.n).filter(i => !no.has(i)); };
 // Here something lies or nothing is, so never a cat.
-export const taken = puzzle => new Set([...puzzle.roet || [], ...puzzle.gaten || [], ...puzzle.cactus || [], ...puzzle.kommen || [], ...(puzzle.stenen || []).map(([i]) => i), ...(puzzle.wijzers || []).map(([i]) => i), ...(puzzle.muizen || []).map(([i]) => i)]);
+export const taken = puzzle => new Set([...puzzle.roet || [], ...puzzle.gaten || [], ...puzzle.cactus || [], ...puzzle.kommen || [], ...[...puzzle.stenen || [], ...puzzle.paarden || [], ...puzzle.zonnen || []].map(([i]) => i), ...(puzzle.wijzers || []).map(([i]) => i), ...(puzzle.muizen || []).map(([i]) => i)]);
 export const perLine = puzzle => puzzle.dubbel ? 2 : 1;
 // Does a mouse tell the truth about these cats?
 export const honest = ([mouse, far], cats, n) => Math.min(...cats.map(cat => steps(mouse, cat, n))) === far;

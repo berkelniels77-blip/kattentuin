@@ -132,7 +132,9 @@ html { overflow-x: hidden; }
 #puzzle-speed { display: flex; align-items: center; gap: 10px; flex: 0 1 190px; min-width: 0; font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #puzzle-speed svg { flex: none; width: 20px; height: 20px; fill: var(--gold-deep); }
 #puzzle-speed.over svg { opacity: .4; }
-#puzzle-speed-label { order: 2; min-width: 34px; text-align: right; }
+#puzzle-speed img { order: 3; flex: none; width: 19px; height: 19px; margin-left: -6px; }
+#puzzle-speed.over img { visibility: hidden; }
+#puzzle-speed-label { order: 2; min-width: 22px; text-align: right; }
 #puzzle-speed-progress { --bar: var(--good); appearance: none; -webkit-appearance: none; flex: 1; min-width: 50px; height: 8px; border: 0; border-radius: 8px; overflow: hidden; background: var(--tint); }
 #puzzle-speed-progress::-webkit-progress-bar { background: var(--tint); }
 #puzzle-speed-progress::-webkit-progress-value { border-radius: 8px; background: var(--bar); }

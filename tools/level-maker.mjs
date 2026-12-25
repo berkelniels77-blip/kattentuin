@@ -1,7 +1,7 @@
 // Makes levels for the main game: first the beds, in one of many styles, then what lies on them, so that you need it.
 // Every level has one solution and can be solved without guessing (level-solver.mjs). make-levels.mjs says which ones there
 // have to be, and in which order.
-import {across, beside, eight, honest, lifted, ray, round, steps, taken} from '../verhaal/regels.mjs';
+import {across, beside, eight, honest, knights, lifted, ray, round, slants, steps, taken} from '../verhaal/regels.mjs';
 import {bedsOf, solve, think} from './level-solver.mjs';
 import {pick, roll, shuffle, start} from './story-maker.mjs';
 import {boards, pictures} from './level-art.mjs';
@@ -189,6 +189,9 @@ const offers = {
   cactus: p => free(p).map(i => [i, cats => !cats.includes(i), i]),
   stenen: p => free(p).flatMap(i => { const near = eight(i, p.n), count = among(p.all, near); return count ? [[[i, count], cats => among(cats, near) === count, i]] : []; }),
   kommen: p => free(p).flatMap(i => { const near = round(i, p); return near.length > 1 && among(p.all, near) === 1 ? [[i, cats => among(cats, near) === 1, i]] : []; }),
+  // A knight or a sun that sees nobody tells a lot, so there are only a few of those.
+  paarden: p => free(p).flatMap(i => counted(p, i, knights(i, p.n))),
+  zonnen: p => free(p).flatMap(i => counted(p, i, slants(i, p.n))),
   wijzers: p => free(p).flatMap(i => [0, 1, 2, 3, 4, 5, 6, 7].flatMap(way => { const there = ray(i, way, p.n).filter(k => p.regions[k] !== '.'); return there.length > 1 && among(p.all, there) ? [[[i, way], cats => among(cats, there) > 0, i]] : []; })),
   muizen: p => free(p).map(i => { const mouse = [i, Math.min(...p.all.map(cat => steps(i, cat, p.n)))]; return [mouse, cats => honest(mouse, cats, p.n), i]; }),
   draden(p) {
@@ -241,10 +244,11 @@ export function crosses(a, b, n) {
   const one = parts(a), two = a === b ? one : parts(b);
   return one.some(([p, q], i) => two.some(([u, v], k) => !(a === b && Math.abs(i - k) < 2) && side(p, q, u) * side(p, q, v) <= 0 && side(u, v, p) * side(u, v, q) <= 0 && (side(p, q, u) || side(p, q, v) || Math.max(Math.min(p[0], q[0]), Math.min(u[0], v[0])) <= Math.min(Math.max(p[0], q[0]), Math.max(u[0], v[0])) && Math.max(Math.min(p[1], q[1]), Math.min(u[1], v[1])) <= Math.min(Math.max(p[1], q[1]), Math.max(u[1], v[1])))));
 }
+const counted = (p, i, cells) => { const near = cells.filter(k => p.regions[k] !== '.'), count = among(p.all, near); return near.length > 2 && count < 6 && (count || roll() < .12) ? [[[i, count], cats => among(cats, near) === count, i]] : []; };
 const among = (cats, cells) => { let count = 0; for (const cat of cats) if (cells.includes(cat)) count++; return count; };
 const free = p => { const no = taken(p), busy = new Set([...p.all, ...(p.draden || []).flat(), ...(p.beelden || []).flatMap(([, stars]) => stars)]); return squares(p.n).filter(i => !busy.has(i) && !no.has(i)); };
 export const pieces = Object.keys(offers);
-const least = {cactus: 3, stenen: 2, kommen: 2, wijzers: 3, muizen: 2, draden: 3, beelden: 2, hekken: 2}, most = {cactus: 8, stenen: 5, kommen: 5, wijzers: 7, muizen: 5, draden: 6, beelden: 4, hekken: 4};
+const least = {cactus: 3, stenen: 2, kommen: 2, paarden: 2, zonnen: 2, wijzers: 3, muizen: 2, draden: 3, beelden: 2, hekken: 2}, most = {cactus: 8, stenen: 5, kommen: 5, paarden: 5, zonnen: 5, wijzers: 7, muizen: 5, draden: 6, beelden: 4, hekken: 4};
 // Lays things on the board until only the solution fits, the most useful ones first but never quite the same.
 function lay(p, kinds, found, more = 0) {
   const chosen = [];
@@ -266,7 +270,7 @@ function lay(p, kinds, found, more = 0) {
 }
 // A board that asks too much gets some more on it: the things that take away the most squares that are still open.
 function ease(p, kinds, high) {
-  const kind = kinds.find(name => ['cactus', 'stenen', 'kommen', 'wijzers', 'muizen'].includes(name));
+  const kind = kinds.find(name => ['cactus', 'stenen', 'kommen', 'wijzers', 'muizen', 'paarden', 'zonnen'].includes(name));
   for (let extra = 0; kind && extra < 7; extra++) {
     const now = think(p);
     if (!now.used.stel && now.score <= high) return;
