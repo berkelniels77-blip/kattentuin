@@ -25,6 +25,11 @@ function refresh() {
   const done = Boolean(read('kattentuin.v1.' + root + '.nacht.001')?.paid?.[day] || read('kattentuin.nightmare.live.v1')?.rewarded?.[day]);
   const mail = document.getElementById('post-open'), story = document.getElementById('story-open');
   mail?.classList.toggle('has-gift', !done);
+  // Something is ripe or done on the farm, or an order can go out.
+  const farm = read('kattentuin.v1.' + root + '.farm.001'), now = Date.now() + (farm?.clockShift || 0), list = value => Object.values(value || {}).flat();
+  const ready = list(farm?.plots).some(plot => plot?.crop && plot.ready <= now) || list(farm?.pens).some(animal => animal?.fed && animal.ready <= now) || list(farm?.shops).some(job => job?.done <= now) ||
+    list(farm?.orders).some(order => order?.lines && Object.entries(order.lines).every(([item, n]) => (farm.items?.[item] || 0) >= n));
+  document.querySelector('.games a[data-save="farm.001"]')?.classList.toggle('has-gift', ready);
   // A red NEW over what came this week, until Monday.
   const fresh = Date.now() < Date.parse('2026-12-28T00:00:00+01:00');
   for (const link of [story, mail]) link?.classList.toggle('is-new', fresh);
@@ -34,3 +39,4 @@ refresh();
 // Coming back from a game (also through the back/forward cache) shows the new state right away.
 addEventListener('pageshow', refresh);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+setInterval(() => { if (!document.hidden) refresh(); }, 30000);

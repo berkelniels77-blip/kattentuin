@@ -1101,7 +1101,7 @@ async function syncRanking(player = profile, includeRanking = true) {
 }
 // One tab per game, and "Algemeen" first: there all points of all games are added up.
 const boardInfo = {
-  algemeen: {name:'Algemeen', explain:'Al je punten uit alle 6 spellen bij elkaar opgeteld.'},
+  algemeen: {name:'Algemeen', explain:'Al je spellen samen. Een minuut spelen telt overal ongeveer even zwaar.'},
   puzzel: {name:'Puzzels', explain:'Je beste score per level, bij elkaar opgeteld.'},
   hoeve: {name:'Kattenhoeve', explain:'Alle XP die je hoeve heeft verdiend.'},
   blokken: {name:'Blokkendoos', explain:'Al je potjes bij elkaar opgeteld.'},
@@ -1109,6 +1109,17 @@ const boardInfo = {
   post: {name:'Kattenpost', explain:'Al je diensten bij elkaar opgeteld.'},
   bus: {name:'Kattenbus', explain:'Hoeveel levels je hebt uitgespeeld.'}
 };
+// A minute in one game counts about as much as a minute in another. Only for the total: every tab keeps its own points.
+const weights = {renner:.07, post:.2, hoeve:10, bus:150};
+function fair(result) {
+  const all = result?.boards?.algemeen;
+  if (!all?.every(player => player.parts)) return result;
+  const algemeen = all.map(player => {
+    const parts = Object.fromEntries(Object.entries(player.parts).map(([game, points]) => [game, Math.round(points * (weights[game] ?? 1))]));
+    return {...player, parts, score:Object.values(parts).reduce((sum, part) => sum + part, 0)};
+  }).sort((a, b) => b.score - a.score);
+  return {...result, boards:{...result.boards, algemeen}};
+}
 let rankingData = null, rankingBoard = 'algemeen', rankingMessage = '', rankingOld = false;
 for (const tab of document.querySelectorAll('.rank-tabs [data-board]')) {
   tab.onclick = () => showBoard(tab.dataset.board, true);
@@ -1168,6 +1179,7 @@ function showBoard(board, picked) {
     : players.length ? '' : 'Hier staan nog geen scores. Speel ' + boardInfo[board].name + ' om de eerste te zijn!');
 }
 function renderRanking(result, message, old = false) {
+  result = fair(result);
   rankingData = result;
   rankingOld = old;
   if (!old) write('ranking-last', result);

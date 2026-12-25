@@ -48,7 +48,8 @@ export function settings(level) {
     buses: Math.min(level < 6 ? 5 + level : 8 + Math.floor(level / 2), 18),
     colors: Math.min(COLORS.length, level < 3 ? 2 : level < 6 ? 3 : level < 10 ? 4 : level < 16 ? 5 : 6),
     // How many buses' cats get mixed in the line: more mixing needs more stops at once.
-    mix: level < 3 ? 1 : level < 8 ? 2 : 3
+    // Never more than there are stops, so it can always be won.
+    mix: level < 3 ? 1 : level < 8 ? 2 : level < 30 ? 3 : level < 60 ? 4 : 5
   };
 }
 
