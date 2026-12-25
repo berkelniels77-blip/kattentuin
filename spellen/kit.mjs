@@ -32,9 +32,9 @@ export function store(name) {
   };
 }
 
-// The same dark-mode setting as Katten Tuin.
+// The same light or dark as Kattentuin (../theme.js).
 export function applyTheme() {
-  try { if (JSON.parse(localStorage.getItem(prefix + '.dark-mode'))) document.documentElement.dataset.theme = 'dark'; } catch {}
+  if (globalThis.startDark) document.documentElement.dataset.theme = 'dark';
 }
 
 // This week's Battlepass colors for drawing on a canvas (null until the theme is known).

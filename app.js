@@ -949,7 +949,7 @@ function applyTheme(dark) {
   tintBar();
   byId('theme-toggle').checked = dark;
 }
-applyTheme(read('dark-mode', false));
+applyTheme(globalThis.startDark);
 for (const button of document.querySelectorAll('[data-language]')) {
   button.setAttribute('aria-pressed', button.dataset.language === (globalThis.Language?.current || 'nl'));
   button.onclick = () => { if (button.getAttribute('aria-pressed') !== 'true') globalThis.Language?.set(button.dataset.language); };

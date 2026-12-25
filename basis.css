@@ -87,7 +87,7 @@
 :root[data-season-mood="casino"] :is(.big, .primary):focus-visible { outline-offset: 2px; }
 /* Android browsers can recolour installed sites; this keeps the colours as they were drawn. */
 :root[data-platform=android] { color-scheme:only light; }
-:root[data-platform=android][data-theme=dark] { color-scheme:dark; }
+:root[data-platform=android][data-theme=dark] { color-scheme:only dark; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

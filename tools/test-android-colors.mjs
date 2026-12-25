@@ -4,20 +4,27 @@ import vm from 'node:vm';
 import {androidDarkTile, mixSrgb} from '../level-ui.mjs';
 
 const root = new URL('../', import.meta.url);
-const html = await readFile(new URL('index.html', root), 'utf8');
 const css = await readFile(new URL('basis.css', root), 'utf8');
-const detector = html.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1];
-assert.ok(detector, 'platformdetectie ontbreekt');
+const detector = await readFile(new URL('theme.js', root), 'utf8');
+for (const page of ['index', 'boerderij/index', 'verhaal/index', 'spellen/bus/index', 'spellen/blokken/index', 'spellen/renner/index', 'spellen/post/index'])
+  assert.match(await readFile(new URL(page + '.html', root), 'utf8'), /<script src="[./]+theme\.js"><\/script>/, page + ' mist theme.js');
 
-function detectedPlatform(userAgent) {
-  const document = {documentElement:{dataset:{}}};
-  vm.runInNewContext(detector, {navigator:{userAgent}, document});
-  return document.documentElement.dataset.platform;
+function start(userAgent, {saved = null, night = false} = {}) {
+  const document = {documentElement: {dataset: {}}, currentScript: {src: 'https://x.nl/kattentuin/theme.js'}, createElement: () => ({}), head: {append() {}}};
+  const localStorage = {getItem: key => key === 'kattentuin.v1./kattentuin/.dark-mode' ? saved : null};
+  vm.runInNewContext(detector, {navigator: {userAgent}, document, localStorage, URL, matchMedia: () => ({matches: night})});
+  return document.documentElement.dataset;
 }
-
-assert.equal(detectedPlatform('Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) Chrome/130 Mobile'), 'android');
-assert.equal(detectedPlatform('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Safari/604.1'), undefined);
-assert.equal(detectedPlatform('Mozilla/5.0 (iPad; CPU OS 18_1 like Mac OS X) Safari/604.1'), undefined);
+const samsung = 'Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-A546B) SamsungBrowser/28.0 Chrome/130 Mobile Safari/537.36';
+const pixel = 'Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) Chrome/130 Mobile', iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Safari/604.1';
+assert.equal(start(samsung).platform, 'android');
+assert.equal(start(samsung).theme, 'dark');
+assert.equal(start(samsung, {saved: 'false', night: true}).theme, undefined, 'een eigen keuze voor licht telt altijd');
+assert.equal(start(pixel).theme, undefined);
+assert.equal(start(pixel, {night: true}).theme, 'dark');
+assert.equal(start(iphone, {night: true}).theme, undefined);
+assert.equal(start(iphone, {saved: 'true'}).theme, 'dark');
+assert.equal(start(iphone).platform, undefined);
 assert.match(css, /:root\[data-platform=android\] \{ color-scheme:only light; \}/);
 assert.doesNotMatch(css, /data-platform=(apple|ios|iphone|ipad)/i);
 

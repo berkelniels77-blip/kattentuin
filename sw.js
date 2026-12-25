@@ -1,12 +1,12 @@
 const scope = self.registration.scope;
 const prefix = 'kattentuin:' + scope + ':';
-const cacheName = prefix + 'v79-ipad';
+const cacheName = prefix + 'v81-android';
 const absolute = path => new URL(path, scope).href;
 const entry = absolute('./index.html');
 const assets = new Set([
   // Every file here must exist: one missing file and the whole update is refused (tools/test-sw.mjs checks it).
   './index.html', './manifest.webmanifest', './basis.css', './tuin.css', './show.css', './borden.css', './capy-house.css', './profile.css', './fonts/gabarito.woff2',
-  './language.js', './app.js', './game.js', './effects.js', './sound.mjs', './songs.mjs', './voices.mjs', './wheel.js', './hub.mjs', './scene.mjs', './season.mjs', './ranking-sync.mjs', './rarity.mjs', './locker.mjs', './provinces.mjs', './province-map.mjs', './unlock.mjs', './travel.mjs', './travel-map.mjs', './extras.mjs', './newyear.mjs', './kerst.mjs', './cat-life.mjs', './puzzle-show.mjs', './visitors.mjs', './home-show.mjs', './window-show.mjs', './wheel-show.mjs', './worlds.mjs',
+  './language.js', './theme.js', './app.js', './game.js', './effects.js', './sound.mjs', './songs.mjs', './voices.mjs', './wheel.js', './hub.mjs', './scene.mjs', './season.mjs', './ranking-sync.mjs', './rarity.mjs', './locker.mjs', './provinces.mjs', './province-map.mjs', './unlock.mjs', './travel.mjs', './travel-map.mjs', './extras.mjs', './newyear.mjs', './kerst.mjs', './cat-life.mjs', './puzzle-show.mjs', './visitors.mjs', './home-show.mjs', './window-show.mjs', './wheel-show.mjs', './worlds.mjs',
   './weekly.mjs', './economy.mjs', './pass-items.mjs', './pass-doom.mjs', './pass-track.mjs', './battle-quests.mjs', './questlog.mjs',
   './capy.js', './capy-house.mjs', './capy-items.mjs', './capy-rooms.mjs', './capy-things.mjs', './capy-outfits.mjs', './capy-pet.mjs', './capy-fx.mjs', './capy-sound.mjs', './capy-game.mjs', './capy-art.mjs',
   './capy-body.webp', './capy-head.webp', './capy-ear-near.webp', './capy-ear-far.webp', './level-ui.mjs', './oud.mjs', './worlds.mjs', './palettes.mjs', './solver.mjs',

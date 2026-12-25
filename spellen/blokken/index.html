@@ -6,10 +6,7 @@
   <meta name="theme-color" content="#eef5f8">
   <script src="../../language.js"></script>
   <title>Blokkendoos · Kattentuin</title>
-  <script>
-    // Same dark-mode setting as Kattentuin, applied before the first paint.
-    try { if (JSON.parse(localStorage.getItem('kattentuin.v1.' + location.pathname.replace(/spellen\/blokken\/[^/]*$/, '') + '.dark-mode'))) document.documentElement.dataset.theme = 'dark'; } catch {}
-  </script>
+  <script src="../../theme.js"></script>
   <link rel="icon" href="../../assets/cat.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../assets/icon-180.png">
   <link rel="preload" href="../../fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>

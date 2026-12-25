@@ -217,6 +217,9 @@ html { overflow-x: hidden; }
 :root[data-keys] .cell:focus-visible::before { box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 5px var(--edge); }
 @supports (color: color-mix(in srgb, red, red)) { [data-theme="dark"] .cell, [data-theme="dark"] .region-strip span { --fill: color-mix(in srgb, var(--tile) 84%, #1b2036); } }
 [data-theme="dark"] .cell::before { box-shadow: inset -1px -1px 0 rgb(255 255 255 / .16), inset 1px 1px 0 rgb(255 255 255 / .16); }
+/* Drawn as a gradient: Samsung Internet seems to darken plain colours, but not gradients (not checked on a real phone). The lamps have a glow of their own on top. */
+:root[data-platform=android] .cell::before { background-image: linear-gradient(var(--fill), var(--fill)); }
+:root[data-platform=android] .lamps .cell::before { background-image: radial-gradient(circle at 50% 44%, rgb(255 250 214 / .85), rgb(255 240 170 / .28) 46%, transparent 72%), linear-gradient(var(--fill), var(--fill)); }
 :root[data-platform=android][data-theme=dark] .cell, :root[data-platform=android][data-theme=dark] .region-strip span { --fill: var(--android-dark-tile, var(--tile)); }
 
 /* Lines and numbers from square to square (../verhaal/borden.mjs): one layer under the cats, one on top of them. */
