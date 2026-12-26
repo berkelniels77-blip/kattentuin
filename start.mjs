@@ -6,3 +6,7 @@ for (const main of mains) await import(main);
 import('./island.mjs').catch(() => {});
 import('./levendig.mjs').catch(() => {});
 if (document.documentElement.dataset.browser === 'samsung') import('./samsung.mjs').catch(() => {});
+// Somebody who plays on for a long time gets a new version too: every ten minutes, on every page, a look for one.
+setInterval(() => {
+  if (!document.hidden && navigator.onLine) navigator.serviceWorker?.getRegistration().then(found => found?.update()).catch(() => {});
+}, 600000);

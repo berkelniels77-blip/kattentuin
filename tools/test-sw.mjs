@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
+import {stamp} from './stempel.mjs';
 
 const root = new URL('../', import.meta.url);
 const scope = 'https://kattentuin.test/';
@@ -53,6 +54,7 @@ for (const page of pages) add(page, 'de paginalijst');
 // The code builds the names of the cats itself, so every cat drawing counts as used.
 for (const folder of ['assets/', '']) for (const name of readdirSync(fileURLToPath(new URL(folder || '.', root)))) if (/^skin-[\w-]+\.svg$/.test(name)) add(folder + name, 'de katten');
 
+assert.equal(read('sw.js'), stamp(read('sw.js')), 'er is iets veranderd: draai eerst node tools/stempel.mjs');
 const missing = [...used].filter(([path]) => !list.has(path));
 assert.deepEqual(missing, [], 'gebruikt, maar niet in sw.js');
 assert.deepEqual([...list].filter(path => !used.has(path)), [], 'staat in sw.js, maar niets gebruikt het');

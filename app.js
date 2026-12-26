@@ -1282,7 +1282,7 @@ async function setupUpdates() {
   let registration;
   // A first download that broke off leaves nothing behind, so this can be called again to start over.
   async function connect() {
-    const found = await navigator.serviceWorker.register('./sw.js');
+    const found = await navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'});
     if (found === registration) return;
     registration = found;
     watchInstallation();
@@ -1299,8 +1299,14 @@ async function setupUpdates() {
     }
   }
   function watchInstallation() {
-    registration.installing?.addEventListener('statechange', showUpdate);
+    const worker = registration.installing;
+    worker?.addEventListener('statechange', () => {
+      showUpdate();
+      // The connection fell away halfway. What came in is kept, so try again soon for the rest.
+      if (worker.state === 'redundant' && !registration.waiting && !reloading) setTimeout(look, 20000);
+    });
   }
+  const look = () => { if (!document.hidden && navigator.onLine) registration?.update().catch(() => {}); };
   const later = (time, value) => new Promise(done => setTimeout(done, time, value));
   function filesMissing(worker) {
     const {port1, port2} = new MessageChannel();
@@ -1324,7 +1330,7 @@ async function setupUpdates() {
     state.textContent = ready ? 'Staat klaar' : 'Nog internet nodig';
     checking = false;
   };
-  window.addEventListener('online', () => checkOffline());
+  window.addEventListener('online', () => { checkOffline(); look(); });
   checkOffline();
   // Ask the phone not to clean up the game and the progress. Firefox would show a question, so there only in the installed app.
   if (matchMedia('(display-mode: standalone)').matches || !navigator.userAgent.includes('Firefox')) navigator.storage?.persist?.().catch(() => {});
@@ -1338,7 +1344,7 @@ async function setupUpdates() {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       showUpdate();
-      registration?.update().catch(() => {});
+      look();
     }
   });
   showUpdate();
