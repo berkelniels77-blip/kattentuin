@@ -68,6 +68,7 @@ for(const t of ['Ophalen (2)','Nog niets klaar','Nog 12 XP tot level 4.','Je hoe
  'Level 6 gehaald, zonder één keer te botsen!','Level 6 gehaald. Je botste één keer.','Level 6 gehaald. Je botste 3 keer.','Level 6 opnieuw.',
  'Staat me goed! Vanaf level 3.','Hoi! Ik ben Nootje.','Nog 12 muntjes','Het is 10:05.','Het is 21:05. Bijna bedtijd!','Nog 5 nachtjes tot het nieuwe jaar!','Dubbel 3!','Je gooit 7.','Ruil 1 kaart','Ruil 3 kaarten','Gewonnen: 45 muntjes!','Laatste prijs: 45 muntjes','4 dagen op rij gespeeld','1 dag op rij gespeeld','Te vaak geprobeerd. Wacht 5 minuten.','Win je een katje of accessoire opnieuw, dan krijg je 30 muntjes.','Deze week: grotere prijzen, en elke 4 uur een gratis draai.','Haal 90 XP op','Vorige week: nog 3 klaar','Kerstnacht, nog 8 XP','+20 XP','Battlepass 12','tot level 13'])c(t,'los');
 }
+for (const {name} of Object.values((await import('../boerderij/winkels.mjs')).shopsOf)) check(name, 'winkels.mjs');
 // The comics of the week.
 const {weekStrips} = await import('../weekstrips.mjs');
 for (const parts of Object.values(weekStrips)) for (const {say = [], caption, shout, cover, title} of Object.values(parts).flat(2)) for (const text of [...say.map(line => line.text), caption, shout, cover, title].filter(Boolean)) check(text, 'weekstrip');

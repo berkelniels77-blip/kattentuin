@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'kattentuin:' + scope + ':';
-const cacheName = prefix + 'v86-taal';
+const cacheName = prefix + 'v87-bestelbord';
 const absolute = path => new URL(path, scope).href;
 const entry = absolute('./index.html');
 const assets = new Set([
@@ -16,7 +16,7 @@ const assets = new Set([
   './spellen/blokken/index.html', './spellen/blokken/blokken.css', './spellen/blokken/blokken.mjs', './spellen/blokken/rules.mjs',
   './spellen/bus/index.html', './spellen/bus/bus.css', './spellen/bus/bus.mjs', './spellen/bus/rules.mjs',
   './spellen/renner/index.html', './spellen/renner/renner.css', './spellen/renner/renner.mjs', './spellen/renner/rules.mjs',
-  './boerderij/index.html', './boerderij/farm.css', './boerderij/farm.mjs', './boerderij/rules.mjs', './boerderij/art.mjs', './boerderij/scene3d.mjs',
+  './boerderij/index.html', './boerderij/farm.css', './boerderij/farm.mjs', './boerderij/rules.mjs', './boerderij/art.mjs', './boerderij/winkels.mjs', './boerderij/scene3d.mjs',
   './boerderij/world3d.mjs', './boerderij/view3d.mjs', './boerderij/mesh.mjs', './boerderij/gl3d.mjs', './boerderij/world-gl.mjs', './boerderij/view-gl.mjs',
   './spellen/post/index.html', './spellen/post/post.css', './spellen/post/post.mjs', './spellen/post/rules.mjs',
   './verhaal/index.html', './verhaal/verhaal.css', './verhaal/verhaal.mjs', './verhaal/story.mjs', './verhaal/puzzels.mjs', './verhaal/decor.mjs', './verhaal/bazen.mjs', './verhaal/gifts.mjs',

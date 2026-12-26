@@ -1,6 +1,7 @@
 // Kattenhoeve: the screen. All rules live in rules.mjs; this file only draws and reacts to taps.
 import * as R from './rules.mjs';
 import {icon, animal as animalSvg, building as buildingSvg} from './art.mjs';
+import {shopsOf, shopSvg} from './winkels.mjs';
 import {dutchDay} from '../economy.mjs';
 import {logQuest, logBest} from '../questlog.mjs';
 import {createView} from './view3d.mjs';
@@ -587,68 +588,99 @@ function openShop(id) {
   });
 }
 
+// The order board: a note for every order, and below it the one you picked with the shop of that cat.
+let picked = 0, seenOrders = null, turned = false;
+const canDeliver = order => !!order?.lines && Object.entries(order.lines).every(([item, n]) => state.items[item] >= n);
+// The first order that is complete, else the first one there is.
+function pickOrder() {
+  const ready = state.orders.findIndex(canDeliver);
+  picked = ready >= 0 ? ready : Math.max(0, state.orders.findIndex(order => order.lines));
+}
+const showSheet = () => $('sheet-body').replaceChildren(sheetBuild(now()));
 function openOrders() {
+  pickOrder();
+  seenOrders = null;
   openSheet('Bestelbord', () => {
-  const passLeft = R.PASS_CAP - R.passToday(state, today());
-  const note = el('p', 'sheet-help', passLeft > 0 ? 'Elke bestelling geeft ook Battlepass-XP. Vandaag nog ' + passLeft + '.' : 'Je hebt vandaag alle Battlepass-XP van de hoeve verdiend.');
-  const nodes = state.orders.map((order, slot) => {
-    const card = el('article', 'order card');
-    if (!order.lines) {
-      card.classList.add('waiting');
-      card.append(art(icon('clock')), el('strong', '', 'Nieuwe klant komt eraan'), timer(order.wait, 'wait'));
-      return card;
-    }
-    const head = el('div', 'order-head');
-    const face = el('img');
-    face.src = new URL('../assets/skin-' + order.customer + '.svg', import.meta.url).href;
-    face.alt = '';
-    head.append(face, el('strong', '', named(order.customer)));
-    const list = el('ul');
-    let ready = true;
-    for (const [item, n] of Object.entries(order.lines)) {
-      const have = state.items[item];
-      if (have < n) ready = false;
-      const line = el('li');
-      line.append(art(icon(item), 'line-art'), el('span', '', label(item)), el('span', 'have' + (have < n ? ' short' : ''), Math.min(have, n) + '/' + n));
-      list.append(line);
-    }
-    const reward = el('div', 'reward');
-    const xp = el('span', 'price');
-    xp.append(art(icon('xp')), '+' + order.xp);
-    reward.append(priceTag(order.coins), xp);
-    if (passLeft > 0) {
-      const pass = el('span', 'price');
-      pass.append(art(icon('pass')), '+' + Math.min(R.PASS_PER_ORDER, passLeft));
-      reward.append(pass);
-    }
-    const actions = el('div', 'order-actions');
-    const deliver = button('Leveren', 'primary', () => act(R.deliver(state, slot, now(), today()), deliver,
-      r => named(r.customer) + ' is blij! +' + r.coins + ' hoevemunten' + (r.pass ? ' en +' + r.pass + ' pass-XP' : '') + '.'));
-    deliver.disabled = !ready;
-    const bin = el('button', 'ghost');
-    bin.type = 'button';
-    bin.setAttribute('aria-label', 'Bestelling van ' + named(order.customer) + ' weggooien');
-    bin.append(art(icon('trash')));
-    bin.onclick = () => {
-      if (!bin.classList.contains('armed')) {
-        bin.classList.add('armed');
-        toast('Tik nog een keer om deze bestelling weg te gooien. Er komt over 2 minuten een nieuwe.');
-        setTimeout(() => bin.classList.remove('armed'), 3000);
+    const passLeft = R.PASS_CAP - R.passToday(state, today()), order = state.orders[picked] || state.orders[0];
+    const board = el('div', 'orders'), body = el('div', 'order-board'), fresh = [];
+    state.orders.forEach((item, slot) => {
+      if (!item.lines) {
+        const empty = el('div', 'note waiting');
+        empty.append(art(icon('clock')), timer(item.wait, 'wait'));
+        empty.setAttribute('aria-label', 'Nieuwe klant komt eraan');
+        board.append(empty);
         return;
       }
-      act(R.trash(state, slot, now()), bin, () => 'Bestelling weggegooid.');
-    };
-    actions.append(deliver, bin);
-    card.classList.toggle('ready', ready);
-    card.append(head, list, reward, actions);
-    return card;
+      const ready = canDeliver(item), note = button('', 'note', () => { picked = slot; turned = true; sfx.tap(); showSheet(); $('sheet-body').querySelector('.note[aria-pressed="true"]')?.focus({preventScroll: true}); });
+      note.classList.toggle('ready', ready);
+      note.setAttribute('aria-pressed', slot === picked);
+      note.setAttribute('aria-label', named(item.customer) + (ready ? ', klaar om te leveren' : ''));
+      note.style.setProperty('--pin', shopsOf[item.customer].trim);
+      const face = el('img'), xp = el('span', 'price');
+      face.src = new URL('../assets/skin-' + item.customer + '.svg', import.meta.url).href;
+      face.alt = '';
+      xp.append(art(icon('xp')), String(item.xp));
+      note.append(face, priceTag(item.coins), xp);
+      if (ready) note.append(art('<svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 5L19 7"/></svg>', 'tick'));
+      // Only a note that just arrived is pinned on with a little swing.
+      if (seenOrders && !seenOrders.has(item.id)) note.classList.add('fresh');
+      board.append(note);
+    });
+    for (let slot = state.orders.length; slot < 6; slot++) board.append(el('div', 'note locked', 'Level ' + (slot - 1)));
+    seenOrders = new Set(state.orders.map(item => item.id));
+    body.append(board, order?.lines ? orderCard(order, state.orders.indexOf(order), passLeft) : el('p', 'order-none', 'Nieuwe klant komt eraan'));
+    body.append(el('p', 'sheet-help', passLeft > 0 ? 'Elke bestelling geeft ook Battlepass-XP. Vandaag nog ' + passLeft + '.' : 'Je hebt vandaag alle Battlepass-XP van de hoeve verdiend.'));
+    turned = false;
+    return body;
   });
-  const grid = el('div', 'orders');
-  grid.append(...nodes);
-  const body = el('div');
-  body.append(note, grid);
-  return body;
+}
+function orderCard(order, slot, passLeft) {
+  const card = el('article', 'order' + (turned ? ' turned' : '')), shop = art(shopSvg(order.customer), 'order-shop'), ready = canDeliver(order);
+  const face = el('img');
+  face.src = new URL('../assets/skin-' + order.customer + '.svg', import.meta.url).href;
+  face.alt = '';
+  shop.append(face);
+  const list = el('ul');
+  for (const [item, n] of Object.entries(order.lines)) {
+    const have = state.items[item], line = el('li', have < n ? 'short' : '');
+    line.append(art(icon(item), 'line-art'), el('b', '', have + '/' + n), el('span', '', label(item)));
+    list.append(line);
+  }
+  const reward = el('div', 'reward'), xp = el('span', 'price');
+  xp.append(art(icon('xp')), '+' + order.xp);
+  reward.append(priceTag(order.coins), xp);
+  if (passLeft > 0) {
+    const pass = el('span', 'price');
+    pass.append(art(icon('pass')), '+' + Math.min(R.PASS_PER_ORDER, passLeft));
+    reward.append(pass);
+  }
+  const actions = el('div', 'order-actions');
+  const deliver = button('Leveren', 'primary', () => {
+    const result = R.deliver(state, slot, now(), today());
+    if (result.ok) { pickOrder(); turned = true; }
+    act(result, deliver, r => named(r.customer) + ' is blij! +' + r.coins + ' hoevemunten' + (r.pass ? ' en +' + r.pass + ' pass-XP' : '') + '.');
   });
+  deliver.disabled = !ready;
+  const bin = el('button', 'ghost');
+  bin.type = 'button';
+  bin.setAttribute('aria-label', 'Bestelling van ' + named(order.customer) + ' weggooien');
+  bin.append(art(icon('trash')));
+  bin.onclick = () => {
+    if (!bin.classList.contains('armed')) {
+      bin.classList.add('armed');
+      toast('Tik nog een keer om deze bestelling weg te gooien. Er komt over 2 minuten een nieuwe.');
+      setTimeout(() => bin.classList.remove('armed'), 3000);
+      return;
+    }
+    const result = R.trash(state, slot, now());
+    if (result.ok) { pickOrder(); turned = true; }
+    act(result, bin, () => 'Bestelling weggegooid.');
+  };
+  actions.append(bin, deliver);
+  const name = el('h3', '', shopsOf[order.customer].name), head = el('div', 'order-head');
+  head.append(name, reward);
+  card.append(shop, head, list, actions);
+  return card;
 }
 
 function openBarn() {
@@ -722,7 +754,7 @@ function openSheet(title, build) {
   $('sheet-body').replaceChildren(build(now()));
   if (!$('sheet').open) {
     $('sheet').showModal();
-    comeIn($('sheet-body').querySelectorAll('.order, .good, .help-row, .barn-meter, .recipe, .card:not(.barn-meter)'));
+    comeIn($('sheet-body').querySelectorAll('.note, .order, .good, .help-row, .barn-meter, .recipe, .card:not(.barn-meter)'));
   }
 }
 function closeSheet() {
