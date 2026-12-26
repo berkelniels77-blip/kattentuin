@@ -363,6 +363,20 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     $('wheel-open').classList.toggle('has-gift',day>(current.daily.lastClaim ?? -Infinity) || canTurn(read('wheel',{})));
   }
 
+  // From Friday the time that is left counts down on the home screen, until Monday at midnight.
+  let endsAt=0;
+  function tickEnd() {
+    const now=Date.now(), day=dutchDay(now), monday=weekStart(day)+7, late=monday-day<=3, pill=$('bp-end');
+    pill.hidden=!late;
+    if (!late) return;
+    if (endsAt<=now || dutchDay(endsAt)!==monday) for (endsAt=nextMidnight(now);dutchDay(endsAt)<monday;) endsAt=nextMidnight(endsAt);
+    const left=Math.max(0,Math.floor((endsAt-now)/1000)), two=n=>String(n).padStart(2,'0'), days=Math.floor(left/86400);
+    const clock=(days?days+'d ':'')+two(Math.floor(left/3600)%24)+':'+two(Math.floor(left/60)%60)+':'+two(left%60);
+    pill.lastElementChild.textContent=clock;
+  }
+  tickEnd();
+  setInterval(tickEnd,1000);
+
   function celebrate(receipt) {
     if (receipt.coins) {
       $('tiers').querySelector('[data-stage="'+receipt.stage+'"]')?.parentElement.classList.add('won');

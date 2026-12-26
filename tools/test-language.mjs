@@ -48,6 +48,9 @@ for (const [name, list] of [...Object.entries(lines), ...Object.entries(chat)]) 
 const {storyCats} = await import('../verhaal/gifts.mjs');
 for (const cat of Object.values(storyCats)) { check(cat.name, 'verhaalkat'); check('Kies ' + cat.name, 'verhaalkat'); check(cat.from, 'verhaalkat'); }
 for (const [, value] of read('boerderij/rules.mjs').matchAll(/fail\('((?:[^'\\]|\\.)+)'\)/g)) check(value, 'boerderij/rules.mjs');
+// The comics of the week.
+const {weekStrips} = await import('../weekstrips.mjs');
+for (const parts of Object.values(weekStrips)) for (const {say = [], caption, shout, cover, title} of Object.values(parts).flat(2)) for (const text of [...say.map(line => line.text), caption, shout, cover, title].filter(Boolean)) check(text, 'weekstrip');
 // The whole story, and every button in it. That page has a list of its own next to the big one (verhaal/taal.js).
 const big = Object.keys(words).length, extra = [];
 box.Language.add = (add => more => { extra.push(...Object.keys(more)); add(more); })(box.Language.add);

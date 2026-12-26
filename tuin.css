@@ -800,3 +800,8 @@ dialog.rules li .sign-art { width: 40px; height: 40px; } dialog.rules li span:no
 .stop.coins-stop button { width: 84px; }
 .stop.coins-stop .stop-art { width: 60px; height: 60px; margin: 14px 0; border-radius: 20px; }
 .stop.coins-stop .stop-art img { width: 40px; height: 40px; }
+/* From Friday: how long the Battle Pass still lasts (weekly.mjs). It sticks out above the row, so nothing has to move. */
+.pass-row-end { position: absolute; top: -13px; right: 16px; display: flex; align-items: center; gap: 5px; padding: 3px 11px 4px 8px; border-radius: 12px; background: #c42f45; color: #fff; font-size: .875rem; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+.pass-row-end[hidden] { display: none; }
+.pass-row-end b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.pass-row-end svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }

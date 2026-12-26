@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="./borden.css">
   <link rel="stylesheet" href="./capy-house.css">
   <link rel="stylesheet" href="./profile.css">
+  <link rel="stylesheet" href="./strip.css">
   <script type="module" src="./start.mjs" data-main="./app.js ./hub.mjs"></script>
   <link rel="modulepreload" href="./app.js">
 </head>
@@ -62,6 +63,7 @@
         <button id="pass-open" class="pass-row" type="button" aria-haspopup="dialog" aria-label="Battlepass">
           <span id="bp-ring" class="ring"><b id="bp-level">1</b></span>
           <span class="pass-row-text"><strong id="bp-theme">Battlepass</strong><small id="bp-sub">Verdien XP met elk spel</small></span>
+          <span id="bp-end" class="pass-row-end" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 8.500V13l3 2M9.500 2.500h5"/></svg><span>Eindigt over</span> <b translate="no"></b></span>
           <span id="bp-alert" class="pass-row-ready" hidden></span>
         </button>
         <nav class="dock" aria-label="Meer">
@@ -365,6 +367,11 @@
     </form>
   </dialog>
 
+  <dialog id="week-strip" class="strip week-strip" aria-label="Strip van de week">
+    <span class="leaf" role="img"></span>
+    <div class="pages"></div>
+    <button class="big" type="button">Volgende</button>
+  </dialog>
   <dialog id="pass-dialog" class="pass-dialog" aria-labelledby="theme-name">
     <form method="dialog" class="pass-close"><button class="round close" aria-label="Battlepass sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
     <header id="pass-hero" class="pass-hero">

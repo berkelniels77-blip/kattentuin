@@ -28,6 +28,7 @@ import {followScene} from './scene.mjs';
 import {extraArt, extraFor, extras, kinds, setExtra, showGarden} from './extras.mjs';
 import {initNewYear, yearCat} from './newyear.mjs';
 import {initPresents} from './kerst.mjs';
+import {initWeekStrip} from './weekstrips.mjs';
 import {music} from './sound.mjs';
 showGarden();
 music.start('tuin');
@@ -175,7 +176,7 @@ function showHome(moveFocus = true) {
   if (moveFocus) { play.focus(); openDay(); }
 }
 // What waits for you on the home screen, one thing at a time: the cat of the new year, a present for Christmas, a cat of a new country, the wheel.
-function openDay() { if (!newYear.visit() && !presents.visit() && !travel.visit()) visitWheel(); }
+function openDay() { if (!weekStrip.visit() && !newYear.visit() && !presents.visit() && !travel.visit()) visitWheel(); }
 function openLevel(item, reset = false) {
   const next = prepare(item);
   show.leave();
@@ -1002,11 +1003,13 @@ const weekly=initWeekly({read,write,transact,refreshWallet,openPuzzle() {
 const capy = initCapybara({read, write, coins, refreshWallet, transact, feedback, rewards:weekly});
 // A new country goes first, then the prize wheel of the day.
 const travel = initTravel({read, write, feedback, wear, worn:selectedSkin, done:() => visitWheel()});
-const visitWheel = initWheel({read, write, transact, refreshWallet, feedback, onSpin:weekly.spin, wear, useItem:item => capy.use(item), busy:() => newYear.busy() || presents.busy() || travel.busy()});
+const visitWheel = initWheel({read, write, transact, refreshWallet, feedback, onSpin:weekly.spin, wear, useItem:item => capy.use(item), busy:() => weekStrip.busy() || newYear.busy() || presents.busy() || travel.busy()});
 const poker = initPoker({read, write, transact, refreshWallet, feedback, openPuzzle() {
   const item = nextLevel();
   if (item) openLevel(item);
 }});
+// The comic of the week goes before everything else.
+const weekStrip = initWeekStrip({read, write, myCat:() => allSkins().find(item => item.id === selectedSkin())?.file || './assets/skin-miso.svg', ready:() => solved() > 0, done:() => openDay()});
 const newYear = initNewYear({read, write, feedback, wear, owns:() => weekly.skins().some(skin => skin.id === 'pass-' + yearCat.id), refresh:weekly.refresh, done:() => { if (!presents.visit() && !travel.visit()) visitWheel(); }});
 const presents = initPresents({read, write, feedback, wear, gave:weekly.gave, today, refresh:weekly.refresh, done:() => { if (!travel.visit()) visitWheel(); }});
 byId('travel-open').onclick = travel.open;

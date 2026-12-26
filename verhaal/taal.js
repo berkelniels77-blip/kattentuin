@@ -704,7 +704,7 @@ Language.add({
   "Eén visje. Ik brand extra hard.": "One fish. I'm burning extra bright.",
   "Glansrijk!": "Brilliant!",
   "Ik donder je eroverheen!": "I'll thunder you through this!",
-  "BOEM!": "BOOM!",
+ 
   "KNAL!": "BANG!",
   "TOET!": "TOOT!",
   "KWAK!": "QUACK!",
