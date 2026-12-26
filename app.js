@@ -29,6 +29,7 @@ import {extraArt, extraFor, extras, kinds, setExtra, showGarden} from './extras.
 import {initNewYear, yearCat} from './newyear.mjs';
 import {initPresents} from './kerst.mjs';
 import {initWeekStrip} from './weekstrips.mjs';
+import {initCampfire} from './kampvuur.mjs';
 import {music} from './sound.mjs';
 showGarden();
 music.start('tuin');
@@ -1008,6 +1009,7 @@ const poker = initPoker({read, write, transact, refreshWallet, feedback, openPuz
   const item = nextLevel();
   if (item) openLevel(item);
 }});
+initCampfire();
 // The comic of the week goes before everything else.
 const weekStrip = initWeekStrip({read, write, myCat:() => allSkins().find(item => item.id === selectedSkin())?.file || './assets/skin-miso.svg', ready:() => solved() > 0, done:() => openDay()});
 const newYear = initNewYear({read, write, feedback, wear, owns:() => weekly.skins().some(skin => skin.id === 'pass-' + yearCat.id), refresh:weekly.refresh, done:() => { if (!presents.visit() && !travel.visit()) visitWheel(); }});
