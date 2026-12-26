@@ -238,7 +238,7 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 @media (orientation: landscape) and (max-height: 560px) {
   .map { display: grid; max-width: 860px; grid-template: auto auto 1fr / min(46vw, 62dvh) minmax(0, 1fr); gap: 10px 22px; }
   .map-bar, .map .tabs, .map-foot { grid-column: 2; } .chart { grid-area: 1 / 1 / 4 / 2; } .map-foot { align-content: end; } .map-foot h2 { display: block; }
-  .strip[open] { grid-template: 44px minmax(0, 1fr) / minmax(0, 1fr) auto; gap: 4px 14px; padding-inline: 20px; } .pages { grid-area: 1 / 1 / 3 / 2; grid-auto-rows: minmax(150px, 1fr); } .skip { grid-area: 1 / 2; } .strip .big { grid-area: 2 / 2; align-self: end; width: 170px; } .choice { grid-area: 2 / 2; align-self: end; width: 250px; }
+  .strip[open] { grid-template: 44px minmax(0, 1fr) / minmax(0, 1fr) auto; gap: 4px 14px; padding-inline: var(--edge-l) var(--edge-r); } .pages { grid-area: 1 / 1 / 3 / 2; grid-auto-rows: minmax(150px, 1fr); } .skip { grid-area: 1 / 2; } .strip .big { grid-area: 2 / 2; align-self: end; width: 170px; } .choice { grid-area: 2 / 2; align-self: end; width: 250px; }
   .choice > :is(div, .three, .rows) { grid-template-columns: 1fr; gap: 8px; } .choice .option { grid-template: auto / 64px 1fr; align-items: center; gap: 10px; padding: 5px 10px 8px 6px; border-radius: 17px; text-align: left; } .choice .option .option-art { width: 64px; height: 48px; border-radius: 12px; } .option .option-art .cat-live { width: 52px; height: 52px; }
   .answered .choice { margin-bottom: 70px; } .strip.answered .big { width: 250px; }
   .choice > .chosen { grid-template-columns: 104px 1fr; gap: 10px; margin: 0; } .choice > .self { grid-template-columns: 92px minmax(0, 1fr); gap: 14px; } .choice .chosen .option-art { height: 72px; } .choice .chosen .option-art .cat-live { width: 76px; height: 76px; }
@@ -249,3 +249,4 @@ body { background: var(--paper); overflow: hidden; overscroll-behavior: none; }
 
 /* This page has a look of its own: no card suits on the paper in the casino week. */
 :root:root:root { --suits: none; }
+@media (orientation: landscape) and (max-height: 560px) { .map { max-width: 960px; padding-inline: var(--edge-l) var(--edge-r); } }

@@ -1,0 +1,91 @@
+/* A phone on its side (index.html): the garden or the board on the left, everything you tap next to it. --left and --right
+   (basis.css) keep it away from the Dynamic Island and the round corners. */
+@media (orientation: landscape) and (max-height: 560px) {
+  /* ---------- Home ---------- */
+  .home { height: 100dvh; min-height: 0; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(320px, 49vw, 470px); }
+  .home > .scene { grid-area: 1 / 1 / 3 / 3; }
+  .home-bar { max-width: none; padding: 12px 16px 0 var(--edge-l); }
+  .wordmark { width: clamp(104px, 17vw, 158px); }
+  .home-actions { grid-area: 1 / 2 / 3 / 3; align-content: center; gap: 13px; max-width: none; margin: 0; padding: 10px var(--edge-r) max(10px, env(safe-area-inset-bottom)) 22px; border-radius: 34px 0 0 0; background: var(--paper); }
+  .home > .hill { height: 40px; margin-right: -2px; }
+  .cast-hero, .cast-cat { bottom: 20px; }
+  .games { margin-top: 4px; }
+  #load-error { grid-area: 1 / 2 / 3 / 3; align-self: center; margin: 0 var(--edge-r) 0 22px; z-index: 3; }
+  .tour-chip:not(.tucked) { margin-left: calc(var(--edge-l) - 16px); }
+
+  /* ---------- The puzzle: the board as high as the screen ---------- */
+  .game { display: grid; grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr) calc(100dvh - 12px - var(--edge-b)); gap: 8px 26px; max-width: 1000px; padding: 12px var(--edge-r) var(--edge-b) var(--edge-l); }
+  .game > :not(.puzzle, .game-scene) { grid-column: 1; z-index: 1; }
+  .game > .game-bar { grid-row: 1; } .game > .status-row { grid-row: 2; } .game > .rule-strip { grid-row: 3; }
+  .game > .game-actions { grid-row: 4; align-self: end; min-height: 0; }
+  .puzzle { grid-area: 1 / 1 / -1 / -1; min-height: 0; pointer-events: none; }
+  .puzzle .puzzle-fit, .puzzle .puzzle-fit:has(.puzzle-rules:not([hidden])) { width: 100cqw; height: 100cqh; grid-template: minmax(0, 1fr) auto auto auto / minmax(0, 1fr) 100cqh; column-gap: 26px; justify-items: stretch; }
+  .puzzle-fit > .board { grid-area: 1 / 2 / -1 / 3; width: 100cqh; height: 100cqh; pointer-events: auto; }
+  .puzzle-fit > :not(.board, .board-cat) { grid-column: 1; pointer-events: auto; }
+  .puzzle-fit > .feedback { grid-row: 2; } .puzzle-fit > .region-strip { grid-row: 3; } .puzzle-fit > .puzzle-rules { grid-row: 4; justify-self: center; }
+  .puzzle .board-cat { display: none; }
+  .region-strip { justify-content: center; }
+  /* The buttons come where the little heads were. */
+  .game:has(.game-actions > .big:not([hidden])) .puzzle-fit { padding-bottom: 0; }
+  .game:has(.game-actions > .big:not([hidden])) :is(.region-strip, .puzzle-rules) { display: none; }
+  .game:has(.game-actions > .big:not([hidden])) .feedback { margin-bottom: 128px; }
+
+  /* ---------- Windows ---------- */
+  dialog:not(.unlock, #capy-dialog, .strip, .hand, .news-dialog, #update, .account-dialog) { width: min(780px, 100vw - var(--edge-l) - var(--edge-r)); }
+  dialog:not(.unlock, #capy-dialog, .strip, .hand) { max-height: calc(100dvh - 20px); }
+  #shop-dialog[open], .wheel-dialog[open], .pass-dialog[open], .ranking-dialog[open], .travel-dialog[open], .profile-dialog[open] { display: grid; column-gap: 24px; align-content: start; }
+  /* The locker and the shop: the cat stays in sight next to the shelves. */
+  #shop-dialog[open] { grid-template-columns: 270px minmax(0, 1fr); }
+  #shop-dialog > * { grid-column: 1 / -1; }
+  #shop-dialog > .shop-stage { grid-column: 1; grid-row: 3 / span 8; position: sticky; top: 60px; align-self: start; align-content: start; margin-right: 0; padding-right: 0; }
+  #shop-dialog > :is(#shop-items, .row-button) { grid-column: 2; }
+  #shop-dialog > #shop-items { grid-row: 3; align-self: start; padding-top: 4px; border-top: 0; }
+  #shop-dialog .podium-light, #shop-dialog[data-view="mine"] .podium-light { height: 132px; }
+  #shop-dialog .podium-light > :is(img, .cat-live), #shop-dialog[data-view="mine"] .podium-light > :is(img, .cat-live) { width: 108px; height: 108px; }
+  #shop-dialog .shop-stage p { margin-bottom: 10px; }
+  #shop-dialog .podium-light { margin-right: 0; }
+  .help-dialog .setting-row:nth-child(2) { border-top: 0; }
+  #shop-extra { width: 100px; height: 100px; margin-bottom: 22px; }
+  /* The wheel on the left, your days and the button on the right. */
+  .wheel-dialog[open] { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .wheel-dialog > header { grid-column: 1 / -1; }
+  .wheel-dialog > :not(header, .wheel-yard) { grid-column: 2; }
+  .wheel-dialog > .wheel-yard { grid-area: 2 / 1 / span 7 / 2; align-self: start; height: calc(100dvh - 20px - 66px); margin: 0 0 -20px -20px; padding: 6px 0 20px; }
+  .wheel-stage { width: min(38vw, 100dvh - 124px); }
+  /* The Battle Pass: this week's hero on the left, the rewards and the challenges on the right. */
+  .pass-dialog[open] { grid-template-columns: 236px minmax(0, 1fr); padding-bottom: 0; }
+  .pass-dialog > * { grid-column: 2; }
+  .pass-dialog > .pass-close { grid-area: 1 / 2; }
+  .pass-dialog > .pass-hero { grid-area: 1 / 1 / span 12 / 2; position: sticky; top: 0; align-self: start; height: calc(100dvh - 20px); margin: 0 0 0 -20px; }
+  .pass-title { right: 14px; }
+  .pass-title h2 { font-size: 1.75rem; }
+  #theme-image { right: 50%; bottom: 24px; width: 178px; height: 178px; translate: 50% 0; }
+  .pass-dialog > .pass-level { margin: 16px 56px 8px 0; }
+  .pass-dialog > .trail { margin-left: 0; padding-left: 0; }
+  .pass-dialog > :last-child { padding-bottom: 20px; }
+  /* The leaderboard: choose on the left, the names on the right. */
+  .ranking-dialog[open] { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); }
+  .ranking-dialog > * { grid-column: 1; }
+  .ranking-dialog > header { grid-column: 1 / -1; }
+  .ranking-dialog > .ranking-list { grid-area: 2 / 2 / span 8 / 3; align-self: start; margin-top: 0; }
+  /* The maps. */
+  .travel-dialog[open] { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); padding-bottom: 0; }
+  .travel-dialog > header { grid-column: 1 / -1; }
+  .travel-dialog > .travel-map { grid-area: 2 / 1 / span 6 / 2; align-self: start; margin: 0 0 0 -20px; }
+  .travel-dialog > :not(header, .travel-map) { grid-column: 2; }
+  .travel-dialog > .big { margin-bottom: 14px; }
+  .help-dialog .yard { display: none; }
+  .help-dialog .settings { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+
+  /* ---------- The house of the capybara: the room on the left, what you do on the right ---------- */
+  .capy-house { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(280px, 40vw, 360px); width: 100%; }
+  .ch-scene { grid-area: 1 / 1; margin: 0; }
+  .ch-top { right: clamp(280px, 40vw, 360px); padding-left: var(--edge-l); }
+  .ch-side { right: calc(clamp(280px, 40vw, 360px) + 12px); }
+  .ch-turn { right: calc(clamp(280px, 40vw, 360px) + 8px); left: var(--edge-l); }
+  .ch-game { right: clamp(280px, 40vw, 360px); }
+  .ch-foot { grid-area: 1 / 2; display: grid; align-content: center; gap: 18px; padding: 12px var(--edge-r) var(--edge-b) 12px; border-radius: 0; }
+  .ch-tray { flex-wrap: wrap; justify-content: center; align-content: center; height: auto; max-height: 62dvh; padding: 0; overflow: hidden auto; }
+  .ch-tabs { padding: 0; }
+  .ch-sheet { grid-area: 1 / 2; height: 100%; padding-right: calc(var(--edge-r) - 16px); border-radius: 0; }
+}

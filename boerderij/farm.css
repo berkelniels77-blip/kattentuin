@@ -184,3 +184,13 @@ dialog.levelup { grid-template-rows: 1fr auto auto 1fr auto; }
 .confetti-bit { position: fixed; z-index: 40; top: 0; width: 9px; height: 13px; border-radius: 3px; pointer-events: none; }
 .float { position: fixed; z-index: 30; color: #35242f; font-size: 1.125rem; font-weight: 800; text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 7px #fff; pointer-events: none; }
 @media (max-width: 359px) { .xpbar { width: 40px; } .top { gap: 5px; padding-inline: 10px; } .chip { padding: 0 10px 0 7px; } }
+/* On its side: the tip between the buttons at the top, and everything at the bottom on one line, so you see the farm. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .top { max-width: none; padding-inline: var(--edge-l) var(--edge-r); }
+  .coach { position: fixed; z-index: 2; top: 10px; left: 50%; width: min(400px, 100vw - 470px); margin: 0; translate: -50% 0; padding-block: 6px; }
+  .dock { right: auto; bottom: var(--edge-b); left: var(--edge-l); width: 330px; margin: 0; }
+  .dock button { min-height: 52px; }
+  .world-tools { right: calc(var(--edge-r) + 58px); bottom: var(--edge-b); left: auto; }
+  .camera { right: var(--edge-r); bottom: var(--edge-b); }
+  body.in-world .toast { bottom: calc(var(--edge-b) + 66px); }
+}

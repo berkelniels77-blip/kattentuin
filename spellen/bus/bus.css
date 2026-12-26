@@ -11,3 +11,11 @@
 .stars i.on { background: var(--gold); animation: star-pop .5s cubic-bezier(.2, 1.7, .4, 1) both; }
 .stars i:nth-child(2) { translate: 0 -10px; }
 @keyframes star-pop { from { transform: scale(0) rotate(-40deg); } }
+/* On its side: one line at the top, then the cats and the stops on the left and the car park on the right (bus.mjs). */
+@media (orientation: landscape) and (max-height: 560px) {
+  body { padding-top: 62px; padding-bottom: var(--edge-b); }
+  .top { position: absolute; top: 10px; right: var(--edge-r); left: var(--edge-l); grid-template-columns: 44px 112px 1fr; }
+  .top h1 { text-align: center; }
+  .bar { position: absolute; z-index: 5; top: 12px; right: calc(var(--edge-r) + 116px); left: calc(var(--edge-l) + 170px); width: auto; max-width: none; margin: 0; }
+  .lot { max-width: none; }
+}

@@ -34,6 +34,16 @@ const pop = k => k >= 1 ? 1 : k <= 0 ? 0 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1
 // ---------- Layout ----------
 function measure(w, h) {
   const pad = 8;
+  // On its side: the line and the stops take the left half, and the car park stands next to them.
+  if (w > h * 1.5) {
+    const side = Math.round(w * 0.47), queueH = Math.min(150, h * 0.5), stopsTop = queueH + 22, stopH = Math.min(118, h - stopsTop - pad);
+    const s = Math.min((w - side - pad * 3) / game.w, (h - pad * 2) / game.h);
+    return {
+      w, h, pad, queueH, stopH, stopsTop, s, side,
+      lot: {x: side + pad + (w - side - pad * 2 - s * game.w) / 2, y: (h - s * game.h) / 2, w: s * game.w, h: s * game.h},
+      bay: (side - pad * 2) / R.SLOTS
+    };
+  }
   const queueH = Math.max(108, Math.min(160, h * 0.21));
   const stopH = Math.max(84, Math.min(124, h * 0.17));
   const stopsTop = queueH + 22;
@@ -42,7 +52,7 @@ function measure(w, h) {
   const s = Math.min((w - pad * 2) / game.w, lotH / game.h);
   const lotW = s * game.w;
   return {
-    w, h, pad, queueH, stopH, stopsTop, s,
+    w, h, pad, queueH, stopH, stopsTop, s, side: w,
     lot: {x: (w - lotW) / 2, y: lotTop + (lotH - s * game.h) / 2, w: lotW, h: s * game.h},
     bay: (w - pad * 2) / R.SLOTS
   };
@@ -56,7 +66,7 @@ function busCenter(bus) {
 }
 // Where cat number i in the line stands: three rows that snake toward the stops.
 function queueSpot(i) {
-  const {w, pad, queueH} = layout;
+  const {side: w, pad, queueH} = layout;
   const gap = Math.max(20, Math.min(30, (w - pad * 2) / 12));
   const perRow = Math.floor((w - pad * 2 - gap) / gap);
   const row = Math.floor(i / perRow), col = i % perRow;
@@ -279,7 +289,7 @@ function draw(time) {
       ctx.textBaseline = 'alphabetic';
     }
   }
-  awning(ctx, layout.pad, layout.stopsTop - 13, w - layout.pad * 2, 10);
+  awning(ctx, layout.pad, layout.stopsTop - 13, layout.side - layout.pad * 2, 10);
 
   // The lot: one quiet field with a line between the places.
   const {lot, s} = layout;

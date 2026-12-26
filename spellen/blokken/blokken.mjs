@@ -40,6 +40,8 @@ let drag = null;
 
 function size() {
   // The box takes the width of the screen, but leaves room for your cat above it and the tray below it.
+  const flat = innerWidth > innerHeight && innerHeight <= 560;
+  if (flat) return $('board').style.setProperty('--cell', Math.max(22, Math.floor((document.querySelector('.play').clientHeight - 40 - 20) / R.SIZE)) + 'px');
   const short = innerHeight <= 640, height = document.querySelector('.play').clientHeight - (short ? 58 + 8 + 112 : 82 + 18 + 138);
   const room = Math.min(innerWidth - 32, height, 480) - 20;
   $('board').style.setProperty('--cell', Math.max(26, Math.floor(room / R.SIZE)) + 'px');

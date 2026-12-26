@@ -357,3 +357,25 @@ img.cat-still, img[hidden] + .cat-live { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- A phone on its side ---------- */
+/* How far everything stays from the edges: past the Dynamic Island, the round corners and the bar at the bottom. */
+:root { --edge-l: max(16px, env(safe-area-inset-left)); --edge-r: max(16px, env(safe-area-inset-right)); --edge-b: max(12px, env(safe-area-inset-bottom)); }
+/* The black cat around the Dynamic Island (island.mjs). */
+.island-cat { position: fixed; z-index: 3; top: var(--middle, 50%); left: var(--edge); width: 62px; height: 190px; margin-top: -95px; pointer-events: none; }
+.island-cat[hidden] { display: none; }
+.island-cat.on-right { right: var(--edge); left: auto; transform: scaleX(-1); }
+.island-cat svg { display: block; width: 100%; height: 100%; overflow: visible; fill: #000; }
+.island-cat .tail { fill: none; stroke: #000; stroke-width: 8; stroke-linecap: round; transform-origin: 31px 152px; animation: island-tail 3.4s ease-in-out infinite; }
+.island-cat .ears { transform-origin: 31px 42px; animation: island-ears 7s ease-in-out infinite; }
+[data-theme="dark"] .island-cat svg { filter: drop-shadow(0 0 1px rgb(255 255 255 / .55)); }
+@keyframes island-tail { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(13deg); } }
+@keyframes island-ears { 0%, 86%, 100% { transform: none; } 89%, 95% { transform: skewX(-7deg) scaleY(.88); } 92% { transform: skewX(5deg); } }
+@media (orientation: landscape) and (max-height: 560px) {
+  /* ---------- Something new: the prize on the left, the words on the right ---------- */
+  dialog.unlock[open] { grid-template: minmax(0, 1fr) auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; padding: 12px var(--edge-r) 12px var(--edge-l); }
+  .unlock > .unlock-stage { grid-area: 1 / 1 / -1 / 2; width: min(42vw, 74dvh, 340px); }
+  .unlock > :not(.unlock-stage, .unlock-rays, canvas) { grid-column: 2; }
+  .unlock-rays { top: 50%; left: 27%; }
+
+}

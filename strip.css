@@ -1,5 +1,5 @@
 /* The comics: those of the story (verhaal/) and the one of the week on the home screen (weekstrips.mjs). */
-.strip { width: 100%; max-width: none; height: 100dvh; max-height: none; padding: max(12px, env(safe-area-inset-top)) max(16px, 50vw - 264px) max(14px, env(safe-area-inset-bottom)); border-radius: 0; background: #f6efe0; color: #3b2630; overflow: hidden; }
+.strip { width: 100%; max-width: none; height: 100dvh; max-height: none; padding: max(12px, env(safe-area-inset-top)) max(var(--edge-r), 50vw - 264px) max(14px, env(safe-area-inset-bottom)); border-radius: 0; background: #f6efe0; color: #3b2630; overflow: hidden; }
 .strip[open] { display: grid; grid-template-rows: 44px minmax(0, 1fr) auto; gap: 8px; }
 .strip-bar { display: flex; align-items: center; justify-content: space-between; }
 .leaf { display: flex; gap: 6px; padding-left: 4px; }
@@ -54,6 +54,6 @@
 .week-strip[open] { grid-template-rows: 22px minmax(0, 1fr) auto; }
 .week-strip .cover-page .panel-back > svg { width: 100%; height: 100%; }
 @media (orientation: landscape) and (max-height: 560px) {
-  .week-strip[open] { grid-template: 22px minmax(0, 1fr) / minmax(0, 1fr) auto; gap: 4px 14px; padding-inline: 20px; }
+  .week-strip[open] { grid-template: 22px minmax(0, 1fr) / minmax(0, 1fr) auto; gap: 4px 14px; padding-inline: var(--edge-l) var(--edge-r); }
   .week-strip .pages { grid-area: 1 / 1 / 3 / 2; grid-auto-rows: minmax(190px, 1fr); max-height: none; } .week-strip .leaf { grid-area: 1 / 2; } .week-strip .big { grid-area: 2 / 2; align-self: end; width: 170px; }
 }

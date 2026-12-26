@@ -62,3 +62,15 @@ body { isolation: isolate; }
   .peek { top: calc(var(--head) - 60px); width: 78px; height: 78px; margin-left: -39px; }
   .paws { top: calc(var(--head) - 9px); width: 70px; height: 17px; margin-left: -35px; }
 }
+/* On its side: the points on the left, the box in the middle and your three blocks on the right. */
+@media (orientation: landscape) and (max-height: 560px) {
+  body { padding-block: 8px var(--edge-b); }
+  .top { position: absolute; top: 10px; right: var(--edge-r); left: var(--edge-l); }
+  .top h1 { display: none; } .top-end { grid-column: 3; }
+  .scores { position: absolute; top: 34%; left: var(--edge-l); width: 118px; }
+  .play { display: flex; align-items: flex-end; justify-content: center; gap: 26px; }
+  .crate { --head: 40px; }
+  .peek { top: calc(var(--head) - 48px); width: 64px; height: 64px; margin-left: -32px; }
+  .tray { grid-template: repeat(3, minmax(0, 1fr)) / 1fr; flex: none; width: 128px; height: calc(100% - 52px); min-height: 0; }
+  .tray > div { min-height: 0; }
+}
