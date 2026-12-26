@@ -110,8 +110,9 @@ export const help = {
 // worn(): the cat you have now. wear(id): put a cat on. changed(): a style was earned.
 // The button is on the home screen only in the school holidays, when people travel. The rest of the year the tour is in the
 // Locker, with Delfje. First and last day, all three regions together (rijksoverheid.nl); add the next years at the end.
+// The last two weeks of January 2027 are an extra.
 export const holidays = [
-  ['2026-12-19', '2027-01-10'], ['2027-02-13', '2027-02-28'], ['2027-04-24', '2027-05-09'], ['2027-07-10', '2027-09-05'], ['2027-10-16', '2027-10-31'],
+  ['2026-12-19', '2027-01-10'], ['2027-01-18', '2027-01-31'], ['2027-02-13', '2027-02-28'], ['2027-04-24', '2027-05-09'], ['2027-07-10', '2027-09-05'], ['2027-10-16', '2027-10-31'],
   ['2027-12-25', '2028-01-09'], ['2028-02-19', '2028-03-05'], ['2028-04-22', '2028-05-07'], ['2028-07-08', '2028-09-03']
 ];
 export const isHoliday = (now = Date.now()) => { const day = isoDay(dutchDay(now)); return holidays.some(([from, until]) => day >= from && day <= until); };
