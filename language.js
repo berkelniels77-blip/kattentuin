@@ -417,7 +417,7 @@
     "Hoogste level": "Max level", "Nog {n} XP tot level {n}": "$1 XP to level $2", "Nog {n} XP tot level {n}.": "$1 XP to level $2.", "Je hoeve is op het hoogste level!": "Your farm is max level!", "Schuur vol!": "Barn full!",
     "Tik om erheen te kijken.": "Tap to look there.", "{t} Tik om erheen te kijken.": "$1 Tap to look there.", "{t} is klaar in de {t}. Tik op het gebouw om het op te halen.": "$1 is ready in the $2. Tap the building to collect it.", "{t} wacht bij het bestelbord en jij hebt alles. Tik op het bord om te leveren.": "$1 is waiting at the order board and you have everything. Tap the board to deliver.", "Je {t} is rijp! Tik op de akker om te oogsten.": "Your $1 is ripe! Tap the field to harvest.", "Je {t} heeft {t} voor je. Tik op het dier met het gele wolkje.": "Your $1 has $2 for you. Tap the animal with the yellow bubble.", "Een {t} met een roze wolkje heeft honger. Tik erop om hem {t} te geven.": "A $1 with a pink bubble is hungry. Tap it to feed it $2.", "Je dieren hebben honger, maar je hebt geen {t}. Tik op de {t} om het te maken.": "Your animals are hungry but you're out of $1. Tap the $2 to make some.", "Tik op een lege akker om iets te zaaien. Tarwe is het snelst klaar.": "Tap an empty field to plant something. Wheat grows fastest.", "Je {t} groeit. Over {n} kun je oogsten.": "Your $1 is growing. Ready to harvest in $2.",
     "{t} {n}": "$1 $2", "{t} groeit nog {n}.": "$1 needs $2 more.", "Nieuwe akker gekocht voor {n} hoevemunten.": "New field bought for $1 farm coins.", "{t} spint tevreden.": "$1 purrs happily.", "{t} komt vrij op level {n}.": "$1 unlocks at level $2.", "Hier woont de boerenkat. Miauw!": "The farm cat lives here. Meow!", "Ahoi! De zeilkat vaart rondjes om je eiland.": "Ahoy! The sailor cat is circling your island.",
-    "{n} akker geoogst": "$1 field harvested", "{n} akkers geoogst": "$1 fields harvested", "{n} akkers geoogst.": "$1 fields harvested.", "{n} opgehaald": "$1 collected", "{n} gevoerd": "$1 fed", "+{n} {t}": "+$1 $2", "{n} {t}": "$1 $2", "{n} {t} opgehaald": "$1 $2 collected", "Lv {n}": "Lv $1", "Gratis": "Free", "Komt vrij op level {n}": "Unlocks at level $1", "Klaar in {t}": "Ready in $1", "Geeft {n} en {n} XP": "gives $1 and $2 XP",
+    "{n} akker geoogst": "$1 field harvested", "{n} akkers geoogst": "$1 fields harvested", "{n} akkers geoogst.": "$1 fields harvested.", "{n} opgehaald": "$1 collected", "{n} {t} opgehaald": "$1 $2 collected", "Je schuur is vol.": "Your barn is full.", "Verkoop iets of maak de schuur groter.": "Sell something or upgrade it.", "{n} gevoerd": "$1 fed", "+{n} {t}": "+$1 $2", "{n} {t}": "$1 $2", "{n} {t} opgehaald": "$1 $2 collected", "Lv {n}": "Lv $1", "Gratis": "Free", "Komt vrij op level {n}": "Unlocks at level $1", "Klaar in {t}": "Ready in $1", "Geeft {n} en {n} XP": "gives $1 and $2 XP",
     "Alle lege akkers zaaien": "Plant all empty fields", "Wat wil je zaaien?": "What do you want to plant?", "Je hebt {n}": "You have $1", "Gratis zaad": "Free seed", "{t} gezaaid": "$1 planted", "{t} gezaaid.": "$1 planted.", "{t} (zaad: {n} hoevemunten).": "$1 (seeds: $2 farm coins).", "{t} (zaad: {n} hoevemunten)": "$1 (seeds: $2 farm coins)",
     "Je hebt {n} keer {t}": "You have $1 $2", "Verzorgen": "Care for all", "Roze wolkje: honger, tik om te voeren met {t}. Geel wolkje: tik om {t} op te halen.": "Pink bubble: hungry, tap to feed $1. Yellow bubble: tap to collect $2.", "{t} heeft honger: voeren met {t}": "$1 is hungry: feed $2", "{t} ophalen": "Collect $1", "{t} is bezig": "$1 is busy", "+ {t}": "+ $1", "Nieuwe {t} voor {n} hoevemunten!": "New $1 for $2 farm coins!", "{t} gevoerd.": "$1 fed.", "{t} is nog {n} bezig.": "$1 needs $2 more.",
     "Vrij": "Empty", "Ophalen ({n})": "Collect ($1)", "Nog niets klaar": "Nothing ready yet", "{t} ×{n}": "$1 ×$2", "Maak": "Craft", "{t} staat in de wachtrij.": "$1 added to the queue.",
@@ -455,7 +455,7 @@
   // The English for one text, or null when it is not in the list.
   function find(text, deep = 0) {
     if (english.has(text)) return english.get(text);
-    if (deep > 4) return null;
+    if (deep > 7) return null;
     for (const {regex, kinds, text: result} of patterns) {
       const match = regex.exec(text);
       if (!match) continue;
@@ -474,7 +474,9 @@
       const found = parts.map(part => /^[\d.,:×+ ]+$/.test(part) ? part : find(part, deep + 1));
       if (!found.includes(null)) return found.join(join);
     }
-    return null;
+    // The same words with a full stop or an exclamation mark behind them: "1 gevoerd" is in the list, "1 gevoerd." is not.
+    const end = /^(.*[^.!?])([.!])$/.exec(text), found = end && find(end[1], deep + 1);
+    return found ? found.replace(/[.!]$/, '') + end[2] : null;
   }
   function translate(text) {
     if (lang === 'nl' || typeof text !== 'string' || !/[a-z]/i.test(text)) return text;

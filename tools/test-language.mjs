@@ -48,6 +48,26 @@ for (const [name, list] of [...Object.entries(lines), ...Object.entries(chat)]) 
 const {storyCats} = await import('../verhaal/gifts.mjs');
 for (const cat of Object.values(storyCats)) { check(cat.name, 'verhaalkat'); check('Kies ' + cat.name, 'verhaalkat'); check(cat.from, 'verhaalkat'); }
 for (const [, value] of read('boerderij/rules.mjs').matchAll(/fail\('((?:[^'\\]|\\.)+)'\)/g)) check(value, 'boerderij/rules.mjs');
+// Messages that are put together from pieces, the way the games do it: with a full stop, a list, a reason behind it.
+{
+const R=await import('../boerderij/rules.mjs');
+const c=(t,w)=>check(t,'melding ('+w+')');
+const lab=i=>(R.items?.[i]||R.crops[i]||{label:i}).label, low=s=>s.toLowerCase();
+const items=Object.keys(R.items||R.crops), animals=Object.values(R.animals), shops=Object.values(R.workshops);
+const reasons=['','Je schuur is vol. Verkoop iets of maak de schuur groter.'];
+for(const n of [1,3]) for(const r of reasons){ const e=r?' '+r:'';
+ for(const a of animals){ c(n+' gevoerd.'+e,'voeren'); c(n+'× '+low(lab(a.product))+' opgehaald.'+e,'hok'); c(n+'× '+low(lab(a.product))+' opgehaald, '+n+' gevoerd.'+e,'hok2'); }
+ for(const i of items){ c('+'+n+' '+low(lab(i)),'plus'); c(n+'× '+low(lab(i))+' opgehaald.'+e,'werkplaats'); }
+ for(const i of Object.keys(R.crops)){ c(n+'× '+low(lab(i))+' gezaaid.'+e,'zaai'); c(n+'× '+low(lab(i))+' gezaaid (zaad: 12 hoevemunten).'+e,'zaai2'); c((n===1?'1 akker':'3 akkers')+' geoogst: +'+n+' '+low(lab(i))+'.'+e,'oogst');}
+ c('3 akkers geoogst, 2× opgehaald, 1 gevoerd: +3 '+low(lab(items[0]))+', +2 '+low(lab(items[1]))+'.'+e,'veeg'); c('2× opgehaald, '+n+' gevoerd: +2 '+low(lab(items[2]))+'.'+e,'veeg'); c('1 akker geoogst.'+e,'veeg');}
+for(const a of animals){ c(a.one+' gevoerd.','dier'); c('Nieuwe '+low(a.one)+' voor 40 hoevemunten!','dier'); for(const t of ['0:45','12:05','2u 05m'])c(a.one+' is nog '+t+' bezig.','bezig'); c(a.label+' komt vrij op level 4.','vrij'); c(a.one+' is al gevoerd.','fout');c('Haal eerst het '+low(lab(a.product))+' op.','fout');}
+for(const s of shops) c(s.label+' komt vrij op level 6.','vrij');
+for(const i of Object.keys(R.crops)) c(lab(i)+' groeit nog 12:05.','groeit');
+for(const t of ['Ophalen (2)','Nog niets klaar','Nog 12 XP tot level 4.','Je hoeve is op het hoogste level!','Elke bestelling geeft ook Battlepass-XP. Vandaag nog 3.','Level 3!',
+ 'Je beste van vandaag is 2.340.','Nog 1 doos bezorgen, dan smelt het ijs.','Nog 3 dozen bezorgen, dan smelt het ijs.','Alles bezorgd! +500','Vandaag: 2.340 punten','Haal 3.000 voor 2 Battlepass-levels.','Beste vandaag: 1.200','Doel: 3.000',
+ 'Level 6 gehaald, zonder één keer te botsen!','Level 6 gehaald. Je botste één keer.','Level 6 gehaald. Je botste 3 keer.','Level 6 opnieuw.',
+ 'Staat me goed! Vanaf level 3.','Hoi! Ik ben Nootje.','Nog 12 muntjes','Het is 10:05.','Het is 21:05. Bijna bedtijd!','Nog 5 nachtjes tot het nieuwe jaar!','Dubbel 3!','Je gooit 7.','Ruil 1 kaart','Ruil 3 kaarten','Gewonnen: 45 muntjes!','Laatste prijs: 45 muntjes','4 dagen op rij gespeeld','1 dag op rij gespeeld','Te vaak geprobeerd. Wacht 5 minuten.','Win je een katje of accessoire opnieuw, dan krijg je 30 muntjes.','Deze week: grotere prijzen, en elke 4 uur een gratis draai.','Haal 90 XP op','Vorige week: nog 3 klaar','Kerstnacht, nog 8 XP','+20 XP','Battlepass 12','tot level 13'])c(t,'los');
+}
 // The comics of the week.
 const {weekStrips} = await import('../weekstrips.mjs');
 for (const parts of Object.values(weekStrips)) for (const {say = [], caption, shout, cover, title} of Object.values(parts).flat(2)) for (const text of [...say.map(line => line.text), caption, shout, cover, title].filter(Boolean)) check(text, 'weekstrip');
