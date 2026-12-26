@@ -10,7 +10,7 @@ for (const page of ['index', 'boerderij/index', 'verhaal/index', 'spellen/bus/in
   assert.match(await readFile(new URL(page + '.html', root), 'utf8'), /<script src="[./]+theme\.js"><\/script>/, page + ' mist theme.js');
 
 function start(userAgent, {saved = null, night = false} = {}) {
-  const document = {documentElement: {dataset: {}}, currentScript: {src: 'https://x.nl/kattentuin/theme.js'}, createElement: () => ({}), head: {append() {}}};
+  const document = {documentElement: {dataset: {}}, currentScript: {src: 'https://x.nl/kattentuin/theme.js'}, write(html) { this.documentElement.dataset.meta = html; }};
   const localStorage = {getItem: key => key === 'kattentuin.v1./kattentuin/.dark-mode' ? saved : null};
   vm.runInNewContext(detector, {navigator: {userAgent}, document, localStorage, URL, matchMedia: () => ({matches: night})});
   return document.documentElement.dataset;
@@ -19,6 +19,11 @@ const samsung = 'Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-A546B) SamsungBrowse
 const pixel = 'Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) Chrome/130 Mobile', iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Safari/604.1';
 assert.equal(start(samsung).platform, 'android');
 assert.equal(start(samsung).theme, 'dark');
+assert.equal(start(samsung).browser, 'samsung');
+assert.match(start(samsung).meta, /color-scheme" content="light dark"/);
+assert.equal(start(pixel).browser, undefined);
+assert.equal(start(iphone).meta, undefined, 'iPhone en iPad blijven zoals ze waren');
+assert.match(css, /data-browser=samsung\] \{ color-scheme: light dark; \}/);
 assert.equal(start(samsung, {saved: 'false', night: true}).theme, undefined, 'een eigen keuze voor licht telt altijd');
 assert.equal(start(pixel).theme, undefined);
 assert.equal(start(pixel, {night: true}).theme, 'dark');

@@ -88,6 +88,9 @@
 /* Android browsers can recolour installed sites; this keeps the colours as they were drawn. */
 :root[data-platform=android] { color-scheme:only light; }
 :root[data-platform=android][data-theme=dark] { color-scheme:only dark; }
+/* Samsung Internet only leaves a page alone that says it has both themes, and that has rules for a dark phone. */
+:root[data-platform=android][data-browser=samsung] { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root[data-browser=samsung][data-theme=dark] { color-scheme: dark; background: var(--paper); color: var(--ink); } }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -423,3 +426,6 @@ img.cat-still, img[hidden] + .cat-live { display: none !important; }
 @keyframes aurora { 0% { transform: translateX(-9%) skewX(-10deg) scaleY(.85); opacity: .3; } 50% { transform: translateX(4%) skewX(9deg) scaleY(1.200); opacity: .62; } 100% { transform: translateX(11%) skewX(-5deg) scaleY(.95); opacity: .4; } }
 @keyframes walker { 0%, 100% { transform: scale(1.050, .930); } 50% { transform: translateY(-7px) rotate(5deg) scale(.970, 1.050); } }
 @keyframes map-clouds { to { background-position: 520px 60px; } }
+/* The one-time tip on Samsung Internet (samsung.mjs). */
+.samsung-tip ol { display: grid; gap: 10px; margin: 16px 0 22px; padding-left: 1.5em; text-align: left; }
+.samsung-tip li::marker { font-weight: 800; }

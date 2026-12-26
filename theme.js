@@ -10,8 +10,7 @@
   if (startDark) root.dataset.theme = 'dark';
   if (!android) return;
   root.dataset.platform = 'android';
-  const meta = document.createElement('meta');
-  meta.name = 'color-scheme';
-  meta.content = 'light dark';
-  document.head.append(meta);
+  if (/SamsungBrowser/i.test(agent)) root.dataset.browser = 'samsung';
+  // Written into the page itself, not added later: Samsung Internet decides early whether it recolours a page.
+  document.write('<meta name="color-scheme" content="light dark">');
 })();

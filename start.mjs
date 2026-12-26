@@ -5,3 +5,4 @@ try { await (await import('./account.mjs')).boot(); } catch (error) { console.wa
 for (const main of mains) await import(main);
 import('./island.mjs').catch(() => {});
 import('./levendig.mjs').catch(() => {});
+if (document.documentElement.dataset.browser === 'samsung') import('./samsung.mjs').catch(() => {});

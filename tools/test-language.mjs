@@ -42,6 +42,7 @@ for (const level of JSON.parse(read('puzzels.json')).puzzles) {
   for (const i of ready.fixed) if (level.regions[i] !== '.') check('Rij 1, kolom 2, gebied 3, ' + told(ready, i), 'level-ui.mjs');
 }
 for (const text of ['600 nieuwe levels', 'Iedereen begint weer bij level 1. Je punten, muntjes en katten houd je.', 'Speciale regels', '1 puzzel', '12 puzzels', '601 puzzels, 40 muntjes', 'Rij 1, kolom 2, mist, leeg', 'Rij 1, kolom 2, geen kleur, kruisje']) check(text, 'app.js');
+for (const [, value] of read('samsung.mjs').matchAll(/<(?:h2|p|li|button)[^>]*>([^<>]+)</g)) if (value.trim()) check(value, 'samsung.mjs');
 // Everything the cats say.
 const {lines} = await import('../puzzle-show.mjs'), {chat} = await import('../home-show.mjs');
 for (const [name, list] of [...Object.entries(lines), ...Object.entries(chat)]) for (const line of [list].flat()) check(line.replace('{n}', '3'), 'wat de katten zeggen: ' + name);
