@@ -96,21 +96,22 @@ export function hits(kind, y, sliding) {
   return true;
 }
 
-// Stretches of path, so it does not look the same all the time: after a plain start, the garden
-// takes turns with a stone tunnel through a hill, a wooden bridge over a river and a glass greenhouse.
-// zoneAt(metres) says which stretch that spot is in, and where it starts and ends (in metres run).
-export const ZONE_START = 140;
-export const ZONES = [['tuin', 240], ['tunnel', 75], ['tuin', 200], ['brug', 55], ['tuin', 220], ['kas', 65]];
+// Stretches of path, so it does not look the same all the time. You run through five lands (village, canal town, coast,
+// forest, fairground) and between two lands there is always a tunnel, a bridge or a greenhouse, so the change is hidden.
+// zoneAt(metres) says which stretch that spot is in, which land it belongs to, and where it starts and ends (in metres run).
+export const ZONE_START = 115;
+export const LANDS = ['dorp', 'stad', 'zee', 'bos', 'kermis'];
+export const ZONES = [['tunnel', 62, 'steen'], ['tuin', 235, 'stad'], ['brug', 55, 'stad'], ['tuin', 230, 'zee'], ['tunnel', 75, 'kristal'], ['tuin', 225, 'bos'], ['kas', 60, 'bos'], ['tuin', 235, 'kermis'], ['brug', 50, 'kermis'], ['tuin', 190, 'dorp']];
 const ZONE_LAP = ZONES.reduce((sum, [, length]) => sum + length, 0);
 export function zoneAt(metres) {
-  if (metres < ZONE_START) return {kind: 'tuin', from: -Infinity, to: ZONE_START};
+  if (metres < ZONE_START) return {kind: 'tuin', land: 'dorp', from: -Infinity, to: ZONE_START};
   const lap = Math.floor((metres - ZONE_START) / ZONE_LAP), base = ZONE_START + lap * ZONE_LAP;
   let at = base;
-  for (const [kind, length] of ZONES) {
-    if (metres < at + length) return {kind, from: at, to: at + length};
+  for (const [kind, length, land] of ZONES) {
+    if (metres < at + length) return {kind, land, from: at, to: at + length};
     at += length;
   }
-  return {kind: 'tuin', from: at, to: at + 1};
+  return {kind: 'tuin', land: 'dorp', from: at, to: at + 1};
 }
 
 // Points: one per metre, ten per fish (with dubbel a fish counts as two).

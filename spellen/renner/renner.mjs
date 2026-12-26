@@ -1,6 +1,7 @@
 // Tuinrenner: the screen. A small perspective painter on a canvas: the path, the garden on both sides,
 // obstacles, fish and the cat seen from behind. Rules live in rules.mjs.
 import * as R from './rules.mjs';
+import {makeLands} from './landen.mjs';
 import {store, buzz, calm, dark, rand, fitCanvas, confetti, countUp, season, isCasino, isDoom, isWinter as winter, meteor, aurora, chosenCat} from '../kit.mjs';
 import {sfx} from '../sfx.mjs';
 import {hit, music} from '../../sound.mjs';
@@ -23,7 +24,7 @@ function fresh() {
   return {
     rnd: rand(seed), t: 0, dist: 0, fish: 0, speed: R.speedAt(0),
     cat: {lane: 0, x: 0, y: 0, vy: 0, slide: 0, phase: 0},
-    things: [], scenery: [], fx: [], nextRow: 34, nextScene: 0, crash: 0, why: '', dust: 0,
+    things: [], scenery: [], fx: [], nextRow: 34, nextScene: 0, steps: 0, skyline: null, inside: 0, crash: 0, why: '', dust: 0,
     // Per lane: up to where (in metres run) a rolling cart still has to roll, so nothing else stands there.
     rollPath: {},
     // Power-ups (seconds left), real fish caught, the fish streak, milestones, a big word on screen,
@@ -76,7 +77,11 @@ function spawn() {
   while (world.nextScene < world.dist + 90) {
     // No houses or trees inside a tunnel, on a bridge or in the greenhouse (and a little room around them).
     const here = R.zoneAt(world.nextScene), near = R.zoneAt(world.nextScene + 6);
-    if (here.kind !== 'tuin' || near.kind !== 'tuin') { world.nextScene += 7 + world.rnd() * 4; continue; }
+    if (here.kind !== 'tuin' || near.kind !== 'tuin') { world.nextScene = here.kind !== 'tuin' ? here.to + .4 : near.from + .4; world.steps = 0; continue; }
+    if (here.land !== 'dorp') {
+      world.nextScene += lands.place(here.land, world.rnd, world.nextScene - world.dist, world.steps++, thing => world.scenery.push(thing));
+      continue;
+    }
     for (const side of [-1, 1]) {
       const kinds = winter() ? winterKinds : sceneryKinds, kind = kinds[Math.floor(world.rnd() * kinds.length)];
       world.scenery.push({kind, side, z: world.nextScene - world.dist + world.rnd() * 3, x: side * (R.LANE_W * 1.5 + (kind === 'huis' || kind === 'molen' ? 3.1 : 2.2) + world.rnd() * 2.2),
@@ -354,17 +359,31 @@ function drawSky(ctx, sky, time) {
   ctx.globalAlpha = 1;
   if (C) neonTown(ctx, time, still);
   balloon(ctx, time, sky);
-  // Two rows of hills that shift a little when the cat changes lanes.
+  // Two rows of hills, or the shapes of the land you are coming to, that shift a little when the cat changes lanes.
   hills(ctx, hy + 2, hy * 0.26, 1.6, -view.camX * 6, W ? tint(sky, '#bcd6e9', '#dcb7bd', '#25376a') : tint(sky, '#bcdcb0', '#e0c49c', '#2b4a55'), null);
-  hills(ctx, hy + 2, hy * 0.14, 2.7, -view.camX * 12 + w * 0.3, W ? tint(sky, '#d3e6f2', '#efd2cb', '#304678') : tint(sky, '#a3cd90', '#c9b97a', '#2f5550'), W ? tint(sky, '#83b1bb', '#a98f9c', '#213a65') : tint(sky, '#7fb87c', '#8f9a4c', '#25444f'));
+  const {land, was, k: grown} = skyline();
+  const front = alpha => { if (alpha <= 0) return; ctx.globalAlpha = alpha; hills(ctx, hy + 2, hy * 0.14, 2.7, -view.camX * 12 + w * 0.3, W ? tint(sky, '#d3e6f2', '#efd2cb', '#304678') : tint(sky, '#a3cd90', '#c9b97a', '#2f5550'), W ? tint(sky, '#83b1bb', '#a98f9c', '#213a65') : tint(sky, '#7fb87c', '#8f9a4c', '#25444f')); ctx.globalAlpha = 1; };
+  if (was === 'dorp') front(1); else if (was) lands.horizon(ctx, was, sky, 1 - (land === 'dorp' ? 0 : grown * grown), time);
+  if (land === 'dorp') front(was ? grown : 1); else lands.horizon(ctx, land, sky, was ? grown : 1, time);
+}
+
+// The shapes on the horizon belong to the land ahead; they change slowly, while a tunnel or bridge comes by.
+function skyline() {
+  const land = landsInView().at(-1).land, now = world.t, line = world.skyline ||= {land, was: null, since: now - 9};
+  if (line.land !== land) { line.was = line.land; line.land = land; line.since = now; }
+  const k = Math.min(1, (now - line.since) / 1.4);
+  if (k === 1) line.was = null;
+  return {land: line.land, was: line.was, k};
 }
 
 // ---------- Ground ----------
 const FENCE_X = R.LANE_W * 1.5 + 0.95, POST = 1.6;
 function drawGround(ctx, sky) {
   const {w, h, hy} = view, night = sky.night > 0.5, W = winter();
+  const stretches = landsInView();
   ctx.fillStyle = W ? tint(sky, '#e6f0f7', '#f5dfd3', '#3b5387') : tint(sky, '#9fd08a', '#b9c27a', '#35604f');
   ctx.fillRect(0, hy, w, h - hy);
+  lands.ground(ctx, sky, stretches);
   // Soft bands on the ground that rush past.
   const band = 6, offset = world.dist % (band * 2);
   const stripe = night ? 'rgba(255,255,255,.04)' : W ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.12)';
@@ -372,10 +391,10 @@ function drawGround(ctx, sky) {
     const a = proj(-60, 0, Math.max(z, NEAR)), b = proj(60, 0, Math.max(z, NEAR)), c = proj(60, 0, z + band), d = proj(-60, 0, z + band);
     if (a && b && c && d) poly(ctx, [a, b, c, d], stripe);
   }
+  for (const one of stretches) if (one.land === 'zee') lands.sea(ctx, sky, one);
   // The path: an edge, the path itself, a few faint seams and the lane lines.
   const half = R.LANE_W * 1.5 + 0.3;
-  poly(ctx, [proj(-half - 0.26, 0, NEAR), proj(half + 0.26, 0, NEAR), proj(half + 0.26, 0, 95), proj(-half - 0.26, 0, 95)], W ? tint(sky, '#ffffff', '#fff0e4', '#6f86b8') : tint(sky, '#c79f6b', '#b47a4e', '#3d3f4a'));
-  poly(ctx, [proj(-half, 0, NEAR), proj(half, 0, NEAR), proj(half, 0, 95), proj(-half, 0, 95)], W ? tint(sky, '#d9c7ae', '#e9bd9b', '#4a5474') : tint(sky, '#ecd3a0', '#f0bd88', '#6b6470'));
+  lands.path(ctx, sky, stretches);
   ctx.strokeStyle = night ? 'rgba(0,0,0,.12)' : 'rgba(120,85,55,.11)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -398,6 +417,8 @@ function drawGround(ctx, sky) {
 }
 // One post of the white picket fence along the path, with the rails to the next post.
 function drawFence(ctx, side, z, sky) {
+  const land = R.zoneAt(world.dist + z).land;
+  if (land !== 'dorp') return lands.edge(ctx, land, side, z, Math.round((z + world.dist) / POST), POST, sky);
   const x = side * FENCE_X, W = winter(), white = tint(sky, '#ffffff', '#fff1e6', '#b4c4e4'), rail = tint(sky, W ? '#c3d5e2' : '#e6dcc9', '#e3c4b2', '#7a8dba');
   for (const y of [0.32, 0.62]) {
     const inner = x - side * 0.05;
@@ -447,6 +468,16 @@ function drawFan(ctx, side, z, i, time, sky) {
 const ZW = R.LANE_W * 1.5 + 0.7;
 const PROFILE = [[-ZW, 0], [-ZW, 3.4], [-ZW * 0.55, 5], [ZW * 0.55, 5], [ZW, 3.4], [ZW, 0]];
 const SLICE = 2;
+// The lands in view, from near to far. A tunnel, bridge or greenhouse keeps the ground of the land next to it.
+function landsInView() {
+  const out = [];
+  for (let m = world.dist + NEAR; m < world.dist + 95;) {
+    const zone = R.zoneAt(m), z0 = m - world.dist, z1 = Math.min(95, zone.to - world.dist), land = R.LANDS.includes(zone.land) ? zone.land : R.zoneAt(zone.to + 1).land;
+    if (out.at(-1)?.land === land) out.at(-1).z1 = z1; else out.push({land, z0, z1});
+    m = zone.to + 0.01;
+  }
+  return out;
+}
 // The stretches that are (partly) in view, nearest first.
 function zonesInView() {
   const out = [];
@@ -458,6 +489,7 @@ function zonesInView() {
   }
   return out;
 }
+const lands = makeLands({proj, poly, box, blob, flat, ball, dot, glowAt, shade, tint, rgba, pine, present, winter, calm, NEAR, HALF: R.LANE_W * 1.5 + .3, EDGE: R.LANE_W * 1.5 + .95, view: () => view, world: () => world});
 const inZone = (z, kinds) => kinds.includes(R.zoneAt(world.dist + z).kind);
 // Before the sorted things: the floor of a tunnel and the river under a bridge.
 function drawZoneGround(ctx, sky) {
@@ -466,8 +498,8 @@ function drawZoneGround(ctx, sky) {
     const z0 = Math.max(zone.from - world.dist, NEAR + 0.05), z1 = Math.min(zone.to - world.dist, 95);
     if (z1 <= z0) continue;
     if (zone.kind === 'tunnel') {
-      poly(ctx, [proj(-ZW, 0, z0), proj(ZW, 0, z0), proj(ZW, 0, z1), proj(-ZW, 0, z1)], tint(sky, '#6d6672', '#6b5a5c', '#2a2a3c'));
-      poly(ctx, [proj(-half, 0, z0), proj(half, 0, z0), proj(half, 0, z1), proj(-half, 0, z1)], 'rgba(24,18,30,.3)');
+      poly(ctx, [proj(-ZW, 0, z0), proj(ZW, 0, z0), proj(ZW, 0, z1), proj(-ZW, 0, z1)], zone.land === 'kristal' ? tint(sky, '#4d4f92', '#5a4a86', '#23275a') : tint(sky, '#6d6672', '#6b5a5c', '#2a2a3c'));
+      poly(ctx, [proj(-half, 0, z0), proj(half, 0, z0), proj(half, 0, z1), proj(-half, 0, z1)], 'rgba(24,18,30,.22)');
     } else if (zone.kind === 'brug') {
       // Water on both sides (ice in the snow), with light patches that slide past, and a beam along each edge.
       for (const side of [-1, 1]) {
@@ -494,46 +526,84 @@ function drawZoneGround(ctx, sky) {
     }
   }
 }
-// Sorted items for the walls and the entrance of tunnels and greenhouses.
+// Sorted items for the walls and the entrance of tunnels and greenhouses. A tunnel is one piece, painted before everything
+// inside it; whatever repeats along the walls stands still in the world and so glides by.
 function zoneItems(all) {
   for (const zone of zonesInView()) {
     if (zone.kind === 'brug') continue;
     const start = zone.from - world.dist, end = Math.min(zone.to - world.dist, 95);
-    for (let z = Math.max(start, NEAR + 0.05); z < end; z += SLICE) all.push({z, slice: zone, z1: Math.min(z + SLICE, end)});
+    if (start > 93) continue;
+    if (zone.kind === 'tunnel') all.push({z: end, tunnel: zone, alpha: Math.min(1, (92 - start) / 30)});
+    else for (let m = Math.floor((world.dist + Math.max(start, NEAR)) / SLICE) * SLICE; m < world.dist + end; m += SLICE) {
+      const za = Math.max(m, zone.from) - world.dist, z1 = Math.min(m + SLICE - world.dist, end);
+      if (z1 > NEAR + .05) all.push({z: za, slice: zone, m, z1});
+    }
     if (start > NEAR + 0.05 && start < 95) all.push({z: start - 0.02, portal: zone});
   }
 }
-const STONE = ['#9a92a0', '#857e8c', '#706a78', '#857e8c', '#9a92a0'];
-function drawSlice(ctx, zone, za, zb, sky) {
-  const kas = zone.kind === 'kas', ground = world.dist + za;
-  const fade = 1 - Math.min(0.4, za / 140);
+const ROCK = {steen: [['#a89cab', '#a5888a', '#4c4a63'], ['#c2b4c0', '#bd9c98', '#5b5873']], kristal: [['#6d74c4', '#7d6ab4', '#343a80'], ['#8a92dc', '#9a80cc', '#434a98']]};
+const crystals = ['#8ff0ff', '#ff9fe0', '#b7a2ff', '#a4ffd6'];
+function drawTunnel(ctx, zone, sky) {
+  const z0 = Math.max(zone.from - world.dist, NEAR + .02), z1 = Math.min(zone.to - world.dist, 95), gem = zone.land === 'kristal', [low, high] = ROCK[zone.land].map(c => tint(sky, ...c));
+  if (z1 <= z0) return;
+  const far = PROFILE.map(([x, y]) => proj(x, y, z1)), near = PROFILE.map(([x, y]) => proj(x, y, z0));
+  if (!far.every(Boolean) || !near.every(Boolean)) return;
+  // The walls, each in one go from front to back, so there are no seams to shimmer.
+  const tone = [.86, .72, .6, .78, .94];
+  for (let i = 0; i < 5; i++) poly(ctx, [near[i], near[i + 1], far[i + 1], far[i]], shade(i === 0 || i === 4 ? high : low, tone[i]));
+  // Rows of stones along the walls, and joints across them.
+  ctx.beginPath();
+  for (const side of [-1, 1]) for (const y of [.85, 1.7, 2.55]) { const a = proj(side * ZW, y, z0), b = proj(side * ZW, y, z1); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+  ctx.strokeStyle = 'rgba(30,20,45,.2)'; ctx.lineWidth = 1.5; ctx.stroke();
+  // Ribs: broad arches, every eight metres.
+  for (let m = Math.floor((world.dist + z1) / 8) * 8; m >= world.dist + z0; m -= 8) {
+    const z = m - world.dist, deep = Math.min(z + .7, z1), a = PROFILE.map(([x, y]) => proj(x * .94, y * .965, z)), b = PROFILE.map(([x, y]) => proj(x, y, z)), c = PROFILE.map(([x, y]) => proj(x * .94, y * .965, deep));
+    if (!a.every(Boolean) || !b.every(Boolean)) continue;
+    for (let i = 0; i < 5; i++) { poly(ctx, [a[i], a[i + 1], c[i + 1], c[i]], shade(low, .55)); poly(ctx, [b[i], b[i + 1], a[i + 1], a[i]], shade(high, gem ? 1.1 : 1.06)); }
+  }
+  // Between the ribs: lanterns, or crystals that glow in the cave.
+  for (let m = Math.floor((world.dist + z1 - 4) / 8) * 8 + 4, n; m >= world.dist + z0; m -= 8) {
+    const z = m - world.dist; n = Math.round(m / 8);
+    for (const side of [-1, 1]) {
+      const p = proj(side * (ZW - .12), gem ? 1.1 : 2.75, z);
+      if (!p) continue;
+      const k = p[2];
+      if (gem) {
+        const c = crystals[(n + (side > 0 ? 2 : 0)) & 3];
+        glowAt(ctx, p[0], p[1], 1.7 * k, c, .6);
+        for (const [u, v, r, t] of [[-.1, 0, .24, 1.6], [.32, 0, .17, 1.05], [.6, 0, .12, .6]]) {
+          const x = side * (ZW - .15 - u);
+          flat(ctx, x, v, z - u * .2, [[-r, 0], [-r, t * .7], [0, t], [r, t * .7], [r, 0]], c); flat(ctx, x, v, z - u * .2 - .01, [[0, 0], [0, t], [r, t * .7], [r, 0]], shade(c, .78));
+        }
+        flat(ctx, side * 1.7, 0, z, [[-.2, 4.95], [.2, 4.95], [0, 3.75]], c);
+      } else {
+        glowAt(ctx, p[0], p[1], 1.5 * k, '#ffc872', .75);
+        // The light on the path below it.
+        const q = proj(side * 1.9, 0, z); ctx.beginPath(); ctx.ellipse(q[0], q[1], 1.3 * k, .3 * k, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,200,114,.16)'; ctx.fill();
+        flat(ctx, side * (ZW - .25), 2.5, z, [[-.13, 0], [.13, 0], [.18, .46], [-.18, .46]], '#fff0b8'); flat(ctx, side * (ZW - .25), 2.96, z - .01, [[-.24, 0], [.24, 0], [0, .2]], '#40384a');
+      }
+    }
+  }
+  // Daylight falls in at the far end, and grows as you come closer.
+  const mid = proj(0, 1.9, z1);
+  if (zone.to - world.dist < 95) glowAt(ctx, mid[0], mid[1], Math.max(26, 5.4 * mid[2]), tint(sky, '#fff8e0', '#ffd9a8', '#a9c0ff'), .55);
+}
+function drawSlice(ctx, zone, m, za, zb, sky) {
+  const whole = m >= zone.from && za > NEAR + .05;
   for (let i = 0; i < PROFILE.length - 1; i++) {
     const [ax, ay] = PROFILE[i], [bx, by] = PROFILE[i + 1];
-    const quad = [proj(ax, ay, za), proj(bx, by, za), proj(bx, by, zb), proj(ax, ay, zb)];
-    poly(ctx, quad, kas ? 'rgba(205,238,250,.22)' : tint(sky, shade(STONE[i], fade), shade(STONE[i], fade * 0.95), shade(STONE[i], fade * 0.45)));
+    poly(ctx, [proj(ax, ay, za), proj(bx, by, za), proj(bx, by, zb), proj(ax, ay, zb)], 'rgba(205,238,250,.22)');
   }
-  // Every few metres a rib: stone bands in the tunnel, white frames in the greenhouse.
-  const rib = kas ? 2 : 6;
-  if (((ground % rib) + rib) % rib < SLICE) {
+  // White frames, and tomato plants along the walls.
+  if (whole && m % 4 === 0) {
     const pts = PROFILE.map(([x, y]) => proj(x, y, za));
     if (pts.every(Boolean)) {
       ctx.beginPath();
       pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
-      ctx.strokeStyle = kas ? 'rgba(255,255,255,.85)' : shade('#5f5966', fade);
-      ctx.lineWidth = Math.max(1, (kas ? 0.09 : 0.3) * pts[0][2]);
-      ctx.lineJoin = 'round';
-      ctx.stroke();
-    }
-    // Lamps on the tunnel walls.
-    if (!kas && ((ground % 12) + 12) % 12 < SLICE) for (const side of [-1, 1]) {
-      const p = proj(side * (ZW - 0.05), 2.7, za);
-      if (!p) continue;
-      glowAt(ctx, p[0], p[1], 0.95 * p[2], '#ffd98a', 0.85);
-      dot(ctx, p[0], p[1], 0.14 * p[2], '#fff3c8');
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1, 0.1 * pts[0][2]); ctx.lineJoin = 'round'; ctx.stroke();
     }
   }
-  // Tomato plants along the greenhouse walls.
-  if (kas && ((ground % 4) + 4) % 4 < SLICE) for (const side of [-1, 1]) {
+  if (whole && m % 4 === 2) for (const side of [-1, 1]) {
     const x = side * (ZW - 0.55), z = za + 0.6;
     box(ctx, x - 0.3, x + 0.3, 0, 0.4, z, z + 0.5, '#d0774a');
     blob(ctx, [[x, 0.9, z + 0.25, 0.38], [x - side * 0.15, 1.35, z + 0.25, 0.3], [x + side * 0.05, 1.7, z + 0.25, 0.22]], '#55a065');
@@ -579,21 +649,107 @@ function present(ctx, x, y, z, s, color, ribbon) {
   for (const side of [-1, 1]) ball(ctx, x + side * s * 0.34, y + s * 1.95, z, s * 0.32, ribbon);
 }
 // The ducks that cross the path (penguins in winter), and the goose that flies over it. way: 1 to the right, -1 to the left.
+// Each has a light rim and a scarf, so they stand out against every kind of path.
 function drawDucks(ctx, x, z, way) {
-  const W = winter(), step = calm() ? 0 : world.t * 11;
-  for (const [back, size, i] of [[1.25, .52, 2], [.78, .56, 1], [0, 1, 0]]) {
-    const at = x - way * back, up = Math.abs(Math.sin(step + i * 1.4)) * .07 * size, s = size, body = W ? '#34405f' : i ? '#ffd84d' : '#fff8ea', p = proj(at, 0, z);
+  const W = winter(), step = calm() ? 0 : world.t * 10;
+  for (const [back, size, i] of [[1.75, .98, 2], [.9, .92, 1], [0, 1.28, 0]]) {
+    const wad = Math.sin(step + i * 1.4), s = size, at = x - way * back, up = Math.abs(wad) * .1 * s, tip = wad * .09, body = W ? '#262a44' : i ? '#ffd23e' : '#fffaf0', p = proj(at, 0, z);
     if (!p) continue;
-    ctx.beginPath(); ctx.ellipse(p[0], p[1], .36 * s * p[2], .1 * s * p[2], 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(40,30,50,.2)'; ctx.fill();
-    for (const foot of [-.12, .12]) ball(ctx, at + foot * s, .05 + Math.max(0, Math.sin(step + i + foot * 26)) * .07, z, .09 * s, '#f28a2e');
-    ball(ctx, at, .36 * s + up, z, .33 * s, body);
-    if (W) ball(ctx, at + way * .08 * s, .32 * s + up, z, .24 * s, '#fff'); else ball(ctx, at - way * .1 * s, .38 * s + up, z, .19 * s, shade(body, .92));
-    ball(ctx, at + way * .16 * s, .8 * s + up, z, .22 * s, body);
-    if (W) ball(ctx, at + way * .24 * s, .78 * s + up, z, .14 * s, '#fff');
-    const beak = [[.36, .86], [.62, .78], [.36, .7]].map(([u, v]) => proj(at + way * u * s, v * s + up, z));
-    poly(ctx, beak, '#f28a2e');
-    ball(ctx, at + way * .24 * s, .87 * s + up, z, .045 * s, '#2b2436');
+    const k = p[2] * s, Y = v => p[1] - (v * s + up) * p[2], X = (u, v = 0) => p[0] + (way * u + tip * v) * k, egg = (u, v, rx, ry, c) => { ctx.beginPath(); ctx.ellipse(X(u, v), Y(v), rx * k, ry * k, 0, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill(); };
+    ctx.beginPath(); ctx.ellipse(p[0], p[1], .44 * k, .12 * k, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(30,20,45,.32)'; ctx.fill();
+    for (const foot of [-.15, .15]) ball(ctx, at + foot * s, .06 + Math.max(0, wad * Math.sign(foot)) * .12, z, .12 * s, '#ff8a1f');
+    // The rim.
+    const rim = W ? '#ffffff' : '#7a4a2e'; egg(0, .42, .41, .47, rim); egg(.04, .93, .31, .3, rim);
+    egg(0, .42, .36, .42, body); egg(.04, .93, .26, .25, body);
+    if (W) { egg(.09, .37, .25, .34, '#ffffff'); egg(.14, .9, .16, .17, '#ffffff'); egg(.05, 1.03, .2, .1, body); } else egg(-.12, .44, .2, .24, shade(body, .9));
+    // A flapping wing.
+    const flap = calm() ? .1 : Math.abs(Math.sin(step * 1.3 + i)) * .3;
+    poly(ctx, [[X(-.2, .6), Y(.62)], [X(-.42 - flap * .7, .4), Y(.3 + flap)], [X(-.24, .2), Y(.26)]], W ? '#262a44' : shade(body, .84));
+    poly(ctx, [[X(.24, .95), Y(1)], [X(.56, .9), Y(.9)], [X(.24, .85), Y(.8)]], '#ff8a1f');
+    egg(.16, .99, .045, .055, '#1d1828');
+    const scarf = ['#ff3b4e', '#ffd23e', '#2fc4d6'][W ? i : (i + 2) % 3];
+    poly(ctx, [[X(-.27, .74), Y(.78)], [X(.3, .74), Y(.78)], [X(.28, .62), Y(.65)], [X(-.27, .62), Y(.65)]], scarf); poly(ctx, [[X(-.22, .7), Y(.74)], [X(-.6, .6), Y(.66 + wad * .08)], [X(-.56, .5), Y(.5 + wad * .08)], [X(-.2, .6), Y(.62)]], scarf);
   }
+}
+// A zebra crossing with two blinking lights shows from afar where they cross.
+function drawCrossing(ctx, z) {
+  const half = R.LANE_W * 1.5 + .3;
+  if (z < -4 || z > 80) return;
+  const a = Math.max(z - .95, NEAR), b = Math.max(z + 1.15, NEAR);
+  if (b <= a) return;
+  poly(ctx, [proj(-half, 0, a), proj(half, 0, a), proj(half, 0, b), proj(-half, 0, b)], '#5b5670');
+  for (let i = 0; i < 7; i++) { const x = -half + .16 + i * (half * 2) / 7; poly(ctx, [proj(x, 0, a), proj(x + .5, 0, a), proj(x + .5, 0, b), proj(x, 0, b)], '#ffffff'); }
+}
+function drawBeacons(ctx, z) {
+  for (const side of [-1, 1]) {
+    const x = side * (R.LANE_W * 1.5 + .52);
+    for (let i = 0; i < 5; i++) box(ctx, x - .07, x + .07, i * .45, i * .45 + .45, z, z + .14, i % 2 ? '#ffffff' : '#2b2436');
+    const p = proj(x, 2.5, z), on = calm() || Math.sin(world.t * 10 + side * 1.57) > -.2;
+    if (!p) continue;
+    if (on) glowAt(ctx, p[0], p[1], Math.max(16, 1.3 * p[2]), '#ffb21f', .9);
+    dot(ctx, p[0], p[1], Math.max(3.5, .3 * p[2]), on ? '#ffc53d' : '#d98a1f');
+  }
+}
+// A cart that comes at you: arrows run over its lane toward the cat, so you know which lane to leave.
+function drawWarning(ctx, o) {
+  if (o.z < 1 || o.z > 88 || o.knock) return;
+  const x = o.lane * R.LANE_W, w = R.LANE_W * .44, a = Math.max(NEAR, o.z - 46), b = o.z, pulse = calm() ? .8 : .7 + .3 * Math.sin(world.t * 13);
+  ctx.save();
+  poly(ctx, [proj(x - w, 0, a), proj(x + w, 0, a), proj(x + w, 0, b), proj(x - w, 0, b)], `rgba(238,40,54,${.26 + .12 * pulse})`);
+  const gap = 4, run = calm() ? 0 : (world.dist + world.t * 14) % gap;
+  for (let z = b - run; z > a; z -= gap) {
+    const pts = [[-w * .85, 1.5], [0, .2], [w * .85, 1.5], [w * .85, 2.3], [0, 1], [-w * .85, 2.3]].map(([u, v]) => proj(x + u, 0, z - 2 + v));
+    ctx.globalAlpha = Math.min(1, (z - a) / 8) * (.65 + .35 * pulse);
+    poly(ctx, pts, '#fff4d6');
+  }
+  ctx.restore();
+}
+// The runaway cart itself: bright red, big headlights, a cat at the wheel and a warning sign above it.
+function drawRacer(ctx, o) {
+  const W = winter(), x = o.lane * R.LANE_W, z = o.z, half = R.LANE_W * .46, d = R.KINDS.kar.depth, t = calm() ? 0 : world.t, hop = calm() ? 0 : Math.abs(Math.sin(t * 17 + o.lane)) * .09, tilt = calm() ? 0 : Math.sin(t * 11 + o.lane) * .05;
+  const under = proj(x, 0, z);
+  if (!under) return;
+  // Dust, or snow, flies up behind it.
+  if (!calm()) for (let i = 0; i < 7; i++) { const u = (t * 2.3 + i / 7) % 1; ctx.save(); ctx.globalAlpha *= .8 * (1 - u); ball(ctx, x + Math.sin(i * 2.4) * (half + u * .8), .25 + u * 1.5, z + d + u * 2.4, .28 + u * .5, W ? '#ffffff' : '#f3dfbb'); ctx.restore(); }
+  ctx.beginPath(); ctx.ellipse(under[0], under[1], 1.02 * under[2], .16 * under[2], 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(40,20,40,.34)'; ctx.fill();
+  for (const dz of [d - .4, .35]) for (const side of [-1, 1]) {
+    const p = proj(x + side * (half + .06), .36, z + dz);
+    if (!p) continue;
+    const r = .36 * p[2], turn = t * (world.speed + R.DRIVE) / .36;
+    ctx.beginPath(); ctx.ellipse(p[0], p[1], r * .55, r, 0, 0, Math.PI * 2); ctx.fillStyle = '#2b2436'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(p[0], p[1], r * .32, r * .6, 0, 0, Math.PI * 2); ctx.fillStyle = '#ffd23e'; ctx.fill();
+    ctx.beginPath(); for (const q of [turn, turn + Math.PI / 2]) { const u = Math.cos(q) * r * .32, v = Math.sin(q) * r * .6; ctx.moveTo(p[0] - u, p[1] - v); ctx.lineTo(p[0] + u, p[1] + v); }
+    ctx.strokeStyle = '#2b2436'; ctx.lineWidth = Math.max(1, r * .12); ctx.stroke();
+  }
+  const y = .34 + hop;
+  if (W) for (const [dx, dz, s, c, ribbon] of [[.32, 1.9, .3, '#4fa9d8', '#fff'], [-.34, 1.8, .32, '#3f9468', '#ffd05a'], [0, 1.4, .36, '#8f78c9', '#fff']]) present(ctx, x + dx, y + .95, z + dz, s, c, ribbon);
+  else for (const [dx, dz, r] of [[.34, 2.1, .32], [-.36, 1.95, .34], [0, 1.5, .4]]) { ball(ctx, x + dx, y + 1.15, z + dz, r * 1.1, '#e8782c'); ball(ctx, x + dx - .05, y + 1.2, z + dz - .01, r * .7, '#f7a055'); }
+  box(ctx, x - half, x + half, y, y + .95, z, z + d, '#ee2f3e');
+  // The driver: a cat with goggles and a waving scarf.
+  const cy = y + 1.3 + tilt, coat = '#4a4458', scarf = Math.sin(t * 15) * .12;
+  flat(ctx, x, cy - .34, z + .3, [[.1, 0], [.95, .16 + scarf], [.9, .36 + scarf], [.1, .2]], '#ffd23e');
+  ball(ctx, x, cy, z + .3, .38, coat);
+  for (const e of [-1, 1]) flat(ctx, x, cy, z + .29, [[e * .37, .1], [e * .33, .62], [e * .06, .34]], coat);
+  flat(ctx, x, cy, z + .28, [[-.38, .02], [.38, .02], [.38, .12], [-.38, .12]], '#2b2436');
+  for (const e of [-.16, .16]) { ball(ctx, x + e, cy + .07, z + .27, .15, '#ffd23e'); ball(ctx, x + e, cy + .07, z + .26, .1, '#bff0ff'); }
+  flat(ctx, x, cy - .16, z + .27, [[-.12, 0], [.12, 0], [.05, -.13], [-.05, -.13]], '#fff');
+  // The front: a white and red bumper, and headlights.
+  for (let i = 0; i < 6; i++) flat(ctx, x, y, z - .02, [[-half + i * half / 3, .04], [-half + (i + 1) * half / 3, .04], [-half + (i + 1) * half / 3, .28], [-half + i * half / 3, .28]], i % 2 ? '#2b2436' : '#ffd23e');
+  flat(ctx, x, y, z - .02, [[-half, .9], [half, .9], [half, .96], [-half, .96]], '#ffffff');
+  for (const e of [-1, 1]) {
+    const p = proj(x + e * half * .62, y + .6, z - .03), q = proj(x + e * half * .7, 0, z - 2.6);
+    if (!p) continue;
+    if (q) { ctx.beginPath(); ctx.ellipse(q[0], q[1], .5 * q[2], .3 * q[2], 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,240,170,.3)'; ctx.fill(); }
+    glowAt(ctx, p[0], p[1], Math.max(5, .5 * p[2]), '#fff2a8', .8);
+    dot(ctx, p[0], p[1], Math.max(2, .24 * p[2]), '#ffffff'); dot(ctx, p[0], p[1], Math.max(1.4, .17 * p[2]), '#fff2a8');
+  }
+  // The sign stays big enough to read when the cart is still far away.
+  const p = proj(x, 2.95, z);
+  if (!p || z < 5) return;
+  const s = Math.max(.62 * p[2], 15) * (calm() ? 1 : 1 + .12 * Math.sin(t * 13)), top = Math.min(p[1], proj(x, 1.9, z)[1] - s);
+  ctx.beginPath(); ctx.moveTo(p[0], top - s); ctx.lineTo(p[0] + s * 1.02, top + s * .72); ctx.lineTo(p[0] - s * 1.02, top + s * .72); ctx.closePath();
+  ctx.lineJoin = 'round'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * .5; ctx.stroke(); ctx.strokeStyle = '#ee2f3e'; ctx.lineWidth = s * .3; ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.fillStyle = '#2b2436'; ctx.beginPath(); ctx.roundRect(p[0] - s * .13, top - s * .4, s * .26, s * .62, s * .1); ctx.fill(); dot(ctx, p[0], top + s * .45, s * .15, '#2b2436');
 }
 function drawGoose(ctx, x, z, way) {
   const beat = calm() ? .3 : Math.sin(world.t * 15), y = 1.24 + (calm() ? 0 : Math.sin(world.t * 5) * .05), p = proj(x, 0, z), pt = (u, v) => proj(x + way * u, y + v, z);
@@ -611,6 +767,7 @@ function drawGoose(ctx, x, z, way) {
 }
 function drawThing(ctx, o) {
   if (o.type === 'eend') return drawDucks(ctx, o.sx, o.z, o.way);
+  if (o.type === 'kar' && o.rolling) return drawRacer(ctx, o);
   if (o.type === 'gans') return drawGoose(ctx, o.sx, o.z, o.way);
   const x = o.lane * R.LANE_W, z = o.z, half = R.LANE_W * 0.43, W = winter();
   const under = proj(x, 0, z);
@@ -643,7 +800,7 @@ function drawThing(ctx, o) {
       flat(ctx, x + dx, 1.82 - sag, z + 0.04, [[-0.03, 0], [0.03, 0], [0.03, -0.12], [-0.03, -0.12]], '#c58b52');
     }
   } else if (o.type === 'kar') {
-    const d = R.KINDS.kar.depth, body = o.rolling ? '#c8463f' : '#b9794a';
+    const d = R.KINDS.kar.depth, body = '#b9794a';
     if (under) { ctx.beginPath(); ctx.ellipse(under[0], under[1], 0.95 * under[2], 0.12 * under[2], 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(40,28,40,.16)'; ctx.fill(); }
     // Two shafts pointing at the cat.
     for (const side of [-1, 1]) box(ctx, x + side * 0.32 - 0.04, x + side * 0.32 + 0.04, 0.55, 0.63, z - 0.75, z, '#8b5a3c');
@@ -654,15 +811,7 @@ function drawThing(ctx, o) {
       const r = 0.3 * p[2];
       ctx.beginPath(); ctx.ellipse(p[0], p[1], r * 0.55, r, 0, 0, Math.PI * 2); ctx.fillStyle = '#54383a'; ctx.fill();
       ctx.beginPath(); ctx.ellipse(p[0], p[1], r * 0.32, r * 0.62, 0, 0, Math.PI * 2); ctx.fillStyle = '#c98f5f'; ctx.fill();
-      // A rolling cart's wheels turn.
-      if (o.rolling) {
-        const turn = calm() ? 0.6 : world.t * (world.speed + R.DRIVE) / 0.3;
-        ctx.beginPath();
-        for (const q of [turn, turn + Math.PI / 2]) { const dx = Math.cos(q) * r * 0.32, dy = Math.sin(q) * r * 0.62; ctx.moveTo(p[0] - dx, p[1] - dy); ctx.lineTo(p[0] + dx, p[1] + dy); }
-        ctx.strokeStyle = '#54383a'; ctx.lineWidth = Math.max(1, r * 0.12); ctx.stroke();
-      }
     }
-    // A rolling cart is painted red, so you see at once that it comes at you.
     box(ctx, x - half, x + half, 0.38, 1.32, z, z + d, body);
     for (const y of [0.66, 0.98]) flat(ctx, x, y, z - 0.01, [[-half, 0], [half, 0], [half, 0.035], [-half, 0.035]], shade(body, 0.82));
     if (W) {
@@ -676,20 +825,6 @@ function drawThing(ctx, o) {
         const rr = r * p[2];
         for (const [k, c] of [[1.12, '#e8782c'], [0.72, '#f08a3c'], [0.3, '#f7a055']]) { ctx.beginPath(); ctx.ellipse(p[0], p[1], rr * k, rr * 0.9, 0, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill(); }
         ctx.beginPath(); ctx.roundRect(p[0] - rr * 0.1, p[1] - rr * 1.14, rr * 0.2, rr * 0.34, rr * 0.08); ctx.fillStyle = '#4a8a58'; ctx.fill();
-      }
-    }
-    // A rolling cart carries a swinging lantern on a pole at the front, so you see it coming.
-    if (o.rolling) {
-      const swing = calm() ? 0 : Math.sin(world.t * 9 + o.lane) * 0.08;
-      const foot = proj(x, 1.32, z + 0.25), lamp = proj(x + swing, 2.75, z + 0.25);
-      if (foot && lamp) {
-        ctx.beginPath(); ctx.moveTo(foot[0], foot[1]); ctx.lineTo(lamp[0], lamp[1] - 0.1 * lamp[2]);
-        ctx.strokeStyle = '#54383a'; ctx.lineWidth = Math.max(1.5, 0.07 * lamp[2]); ctx.stroke();
-        const s = lamp[2], pulse = calm() ? 1 : 0.85 + Math.sin(world.t * 12) * 0.15;
-        glowAt(ctx, lamp[0], lamp[1], s * 1.25 * pulse, '#ffd873', 0.9);
-        ctx.beginPath(); ctx.roundRect(lamp[0] - s * 0.15, lamp[1] - s * 0.19, s * 0.3, s * 0.38, s * 0.08);
-        ctx.fillStyle = '#fff0b8'; ctx.fill();
-        ctx.beginPath(); ctx.roundRect(lamp[0] - s * 0.18, lamp[1] - s * 0.25, s * 0.36, s * 0.09, s * 0.04); ctx.fillStyle = '#54383a'; ctx.fill();
       }
     }
   } else if (o.type === 'vis') {
@@ -774,6 +909,7 @@ function pine(ctx, x, y, z, s, sky, trimmed) {
   if (p) star(ctx, p[0], p[1], 0.24 * s * p[2], '#ffd05a');
 }
 function drawScenery(ctx, s, night, sky) {
+  if (lands.has(s.kind)) return lands.draw(ctx, s, sky, night);
   const {x, z, size} = s, W = winter(), snow = tint(sky, '#ffffff', '#ffeadd', '#c4d3f0');
   const glow = night || W ? '#ffd98a' : '#d9f0f8';
   if (s.kind === 'huis') {
@@ -914,13 +1050,14 @@ function drawScenery(ctx, s, night, sky) {
     }
   }
 }
+let outdoors = 1; /* 0 inside a tunnel or greenhouse: no snow or petals there, and it fades in and out */
 // Snow in front of everything, a little to the side because you run into it.
 const flakes = Array.from({length: 46}, (_, i) => [((i * 61) % 97) / 97, ((i * 37) % 89) / 89, 0.8 + (i % 4) * 0.7]);
 function snowfall(ctx, time) {
   const {w, h} = view, t = calm() ? 0 : time / 1000;
   ctx.fillStyle = '#fff';
   for (const [fx, fy, r] of flakes) {
-    ctx.globalAlpha = 0.35 + r * 0.16;
+    ctx.globalAlpha = (0.35 + r * 0.16) * outdoors;
     ctx.beginPath();
     ctx.arc(((fx + Math.sin(t * 0.7 + fy * 9) * 0.02) % 1) * w, ((fy + t * (0.06 + r * 0.045)) % 1) * h, r, 0, 6.3);
     ctx.fill();
@@ -936,7 +1073,7 @@ function blossom(ctx, time) {
     if (i % 2) return;
     const x = ((fx + t * .035 * rush + Math.sin(t * 1.3 + i) * .03) % 1) * w, y = ((fy + t * .07 * rush) % 1) * h, s = 2.6 + r * 1.7;
     ctx.save();
-    ctx.globalAlpha = .75;
+    ctx.globalAlpha = .75 * outdoors;
     ctx.translate(x, y);
     ctx.rotate(t * 1.8 + i);
     ctx.scale(1, .35 + Math.abs(Math.sin(t * 2.4 + i)) * .65);
@@ -1170,12 +1307,11 @@ function burst(color, count = 14, speed = 3.2) {
 }
 // A big word in the middle of the screen: "Rennen!", "500 m!", "Magneet!".
 function banner(text, color = '#ffd873') { world.banner = {text: globalThis.Language?.t(text) ?? text, color, life: 0}; }
-function drawWord(ctx, text, color, t, size, y = view.h * 0.36) {
-  const {w} = view;
+function drawWord(ctx, text, color, t, size, y = view.h * 0.36, x = view.w / 2) {
   const pop = calm() ? 1 : t < 0.15 ? 0.55 + t / 0.15 * 0.6 : t < 0.28 ? 1.15 - (t - 0.15) * 1.15 : 1;
   ctx.save();
   ctx.globalAlpha = t > 0.72 ? Math.max(0, (1 - t) / 0.28) : 1;
-  ctx.translate(w / 2, y - (calm() ? 0 : t * 16));
+  ctx.translate(x, y - (calm() ? 0 : t * 16));
   ctx.scale(pop, pop);
   // Light letters on a dark label: readable on snow, grass and night.
   ctx.font = font(size);
@@ -1201,7 +1337,7 @@ function drawBanner(ctx) {
   if (b.life >= 1.1) { world.banner = null; return; }
   // In the sky, just above the horizon, so it never hides what is coming at you.
   const size = Math.min(40, u * 0.075);
-  drawWord(ctx, b.text, b.color, b.life / 1.1, size, view.hy - size * 0.7);
+  drawWord(ctx, b.text, b.color, b.life / 1.1, size, view.hy - size * 0.7, view.w > view.h * 1.4 ? view.w * 0.29 : view.w / 2); // On its side: next to the score, not behind it.
 }
 function stepFx(dt, step) {
   for (const f of world.fx) {
@@ -1262,10 +1398,11 @@ function draw(time) {
   drawSky(ctx, sky, time);
   drawGround(ctx, sky);
   drawZoneGround(ctx, sky);
+  for (const o of world.things) if (o.type === 'eend') drawCrossing(ctx, o.z); else if (o.rolling) drawWarning(ctx, o);
   // Far to near: scenery, fence posts and things, with the cat in between at z = 0.
   const all = [];
-  for (const s of world.scenery) all.push({z: s.z, s});
-  for (const o of world.things) all.push({z: o.z, o});
+  for (const s of world.scenery) all.push({z: s.z + (s.deep || 0), s});
+  for (const o of world.things) { all.push({z: o.z, o}); if (o.type === 'eend') all.push({z: o.z + .05, beacons: true}); }
   for (let z = -(world.dist % POST) - POST * 2; z < 56; z += POST) if (!inZone(z, ['tunnel', 'kas'])) for (const side of [-1, 1]) all.push({z: z - 0.8, fence: side, at: z});
   if (w > h * 1.4 && !isDoom()) for (let z = -(world.dist % FAN) - FAN; z < 50; z += FAN) {
     const i = Math.round((z + world.dist) / FAN), mixed = (i * 2654435761 >>> 0) % 100;
@@ -1279,9 +1416,11 @@ function draw(time) {
     if (!catDrawn && item.z < -0.3) { drawCat(ctx, time); catDrawn = true; }
     // Far things fade in instead of popping up.
     ctx.globalAlpha = Math.max(0, Math.min(1, (92 - item.z) / 30));
-    if (item.fan) drawFan(ctx, item.fan, item.z, Math.abs(item.i), time, sky);
+    if (item.beacons) drawBeacons(ctx, item.z);
+    else if (item.fan) drawFan(ctx, item.fan, item.z, Math.abs(item.i), time, sky);
     else if (item.s) drawScenery(ctx, item.s, night, sky);
-    else if (item.slice) drawSlice(ctx, item.slice, item.z, item.z1, sky);
+    else if (item.tunnel) { ctx.globalAlpha = Math.max(0, item.alpha); drawTunnel(ctx, item.tunnel, sky); }
+    else if (item.slice) drawSlice(ctx, item.slice, item.m, item.z, item.z1, sky);
     else if (item.portal) drawPortal(ctx, item.portal, item.z + 0.02, sky);
     else if (item.o?.knock) drawKnocked(ctx, item.o);
     else if (item.o) drawThing(ctx, item.o);
@@ -1293,7 +1432,12 @@ function draw(time) {
   speedLines(ctx, time);
   if (sky.night > 0.02) { ctx.fillStyle = isDoom() ? `rgba(6,26,14,${0.14 * sky.night})` : `rgba(20,24,60,${0.16 * sky.night})`; ctx.fillRect(0, 0, w, h); }
   if (sky.gold > 0.02) { ctx.fillStyle = `rgba(255,140,70,${0.08 * sky.gold})`; ctx.fillRect(0, 0, w, h); }
-  if (!inZone(0, ['tunnel', 'kas'])) { if (winter()) snowfall(ctx, time); else if (!isDoom() && !isCasino()) blossom(ctx, time); }
+  if (world.inside < .98) {
+    const layer = 1 - world.inside;
+    ctx.save(); outdoors = layer;
+    if (winter()) snowfall(ctx, time); else if (!isDoom() && !isCasino()) blossom(ctx, time);
+    ctx.restore();
+  }
   ctx.restore();
   drawBanner(ctx);
 }
@@ -1348,6 +1492,8 @@ function update(dt) {
     // It lets you know that it comes.
     if (!o.called && o.z < 26) { o.called = true; hit('reed', o.type === 'gans' ? 57 : 72, {vol: .13, long: .12}); hit('reed', o.type === 'gans' ? 55 : 72, {vol: .13, at: .17, long: .12}); }
   }
+  world.inside += ((inZone(1, ['tunnel', 'kas']) ? 1 : 0) - world.inside) * Math.min(1, dt * 7);
+  for (const o of world.things) if (o.rolling && !o.called && o.z < 62 && !o.knock) { o.called = true; for (const at of [0, .16]) { hit('reed', 62, {vol: .16, at, long: .1}); hit('reed', 66, {vol: .13, at, long: .1}); } }
   for (const s of world.scenery) s.z -= step;
   world.things = world.things.filter(o => o.z > -6 && !o.taken && !(o.knock && o.knock.life > 1.1));
   world.scenery = world.scenery.filter(s => s.z > -8);
