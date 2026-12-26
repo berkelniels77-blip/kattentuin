@@ -135,3 +135,8 @@ dialog.card-dialog { --card: var(--tint); background: var(--sheet); color: var(-
 
 /* This page has a look of its own: no card suits on the paper in the casino week. */
 :root:root:root { --suits: none; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .side-world { z-index: 1; } body > :is(.top, .status, .play, .hint) { z-index: 2; } .play { position: relative; }
+  .street { display: none; }
+  .hint { align-self: start; justify-self: center; margin-top: 12px; padding: 5px 16px 7px; border-radius: 18px; background: rgb(255 255 255 / .82); color: #35242f; } .hint:empty { display: none; }
+}

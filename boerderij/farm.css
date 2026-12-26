@@ -194,3 +194,4 @@ dialog.levelup { grid-template-rows: 1fr auto auto 1fr auto; }
   .camera { right: var(--edge-r); bottom: var(--edge-b); }
   body.in-world .toast { bottom: calc(var(--edge-b) + 66px); }
 }
+@media (orientation: landscape) and (max-height: 560px) { main, .dock, .world-tools, .camera, .coach { z-index: 4; } .top { z-index: 5; } }

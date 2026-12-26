@@ -10,7 +10,9 @@ import {createSky} from '../../capy-fx.mjs';
 import {duck, enliven, hop, mood as feel, shake} from '../../cat-life.mjs';
 import {lines, sayBeside} from '../../puzzle-show.mjs';
 import {createVisitors} from '../../visitors.mjs';
+import {harbour, wide} from '../zijwaarts.mjs';
 followScene(document.getElementById('garden'));
+const side = harbour();
 // The cat looking over the box is the cat you chose in Kattentuin.
 const cat = chosenCat();
 document.getElementById('peek').src = cat.art;
@@ -96,7 +98,7 @@ function pieceNode(piece, unit, className) {
 
 function drawTray(dealt = false) {
   const tray = $('tray');
-  const unit = Math.max(16, Math.min(28, Math.floor(innerWidth / 15)));
+  const unit = wide.matches ? Math.max(14, Math.min(20, Math.floor((innerHeight - 120) / 15))) : Math.max(16, Math.min(28, Math.floor(innerWidth / 15)));
   tray.replaceChildren(...game.hand.map((piece, slot) => {
     const holder = document.createElement('div');
     if (!piece) return holder;
@@ -137,8 +139,9 @@ function startDrag(event, slot, source) {
   document.body.append(node);
   source.classList.add('lifted');
   visitors.touched();
-  // The block floats above your finger, so you can see where it goes.
-  drag = {slot, piece, node, source, unit, rows, cols, id: event.pointerId, lift: unit * rows / 2 + 56, target: null};
+  // The block floats above your finger, so you can see where it goes. On its side it floats next to it: there is no room
+  // under the box, and your finger comes from the right.
+  drag = {slot, piece, node, source, unit, rows, cols, id: event.pointerId, lift: wide.matches ? 0 : unit * rows / 2 + 56, aside: wide.matches ? unit * cols / 2 + 42 : 0, target: null};
   try { source.setPointerCapture(event.pointerId); } catch {}
   moveDrag(event);
   sfx.pop();
@@ -157,8 +160,8 @@ function startDrag(event, slot, source) {
 }
 
 function moveDrag(event) {
-  const {node, unit, rows, cols, lift} = drag;
-  const left = event.clientX - unit * cols / 2, top = event.clientY - lift - unit * rows / 2;
+  const {node, unit, rows, cols, lift, aside} = drag;
+  const left = event.clientX - aside - unit * cols / 2, top = event.clientY - lift - unit * rows / 2;
   node.style.left = left + 'px';
   node.style.top = top + 'px';
   const box = cells[0].getBoundingClientRect();
@@ -209,6 +212,8 @@ function endDrag(dropped) {
   // As long as your combo lasts, little bells play along.
   music.layer('combo', result.streak > 1);
   celebrate(result, before);
+  if (result.lines) side.add(result.lines, R.COLORS[Math.floor(Math.random() * R.COLORS.length)]);
+  if (result.over) side.fright();
   if (game.score > best) best = game.score;
   persist();
   drawBoard();

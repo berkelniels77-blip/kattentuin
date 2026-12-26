@@ -202,11 +202,12 @@ dialog p, dialog li { line-height: 1.42; }
 /* From one page to the next, for example to a side game: the old one makes way for the new one. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: page-out .2s ease-in both; }
-  ::view-transition-new(root) { animation: page-in .3s cubic-bezier(.2, .9, .3, 1) both; }
+  /* The new page opens in a circle, like the start of an old cartoon. */
+  ::view-transition-old(root) { animation: page-out .45s ease-in both; }
+  ::view-transition-new(root) { animation: page-in .5s cubic-bezier(.45, 0, .3, 1) both; }
 }
-@keyframes page-out { to { opacity: 0; transform: scale(1.06); } }
-@keyframes page-in { from { opacity: 0; transform: scale(.94); } }
+@keyframes page-out { to { transform: scale(1.08); filter: brightness(.6); } }
+@keyframes page-in { from { clip-path: circle(0 at 50% 58%); } to { clip-path: circle(120vmax at 50% 58%); } }
 /* Your cat, looking over the edge of a window (window-show.mjs). */
 .peeker { position: fixed; inset: auto; width: 84px; height: 74px; margin: 0; padding: 0; border: 0; overflow: visible; background: none; }
 .peeker .cat-live { height: 66px; clip-path: inset(-40px -20px 0); cursor: pointer; }
@@ -379,3 +380,46 @@ img.cat-still, img[hidden] + .cat-live { display: none !important; }
   .unlock-rays { top: 50%; left: 27%; }
 
 }
+
+/* ---------- More life everywhere (levendig.mjs) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* What is rare, shines: a band of light slides over it now and then. */
+  .skin:not(.worn):is([data-rarity=legendarisch], [data-rarity=episch], [data-rarity=reis], [data-rarity=kerst]) .skin-art, .stop:not(.claimed) .stop-art[data-rarity] { position: relative; overflow: hidden; }
+  .skin:not(.worn):is([data-rarity=legendarisch], [data-rarity=episch], [data-rarity=reis], [data-rarity=kerst]) .skin-art::before, .stop:not(.claimed) .stop-art[data-rarity]::before {
+    content: ""; position: absolute; z-index: 1; inset: -30% -60%; background: linear-gradient(112deg, transparent 42%, rgb(255 255 255 / .15) 45%, rgb(255 255 255 / .75) 50%, rgb(190 240 255 / .35) 54%, transparent 58%); transform: translateX(-70%); pointer-events: none; animation: gleam 6.500s ease-in-out infinite;
+  }
+  .skin:nth-child(3n + 2) .skin-art::before, .stop:nth-child(3n + 2) .stop-art::before { animation-delay: -1.700s !important; } .skin:nth-child(3n) .skin-art::before, .stop:nth-child(3n) .stop-art::before { animation-delay: -3.600s !important; }
+  /* What you can collect, asks for it. */
+  .stop.ready .stop-art { animation: wants 2.800s ease-in-out infinite; } .stop.ready:nth-child(even) .stop-art { animation-delay: -.9s; }
+  .pass-row-ready:not([hidden]) { animation: wants 3.200s ease-in-out infinite; }
+  #theme-image { animation: hero-sway 5.500s ease-in-out infinite; transform-origin: 50% 100%; }
+  .has-gift::after { animation: dot-pulse 2.200s ease-in-out infinite; }
+  .lives img:not(.spent) { animation: fish-swim 3.200s ease-in-out infinite; } .lives img:nth-child(2) { animation-delay: -.7s; } .lives img:nth-child(3) { animation-delay: -1.400s; }
+}
+/* Northern lights over the garden, when it is dark. */
+[data-theme="dark"] .home > .scene::after {
+  content: ""; position: absolute; inset: -12% -30% 38%; pointer-events: none; mix-blend-mode: screen; opacity: .5; filter: blur(16px);
+  background: radial-gradient(60% 38% at 25% 46%, rgb(70 240 180 / .6), transparent 70%), radial-gradient(44% 30% at 55% 34%, rgb(90 190 255 / .55), transparent 70%), radial-gradient(50% 34% at 82% 50%, rgb(190 120 255 / .5), transparent 70%);
+  animation: aurora 17s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) { .home > .scene::after { animation: none !important; } }
+/* The garden has depth: what is near moves more than what is far away. */
+.home > .scene, .home > .cast { translate: calc(var(--lean, 0) * var(--deep, 1) * 1px) 0; transition: translate .5s cubic-bezier(.2, .7, .3, 1); }
+.home > .scene { --deep: -9; scale: 1.040; } .home > .cast { --deep: 7; }
+/* A cat walks along with you on the trail of the Battle Pass. */
+.pass-walker { position: absolute; z-index: 3; top: 4px; left: 50%; width: 38px; height: 38px; margin-left: -19px; pointer-events: none; animation: walker .5s ease-in-out infinite; }
+.pass-walker .cat-live { display: block; width: 100%; height: 100%; }
+.stop-path { position: relative; } .stop-path:has(.pass-walker) b { opacity: 0; }
+.flying-coin { position: fixed; z-index: 60; width: 26px; height: 26px; margin: -13px; pointer-events: none; }
+.tap-spark { position: fixed; z-index: 70; width: 15px; height: 15px; margin: -7.500px; pointer-events: none; }
+/* Clouds drift over the map of the story. */
+.chart-sheet::after { content: ""; position: absolute; z-index: 2; inset: 0; border-radius: inherit; pointer-events: none; opacity: .5; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 420'%3E%3Cg fill='%23fff'%3E%3Cpath d='M40 90q3-25 30-21 14-24 40-10 25-7 26 18 18 1 15 13Z' opacity='.75'/%3E%3Cpath d='M300 220q3-19 22-16 10-17 29-7 18-5 19 13 13 1 11 10Z' opacity='.6'/%3E%3Cpath d='M130 360q3-22 26-18 12-20 34-9 21-6 23 16 15 1 12 11Z' opacity='.7'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 520px 420px; animation: map-clouds 60s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .chart-sheet::after, .pass-walker { animation: none; } }
+@keyframes gleam { 0%, 62% { transform: translateX(-70%); } 88%, 100% { transform: translateX(70%); } }
+@keyframes wants { 0%, 68%, 100% { transform: none; } 75% { transform: translateY(-6px) rotate(-4deg) scale(1.040); } 83% { transform: rotate(4deg); } 90% { transform: translateY(-3px) rotate(-2deg); } }
+@keyframes hero-sway { 0%, 100% { transform: rotate(-1.800deg); } 50% { transform: translateY(-5px) rotate(1.800deg); } }
+@keyframes dot-pulse { 50% { transform: scale(1.280); } }
+@keyframes fish-swim { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-2.500px) rotate(-7deg); } 70% { transform: translateY(1.500px) rotate(6deg); } }
+@keyframes aurora { 0% { transform: translateX(-9%) skewX(-10deg) scaleY(.85); opacity: .3; } 50% { transform: translateX(4%) skewX(9deg) scaleY(1.200); opacity: .62; } 100% { transform: translateX(11%) skewX(-5deg) scaleY(.95); opacity: .4; } }
+@keyframes walker { 0%, 100% { transform: scale(1.050, .930); } 50% { transform: translateY(-7px) rotate(5deg) scale(.970, 1.050); } }
+@keyframes map-clouds { to { background-position: 520px 60px; } }

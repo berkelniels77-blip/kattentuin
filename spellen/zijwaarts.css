@@ -1,0 +1,64 @@
+/* The worlds around the games when the phone lies on its side (zijwaarts.mjs). */
+.side-world, .watchers { display: none; }
+@media (orientation: landscape) and (max-height: 560px) {
+  body { isolation: isolate; }
+  .side-world { position: fixed; z-index: -1; inset: 0; display: block; overflow: hidden; pointer-events: none; }
+  .side-world.in-front { z-index: 1; }
+  .side-world svg { display: block; width: 100%; height: 100%; }
+  .watchers:not([hidden]) { position: fixed; z-index: 0; bottom: 0; left: calc(var(--edge-l) + 4px); display: flex; justify-content: center; width: calc(100vw - var(--edge-l) - var(--edge-r) - 100dvh - 10px); height: 104px; pointer-events: none; }
+}
+.watchers svg { flex: 0 1 74px; min-width: 0; height: 100%; margin-inline: -6px; overflow: visible; transform: translateY(112%); transition: transform .6s cubic-bezier(.3, 1.5, .5, 1); }
+.watchers svg.here { transform: translateY(calc((var(--i) - 2.500) * (var(--i) - 2.500) * -1px + 6px)); }
+.watchers svg > g { transform-box: fill-box; transform-origin: 50% 100%; animation: side-breathe 3.400s calc(var(--i) * -.6s) ease-in-out infinite; }
+.watchers.party svg > g { animation: side-dance .6s calc(var(--i) * -.13s) ease-in-out infinite; }
+.watchers .eyes-shut, .watchers.party .eyes-open { display: none; } .watchers.party .eyes-shut { display: inline; }
+.drift { animation: side-drift linear infinite; }
+.cross { animation: side-cross linear infinite; } .cross.back { animation-direction: reverse; }
+.flap { transform-box: fill-box; transform-origin: 50% 70%; animation: side-flap .5s ease-in-out infinite alternate; }
+.wave { animation: side-wave ease-in-out infinite alternate; }
+.rides { animation: side-ride 3.600s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.chimney circle { opacity: 0; animation: side-puff 3.200s ease-out infinite; }
+.skipper { animation: side-nod 2.600s ease-in-out infinite; transform-origin: 92px 262px; }
+.flag { animation: side-flag 1.100s ease-in-out infinite alternate; transform-origin: 300px 259px; }
+.beacon { transform-origin: 42px 174px; opacity: .55; animation: side-beacon 9s ease-in-out infinite; }
+.glint, .blinks { animation: side-glint 4s ease-in-out infinite; } .blinks { animation-duration: 9s; }
+.cargo { opacity: 0; transform: translateY(-190px); } .cable { opacity: 0; }
+.cargo.full { opacity: 1; transform: none; transition: transform .75s cubic-bezier(.4, 0, .5, 1.25), opacity .1s; } .cargo.full .cable { animation: side-cable 1.100s ease-in; }
+.mail .cargo { transform: translate(220px, -120px) rotate(200deg); transform-box: fill-box; transform-origin: center; } .mail .cargo.full { transform: none; }
+.carrier.leaves { transform: translateX(-560px); transition: transform 2.500s cubic-bezier(.6, 0, .9, .7); }
+.carrier.arrives { animation: side-arrive 1.900s cubic-bezier(.1, .5, .3, 1); }
+.mail .rides { animation: side-rattle .28s linear infinite; animation-play-state: paused; } .mail :is(.leaves, .arrives) .rides { animation-play-state: running; }
+.mail .carrier .rolls { animation: side-roll .6s linear infinite reverse; animation-play-state: paused; } .mail :is(.leaves, .arrives) .rolls { animation-play-state: running; }
+.jumper { transform: translate(380px, 380px); } .jumps .jumper { animation: side-jump 2.200s ease-in-out; }
+.fright .carrier { animation: side-shock .8s ease-out; }
+.floats { animation: side-float 11s ease-in-out infinite; } .floats.late { animation-duration: 15s; animation-delay: -6s; }
+.drive { transform: translateX(-170px); animation: side-drive 4.400s cubic-bezier(.3, .3, .6, .9) forwards; }
+.drive .rolls { animation: side-roll .5s linear infinite; }
+.waves { transform-box: fill-box; transform-origin: 50% 100%; animation: side-wave-cat .5s ease-in-out infinite; }
+.fright .pigeons g { animation: side-pigeon 1.700s ease-out; }
+.prop { transform-box: fill-box; transform-origin: center; animation: side-prop .12s linear infinite; }
+.bobs { animation: side-float 9s ease-in-out infinite; } .shadows { opacity: .1; }
+@keyframes side-drift { from { transform: translateX(-190px); } to { transform: translateX(960px); } }
+@keyframes side-cross { from { transform: translateX(-200px); } to { transform: translateX(1110px); } }
+@keyframes side-flap { from { transform: scaleY(1.200); } to { transform: scaleY(-.5); } }
+@keyframes side-wave { to { transform: translateX(-40px); } }
+@keyframes side-ride { 0%, 100% { transform: rotate(-1deg); } 50% { transform: translateY(5px) rotate(1.200deg); } }
+@keyframes side-puff { 0% { opacity: 0; transform: none; } 15% { opacity: .85; } 100% { opacity: 0; transform: translate(46px, -52px); } }
+@keyframes side-nod { 50% { transform: rotate(5deg); } }
+@keyframes side-flag { to { transform: scaleX(.8) skewY(7deg); } }
+@keyframes side-beacon { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(14deg); } }
+@keyframes side-glint { 0%, 100% { opacity: 1; } 50% { opacity: .1; } }
+@keyframes side-cable { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes side-arrive { from { transform: translateX(860px); } }
+@keyframes side-rattle { 50% { transform: translateY(-1.500px); } }
+@keyframes side-roll { to { transform: rotate(1turn); } }
+@keyframes side-prop { 50% { transform: scaleY(.1); } }
+@keyframes side-jump { 0% { transform: translate(300px, 380px) rotate(-50deg); } 45% { transform: translate(215px, 190px) rotate(-8deg); } 100% { transform: translate(90px, 390px) rotate(-95deg); } }
+@keyframes side-shock { 25% { transform: translateY(12px) rotate(-1.500deg); } 60% { transform: translateY(-7px); } }
+@keyframes side-float { 50% { transform: translate(14px, -16px); } }
+@keyframes side-drive { to { transform: translateX(1010px); } }
+@keyframes side-wave-cat { 50% { transform: translateY(-2.500px) rotate(6deg); } }
+@keyframes side-pigeon { 60%, 80% { opacity: 1; transform: translate(calc((var(--i) - 2.500) * 46px), -190px); } 81% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes side-breathe { 50% { transform: scale(1.030, .960); } }
+@keyframes side-dance { 0%, 100% { transform: scale(1.050, .930) rotate(-4deg); } 50% { transform: translateY(-9%) scale(.960, 1.060) rotate(4deg); } }
+@media (max-width: 760px) { .harbour .dock { transform: translate(-22px, 116px) scale(.65); } }

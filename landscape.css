@@ -190,3 +190,13 @@
 @keyframes guest-dance { 0%, 100% { transform: scale(1.06, .92) rotate(-5deg); } 50% { transform: translateY(-9px) scale(.96, 1.06) rotate(5deg); } }
 .crowd-row g { animation: rattle 1.500s ease-in-out infinite; } .party .crowd-row g { animation: crowd .5s ease-in-out infinite; }
 @keyframes crowd { 50% { transform: translateY(-7px); } }
+/* Now and then something passes by. */
+.shooting { opacity: 0; animation: shooting 14s ease-in infinite; }
+.passes { animation: passes 34s linear infinite; } .hops { transform-box: fill-box; transform-origin: 40% 100%; animation: hops .62s ease-in-out infinite; }
+.owl-eyes { transform-box: fill-box; transform-origin: center; animation: owl 5.500s steps(1) infinite; }
+.crackers { opacity: 0; } .party .crackers { opacity: 1; } .cracker { transform: scale(0); } .party .cracker { animation: cracker 1.300s ease-out infinite; }
+@keyframes shooting { 0%, 90% { opacity: 0; transform: translate(-90px, -30px); } 92% { opacity: 1; } 97%, 100% { opacity: 0; transform: translate(150px, 50px); } }
+@keyframes passes { from { transform: translateX(-260px); } to { transform: translateX(1500px); } }
+@keyframes hops { 0%, 100% { transform: scale(1.080, .900); } 50% { transform: translateY(-15px) rotate(-6deg); } }
+@keyframes owl { 0% { transform: none; } 46% { transform: scaleY(.1); } 49% { transform: none; } 70% { transform: translateX(2.500px); } 88% { transform: scaleY(.1); } 91% { transform: none; } }
+@keyframes cracker { 0% { opacity: 1; transform: scale(0); } 60% { opacity: 1; } 100% { opacity: 0; transform: scale(1.250); } }

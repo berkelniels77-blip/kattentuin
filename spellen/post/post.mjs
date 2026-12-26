@@ -8,6 +8,8 @@ import {enliven, liveCat, mood, pick} from '../../cat-life.mjs';
 import {currentPassLevel, requiredXp} from '../../pass-track.mjs';
 import {isoDay, dutchDay, weekStart} from '../../economy.mjs';
 import {countedOf, totalOf} from '../../ranking-sync.mjs';
+import {mailVan} from '../zijwaarts.mjs';
+const side = mailVan();
 
 const $ = id => document.getElementById(id), root = new URL('../../', import.meta.url), prefix = 'kattentuin.v1.' + root.pathname + '.';
 const save = store('nacht.001') /* the name from when this was another game: everybody keeps their score */, data = save.load({});
@@ -255,6 +257,7 @@ function leave(row, col, door, block = held.block) {
   const result = R.move(game, block.id, row, col, true);
   if (!result.ok) { place(block); return; }
   nodes.delete(block.id);
+  side.add(PAINT[block.color][0]);
   const [w, h] = spread(block), [dx, dy] = [[0, -h - .7], [w + .7, 0], [0, h + .7], [-w - .7, 0]][door.side], [x, y] = center(doors[index]), scale = cell / 44;
   node.style.zIndex = 1;
   if (calm()) node.remove();

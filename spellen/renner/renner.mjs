@@ -3,7 +3,7 @@
 import * as R from './rules.mjs';
 import {store, buzz, calm, dark, rand, fitCanvas, confetti, countUp, season, isCasino, isDoom, isWinter as winter, meteor, aurora, chosenCat} from '../kit.mjs';
 import {sfx} from '../sfx.mjs';
-import {music} from '../../sound.mjs';
+import {hit, music} from '../../sound.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
 import {totalOf} from '../../ranking-sync.mjs';
 // The cat you chose in Katten Tuin runs here, in its own fur colours.
@@ -64,6 +64,9 @@ function spawn() {
         const z = R.rollFrom(ahead, world.speed);
         world.things.push({type: 'kar', lane: o.lane, z, rolling: true});
         world.rollPath[o.lane] = world.dist + z + R.KINDS.kar.depth + 3;
+      } else if (o.cross !== undefined) {
+        // Not while a rolling cart is on its way through one of the lanes: then there would be too little room.
+        if (R.LANES.every(lane => clear(lane))) world.things.push({type: o.kind, lane: 0, z: ahead, cross: o.cross, sx: 0, way: 1});
       } else world.things.push({type: o.kind, lane: o.lane, z: ahead});
     }
     for (const f of row.fish) if (clear(f.lane, f.dz)) world.things.push({type: 'vis', lane: f.lane, z: ahead + f.dz, y: f.y});
@@ -409,6 +412,35 @@ function drawFence(ctx, side, z, sky) {
   }
 }
 
+// On its side there is room for an audience: cats behind the fence that jump up when you come by.
+const FAN = 2, fanCoats = ['#f2a65a', '#8a8a94', '#f7d9b0', '#c9a2ee', '#7fc4b4', '#e98a8a', '#6d5a52'], fanFlags = ['#ffd34f', '#ff7fa8', '#7fe3d4', '#9ab8ff', '#fff'];
+function drawFan(ctx, side, z, i, time, sky) {
+  const near = z < 24 ? 1 : .35, up = calm() ? 0 : Math.abs(Math.sin(time / 170 + i * 1.7)) * .34 * near, x = side * (FENCE_X + .42 + i % 2 * .3), p = proj(x, .62 + up, z);
+  if (!p || p[2] < 5) return;
+  const k = p[2] * .36, coat = tint(sky, fanCoats[i % 7], mixHex(fanCoats[i % 7], '#ffb27a', .2), mixHex(fanCoats[i % 7], '#28305f', .38)), outline = tint(sky, '#3b2630', '#3b2630', '#1c1733');
+  ctx.save();
+  ctx.translate(p[0], p[1]);
+  ctx.rotate(Math.sin(time / 170 + i) * .09 * near);
+  ctx.lineWidth = Math.max(1, k * .13); ctx.lineJoin = ctx.lineCap = 'round'; ctx.strokeStyle = outline;
+  // A flag for one in three, waving paws for the others.
+  if (i % 3 === 0) {
+    const wave = Math.sin(time / 120 + i) * .35;
+    ctx.save(); ctx.translate(k * 1.15, 0); ctx.rotate(wave + .2);
+    ctx.beginPath(); ctx.moveTo(0, k * .9); ctx.lineTo(0, -k * 2.3); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -k * 2.3); ctx.lineTo(k * 1.5, -k * 1.8); ctx.lineTo(0, -k * 1.25); ctx.closePath(); ctx.fillStyle = fanFlags[i % 5]; ctx.fill(); ctx.stroke();
+    ctx.restore();
+  } else for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * k * 1.2, -k * (.5 + up * 2 + .25 * Math.sin(time / 90 + i + s)), k * .3, 0, 7); ctx.fillStyle = coat; ctx.fill(); ctx.stroke(); }
+  ctx.beginPath(); ctx.ellipse(0, k * 1.5, k * .8, k * 1.1, 0, 0, 7); ctx.fillStyle = coat; ctx.fill(); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-k * .95, -k * .1); ctx.lineTo(-k * .8, -k * 1.2); ctx.lineTo(-k * .25, -k * .8); ctx.lineTo(k * .25, -k * .8); ctx.lineTo(k * .8, -k * 1.2); ctx.lineTo(k * .95, -k * .1);
+  ctx.arc(0, 0, k, -.1, Math.PI + .1); ctx.closePath(); ctx.fillStyle = coat; ctx.fill(); ctx.stroke();
+  if (k > 5) {
+    ctx.beginPath(); for (const s of [-1, 1]) { ctx.moveTo(s * k * .4 - k * .18, 0); ctx.quadraticCurveTo(s * k * .4, -k * .28, s * k * .4 + k * .18, 0); } ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, k * .32, k * .24, 0, Math.PI); ctx.closePath(); ctx.fillStyle = '#e8637c'; ctx.fill();
+  }
+  ctx.restore();
+}
+
 // ---------- Stretches: tunnel, bridge, greenhouse ----------
 // A tunnel and a greenhouse are drawn as slices from far to near, sorted in with everything else,
 // so things inside them and the cat stay in front of the walls. The profile is the cross section.
@@ -546,7 +578,40 @@ function present(ctx, x, y, z, s, color, ribbon) {
   flat(ctx, x, y, z - 0.01, [[-s * 0.2, 0], [s * 0.2, 0], [s * 0.2, s * 1.7], [-s * 0.2, s * 1.7]], ribbon);
   for (const side of [-1, 1]) ball(ctx, x + side * s * 0.34, y + s * 1.95, z, s * 0.32, ribbon);
 }
+// The ducks that cross the path (penguins in winter), and the goose that flies over it. way: 1 to the right, -1 to the left.
+function drawDucks(ctx, x, z, way) {
+  const W = winter(), step = calm() ? 0 : world.t * 11;
+  for (const [back, size, i] of [[1.25, .52, 2], [.78, .56, 1], [0, 1, 0]]) {
+    const at = x - way * back, up = Math.abs(Math.sin(step + i * 1.4)) * .07 * size, s = size, body = W ? '#34405f' : i ? '#ffd84d' : '#fff8ea', p = proj(at, 0, z);
+    if (!p) continue;
+    ctx.beginPath(); ctx.ellipse(p[0], p[1], .36 * s * p[2], .1 * s * p[2], 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(40,30,50,.2)'; ctx.fill();
+    for (const foot of [-.12, .12]) ball(ctx, at + foot * s, .05 + Math.max(0, Math.sin(step + i + foot * 26)) * .07, z, .09 * s, '#f28a2e');
+    ball(ctx, at, .36 * s + up, z, .33 * s, body);
+    if (W) ball(ctx, at + way * .08 * s, .32 * s + up, z, .24 * s, '#fff'); else ball(ctx, at - way * .1 * s, .38 * s + up, z, .19 * s, shade(body, .92));
+    ball(ctx, at + way * .16 * s, .8 * s + up, z, .22 * s, body);
+    if (W) ball(ctx, at + way * .24 * s, .78 * s + up, z, .14 * s, '#fff');
+    const beak = [[.36, .86], [.62, .78], [.36, .7]].map(([u, v]) => proj(at + way * u * s, v * s + up, z));
+    poly(ctx, beak, '#f28a2e');
+    ball(ctx, at + way * .24 * s, .87 * s + up, z, .045 * s, '#2b2436');
+  }
+}
+function drawGoose(ctx, x, z, way) {
+  const beat = calm() ? .3 : Math.sin(world.t * 15), y = 1.24 + (calm() ? 0 : Math.sin(world.t * 5) * .05), p = proj(x, 0, z), pt = (u, v) => proj(x + way * u, y + v, z);
+  if (!p) return;
+  ctx.beginPath(); ctx.ellipse(p[0], p[1], .5 * p[2], .12 * p[2], 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(40,30,50,.2)'; ctx.fill();
+  poly(ctx, [pt(-.1, .05), pt(-.5, .75 * beat + .1), pt(-.75, .6 * beat), pt(-.45, 0)], '#cdd3e2');
+  poly(ctx, [pt(-.42, .1), pt(-.86, .16), pt(-.44, -.1)], '#e4e8f2');
+  ball(ctx, x - way * .12, y, z, .3, '#fff'); ball(ctx, x + way * .12, y, z, .24, '#fff');
+  ball(ctx, x + way * .36, y + .1, z, .13, '#fff'); ball(ctx, x + way * .5, y + .19, z, .12, '#fff'); ball(ctx, x + way * .64, y + .27, z, .15, '#fff');
+  poly(ctx, [pt(.76, .34), pt(1.02, .24), pt(.76, .18)], '#f28a2e');
+  ball(ctx, x + way * .68, y + .31, z, .04, '#2b2436');
+  poly(ctx, [pt(.12, .06), pt(-.2, .95 * beat + .12), pt(-.55, .85 * beat), pt(-.3, -.04)], '#f4f6fb');
+  // A scarf, so you see it coming.
+  ball(ctx, x + way * .43, y + .13, z, .11, '#e0475b');
+}
 function drawThing(ctx, o) {
+  if (o.type === 'eend') return drawDucks(ctx, o.sx, o.z, o.way);
+  if (o.type === 'gans') return drawGoose(ctx, o.sx, o.z, o.way);
   const x = o.lane * R.LANE_W, z = o.z, half = R.LANE_W * 0.43, W = winter();
   const under = proj(x, 0, z);
   if (o.type === 'heg') {
@@ -860,6 +925,25 @@ function snowfall(ctx, time) {
     ctx.arc(((fx + Math.sin(t * 0.7 + fy * 9) * 0.02) % 1) * w, ((fy + t * (0.06 + r * 0.045)) % 1) * h, r, 0, 6.3);
     ctx.fill();
   }
+  ctx.globalAlpha = 1;
+}
+
+// Outside the winter petals and leaves blow along, turning as they fall, and faster when you do.
+const petals = ['#ffd6e4', '#ff9db4', '#fff6ea', '#ffe08a'];
+function blossom(ctx, time) {
+  const {w, h} = view, t = calm() ? 0 : time / 1000, rush = 1 + world.speed / 26;
+  flakes.forEach(([fx, fy, r], i) => {
+    if (i % 2) return;
+    const x = ((fx + t * .035 * rush + Math.sin(t * 1.3 + i) * .03) % 1) * w, y = ((fy + t * .07 * rush) % 1) * h, s = 2.6 + r * 1.7;
+    ctx.save();
+    ctx.globalAlpha = .75;
+    ctx.translate(x, y);
+    ctx.rotate(t * 1.8 + i);
+    ctx.scale(1, .35 + Math.abs(Math.sin(t * 2.4 + i)) * .65);
+    ctx.beginPath(); ctx.moveTo(0, -s); ctx.quadraticCurveTo(s * 1.1, 0, 0, s); ctx.quadraticCurveTo(-s * 1.1, 0, 0, -s);
+    ctx.fillStyle = petals[i % 4]; ctx.fill();
+    ctx.restore();
+  });
   ctx.globalAlpha = 1;
 }
 
@@ -1183,6 +1267,11 @@ function draw(time) {
   for (const s of world.scenery) all.push({z: s.z, s});
   for (const o of world.things) all.push({z: o.z, o});
   for (let z = -(world.dist % POST) - POST * 2; z < 56; z += POST) if (!inZone(z, ['tunnel', 'kas'])) for (const side of [-1, 1]) all.push({z: z - 0.8, fence: side, at: z});
+  if (w > h * 1.4 && !isDoom()) for (let z = -(world.dist % FAN) - FAN; z < 50; z += FAN) {
+    const i = Math.round((z + world.dist) / FAN), mixed = (i * 2654435761 >>> 0) % 100;
+    // They stand together in groups, with a quiet stretch in between.
+    if (Math.floor(i / 9) % 4 !== 3 && mixed < 84 && z > 1.2 && !inZone(z, ['tunnel', 'kas', 'brug'])) for (const side of mixed % 3 === 0 ? [-1, 1] : [mixed % 2 ? 1 : -1]) all.push({z: z + .3, fan: side, i: i + (side > 0 ? 3 : 0)});
+  }
   zoneItems(all);
   all.sort((a, b) => b.z - a.z);
   let catDrawn = false;
@@ -1190,7 +1279,8 @@ function draw(time) {
     if (!catDrawn && item.z < -0.3) { drawCat(ctx, time); catDrawn = true; }
     // Far things fade in instead of popping up.
     ctx.globalAlpha = Math.max(0, Math.min(1, (92 - item.z) / 30));
-    if (item.s) drawScenery(ctx, item.s, night, sky);
+    if (item.fan) drawFan(ctx, item.fan, item.z, Math.abs(item.i), time, sky);
+    else if (item.s) drawScenery(ctx, item.s, night, sky);
     else if (item.slice) drawSlice(ctx, item.slice, item.z, item.z1, sky);
     else if (item.portal) drawPortal(ctx, item.portal, item.z + 0.02, sky);
     else if (item.o?.knock) drawKnocked(ctx, item.o);
@@ -1203,7 +1293,7 @@ function draw(time) {
   speedLines(ctx, time);
   if (sky.night > 0.02) { ctx.fillStyle = isDoom() ? `rgba(6,26,14,${0.14 * sky.night})` : `rgba(20,24,60,${0.16 * sky.night})`; ctx.fillRect(0, 0, w, h); }
   if (sky.gold > 0.02) { ctx.fillStyle = `rgba(255,140,70,${0.08 * sky.gold})`; ctx.fillRect(0, 0, w, h); }
-  if (winter() && !inZone(0, ['tunnel', 'kas'])) snowfall(ctx, time);
+  if (!inZone(0, ['tunnel', 'kas'])) { if (winter()) snowfall(ctx, time); else if (!isDoom() && !isCasino()) blossom(ctx, time); }
   ctx.restore();
   drawBanner(ctx);
 }
@@ -1250,6 +1340,14 @@ function update(dt) {
   const step = world.speed * dt;
   world.dist += step;
   for (const o of world.things) o.z -= step + (o.rolling && !o.knock ? R.DRIVE * dt : 0);
+  for (const o of world.things) if (o.cross !== undefined && !o.knock) {
+    const at = R.crossAt(world.t, o.cross) * R.LANE_W;
+    if (at !== o.sx) o.way = at > o.sx ? 1 : -1;
+    o.sx = at;
+    o.lane = laneOf(at);
+    // It lets you know that it comes.
+    if (!o.called && o.z < 26) { o.called = true; hit('reed', o.type === 'gans' ? 57 : 72, {vol: .13, long: .12}); hit('reed', o.type === 'gans' ? 55 : 72, {vol: .13, at: .17, long: .12}); }
+  }
   for (const s of world.scenery) s.z -= step;
   world.things = world.things.filter(o => o.z > -6 && !o.taken && !(o.knock && o.knock.life > 1.1));
   world.scenery = world.scenery.filter(s => s.z > -8);
@@ -1321,7 +1419,8 @@ function update(dt) {
       continue;
     }
     const depth = R.KINDS[o.type].depth;
-    if (o.z < 0.3 && o.z + depth > -0.3 && o.lane === lane && !between && R.hits(o.type, c.y, c.slide > 0)) {
+    const inWay = o.cross !== undefined ? Math.abs(o.sx - c.x) < 0.85 : o.lane === lane && !between;
+    if (o.z < 0.3 && o.z + depth > -0.3 && inWay && R.hits(o.type, c.y, c.slide > 0)) {
       if (world.safe > 0) continue;
       if (world.powers.schild > 0) { popShield(o); continue; }
       crash(o.type);
@@ -1392,8 +1491,8 @@ function bank() {
 function gameOver() {
   state = 'over';
   const {points, record, metres} = bank();
-  const why = {heg: 'Tegen een heg gebotst', lijn: 'In de was blijven hangen', kar: winter() ? 'Tegen een kar vol cadeaus' : 'Tegen een kar met pompoenen'};
-  const titles = {heg: 'Au, mijn snorharen!', lijn: 'Verstrikt in de sokken!', kar: winter() ? 'Cadeaus overal!' : 'Pompoenen overal!'};
+  const why = {eend: winter() ? 'Over een pinguïn gestruikeld' : 'Over een eendje gestruikeld', gans: 'Tegen een gans gevlogen', heg: 'Tegen een heg gebotst', lijn: 'In de was blijven hangen', kar: winter() ? 'Tegen een kar vol cadeaus' : 'Tegen een kar met pompoenen'};
+  const titles = {eend: 'Kwak!', gans: 'Gak gak!', heg: 'Au, mijn snorharen!', lijn: 'Verstrikt in de sokken!', kar: winter() ? 'Cadeaus overal!' : 'Pompoenen overal!'};
   $('over-why').textContent = why[world.why] || 'Botsing!';
   $('over-title').textContent = titles[world.why] || 'Au!';
   countUp($('over-score'), points);

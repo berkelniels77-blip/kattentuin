@@ -5,6 +5,8 @@ import {logQuest} from '../../questlog.mjs';
 import {sfx} from '../sfx.mjs';
 import {music} from '../../sound.mjs';
 import {enliven, hop as jump, mood, shake} from '../../cat-life.mjs';
+import {town} from '../zijwaarts.mjs';
+const side = town();
 // Your chosen cat is the conductor, next to the progress bar. It lives along with what happens on the lot.
 document.getElementById('me').src = chosenCat().art;
 const conductor = enliven(document.getElementById('me'));
@@ -489,6 +491,7 @@ function tapAt(x, y) {
     buzz(25);
     sfx.honk();
     bumps++;
+    side.fright();
     bump(bus, result.blocked);
     const [cx, cy] = busCenter(bus);
     word(cx, cy + 10, 'Toet!', '#fffbf4', 20);
@@ -522,6 +525,7 @@ function tick(time) {
       sfx.board(game.boarded);
       if (result.left) {
         leave(result.bus, result.slot);
+        side.drive(R.COLORS[result.bus.color].fill, .35);
         buzz(14);
         // Buses that fill up quickly after each other make a combo.
         combo = time - lastLeave < 2200 ? combo + 1 : 1;
@@ -549,6 +553,7 @@ function finish(won) {
   if (won) {
     buzz(30);
     sfx.win();
+    side.parade(R.COLORS.slice(0, 5).map(({fill}) => fill));
     // Stars: three without a single bump, two with at most two bumps.
     const stars = bumps === 0 ? 3 : bumps <= 2 ? 2 : 1;
     $('done-stars').replaceChildren(...[0, 1, 2].map(i => {

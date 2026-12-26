@@ -267,6 +267,18 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
 
   // ---------- A cat in the right place ----------
   let hitAt = -9e9;
+  // From the cat before to this one runs a trail of light, in a bow over the board.
+  let before = null;
+  function trail(cell) {
+    const from = before, a = from?.isConnected && box(from), b = box(cell);
+    before = cell;
+    if (!a || from === cell) return;
+    const far = Math.hypot(b.x - a.x, b.y - a.y), side = b.x > a.x ? -1 : 1, up = Math.min(90, far * .4), mx = (a.x + b.x) / 2 + side * (b.y - a.y) / far * up * .5, my = (a.y + b.y) / 2 - up;
+    for (let i = 0; i < 16; i++) {
+      const k = i / 15, x = (1 - k) ** 2 * a.x + 2 * k * (1 - k) * mx + k * k * b.x, y = (1 - k) ** 2 * a.y + 2 * k * (1 - k) * my + k * k * b.y;
+      setTimeout(() => { fx.burst(i % 3 ? 'spark' : 'star', x, y, 2, {color: ['#ffd34f', '#fff', '#ff9db4', '#9fe0ff'], speed: 34, up: 6, g: 30, size: .55 + k * .5, life: .7, drag: 2}); wake(); }, i * 15);
+    }
+  }
   function hit(index, head) {
     streak++;
     found++;
@@ -274,6 +286,7 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
     feedback('cat', Math.min(12, streak - 1) * 2);
     const cat = catIn(index);
     if (!cat || calm()) return;
+    trail(cells[index]);
     const cell = cells[index], {x, y, size} = box(cell), scale = size / 44, tile = cell.style.getPropertyValue('--tile').trim(), color = /^#[0-9a-f]{6}$/i.test(tile) ? tile : '#f3bc57';
     // A playing card lies on the square, turns over, and there is the cat.
     const card = extraFor('bang') === 'kaartflip', gift = extraFor('bang') === 'cadeauknal', wait = card ? 300 : gift ? 470 : 0;

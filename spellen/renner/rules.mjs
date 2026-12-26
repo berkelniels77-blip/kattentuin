@@ -6,7 +6,10 @@ export const LANE_W = 1.7;
 export const KINDS = {
   heg: {label: 'heg', height: 0.62, depth: 0.6},   // jump over, or go around
   lijn: {label: 'waslijn', height: 1.0, depth: 0.3}, // duck under, or go around
-  kar: {label: 'kar', height: 1.9, depth: 2.6}     // only around
+  kar: {label: 'kar', height: 1.9, depth: 2.6},    // only around
+  // These two cross the whole path from side to side. They are always alone in their row, so there is a way in every lane.
+  eend: {label: 'eendjes', height: 0.55, depth: 0.5}, // jump over, or time it
+  gans: {label: 'gans', height: 1.0, depth: 0.5}      // duck under, or time it
 };
 export const GRAVITY = 26, JUMP = 9.2, SLIDE = 0.62;
 
@@ -18,28 +21,38 @@ export const POWERS = {
   dubbel: {label: 'Dubbele vis', seconds: 10, color: '#f6c34f'}
 };
 export const POWER_KINDS = Object.keys(POWERS);
-export const POWER_CHANCE = 0.08;
+export const POWER_CHANCE = 0.1;
 
 // Rolling carts: after the first stretch some carts are not parked but roll toward the cat,
 // DRIVE metres a second on top of your own speed. They start further away by exactly the distance
 // they roll, so they reach you at the spot where a parked cart would stand: just as fair.
 export const DRIVE = 9;
-export const rollingChance = hard => hard < 0.3 ? 0 : 0.15 + hard * 0.3;
+export const rollingChance = hard => hard < 0.3 ? 0 : 0.2 + hard * 0.33;
 export const rollFrom = (ahead, speed) => ahead + DRIVE * ahead / speed;
 
+// Where something that crosses the path is after `t` seconds, from -1 to 1. It turns around at the edge.
+export const CROSS = 0.42;
+export const crossAt = (t, phase) => { const k = ((t * CROSS + phase) % 2 + 2) % 2; return k < 1 ? k * 2 - 1 : 3 - k * 2; };
+export const crossChance = hard => hard < 0.3 ? 0 : 0.1 + hard * 0.08;
+
 // Running speed in metres a second after `t` seconds. It starts brisk and keeps speeding up
-// for about 70 seconds, like a real endless runner, to a top speed of 34.
-export const TOP_SPEED = 34;
-export const speedAt = t => Math.min(TOP_SPEED, 12 + t * 0.32);
-// How hard rows get, 0 to 1: full after one minute.
-export const hardness = t => Math.min(1, t / 60);
+// for about 50 seconds, like a real endless runner, to a top speed of 35.
+export const TOP_SPEED = 35;
+export const speedAt = t => Math.min(TOP_SPEED, 13 + t * 0.44);
+// How hard rows get, 0 to 1: a few seconds to warm up, and full after half a minute.
+export const hardness = t => Math.min(1, 0.2 + t / 38);
 
 // One row of things on the path. There is always at least one lane you can get through somehow,
 // and never three carts side by side. With `powers` on, a power-up sometimes floats in a free lane.
 export function makeRow(rnd, hard, powers = false) {
-  // Later on most rows block two lanes, and often all three (then you must jump or duck).
-  const count = rnd() < 0.35 + hard * 0.45 ? 2 : 1;
-  const lanes = [...LANES].sort(() => rnd() - 0.5).slice(0, count + (hard > 0.3 && rnd() < 0.1 + hard * 0.3 ? 1 : 0));
+  if (rnd() < crossChance(hard)) {
+    // Something crosses: with a line of fish in one of the lanes, to make it tempting.
+    const lane = LANES[Math.floor(rnd() * 3)];
+    return {obstacles: [{lane: 0, kind: rnd() < 0.55 ? 'eend' : 'gans', cross: rnd() * 2}], fish: rnd() < 0.6 ? [0, 1, 2, 3, 4].map(i => ({lane, dz: -6 + i * 1.6, y: 0.5})) : [], power: null};
+  }
+  // Later on nearly every row blocks two lanes, and often all three (then you must jump or duck).
+  const count = rnd() < 0.5 + hard * 0.45 ? 2 : 1;
+  const lanes = [...LANES].sort(() => rnd() - 0.5).slice(0, count + (hard > 0.3 && rnd() < 0.15 + hard * 0.35 ? 1 : 0));
   const obstacles = lanes.map(lane => {
     const roll = rnd();
     return {lane, kind: roll < 0.4 ? 'heg' : roll < 0.7 ? 'lijn' : 'kar'};
@@ -73,13 +86,13 @@ export const passable = row => LANES.some(lane => {
 // Room between rows, so there is always time to react: at least 0.6 s of running
 // (switching two lanes takes about 0.25 s, a jump 0.7 s).
 export function gapAt(speed, hard, rnd) {
-  return speed * (0.62 + (1 - hard) * 0.55 + rnd() * 0.4);
+  return speed * (0.62 + (1 - hard) * 0.34 + rnd() * 0.22);
 }
 
 // Does a cat at height `y` (0 on the ground), sliding or not, hit this obstacle?
 export function hits(kind, y, sliding) {
-  if (kind === 'heg') return y < KINDS.heg.height - 0.05;
-  if (kind === 'lijn') return !sliding && y < 1.6;
+  if (kind === 'heg' || kind === 'eend') return y < KINDS[kind].height - 0.05;
+  if (kind === 'lijn' || kind === 'gans') return !sliding && y < 1.6;
   return true;
 }
 

@@ -111,6 +111,16 @@ for (let level = 1; level <= 80; level++) {
     const speed = T.speedAt(i / 50);
     check(T.gapAt(speed, hard, rnd) >= speed * 0.6, 'renner: twee rijen staan te dicht op elkaar.');
   }
+  // What crosses the path is alone in its row, never leaves the path, and comes only after the warm-up.
+  let crossing = 0;
+  for (let i = 0; i < 4000; i++) {
+    const row = T.makeRow(rnd, 1), one = row.obstacles.find(o => o.cross !== undefined);
+    if (one) { crossing++; check(row.obstacles.length === 1 && ['eend', 'gans'].includes(one.kind), 'renner: iets dat oversteekt is niet alleen.'); }
+    check(T.makeRow(rnd, 0.2).obstacles.every(o => o.cross === undefined), 'renner: er steekt al iets over aan het begin.');
+  }
+  check(crossing > 400 && crossing < 1100, 'renner: er steekt te vaak of te weinig iets over (' + crossing + ' van 4000).');
+  for (let t = 0; t < 30; t += 0.05) { const at = T.crossAt(t, 0.7); check(Math.abs(at) <= 1 && Math.abs(T.crossAt(t + 0.05, 0.7) - at) < 0.05, 'renner: wat oversteekt springt.'); }
+  check(T.hits('eend', 0, false) && !T.hits('eend', 0.8, false) && T.hits('gans', 0, false) && !T.hits('gans', 0, true), 'renner: over eendjes springen of onder een gans bukken werkt niet.');
   check(T.hits('heg', 0, false) && !T.hits('heg', 0.8, false), 'renner: over een heg springen werkt niet.');
   check(T.hits('lijn', 0, false) && !T.hits('lijn', 0, true), 'renner: onder een waslijn bukken werkt niet.');
   check(T.hits('kar', 1, false) && T.hits('kar', 0, true), 'renner: door een kar heen kan, dat mag niet.');

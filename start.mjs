@@ -4,3 +4,4 @@ const mains = document.querySelector('script[data-main]').dataset.main.split(' '
 try { await (await import('./account.mjs')).boot(); } catch (error) { console.warn('Account', error); }
 for (const main of mains) await import(main);
 import('./island.mjs').catch(() => {});
+import('./levendig.mjs').catch(() => {});

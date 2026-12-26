@@ -21,6 +21,7 @@ import {sfx} from '../spellen/sfx.mjs';
 import {hit, ladder, music, play as sound} from '../sound.mjs';
 import {unlock} from '../unlock.mjs';
 import {rarityOf} from '../rarity.mjs';
+import {watchers} from '../spellen/zijwaarts.mjs';
 
 const $ = id => document.getElementById(id), puzzels = {...first, ...puzzels3};
 const save = store('verhaal.001'), data = save.load({});
@@ -870,3 +871,4 @@ openMap();
 for (const node of chapters[page].nodes) for (const who of [node.boss, node.prize, valueOf(node.mate, data.choice)]) if (who && who !== 'spiegel') loadCat(fileOf(whoIs(who, data.choice)));
 // The very first time the story begins by itself.
 if (!data.read.begin) chooseHero(stretches[0]).then(() => { renderMap(); return tell('begin'); });
+watchers($('region-strip'), () => $('game').classList.contains('fight'));
