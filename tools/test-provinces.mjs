@@ -29,3 +29,10 @@ const all = Object.fromEntries(provinces.map(({id}) => [id, '2026-12-23']));
 assert.equal(earnedStyles(all && {visits: all}).at(-1), 'delfje-' + king.id);
 assert.equal(earnedStyles({visits: all}).length, 13);
 console.log('Provincies kloppen: ' + Object.values(places).flat().length + ' plaatsen, ' + provinceStyles.length + ' looks.');
+
+// The button on the home screen: only in the holidays, by the Dutch calendar.
+{
+  const {isHoliday, holidays} = await import('../provinces.mjs'), at = text => isHoliday(Date.parse(text));
+  if (!at('2026-12-26T12:00:00+01:00') || !at('2027-01-10T23:59:00+01:00') || at('2027-01-11T00:00:00+01:00') || at('2027-02-12T23:59:00+01:00') || !at('2027-02-13T00:00:00+01:00') || !at('2027-07-10T00:00:00+02:00') || at('2027-09-06T00:00:00+02:00')) throw Error('De vakanties kloppen niet.');
+  if (holidays.flat().some((day, i, all) => i && day <= all[i - 1])) throw Error('De vakanties staan niet op volgorde.');
+}

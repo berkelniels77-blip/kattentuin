@@ -7,6 +7,7 @@
 import {unlock} from './unlock.mjs';
 import {rarityOf} from './rarity.mjs';
 import {borders} from './province-map.mjs';
+import {dutchDay, isoDay} from './economy.mjs';
 
 // hello: how they say it there, so it is never translated. item: what flies over the map (48 by 48).
 export const provinces = [
@@ -107,6 +108,14 @@ export const help = {
 };
 
 // worn(): the cat you have now. wear(id): put a cat on. changed(): a style was earned.
+// The button is on the home screen only in the school holidays, when people travel. The rest of the year the tour is in the
+// Locker, with Delfje. First and last day, all three regions together (rijksoverheid.nl); add the next years at the end.
+export const holidays = [
+  ['2026-12-19', '2027-01-10'], ['2027-02-13', '2027-02-28'], ['2027-04-24', '2027-05-09'], ['2027-07-10', '2027-09-05'], ['2027-10-16', '2027-10-31'],
+  ['2027-12-25', '2028-01-09'], ['2028-02-19', '2028-03-05'], ['2028-04-22', '2028-05-07'], ['2028-07-08', '2028-09-03']
+];
+export const isHoliday = (now = Date.now()) => { const day = isoDay(dutchDay(now)); return holidays.some(([from, until]) => day >= from && day <= until); };
+
 export function initProvinces({read, write, feedback, worn, wear, changed}) {
   const $ = id => document.getElementById(id), dialog = $('province-dialog'), map = $('province-map'), action = $('province-action'), words = $('province-text');
   const saved = () => ({visits: {...read('provinces', {})?.visits}});
@@ -245,7 +254,7 @@ export function initProvinces({read, write, feedback, worn, wear, changed}) {
   }, 250);
   function refresh() {
     const been = visited(saved()).length;
-    chip.hidden = !been && !read('travel', {})?.visits?.nl;
+    chip.hidden = !isHoliday() || !been && !read('travel', {})?.visits?.nl;
     chip.lastElementChild.textContent = been + '/' + provinces.length;
     chip.setAttribute('aria-label', 'Provincies, ' + been + ' van ' + provinces.length);
     // A new province: show the whole button once more.
