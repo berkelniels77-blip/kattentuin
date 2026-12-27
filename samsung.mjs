@@ -1,5 +1,15 @@
 // Samsung Internet lays its own dark filter over the game, and a page cannot stop that: only a switch in the browser can.
 // So on that browser alone, one time, a small window tells where the switch is. start.mjs loads this only there.
+// The game is always dark on this browser (theme.js), so the switch for that makes room for a page that tests its filter.
+const night = document.getElementById('theme-toggle')?.closest('label');
+if (night) {
+  const row = document.createElement('a');
+  row.className = 'setting-row colour-test';
+  row.href = './kleurproef/';
+  row.append(night.querySelector('.sign'), Object.assign(document.createElement('span'), {textContent: 'Kleuren testen'}));
+  night.replaceWith(row, Object.assign(document.createElement('input'), {type: 'checkbox', id: 'theme-toggle', hidden: true}));
+}
+
 const key = 'kattentuin.samsung-tip', home = document.getElementById('home'); /* of this device, so not in the save of the account */
 let seen = false;
 try { seen = Boolean(localStorage.getItem(key)); } catch { seen = true; }

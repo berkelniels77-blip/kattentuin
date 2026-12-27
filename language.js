@@ -110,7 +110,7 @@
     "Vlinder": "Butterfly", "Spiegelei": "Fried Egg", "Sleutel": "Key", "Pinguïn": "Penguin", "Vos": "Fox", "Robot": "Robot", "Schatkist": "Treasure Chest", "Konijn": "Rabbit", "Schemerlamp": "Lamp", "Dobbelsteen": "Die", "Lachebek": "Smiley", "Spookje": "Little Ghost", "Sok": "Sock",
     "Stoomtrein": "Steam Train", "Vlag van Nederland": "Flag of the Netherlands", "Vlag van België": "Flag of Belgium", "Vlag van Frankrijk": "Flag of France", "Vlag van Engeland": "Flag of England", "Vulkaan": "Volcano", "Palmeiland": "Palm Island", "Duikboot": "Submarine", "Klok": "Clock",
     "Schildpad": "Turtle", "Teddybeer": "Teddy Bear", "Zwaan": "Swan", "Kamerplant": "Houseplant", "Vliegtuig": "Airplane", "Molen": "Windmill",
-    "Zien de kleuren er vreemd uit?": "Do the colors look odd?", "Samsung Internet kleurt het spel soms zelf donker. Zo zet je dat goed:": "Samsung Internet sometimes darkens the game by itself. Here’s the fix:", "Open Samsung Internet en ga naar Instellingen.": "Open Samsung Internet and go to Settings.",
+    "Zien de kleuren er vreemd uit?": "Do the colors look odd?", "Kleuren testen": "Test the colors", "Samsung Internet kleurt het spel soms zelf donker. Zo zet je dat goed:": "Samsung Internet sometimes darkens the game by itself. Here’s the fix:", "Open Samsung Internet en ga naar Instellingen.": "Open Samsung Internet and go to Settings.",
     "Kies Labs.": "Tap Labs.", "Zet ‘Donker thema van website gebruiken’ aan.": "Turn on ‘Use website dark theme’.", "Sluit het spel en open het opnieuw.": "Close the game and open it again.",
     "Begrepen": "Got it", "Speciale regels": "Special rules", "Verder spelen": "Keep playing",
     "Twee katten": "Double cats",
