@@ -2,6 +2,7 @@
 // It only tells what the saves really know. A page without anything to tell is skipped.
 import {createSky} from './capy-fx.mjs';
 import {calm} from './cat-life.mjs';
+import {balloons, finely, forget, letter, ready as foilReady, recount, widthOf} from './jaar-folie.mjs';
 import {hit, ladder, music, play} from './sound.mjs';
 import {rarityOf} from './rarity.mjs';
 import {unlock} from './unlock.mjs';
@@ -66,14 +67,75 @@ export const heights = [[1, 'een springende kat'], [2, 'een deur'], [5.5, 'een g
 export const heightOf = puzzles => { const metres = puzzles / 10; return {metres, like: heights.filter(([high]) => high <= metres).at(-1)?.[1]}; };
 export const clockText = ms => { const all = Math.round(ms / 1000); return Math.floor(all / 60) + ':' + String(all % 60).padStart(2, '0'); };
 
-const el = (tag, name = '', text) => { const node = document.createElement(tag); if (name) node.className = name; if (text !== undefined) node.textContent = text; return node; };
-export {el};
+export const el = (tag, name = '', text) => { const node = document.createElement(tag); if (name) node.className = name; if (text !== undefined) node.textContent = text; return node; };
+const t = text => globalThis.Language?.t(text) ?? text;
+
+// ---------- From one page to the next ----------
+// Every page leaves in its own way. old and page are the two scenes, [x, y] the spot where it starts, tints two colours that go ahead.
+const ease = 'cubic-bezier(.6,0,.2,1)', sheet = (box, name, style = '') => { const node = el('i', 'yr-move ' + name); node.style.cssText = style; box.append(node); return node; };
+const moves = {
+  // Out of one spot: two discs of colour go first.
+  iris(old, page, {box, at: [x, y], tints}) {
+    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 20, open = (node, delay) => node.animate([{clipPath: `circle(0 at ${x}px ${y}px)`}, {clipPath: `circle(${far}px at ${x}px ${y}px)`}], {duration: 620, delay, easing: ease, fill: 'both'});
+    const discs = tints.map((tint, i) => { const disc = sheet(box, '', 'background:' + tint); open(disc, i * 90); return disc; });
+    box.append(page);
+    return open(page, 190).finished.then(() => discs.forEach(disc => disc.remove()));
+  },
+  // Through a window: the old page flies past you, the new one is behind the glass.
+  window(old, page, {rect}) {
+    const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2, side = innerWidth, high = innerHeight;
+    old.style.transformOrigin = `${cx}px ${cy}px`;
+    old.animate([{transform: 'none'}, {transform: `translate(${side / 2 - cx}px, ${high / 2 - cy}px) scale(${Math.min(30, side / rect.width * 1.1)})`}], {duration: 760, easing: 'cubic-bezier(.7,0,.5,1)', fill: 'both'});
+    const small = Math.max(.12, rect.width / side);
+    return page.animate([{clipPath: `inset(${rect.y}px ${side - rect.x - rect.width}px ${high - rect.y - rect.height}px ${rect.x}px round 4px)`, opacity: 0, transform: `scale(${1 - small * .1})`}, {opacity: 1, offset: .3}, {clipPath: 'inset(0 0 0 0 round 0)', opacity: 1, transform: 'none'}], {duration: 760, easing: 'cubic-bezier(.7,0,.4,1)', fill: 'both'}).finished;
+  },
+  flash(old, page, {box, tints}) {
+    const light = sheet(box, 'yr-flash', 'background:' + (tints[0] || '#fff'));
+    return light.animate([{opacity: 0}, {opacity: 1, offset: .16}, {opacity: 1, offset: .3}, {opacity: 0}], {duration: 780, easing: 'ease-out', fill: 'both'}).finished.then(() => light.remove());
+  },
+  // The camera goes up (or down): one scene lies on top of the other.
+  rise(old, page) { return slide(old, page, 1); },
+  fall(old, page) { return slide(old, page, -1); },
+  curtain(old, page, {box}) {
+    const sides = [-1, 1].map(side => sheet(box, 'yr-cloth ' + (side < 0 ? 'l' : 'r')));
+    page.style.visibility = 'hidden';
+    const shut = sides.map((cloth, i) => cloth.animate([{transform: `translateX(${i ? 101 : -101}%)`}, {transform: 'none'}], {duration: 420, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both'}).finished);
+    return Promise.all(shut).then(() => { page.style.visibility = ''; old.remove(); return Promise.all(sides.map((cloth, i) => cloth.animate([{transform: 'none'}, {transform: `translateX(${i ? 101 : -101}%)`}], {duration: 620, delay: 90, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'both'}).finished)); }).then(() => sides.forEach(cloth => cloth.remove()));
+  },
+  // Paint runs down over the screen.
+  paint(old, page, {box, tints}) {
+    const paint = sheet(box, 'yr-paint'), wide = 390, drip = seed => { let d = 'M0 0'; for (let i = 0; i < 9; i++) { const x = i * wide / 8.4, w = wide / 8.4, deep = 30 + ((i * 7919 + seed) % 97) * 1.35; d += `L${x.toFixed(0)} 0Q${x.toFixed(0)} ${deep.toFixed(0)} ${(x + w * .4).toFixed(0)} ${deep.toFixed(0)}T${(x + w * .8).toFixed(0)} ${(deep * .35).toFixed(0)}T${(x + w).toFixed(0)} 0`; } return d + 'Z'; };
+    paint.style.setProperty('--paint', tints[0]);
+    paint.innerHTML = `<svg viewBox="0 0 ${wide} 170" preserveAspectRatio="none"><path d="${drip(3)}"/></svg>`;
+    page.style.visibility = 'hidden';
+    return paint.animate([{transform: 'translateY(-130%)'}, {transform: 'translateY(0)'}], {duration: 620, easing: 'cubic-bezier(.5,.1,.6,1)', fill: 'both'}).finished
+      .then(() => { page.style.visibility = ''; old.remove(); return paint.animate([{transform: 'translateY(0)'}, {transform: 'translateY(135%)'}], {duration: 700, delay: 60, easing: 'cubic-bezier(.5,0,.7,.6)', fill: 'both'}).finished; }).then(() => paint.remove());
+  },
+  mist(old, page, {box}) {
+    const mist = sheet(box, 'yr-mist');
+    page.animate([{opacity: 0}, {opacity: 0, offset: .4}, {opacity: 1, offset: .55}, {opacity: 1}], {duration: 1000, fill: 'backwards'});
+    return mist.animate([{opacity: 0, transform: 'scale(1.5)'}, {opacity: 1, transform: 'scale(1.1)', offset: .45}, {opacity: 1, offset: .55}, {opacity: 0, transform: 'scale(1.9)'}], {duration: 1000, easing: 'ease-in-out', fill: 'both'}).finished.then(() => mist.remove());
+  },
+  // A page of a book turns over.
+  leaf(old, page) {
+    old.style.zIndex = 2; old.style.transformOrigin = '0 50%';
+    return old.animate([{transform: 'perspective(1400px) none', filter: 'brightness(1)'}, {transform: 'perspective(1400px) rotateY(-100deg)', filter: 'brightness(.6)'}], {duration: 680, easing: 'cubic-bezier(.5,0,.7,1)', fill: 'both'}).finished;
+  },
+  whip(old, page) {
+    old.animate([{transform: 'none'}, {transform: 'translateX(-112%) skewX(9deg)'}], {duration: 460, easing: 'cubic-bezier(.7,0,.4,1)', fill: 'both'});
+    return page.animate([{transform: 'translateX(112%) skewX(9deg)'}, {transform: 'translateX(-2%)', offset: .8}, {transform: 'none'}], {duration: 560, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'both'}).finished;
+  }
+};
+function slide(old, page, up) {
+  old.animate([{transform: 'none'}, {transform: `translateY(${up * 100}%)`}], {duration: 860, easing: ease, fill: 'both'});
+  return page.animate([{transform: `translateY(${-up * 100}%)`}, {transform: 'none'}], {duration: 860, easing: ease, fill: 'both'}).finished;
+}
 
 // ---------- The window ----------
 // facts(): the numbers of today. levelOf(id): that puzzle. rivals(): the leaderboard, or nothing. gift(): puts the watch in the house, true the first time.
 export function initYear({read, write, today, facts, levelOf, rivals, gift, feedback, done}) {
   const dialog = document.getElementById('year-dialog'), chip = document.getElementById('year-open'), key = 'jaar.2026';
-  let sky, pages = [], at = -1, stop = null, f, box, busy = false, from = [innerWidth / 2, innerHeight / 2];
+  let sky, pages = [], at = -1, stop = null, f, box, parts, busy = false, from = [innerWidth / 2, innerHeight / 2], shape = '';
   const saved = () => read(key, null) || {};
   // From the first of January on the numbers stand still: what you play then belongs to the next year.
   function numbers() {
@@ -88,111 +150,184 @@ export function initYear({read, write, today, facts, levelOf, rivals, gift, feed
     chip.hidden = !open;
     if (!open) return;
     numbers();
+    dress();
     chip.classList.toggle('full', !saved().seen);
   }
 
+  // The button on the home screen has the year as small balloons.
+  let dressed = false;
+  function dress() {
+    if (dressed) return;
+    dressed = true;
+    foilReady().then(() => {
+      const words = t('Jouw 2026'), year = balloons('2026', {high: 23, tint: ['goud', 'roze', 'blauw', 'goud']}), name = el('span', '', words.replace('2026', '').trim());
+      name.translate = false;
+      chip.setAttribute('aria-label', words);
+      chip.replaceChildren(name, year);
+    });
+  }
+
+  // Four layers: the scene, what flies through it, the words, and the bar with the time.
   function build() {
     dialog.replaceChildren();
+    box = el('div', 'yr-pages');
+    dialog.append(box);
+    sky = createSky(dialog, 640);
+    const words = el('div', 'yr-words'), foil = el('div', 'yr-foil'), title = el('h2'), text = el('p'), foot = el('footer', 'yr-foot'), act = el('span', 'yr-act'), next = el('button', 'yr-next', 'Verder'), skip = el('button', 'yr-skip', 'Sla over');
     const bar = el('div', 'yr-bar'), dots = el('div', 'yr-dots'), clock = el('b', 'yr-clock'), shut = el('button', 'yr-shut');
-    shut.type = 'button';
+    words.setAttribute('aria-live', 'polite');
+    title.translate = text.translate = clock.translate = false;
+    words.append(foil, title, text);
+    next.type = skip.type = shut.type = 'button';
+    foot.append(act, next, skip);
     shut.setAttribute('aria-label', 'Sluiten');
     shut.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
     shut.onclick = () => dialog.close();
     dots.append(...pages.map(() => el('i')));
-    clock.translate = false;
     bar.append(clock, dots, shut);
-    box = el('div', 'yr-pages');
-    dialog.append(bar, box);
-    sky = createSky(dialog, 520);
-    return {dots, clock};
+    dialog.append(words, foot, bar);
+    return {dots, clock, words, foil, title, text, foot, act, next, skip};
   }
-  let parts;
-  // One page: a title, a stage where it happens, and a button that comes when it is done.
-  function open(index) {
+  // The words come up from behind a line, one after the other.
+  function write_(node, words, {own = false, late = 0, quick = false} = {}) {
+    words = own ? words : t(words);
+    if (node.dataset.said === words) return;
+    node.dataset.said = words;
+    if (!words) return node.replaceChildren();
+    if (quick) { node.textContent = words; return; }
+    const list = words.split(' ').map((word, i) => { const outer = el('span', 'yr-word'), inner = el('span', '', word); inner.style.setProperty('--w', i); inner.style.setProperty('--late', late + 'ms'); outer.append(inner); return outer; });
+    node.replaceChildren(...list.flatMap((word, i) => i ? [' ', word] : [word]));
+  }
+
+  // One page: a scene where it happens, a title, what to do, and a button that comes when it is done.
+  function open(index, again = false) {
     if (busy) return;
     while (index < pages.length && pages[index].when && !pages[index].when(f)) index++;
     if (index >= pages.length) return dialog.close();
+    const page = pages[index], node = el('section', 'yr-page yr-' + page.id), before = box.lastElementChild, leaves = !again && before && !calm() ? pages[at]?.leave || ['iris'] : null, exit = leaves && stop?.exit?.();
     stop?.();
     busy = true;
     at = index;
-    const page = pages[index], node = el('section', 'yr-page yr-' + page.id), head = el('header', 'yr-head'), title = el('h2'), text = el('p'), stage = el('div', 'yr-stage'), foot = el('footer', 'yr-foot'), next = el('button', 'yr-next', 'Sla over');
-    const left = pages.length - 1 - index, timers = new Set(), ends = [];
-    let alive = true, ready = false;
-    next.type = 'button';
-    head.setAttribute('aria-live', 'polite');
-    head.append(title, text);
-    foot.append(next);
-    node.append(head, stage, foot);
-    for (const [name, value] of Object.entries(page.colors || {})) node.style.setProperty('--' + name, value);
-    title.textContent = page.title;
-    text.textContent = page.text || '';
+    const left = pages.length - 1 - index, timers = new Set(), ends = [], {words, foil, title, text, foot, act, next, skip} = parts;
+    let alive = true, ready = false, view;
+    dialog.dataset.page = page.id;
+    dialog.style.setProperty('--on', page.on || '#fff');
+    dialog.classList.remove('ready');
+    dialog.classList.toggle('left', page.side === 'left');
+    foil.replaceChildren();
+    title.dataset.said = text.dataset.said = ''; title.replaceChildren(); text.replaceChildren();
+    write_(title, typeof page.title === 'function' ? page.title(f) : page.title, {late: before ? 320 : 120});
+    write_(text, (typeof page.text === 'function' ? page.text(f) : page.text) || '', {late: before ? 480 : 260});
+    act.textContent = page.act || '';
+    act.hidden = !page.act; skip.hidden = !!page.last; next.textContent = 'Verder'; next.hidden = true;
+    // On a phone on its side a light scene gets a soft shade behind the words.
+    if (page.veil) { node.classList.add('veiled'); node.style.setProperty('--veil', page.veil); }
     box.append(node);
-    parts.clock.textContent = left ? '23:' + (60 - left) : '00:00';
+    parts.clock.textContent = left ? '23:' + String(60 - left).padStart(2, '0') : '00:00';
     [...parts.dots.children].forEach((dot, i) => { dot.classList.toggle('on', i <= index); });
+
     const kit = {
-      f, stage, node, foot, sky, feedback, calm: calm(), levelOf, write: change => write(key, {...saved(), ...change}), kept: saved,
+      f, node, sky, feedback, foot, next, calm: calm(), levelOf, write: change => write(key, {...saved(), ...change}), kept: saved, t,
       get alive() { return alive; },
-      say(big, small = '', own = false) {
-        title.textContent = big; text.textContent = small; title.translate = !own;
-        if (!calm()) title.animate([{transform: 'scale(.7)', opacity: 0}, {transform: 'scale(1.06)', offset: .6}, {transform: 'none'}], {duration: 420, easing: 'ease-out'});
+      // The size of the scene in its own measure: a phone is 390 wide, a phone on its side 390 high. zone: where the words are not.
+      get view() {
+        if (view) return view;
+        const w = dialog.clientWidth || innerWidth, h = dialog.clientHeight || innerHeight, wide = w > h * 1.15, scale = wide ? Math.min(w / 760, h / 390) : Math.min(w / 390, h / 760), W = w / scale, H = h / scale;
+        return view = {W, H, scale, wide, zone: wide ? {x: W * .38, y: 44, w: W * .62 - 12, h: H - 56} : {x: 0, y: Math.min(250, H * .29), w: W, h: H - Math.min(250, H * .29) - 118}};
       },
-      after(ms, run) { const id = setTimeout(() => { timers.delete(id); if (alive) run(); }, ms); timers.add(id); },
+      // A drawing over the whole page.
+      draw(inner, name = '') { const {W, H} = kit.view, holder = el('div', 'yr-art ' + name); holder.innerHTML = `<svg viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`; node.append(holder); const svg = holder.firstChild; svg.$ = name => svg.querySelector(name); svg.$$ = name => [...svg.querySelectorAll(name)]; return svg; },
+      // Something of the page itself (a cat, a card) at a place in the drawing. y is where its bottom is.
+      put(child, x, y, width, {high = 0, foot = true} = {}) { const {scale} = kit.view; Object.assign(child.style, {position: 'absolute', left: x * scale + 'px', top: y * scale + 'px', width: width * scale + 'px', ...high && {height: high * scale + 'px'}}); child.classList.add(foot ? 'yr-stands' : 'yr-hangs'); if (!child.parentNode) node.append(child); return child; },
+      spot(event) { const r = node.getBoundingClientRect(), {scale} = kit.view; return [(event.clientX - r.left) / scale, (event.clientY - r.top) / scale]; },
+      say(big, small = '', {own = false, quick = false} = {}) { write_(title, big, {own, quick}); write_(text, small, {own, quick, late: 140}); },
+      act(words) { act.textContent = words; act.hidden = !words; },
+      after(ms, run) { const id = setTimeout(() => { timers.delete(id); if (alive) run(); }, ms); timers.add(id); return id; },
       // Every picture on the screen: seconds since the one before, and since the page opened.
-      loop(run) { let last = performance.now(), all = 0; const step = now => { if (!alive) return; const dt = Math.min(.05, (now - last) / 1000); last = now; all += dt; if (run(dt, all) !== false) requestAnimationFrame(step); }; requestAnimationFrame(step); },
+      loop(run) { let last = performance.now(), all = 0; const step = now => { if (!alive) return; const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; all += dt; if (run(dt, all) !== false) requestAnimationFrame(step); }; requestAnimationFrame(step); },
       onEnd(run) { ends.push(run); },
       ding(step, vol = .22) { hit('glock', ladder(step) + 12, {vol}); },
-      hit, play, ladder,
-      pop(node, kind = 'star', count = 12, color) { if (calm()) return; const r = node.getBoundingClientRect(); sky.fx.burst(kind, r.left + r.width / 2, r.top + r.height / 2, count, {color, speed: 230, up: 90}); sky.wake(); },
+      hit, play, ladder, balloons, recount,
+      middle(target) { const r = target.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
+      pop(target, kind = 'star', count = 12, color, more) { if (calm()) return; const [x, y] = Array.isArray(target) ? target : kit.middle(target); sky.fx.burst(kind, x, y, count, {color, speed: 230, up: 90, ...more}); sky.wake(); },
       burst(kind, x, y, count, more) { if (calm()) return; sky.fx.burst(kind, x, y, count, more); sky.wake(); },
-      rain(seconds = 1.6) { if (calm()) return; sky.fx.pour(seconds, 34, () => ({kind: 'confetti', x: Math.random() * innerWidth, y: -16, vy: 110 + Math.random() * 120, g: 100, sway: 50, spin: 3, size: .8 + Math.random() * .5, life: 3.4, color: ['#ffd34f', '#ff7fa8', '#7fe3d4', '#9ab8ff', '#fff'][Math.floor(Math.random() * 5)]})); sky.wake(); },
-      // It is done: the result, and the way on.
-      done(big, small, {own = false, label = 'Verder', party = true} = {}) {
+      // Two cannons from below, along the sides, so the words stay free.
+      party(colors = ['#ffd34f', '#ff7fa8', '#7fe3d4', '#9ab8ff', '#fff']) {
+        if (calm()) return;
+        for (const side of [-1, 1]) for (let i = 0; i < 34; i++) sky.fx.add({kind: i % 5 ? 'confetti' : 'star', x: side < 0 ? -8 : innerWidth + 8, y: innerHeight * (.62 + Math.random() * .1), vx: -side * (60 + Math.random() * 330), vy: -260 - Math.random() * 520, g: 620, drag: .9, sway: 40, spin: 5 * (Math.random() - .5), size: .8 + Math.random() * .7, life: 1.9 + Math.random() * .8, age: -Math.random() * .16, color: colors[i % colors.length]});
+        sky.wake();
+      },
+      // How high the balloons above the words can be, so they fit.
+      tall(words, high) {
+        const {wide} = kit.view, full = dialog.clientHeight, room = wide ? dialog.clientWidth * .34 : dialog.clientWidth - 56, most = high || (wide ? Math.max(84, Math.min(full * .3, 190)) : Math.max(68, Math.min(full * (full < 700 ? .112 : dialog.clientWidth > 700 ? .115 : .135), 190)));
+        return Math.floor(most * Math.min(1, room / widthOf(words, most)));
+      },
+      foil(words, {tint = 'goud', high, strings = 0} = {}) { const made = balloons(words, {high: kit.tall(words, high), tint, strings}); foil.replaceChildren(made); return made; },
+      // Blowing up a balloon takes a moment. So the ones that are coming are made one by one while somebody plays: then they are there at once.
+      warm(words, {tint = 'goud', high, size, like = words} = {}) {
+        const list = Array.isArray(tint) ? tint : [tint], tall = size || kit.tall(like, high); let wait = 700;
+        [...words].forEach((char, i) => { if (char !== ' ') kit.after(wait += 110, () => letter(char, tall * finely(tall), list[i % list.length])); });
+      },
+      // It is done: the number as balloons, what it means, and the way on.
+      done({foil: number, tint, big = '', small = '', own = false, label = 'Verder', party = true, high, strings} = {}) {
         if (ready || !alive) return;
         ready = true;
         node.classList.add('ready');
-        if (big) kit.say(big, small, own);
-        next.textContent = label;
-        next.classList.add('go');
-        if (party) { feedback('win'); kit.rain(.9); }
-        if (!calm()) next.animate([{transform: 'translateY(40px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 360, easing: 'cubic-bezier(.2,.9,.3,1.3)'});
+        dialog.classList.add('ready');
+        if (number) kit.foil(number, {tint, high, strings});
+        write_(title, big, {own, late: number ? 220 : 60}); write_(text, small, {own, late: number ? 380 : 200});
+        next.textContent = label; next.hidden = false; act.hidden = true; skip.hidden = true;
+        if (party) { feedback('win'); kit.party(party.length ? party : undefined); }
+        if (!calm()) next.animate([{transform: 'translateY(30px) scale(.8)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 420, delay: 260, fill: 'backwards', easing: 'cubic-bezier(.2,.9,.3,1.35)'});
       },
-      go() { open(at + 1); }, again() { start(); }, close() { dialog.close(); },
+      again() { start(); }, close() { dialog.close(); },
+      go() { open(at + 1); },
+      // Where the next page comes out of this one: a spot, or a window {x, y, width, height}.
+      exit(run) { stop.exit = run; },
       gift(then) {
-        const fresh = gift(), show = () => unlock({name: watch.label, art: itemArt(watch), rarity: {key: 'legendarisch', label: 'Alleen nu'}, detail: 'Voor je capibara. Je vindt het in zijn kledingkast.', after: then});
-        Promise.resolve(fresh).then(fresh => fresh ? show() : then());
+        const show = () => unlock({name: watch.label, art: itemArt(watch), rarity: {key: 'legendarisch', label: 'Alleen nu'}, detail: 'Voor je capibara. Je vindt het in zijn kledingkast.', after: then});
+        Promise.resolve(gift()).then(fresh => fresh ? show() : then());
       }
     };
-    next.onclick = event => { from = [event.clientX || innerWidth / 2, event.clientY || innerHeight / 2]; kit.go(); };
+    // Words that belong to the scene grow with it on a large screen.
+    node.style.setProperty('--s', Math.max(1, kit.view.scale).toFixed(3));
+    next.onclick = skip.onclick = event => { from = [event.clientX || innerWidth / 2, event.clientY || innerHeight * .9]; kit.go(); };
     stop = () => { alive = false; for (const id of timers) clearTimeout(id); for (const end of ends) end(); stop = null; };
-    const before = [...box.children].filter(other => other !== node), settle = () => { for (const other of before) other.remove(); busy = false; };
-    // The new page grows out of the spot where you tapped.
-    const [x, y] = from, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    if (before.length && !calm()) { node.animate([{clipPath: `circle(0 at ${x}px ${y}px)`}, {clipPath: `circle(${far}px at ${x}px ${y}px)`}], {duration: 520, easing: 'cubic-bezier(.5,0,.2,1)'}).finished.then(settle, settle); hit('whoosh', 60, {vol: .12}); }
-    else settle();
-    for (let i = 1; i < 8; i++) music.layer('jaar' + i, i <= Math.floor(index * 8 / pages.length));
+    const settle = () => { for (const other of [...box.children]) if (other !== node) other.remove(); busy = false; node.dispatchEvent(new Event('there')); };
     page.play(kit);
+    if (page.soon) { const [words, tint, like] = page.soon(f, kit); kit.warm(words, {tint, like}); }
+    if (!leaves) settle();
+    else {
+      const [kind, ...tints] = leaves, rect = exit && !Array.isArray(exit) ? exit : null, spot = Array.isArray(exit) ? exit : rect ? [rect.x + rect.width / 2, rect.y + rect.height / 2] : from;
+      hit('whoosh', 58, {vol: .13});
+      Promise.resolve(moves[rect || kind !== 'window' ? kind : 'iris'](before, node, {box, at: spot, rect, tints: tints.map(tint => tint === 'aura' ? f.aura.color : tint)})).then(settle, settle);
+    }
+    for (let i = 1; i < 8; i++) music.layer('jaar' + i, i <= Math.floor(index * 8 / pages.length));
   }
-  async function start() {
+  async function start(first = 0) {
     busy = false;
     stop?.();
     f = {...numbers(), night: today() <= '2026-12-31'};
     f.player = playerOf(f);
     f.aura = auraOf(f.cats.map(({fur}) => fur));
-    const {pages: all, prepare} = await import('./jaar-doen.mjs');
-    await prepare(f);
+    const [{pages: all, prepare}] = await Promise.all([import('./jaar-doen.mjs'), foilReady()]);
+    await prepare(f, {levelOf});
     f.levelOf = levelOf;
     pages = all.filter(page => page.wait || !page.when || page.when(f));
     rivals().then(list => { f.rivals = list; }).catch(() => {});
     parts = build();
     if (!dialog.open) dialog.showModal();
+    shape = innerWidth > innerHeight ? 'wide' : 'tall';
     music.start('jaar');
-    open(0);
+    open(typeof first === 'string' ? Math.max(0, pages.findIndex(({id}) => id === first)) : first);
   }
+  // Somebody turns the phone: the scene is drawn again for that shape.
+  addEventListener('resize', () => { const now = innerWidth > innerHeight ? 'wide' : 'tall'; if (!dialog.open || now === shape || at < 0) return; shape = now; setTimeout(() => { if (dialog.open) { busy = false; open(at, true); } }, 260); });
   chip.onclick = event => { from = [event.clientX || innerWidth / 2, event.clientY || 80]; start().catch(error => { console.error(error); dialog.close(); }); };
-  dialog.addEventListener('close', () => { stop?.(); dialog.replaceChildren(); music.start('tuin'); refresh(); done?.(); });
+  dialog.addEventListener('close', () => { stop?.(); at = -1; forget(); dialog.replaceChildren(); music.start('tuin'); refresh(); done?.(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   setInterval(refresh, 30000);
   refresh();
-  return {open: () => chip.click(), refresh};
+  return {open: start, refresh};
 }
 export {rarityOf};

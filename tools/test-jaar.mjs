@@ -29,10 +29,22 @@ for (const furs of [[], ['#ffffff'], ['#1b2146'], ['#f4a94a', '#a88be0', '#fffdf
 
 // The watch is drawn, and the files are in the game for whoever plays without internet.
 assert.equal(outfits[watch.id].slot, 'neck');
-for (const file of ['jaar.mjs', 'jaar-doen.mjs', 'jaar-poster.mjs', 'jaar.css']) assert(existsSync(new URL('../' + file, import.meta.url)) && read('sw.js').includes("'./" + file + "'"), file);
-const ids = [...read('jaar-doen.mjs').matchAll(/^ {2}\{id: '(\w+)'/gm)].map(([, id]) => id);
+const parts = ['jaar-een.mjs', 'jaar-twee.mjs', 'jaar-drie.mjs'];
+for (const file of ['jaar.mjs', 'jaar-doen.mjs', ...parts, 'jaar-kit.mjs', 'jaar-folie.mjs', 'jaar-lijf.mjs', 'jaar-kaart.mjs', 'jaar-vuur.mjs', 'jaar-poster.mjs', 'jaar.css']) assert(existsSync(new URL('../' + file, import.meta.url)) && read('sw.js').includes("'./" + file + "'"), file);
+const ids = parts.flatMap(file => {
+  const text = read(file), made = [...text.matchAll(/^const (\w+) = \{id: '(\w+)'/gm)].map(([, name, id]) => { assert.equal(name, id); return id; }), shown = text.match(/^export const pages = \[(.*)\];/m)[1].split(', ');
+  assert.deepEqual(shown, made, file + ' toont al zijn pagina\'s');
+  return shown;
+});
 assert.equal(new Set(ids).size, 19);
+// Every page but the last has a way to leave that exists.
+const ways = new Set([...read('jaar.mjs').matchAll(/^ {2}(\w+)\(old, page/gm)].map(([, name]) => name));
+const leaves = parts.flatMap(file => [...read(file).matchAll(/leave: \['(\w+)'/g)].map(([, name]) => name));
+assert.equal(leaves.length, 18);
+for (const name of leaves) assert(ways.has(name), 'overgang ' + name);
+// A picture on the card for each of the eight.
+for (const id of Object.keys(players)) assert(read('jaar-kaart.mjs').includes('\n  ' + id + ': '), 'kaart van ' + id);
 // Only names that are recorded.
 const pack = readFileSync(new URL('../assets/geluid.bin', import.meta.url)), sounds = new Set(JSON.parse(pack.subarray(4, 4 + pack.readUInt32LE(0))).map(([name]) => name));
-for (const [, name] of read('jaar-doen.mjs').matchAll(/kit\.play\((?:\w+ \? )?'(\w+)'/g)) assert(sounds.has(name), name);
+for (const file of parts) for (const [, name, other] of read(file).matchAll(/kit\.play\((?:\w+ \? )?'(\w+)'(?: : '(\w+)')?/g)) for (const one of [name, other]) assert(!one || sounds.has(one), one);
 console.log('Jouw 2026: ' + ids.length + ' pagina\'s, acht soorten spelers, eerlijke cijfers.');

@@ -121,7 +121,8 @@ export function createFx(canvas, most = 260) {
     resize, add, burst, pour, tick,
     // A few words that float up, like "+12".
     say(text, x, y, color = '#d9466c') { add({kind: 'words', text, x, y, vy: -58, drag: 1, life: 1.5, color}); },
-    clear() { bits = []; sources = []; },
+    // Everything, or only one kind (the snow, when you go inside).
+    clear(kind) { if (kind) bits = bits.filter(bit => bit.kind !== kind); else { bits = []; sources = []; } },
     get busy() { return bits.length > 0 || sources.length > 0; }
   };
 }

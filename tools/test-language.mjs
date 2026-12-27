@@ -46,11 +46,19 @@ for (const [, value] of read('samsung.mjs').matchAll(/<(?:h2|p|li|button)[^>]*>(
 // "Jouw 2026": every sentence between quotes in its pages, and the names it makes.
 const {auraOf, heights, players} = await import('../jaar.mjs');
 for (const {name, text} of Object.values(players)) { check(name, 'jaar.mjs'); check(text, 'jaar.mjs'); }
-for (const [, like] of heights) check('Zo hoog wordt je stapel als elk bord 10 centimeter dik is. Hoger dan ' + like + '!', 'jaar.mjs');
+for (const [, like] of heights) check('Als elk bord 10 centimeter dik is. Hoger dan ' + like + '!', 'jaar.mjs');
 for (let hue = 0; hue < 360; hue += 5) { const [r, g, b] = [0, 120, 240].map(at => Math.round(150 + 60 * Math.cos((hue - at) * Math.PI / 180)).toString(16)); check(auraOf(['#' + r + g + b]).name, 'jaar.mjs'); }
-for (const [, value] of read('jaar-doen.mjs').matchAll(/(?:title: |text: |say\(|done\(|label: |button\('[\w -]+', |[?:] |, )'([A-Z][^'<{}]* [^'<{}]*[.!?a-z])'/g)) if (!/ $/.test(value)) check(value, 'jaar-doen.mjs');
-for (const text of ['312 puzzels!', '1.201 puzzels', '7,4 meter', 'Je snelste puzzel ooit: level 12, zonder één fout.', 'Je snelste puzzel ooit: level 12.', '15 min en 2 fouten. En toch gehaald!', '0:45 min en 1 fout. En toch gehaald!', '3 min, en geen enkele fout. Knap!', '1 fout, en hij is weg', '22 fouten, allemaal weg',
-  'En 737 puzzels haalde je helemaal zonder fout.', '4 van de 13 in de lucht. Tik nog eens voor een nieuwe foto.', 'Op nummer één: Luna!', 'Samen haalden jullie level 12.', 'Plek 3', 'Nog 90 punten en je springt weer een trede hoger.', '2 van de 3 goed', 'Dat is net zo lang als 28 films achter elkaar.', 'Dat is net zo lang als 9 liedjes achter elkaar.', '55 uur en 26 min']) check(text, 'jaar-doen.mjs');
+for (const file of ['jaar-een.mjs', 'jaar-twee.mjs', 'jaar-drie.mjs', 'jaar-poster.mjs']) {
+  const text = read(file), found = new Set();
+  // What stands on a page: its title, what to do, what comes out of it, and everything on a button or a sign. Pieces that begin or end with a space are part of a sentence below.
+  for (const [, part] of text.matchAll(/(?:title|text|act|big|small|label): ([^{}\n]*?)(?:, (?:\w+): |[{}]|\n)/g)) for (const [, value] of part.matchAll(/'((?:[^'\\]|\\.)*)'/g)) found.add(value);
+  for (const [, value] of text.matchAll(/(?:kit\.t|kit\.say|kit\.act|[^.\w]t)\('((?:[^'\\]|\\.)+)'/g)) found.add(value);
+  for (const [, value] of text.matchAll(/(?:button|el)\('[\w -]+', '((?:[^'\\]|\\.)+)'\)/g)) found.add(value);
+  for (const [, value] of text.matchAll(/el\('\w+', '[\w -]*', '((?:[^'\\]|\\.)+)'\)/g)) found.add(value);
+  for (const value of found) if (/[a-zé]{2}|^[A-Z]+!$/.test(value) && !/^ | $|^[.,]|^[a-z]+-[\w -]+$/.test(value) && !['BRAVO!', 'Kattentuin'].includes(value)) check(value, file);
+}
+for (const text of ['Dat was level 12, zonder één fout.', 'Dat was level 12.', 'Level 37 was je zwaarste puzzel.', 'Level 1.037 verslagen', '15 min en 2 fouten. En toch gehaald!', '0:45 min en 1 fout. En toch gehaald!', '3 min, en geen enkele fout. Knap!', 'uur en 26 minuten', 'uur en 1 minuut', 'uurtje', 'uurtje en 5 minuten', 'uurtje en 1 minuut',
+  'En 737 puzzels haalde je helemaal zonder fout.', '4 van de 13 in de lucht. Tik nog eens voor een nieuwe foto.', 'Iedereen in de lucht. Perfect! Tik nog eens voor een nieuwe foto.', 'Allemaal keurig op de grond. Tik nog eens voor een nieuwe foto.', 'Samen haalden jullie level 12.', 'Nog 90 punten en je springt weer een eiland hoger.', 'Dat is net zo lang als 28 films achter elkaar.', 'Dat is net zo lang als 9 liedjes achter elkaar.', 'Rij 3, kolom 4', 'Fout 3', 'Kraslot 2', 'Maak de foto', 'Houd vast', '2027 wordt jouw jaar', 'Het feest begint nu pas.', 'uren gepuzzeld']) check(text, 'jaar');
 // Everything the cats say.
 const {lines} = await import('../puzzle-show.mjs'), {chat} = await import('../home-show.mjs');
 for (const [name, list] of [...Object.entries(lines), ...Object.entries(chat)]) for (const line of [list].flat()) check(line.replace('{n}', '3'), 'wat de katten zeggen: ' + name);
