@@ -48,6 +48,7 @@ body { background: linear-gradient(var(--sky-top), var(--sky-end) 80%); color: v
   background: var(--floor); box-shadow: inset 0 5px 0 rgb(80 50 20 / .2); }
 .floor::before { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: .2; background: linear-gradient(90deg, transparent calc(100% - 1.5px), var(--floor-line) 0) 0 0 / var(--cell) var(--cell), linear-gradient(transparent calc(100% - 1.5px), var(--floor-line) 0) 0 0 / var(--cell) var(--cell); pointer-events: none; }
 .door { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; border-radius: calc(var(--t) * .42); background: var(--c); color: var(--d); transition: background .4s, color .4s; }
+:root[data-browser=samsung] .door { background: var(--c-art, var(--c)); } /* ../../inkt.mjs */
 .door svg { width: calc(var(--t) * .82); height: calc(var(--t) * .82); }
 .door::after { content: ""; position: absolute; pointer-events: none; opacity: .6; transition: opacity .2s; }
 .door[data-side="0"], .door[data-side="2"] { left: calc(var(--t) + var(--cell) * var(--from) + 3px); width: calc(var(--cell) * 3 - 6px); height: calc(var(--t) * .92); }

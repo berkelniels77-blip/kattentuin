@@ -96,6 +96,13 @@ globalThis.inkBoard = cells => {
   if (cells[0]) waiting.add(cells[0]);
 };
 
+// A coloured box that is not a drawing (a block, a hatch) gets a small picture of its colour as its background.
+const boxes = new Map();
+globalThis.inkBox = (node, color) => {
+  if (!boxes.has(color)) boxes.set(color, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="${SVG}" viewBox="0 0 8 8" preserveAspectRatio="none"><defs><linearGradient id="k" gradientUnits="userSpaceOnUse" x1="0" x2="1" y1="0" y2="0"><stop stop-color="${color}"/><stop offset="1" stop-color="${color}"/></linearGradient></defs><path d="M0 0h8v8H0Z" fill="url(#k)"/></svg>`).replace(/'/g, '%27')}") 0 0 / 100% 100%`);
+  node.style.setProperty('--c-art', boxes.get(color));
+};
+
 // For code that wants to know the colour of a shape (verhaal/spullen.mjs).
 globalThis.inkWas = value => was.get(value) ?? value;
 

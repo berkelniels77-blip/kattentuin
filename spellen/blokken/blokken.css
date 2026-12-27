@@ -33,6 +33,8 @@ body { isolation: isolate; }
 .cell.on { animation: land .24s cubic-bezier(.2, .8, .3, 1.5); }
 @keyframes land { from { transform: scale(.72); } }
 .poof { position: fixed; z-index: 30; border-radius: 24%; background: var(--c); pointer-events: none; animation: poof .5s ease-in forwards; }
+/* Samsung Internet darkens a plain background, but not a picture of that colour (../../inkt.mjs). */
+:root[data-browser=samsung] :is(.block, .cell.on, .cell.ghost, .poof) { background: var(--c-art, var(--c)); }
 @keyframes poof { 30% { transform: scale(1.14); } to { transform: scale(0) rotate(40deg); opacity: 0; } }
 
 .tray { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 440px; min-height: 126px; }

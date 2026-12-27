@@ -111,7 +111,7 @@ function drawDoors(fresh) {
     node.className = 'door' + (i === fresh ? ' new' : '');
     node.dataset.side = door.side;
     node.style.setProperty('--from', door.from);
-    node.style.setProperty('--c', light);
+    node.style.setProperty('--c', light); globalThis.inkBox?.(node, light);
     node.style.setProperty('--d', deep);
     if (node.dataset.color !== String(door.color)) { node.dataset.color = door.color; node.innerHTML = sign(door.color); }
   });
