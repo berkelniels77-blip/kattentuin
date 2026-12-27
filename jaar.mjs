@@ -316,7 +316,8 @@ export function initYear({read, write, today, facts, levelOf, rivals, gift, feed
     const settle = () => { for (const other of [...box.children]) if (other !== node) other.remove(); busy = false; node.dispatchEvent(new Event('there')); };
     page.play(kit);
     if (page.soon) { const [words, tint, like] = page.soon(f, kit); kit.warm(words, {tint, like}); }
-    if (before) before.style.zIndex = '';
+    // While it leaves, your finger already touches the new page.
+    if (before) { before.style.zIndex = ''; before.style.pointerEvents = 'none'; }
     if (fresh) {
       // The first page comes out of the button on the home screen.
       moves.iris(null, node, {box, at: from, tints: ['#ffd34f', '#ff7fa8', '#4a3fb8']}).then(() => { dialog.classList.remove('yr-comes'); settle(); }, settle);
