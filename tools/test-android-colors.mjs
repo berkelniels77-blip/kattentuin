@@ -49,3 +49,22 @@ assert.equal(picture.match(/stop-color="#ffdcbc"/g).length, 2, 'een kleur krijgt
 assert.match(picture, /fill="none"/); assert.match(picture, /fill="url\(#fur\)"/); assert.equal(drawn.headers.get('content-type'), 'image/svg+xml');
 
 console.log('Android-kleurisolatie geslaagd; iPhone en iPad blijven buiten de correctie.');
+
+// And every coloured background is painted (inkt-verf.js). The painter has to be able to read what the style sheets say.
+const {read, measure} = await import('../inkt-verf.js');
+assert.deepEqual(measure('calc(100% - 3px)'), {n: 0, px: -3, pct: 1, turn: 0});
+assert.equal(measure('calc(.25 * 1turn)').turn, .25);
+assert.equal(read('var(--gold)', {unknown: true})[0].color, 'var(--gold)');
+const [ring, turn] = read('radial-gradient(closest-side, var(--card) 80%, transparent 82%), conic-gradient(var(--accent) calc(var(--p) * 1turn), var(--tint) 0)', {unknown: true});
+assert.equal(ring.image.kind, 'radial'); assert.equal(turn.image.stops.length, 2);
+assert.equal(read('linear-gradient(red, blue) 0 / 40% 100% no-repeat #333')[0].again2, 'no-repeat');
+assert.throws(() => read('radial-gradient(min(60cqw, 34cqh) at 50% 60%, red, blue)'), 'wat hij niet kent laat hij zoals het is');
+const missed = [];
+for (const file of ['basis.css', 'tuin.css', 'show.css', 'capy-house.css', 'jaar.css', 'verhaal/verhaal.css', 'spellen/spel.css', 'spellen/blokken/blokken.css', 'spellen/bus/bus.css', 'spellen/post/post.css', 'boerderij/farm.css'])
+  for (const [, value] of (await readFile(new URL(file, root), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/[;{\s]background: *([^;}]+)/g)) {
+    if (/url\(|paint\(|var\(--suits|^(none|initial|inherit|unset|transparent|currentcolor)\b/i.test(value)) continue;
+    try { read(value.replace(/\s*!important/, ''), {unknown: true}); } catch (error) { missed.push(file + ': ' + value.slice(0, 90) + ' (' + error.message + ')'); }
+  }
+assert.deepEqual(missed, [], 'deze achtergronden kan de schilder niet lezen');
+assert.match(worker, /'\.\/inkt-verf\.js'/);
+console.log('Samsung: alle vlakken leesbaar voor de schilder');

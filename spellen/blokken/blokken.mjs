@@ -72,7 +72,7 @@ function drawBoard() {
     const on = value > 0;
     if (on !== cell.classList.contains('on') || (on && cell.style.getPropertyValue('--c') !== R.COLORS[value - 1])) {
       cell.classList.toggle('on', on);
-      if (on) { cell.style.setProperty('--c', R.COLORS[value - 1]); globalThis.inkBox?.(cell, R.COLORS[value - 1]); } else cell.style.removeProperty('--c');
+      if (on) cell.style.setProperty('--c', R.COLORS[value - 1]); else cell.style.removeProperty('--c');
     }
     cell.setAttribute('aria-label', on ? 'vol' : 'leeg');
   });
@@ -90,7 +90,7 @@ function pieceNode(piece, unit, className) {
     block.className = 'block';
     block.style.gridRow = r + 1;
     block.style.gridColumn = c + 1;
-    block.style.setProperty('--c', R.COLORS[piece.color]); globalThis.inkBox?.(block, R.COLORS[piece.color]); // Samsung Internet: ../../inkt.mjs
+    block.style.setProperty('--c', R.COLORS[piece.color]);
     node.append(block);
   }
   return {node, rows, cols};
@@ -181,7 +181,7 @@ function preview() {
   for (const [r, c] of R.SHAPES[drag.piece.shape]) {
     const cell = cells[(row + r) * R.SIZE + col + c];
     cell.classList.add('ghost');
-    cell.style.setProperty('--c', R.COLORS[drag.piece.color]); globalThis.inkBox?.(cell, R.COLORS[drag.piece.color]);
+    cell.style.setProperty('--c', R.COLORS[drag.piece.color]);
   }
   const {rows, cols} = R.wouldClear(game.board, drag.piece.shape, row, col);
   for (const r of rows) for (let c = 0; c < R.SIZE; c++) cells[r * R.SIZE + c].classList.add('glow');
@@ -281,7 +281,7 @@ function celebrate(result, before) {
       const r = cells[i].getBoundingClientRect();
       const poof = document.createElement('i');
       poof.className = 'poof';
-      poof.style.setProperty('--c', color || '#ffffff'); globalThis.inkBox?.(poof, color || '#ffffff');
+      poof.style.setProperty('--c', color || '#ffffff');
       Object.assign(poof.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', animationDelay: (i % R.SIZE) * 18 + 'ms'});
       document.body.append(poof);
       setTimeout(() => poof.remove(), 800);

@@ -4,6 +4,7 @@
 // a gradient of its own stays exactly as it was. So on that browser alone (start.mjs) every plain colour in a drawing
 // becomes a gradient from that colour to the same colour, and the squares of a board become a drawing. The files with
 // drawings get the same in sw.js. Everything keeps its own colour, so on any other browser you would see no difference.
+import {cut, read} from './inkt-verf.js';
 const SVG = 'http://www.w3.org/2000/svg', root = document.documentElement, names = new Map(), was = new Map(), most = 4000;
 const make = (tag, attributes = {}) => { const node = document.createElementNS(SVG, tag); for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value); return node; };
 const pots = make('svg', {width: 0, height: 0, 'aria-hidden': 'true', class: 'ink-pots'}), probe = document.createElement('i');
@@ -64,7 +65,63 @@ function sheet(rules) {
     }
   }
 }
-const sheets = () => { for (const one of document.styleSheets) if (!one.inked) { try { one.inked = true; sheet(one.cssRules); } catch {} } };
+
+// ---------- Coloured surfaces ----------
+// A background of the page gets the same colour from the painter (inkt-verf.js). That goes rule by rule, so a class or a
+// variable that changes still does what it did. How light a colour is, from 0 to 100, tells what the words on it look like.
+const light = color => {
+  const list = real(color).match(/-?[\d.]+(?:e-?\d+)?/g)?.map(Number);
+  if (!list) return null;
+  const [r, g, b] = list.map(value => { const c = /^color/.test(probe.style.color) || list.slice(0, 3).every(one => one <= 1) ? value : value / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }), y = .2126 * r + .7152 * g + .0722 * b;
+  return y > .008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y;
+};
+export const surfaced = [];
+// A browser does not let a page paint in a link (you could read there which pages somebody has seen). So the painted
+// background comes in a rule of its own, right after the real one, with the same weight, and only for what is not in a link.
+const free = ':where(:not(:any-link, :any-link *))';
+const outside = selector => cut(selector, ',').map(one => { const at = one.search(/::?(?:before|after|marker|placeholder)$|::[-\w]+(?:\([^)]*\))?$/); return at < 0 ? one + free : one.slice(0, at) + free + one.slice(at); }).join(', ');
+// `inherits`: dark words whose colour comes from their parent. `bare`: the words lie in a part of their own (`cutOut`).
+// `large`: whole sheets of dark words on light paper.
+const inherits = /figcaption|^\.bubble$/, bare = /^\.(m-card|v-paper)$/, large = /^\.strip$|folder|case-dialog|finale|\.note\b/;
+const cutOut = ['.option span', '.p-frame b', '.x-sign b', '.d-plate b', '.m-card b', '.m-card small', '.v-paper b', '#capy-level'];
+const bright = value => { const all = [...value.matchAll(/#[0-9a-f]{3,8}\b|(?:rgba?|color-mix|color|hsla?)\((?:[^()]|\([^()]*\))*\)|\bwhite\b|var\(--[\w-]+\)/gi)].map(([color]) => light(color)).filter(one => one !== null); return all.length ? all.reduce((a, b) => a + b) / all.length : 0; };
+function surfaces(group) {
+  for (let i = group.cssRules.length - 1; i >= 0; i--) {
+    const rule = group.cssRules[i];
+    if (rule.cssRules?.length && !(rule instanceof CSSKeyframesRule) && rule.insertRule) surfaces(rule);
+    if (!rule.selectorText || /^(:root|html)(\[[^\]]*\])*$/.test(rule.selectorText)) continue;
+    const style = rule.style, whole = style.getPropertyValue('background'), value = whole || style.getPropertyValue('background-image') || style.getPropertyValue('background-color');
+    if (value === 'inherit') { group.insertRule(`${outside(rule.selectorText)} { --surface: inherit; background: paint(surface); }`, i + 1); continue; }
+    if (!value || /paint\(|var\(--suits|^(none|initial|inherit|unset|transparent|currentcolor)\b/i.test(value) || /text/.test(style.getPropertyValue('background-clip'))) continue;
+    // A picture on a colour (a tick on green): the picture stays, only the colour under it is painted.
+    let front = '', paper = value;
+    if (/url\(/.test(value)) {
+      const layers = cut(value, ','), last = cut(layers.at(-1), ' '), at = last.findIndex(word => /^(var\(|#|rgba?\(|color)/.test(word));
+      if (!whole || at < 0) continue;
+      [paper] = last.splice(at, 1);
+      front = [...layers.slice(0, -1), last.join(' ')].filter(Boolean).join(', ') + ', ';
+    }
+    // Dark words on it: the filter makes those light. In one short piece the words are painted too. In a large one (a comic,
+    // a letter) the filter may have its way: it makes the paper dark and the words light, and that reads well.
+    const words = style.getPropertyValue('color'), dark = !bare.test(rule.selectorText) && (words ? (light(words) ?? 0) < 50 : inherits.test(rule.selectorText));
+    if (large.test(rule.selectorText) && (dark || /case-dialog/.test(rule.selectorText) && bright(value) > 55)) { surfaced.push(['groot met donkere tekst', rule.selectorText, value]); continue; }
+    try { read(paper, {unknown: true}); } catch (error) { surfaced.push(['niet gelezen: ' + error.message, rule.selectorText, value]); continue; }
+    const must = style.getPropertyPriority(whole ? 'background' : 'background-color') ? ' !important' : '';
+    try {
+      // A ring in the colour of the page would turn grey. It only has to keep a little distance, so it may be see-through.
+      const ring = /solid var\(--(paper|card)\)/.test(style.getPropertyValue('border')) ? ` border-color: transparent${must}; background-clip: padding-box${must};` : '';
+      if (front) group.insertRule(`${outside(rule.selectorText)} { --surface: ${paper}${must}; background: ${front}paint(surface)${must};${ring} }`, i + 1);
+      else group.insertRule(`${outside(rule.selectorText)} { --surface: ${value}${must}; background-image: ${dark ? 'paint(words), ' : ''}paint(surface)${must}; background-color: transparent${must};${dark ? ` -webkit-background-clip: text, border-box${must}; background-clip: text, border-box${must}; -webkit-text-fill-color: transparent${must};` : ''} background-position: 0 0${must}; background-size: auto${must}; background-repeat: repeat${must};${ring} }`, i + 1);
+      surfaced.push([dark ? 'met tekst' : 'ja', rule.selectorText, value]);
+    } catch (error) { surfaced.push(['regel: ' + error.message, rule.selectorText, value]); }
+  }
+}
+const painter = CSS.paintWorklet?.addModule(new URL('./inkt-verf.js', import.meta.url)).then(() => {
+  try { CSS.registerProperty({name: '--surface', syntax: '*', inherits: false}); } catch {}
+  return true;
+}).catch(() => false);
+let paints = false;
+const sheets = () => { for (const one of document.styleSheets) if (!one.inked) { try { one.inked = true; sheet(one.cssRules); if (paints) surfaces(one); } catch {} } };
 
 // ---------- The squares of a board ----------
 const watched = new WeakSet(), size = 'ResizeObserver' in window ? new ResizeObserver(list => { for (const {target} of list) tiles(target); }) : null;
@@ -89,6 +146,32 @@ function tiles(board) {
   board.classList.add('inked');
   if (!watched.has(board)) { watched.add(board); size?.observe(board); }
 }
+// ---------- Colours that the code gives to one element, and links ----------
+function coat(node) {
+  const style = node.style, value = style.background || style.backgroundImage || style.backgroundColor;
+  if (!value || /url\(|paint\(|^(none|initial|inherit|transparent)/.test(value) || node.closest(':any-link')) return;
+  try { read(value); } catch { return; }
+  style.background = 'none';
+  style.setProperty('--surface', value);
+  style.backgroundImage = 'paint(surface)';
+}
+// In a link nothing may be painted. There the colour lies under it as a drawing.
+function under(link) {
+  if (link.querySelector(':scope > .ink-under')) return;
+  const own = getComputedStyle(link), color = own.backgroundColor;
+  if (/^rgba\(.*, 0\)$|\/ 0\)$/.test(color) || own.display === 'inline') return;
+  if (own.position === 'static') link.classList.add('ink-static');
+  const layer = make('svg', {class: 'ink-under', 'aria-hidden': 'true'});
+  layer.append(make('rect', {width: '100%', height: '100%', fill: ink(color)}));
+  link.prepend(layer);
+}
+function flat(node) {
+  if (!paints || node.nodeType !== 1 || node.namespaceURI === SVG) return;
+  if (node.hasAttribute('style')) coat(node);
+  for (const part of node.querySelectorAll('[style*="background"]')) if (part.namespaceURI !== SVG) coat(part);
+  if (node.matches('a[href]')) under(node);
+  for (const link of node.querySelectorAll('a[href]')) under(link);
+}
 const waiting = new Set();
 // Called by dress() in verhaal/borden.mjs, each time the squares get their colours.
 globalThis.inkBoard = cells => {
@@ -96,22 +179,26 @@ globalThis.inkBoard = cells => {
   if (cells[0]) waiting.add(cells[0]);
 };
 
-// A coloured box that is not a drawing (a block, a hatch) gets a small picture of its colour as its background.
-const boxes = new Map();
-globalThis.inkBox = (node, color) => {
-  if (!boxes.has(color)) boxes.set(color, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="${SVG}" viewBox="0 0 8 8" preserveAspectRatio="none"><defs><linearGradient id="k" gradientUnits="userSpaceOnUse" x1="0" x2="1" y1="0" y2="0"><stop stop-color="${color}"/><stop offset="1" stop-color="${color}"/></linearGradient></defs><path d="M0 0h8v8H0Z" fill="url(#k)"/></svg>`).replace(/'/g, '%27')}") 0 0 / 100% 100%`);
-  node.style.setProperty('--c-art', boxes.get(color));
-};
-
 // For code that wants to know the colour of a shape (verhaal/spullen.mjs).
 globalThis.inkWas = value => was.get(value) ?? value;
 
 // ---------- From now on ----------
+paints = await painter;
 sheets();
+// Words that lie on the surface of their parent.
+if (paints) document.head.append(Object.assign(document.createElement('style'), {textContent: `${cutOut.map(one => one + free).join(', ')} { background: paint(words); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .is-new::before { box-shadow: none !important; }
+  .ink-under { position: absolute !important; z-index: -1 !important; inset: 0 !important; width: 100% !important; height: 100% !important; margin: 0 !important; overflow: hidden !important; border-radius: inherit !important; pointer-events: none !important; stroke: none !important; transform: none !important; }
+  .ink-under rect { stroke: none !important; }
+  :any-link:has(> .ink-under) { isolation: isolate; background: none !important; } :any-link.ink-static { position: relative; }`}));
 drawing(document.body);
+flat(document.body);
 new MutationObserver(list => {
-  for (const {type, target, addedNodes} of list) if (type === 'childList') for (const node of addedNodes) drawing(node); else if (target.namespaceURI === SVG && !pots.contains(target)) dip(target);
-}).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['fill', 'stroke']});
+  for (const {type, target, attributeName, addedNodes} of list)
+    if (type === 'childList') for (const node of addedNodes) { drawing(node); flat(node); }
+    else if (attributeName === 'style') { if (paints && target.namespaceURI !== SVG) coat(target); }
+    else if (target.namespaceURI === SVG && !pots.contains(target)) dip(target);
+}).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['fill', 'stroke', 'style']});
 addEventListener('load', sheets);
 new MutationObserver(() => {
   for (const name of ['fill', 'stroke']) for (const node of document.querySelectorAll(`[data-ink-${name}]`)) { node.setAttribute(name, node.getAttribute('data-ink-' + name)); node.setAttribute(name, ink(getComputedStyle(node)[name])); }
