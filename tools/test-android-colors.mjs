@@ -37,4 +37,14 @@ assert.equal(mixSrgb('#dbeccc', '#426d49', .16), '#5a815e');
 assert.equal(mixSrgb('#dbeccc', '#426d49', .77), '#b8cfae');
 assert.equal(androidDarkTile('#8fbe6c'), '#7a9e60');
 
+// On Samsung Internet alone every plain colour in a drawing becomes a gradient (inkt.mjs, and sw.js for the files).
+assert.match(await readFile(new URL('start.mjs', root), 'utf8'), /dataset\.browser === 'samsung'\) await import\('\.\/inkt\.mjs'\)/);
+const worker = await readFile(new URL('sw.js', root), 'utf8'), inked = worker.match(/async function inked[\s\S]*?\n}\n/)[0];
+assert.match(worker, /const inks = \/SamsungBrowser\/i\.test/);
+assert.match(worker, /return inks && saved\.ok && key\.endsWith\('\.svg'\)/, 'andere telefoons krijgen het bestand zoals het is');
+const drawn = await vm.runInNewContext(`(${inked})`, {Response, Map})(new Response('<svg viewBox="0 0 9 9"><path fill="#ffdcbc" stroke="#3b2630"/><path fill="none"/><path fill="url(#fur)"/><circle fill="#ffdcbc"/></svg>')), picture = await drawn.text();
+assert.doesNotMatch(picture.replace(/<stop[^>]*>/g, ''), /(fill|stroke)="#/, 'geen effen kleuren meer');
+assert.equal(picture.match(/stop-color="#ffdcbc"/g).length, 2, 'een kleur krijgt een verloop, van die kleur naar diezelfde kleur');
+assert.match(picture, /fill="none"/); assert.match(picture, /fill="url\(#fur\)"/); assert.equal(drawn.headers.get('content-type'), 'image/svg+xml');
+
 console.log('Android-kleurisolatie geslaagd; iPhone en iPad blijven buiten de correctie.');

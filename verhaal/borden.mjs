@@ -54,6 +54,7 @@ export function dress(cells, faces, wide, tile) {
       cell.classList.toggle('r' + side, !end && faces[other] !== face);
     }
   });
+  globalThis.inkBoard?.(cells); // Only on Samsung Internet (inkt.mjs).
 }
 // What you see on every square, with these cats found. haze: fog that a boss made, over everything but the cats.
 export function facesOf(puzzle, cats, haze) {

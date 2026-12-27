@@ -2,6 +2,8 @@
 // tag tells which modules that are.
 const mains = document.querySelector('script[data-main]').dataset.main.split(' ').map(path => new URL(path, document.baseURI).href);
 try { await (await import('./account.mjs')).boot(); } catch (error) { console.warn('Account', error); }
+// Before the game draws anything: colours that the dark filter of Samsung Internet leaves alone.
+if (document.documentElement.dataset.browser === 'samsung') await import('./inkt.mjs').catch(error => console.warn('Inkt', error));
 for (const main of mains) await import(main);
 import('./island.mjs').catch(() => {});
 import('./levendig.mjs').catch(() => {});

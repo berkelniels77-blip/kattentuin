@@ -74,7 +74,7 @@ export function putOn(cat, wears, paint) {
     const eye = svg.querySelector('.eyes ellipse'), small = svg.getAttribute('viewBox') === '0 0 80 80', high = Number(eye?.getAttribute('cy')) || 55;
     // A cat that is only a head holds its lamp a bit closer.
     for (const [list, place] of [[wears.filter(id => !held.has(id)), small ? `translate(-11.8 ${(high - 59.4).toFixed(1)}) scale(1.08)` : `translate(0 ${high - 55})`], [wears.filter(id => held.has(id)), small ? 'translate(3.4 -5.1) scale(.84)' : `translate(0 ${high - 55})`]]) if (list.length) svg.insertAdjacentHTML('beforeend', `<g class="worn" transform="${place}">${list.map(id => things[id]).join('')}</g>`);
-    if (paint) for (const shape of svg.querySelectorAll('[fill], [stroke], [stop-color]')) for (const name of ['fill', 'stroke', 'stop-color']) { const color = paints[paint][shape.getAttribute(name)]; if (color) shape.setAttribute(name, color); }
+    if (paint) for (const shape of svg.querySelectorAll('[fill], [stroke], [stop-color]')) for (const name of ['fill', 'stroke', 'stop-color']) { const now = shape.getAttribute(name), color = paints[paint][globalThis.inkWas?.(now) ?? now]; if (color) shape.setAttribute(name, color); }
   };
   if (cat.querySelector('svg')) add(); else loadCat(cat.dataset.cat).then(() => setTimeout(add));
   return cat;

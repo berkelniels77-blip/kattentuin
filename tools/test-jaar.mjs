@@ -5,7 +5,7 @@ import {auraOf, blend, clockText, heightOf, isYearTime, playerOf, players, times
 import {outfits} from '../capy-outfits.mjs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-assert.deepEqual(['2026-12-30', '2026-12-31', '2027-01-10', '2027-01-11'].map(isYearTime), [false, true, true, false]);
+assert.deepEqual([['2026-12-27', '2026-12-27T19:59:59+01:00'], ['2026-12-27', '2026-12-27T20:00:00+01:00'], ['2026-12-31', '2026-12-31T12:00:00+01:00'], ['2027-01-10', '2027-01-10T23:00:00+01:00'], ['2027-01-11', '2027-01-11T00:01:00+01:00']].map(([day, time]) => isYearTime(day, Date.parse(time))), [false, true, true, true, false]);
 
 // A puzzle that lay open all night counts for half an hour, and one without a time is not the fastest.
 const times = timesOf([{id: 1, ms: 0, wrong: 0}, {id: 2, ms: 1200, wrong: 0}, {id: 3, ms: 24000, wrong: 0}, {id: 4, ms: 9e7, wrong: 1}, {id: 5, ms: 120000, wrong: 2}]);

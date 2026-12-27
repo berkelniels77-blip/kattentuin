@@ -8,8 +8,9 @@ import {rarityOf} from './rarity.mjs';
 import {unlock} from './unlock.mjs';
 import {itemArt} from './capy-art.mjs';
 
-export const yearFrom = '2026-12-31', yearUntil = '2027-01-10';
-export const isYearTime = day => day >= yearFrom && day <= yearUntil;
+// From the 27th of December, eight o'clock in the evening in the Netherlands.
+export const yearFrom = Date.UTC(2026, 11, 27, 19), yearUntil = '2027-01-10';
+export const isYearTime = (day, now = Date.now()) => now >= yearFrom && day <= yearUntil;
 export const watch = {id: 'zakhorloge', type: 'Accessoire', label: 'Gouden zakhorloge'};
 
 // ---------- The numbers ----------
