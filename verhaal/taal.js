@@ -234,7 +234,7 @@ Language.add({
   "Nachtwaker": "Night Watchman",
   "De stad. Drie uur ’s nachts. Klaarlichte dag.": "The city. Three in the morning. Broad daylight.",
   "Goedenavond. Of goedemorgen. Zoek maar uit.": "Good evening. Or good morning. Take your pick.",
-  "Wie ben jij?": "Who are you?",
+  
   "De nachtwaker.": "The night watchman.",
   "Maar het wordt hier nooit nacht.": "But it's never night here.",
   "Klopt. Ik heb al zeven jaar vrij. Ik ben kapot.": "Right. I've had seven years off. I'm exhausted.",

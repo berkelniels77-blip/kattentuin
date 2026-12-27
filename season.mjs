@@ -175,6 +175,8 @@ const CATS = {
   berenmuts: {fur: '#f3b577', stripe: '#38313f'}
 };
 const catKey = () => 'kattentuin.v1.' + new URL('./', import.meta.url).pathname + '.cat';
+// The fur of any cat, by its drawing.
+export const furOf = file => { const name = file.replace(/^.*skin-|\.svg$/g, ''); return (CATS[name] || CATS[name.split('-')[0]] || CATS.miso).fur; };
 export function chosenCat() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(catKey())); } catch {}

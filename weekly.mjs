@@ -470,6 +470,13 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
       current.coins+=fee;
       return true;
     }),
+    // Something for the capybara from outside the pass, once (jaar.mjs). True when it is new.
+    present:(name,item)=>change(current=>{
+      if (current.gifts?.[name]) return false;
+      (current.gifts ||= {})[name]=true;
+      (current.passItems ||= {})[item.id] ||= {...item};
+      return true;
+    }),
     // Was this present given (kerst.mjs)?
     gave:name=>Boolean(data().gifts?.[name]),
     items:()=>Object.values(data().passItems || {}).filter(item=>item.type!=='Extra').map(item=>({...item,passExclusive:true})),

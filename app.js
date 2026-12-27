@@ -5,6 +5,7 @@ import { initPoker } from './poker.mjs';
 import { initCase } from './zaak.mjs';
 import { initAccusing } from './ontknoping.mjs';
 import { murderStart } from './moord.mjs';
+import {initYear, timesOf, watch} from './jaar.mjs';
 import { initAccount } from './account-ui.mjs';
 import { initProfile } from './profile.mjs';
 import { hands } from './casino.mjs';
@@ -25,7 +26,7 @@ import {createShow, crossArt, headArt} from './puzzle-show.mjs';
 import {count, curtain, initHomeShow} from './home-show.mjs';
 import {fileOf, packOf, packSize, total, worldOf, worldSize} from './worlds.mjs';
 import {turnBoard} from './nightmare-test/show.mjs';
-import {chosenCat} from './season.mjs';
+import {chosenCat, furOf} from './season.mjs';
 import {applySeason, tintBar} from './season.mjs';
 import {followScene} from './scene.mjs';
 import {extraArt, extraFor, extras, kinds, setExtra, showGarden} from './extras.mjs';
@@ -1259,6 +1260,25 @@ function trophyFacts() {
     newYear:owned.includes('pass-' + yearCat.id), luckyCat:!!wheel.cats?.includes('gelukskat'), poker:hands.findIndex(hand => hand.id === poker.best) >= 4, murder:murder.solved()
   };
 }
+// Everything "Jouw 2026" tells (jaar.mjs). Only what the saves know; the cat of 2027 is not one of last year.
+function yearFacts() {
+  const saves = [...earned.keys()].flatMap(id => {
+    const save = read('campaign.006.' + id, {}), item = levels.find(level => level.id === id), misses = item ? (save.attempts || []).filter(cat => !item.solution.includes(cat)) : [];
+    return item ? [{id, ms:Number(save.elapsedMs) || 0, wrong:misses.length, misses}] : [];
+  });
+  const before = [...past.runs.keys()].map(id => ({id, ms:Number(read('campaign.005.' + id, {}).elapsedMs) || 0}));
+  const {minutes:_, ...times} = timesOf(saves), {owned, selected} = inventory(), all = allSkins(), wins = trophyFacts(), pet = read('capybara', null), count = value => Number.isInteger(value) && value > 0 ? value : 0;
+  const plain = id => id && String(id).replace(/^pass-\d{4}-\d{2}-\d{2}-/, '');
+  return {
+    ...times, minutes:timesOf([...before.map(save => ({...save, wrong:0})), ...saves]).minutes, puzzles:solved(), flawless:wins.flawless, quick:wins.speedy, story:wins.story, choice:read('verhaal.001', {}).choice || {}, name:profile?.name || '',
+    cats:all.filter(cat => owned.includes(cat.id) && !styleOf(cat.id) && cat.id !== 'pass-' + yearCat.id).map(({id, name, file}) => ({id, name, file, fur:furOf(file)})),
+    mine:skinFile(selected), mineId:selected, capy:pet && {level:pet.level || 1, look:{color:pet.color || 'honey', pattern:pet.pattern || 'plain'}, outfit:Object.fromEntries(Object.entries(pet.outfit || {}).map(([slot, id]) => [slot, plain(id)]))},
+    games:[
+      {icon:'./assets/spel-renner.svg', name:'Tuinrenner', value:count(wins.runner), unit:'punten'}, {icon:'./assets/spel-blokken.svg', name:'Blokkendoos', value:count(wins.blocks), unit:'punten'},
+      {icon:'./assets/spel-post.svg', name:'Kattenpost', value:count(wins.mail), unit:'punten'}, {icon:'./assets/spel-bus.svg', name:'Kattenbus', value:count((wins.bus || 1) - 1), unit:'levels'}, {icon:'./assets/spel-hoeve.svg', name:'Kattenhoeve', value:count(wins.farm) > 1 ? wins.farm : 0, unit:'level'}]
+  };
+}
+let year;
 const profileCard = () => { const {owned, selected} = inventory(); return {name:profile?.name, token:profile?.token, cat:selected, art:skinFile(selected), level:solved(), cats:owned.filter(id => !styleOf(id)).length, pass:weekly.level()}; };
 window.addEventListener('online', () => { if (profile) syncRanking(profile, false).catch(() => {}); });
 // A tap next to a window closes it, just like the cross.
@@ -1379,6 +1399,8 @@ try {
   byId('play').disabled = false;
   accounts = initAccount({card:() => ({level:solved(), coins:Math.max(0, coins())}), home:() => !byId('home').hidden && !document.querySelector('dialog[open]'), nickname:() => read('ranking', null)?.name});
   profiles = initProfile({read, write, facts:trophyFacts, me:profileCard, today, feedback, home:() => !byId('home').hidden && !document.querySelector('dialog[open], .midnight')});
+  year = initYear({read, write, today, feedback, facts:yearFacts, levelOf:id => levels.find(item => item.id === id), gift:() => weekly.present('jaar-2026', watch),
+    async rivals() { const {boards, players} = await rankingRequest(); return (boards?.algemeen || players || []).map(({name, score}) => ({name, score})); }});
   showHome(false);
   if (!read('seen-news-016', false)) news.showModal();
   capy.nudge();

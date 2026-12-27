@@ -36,6 +36,8 @@ jobs:
         run: node tools/test-casino.mjs
       - name: "Murder mystery week: the clues, the days and the accusing"
         run: node tools/test-moord.mjs
+      - name: "Your 2026: honest numbers, every kind of player, and the days it is there"
+        run: node tools/test-jaar.mjs
       - name: "Accounts: one save for all devices, never overwritten by accident"
         run: node tools/test-accounts.mjs
       - name: Two devices put together

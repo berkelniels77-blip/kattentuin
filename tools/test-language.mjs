@@ -43,6 +43,14 @@ for (const level of JSON.parse(read('puzzels.json')).puzzles) {
 }
 for (const text of ['600 nieuwe levels', 'Iedereen begint weer bij level 1. Je punten, muntjes en katten houd je.', 'Speciale regels', '1 puzzel', '12 puzzels', '601 puzzels, 40 muntjes', 'Rij 1, kolom 2, mist, leeg', 'Rij 1, kolom 2, geen kleur, kruisje']) check(text, 'app.js');
 for (const [, value] of read('samsung.mjs').matchAll(/<(?:h2|p|li|button)[^>]*>([^<>]+)</g)) if (value.trim()) check(value, 'samsung.mjs');
+// "Jouw 2026": every sentence between quotes in its pages, and the names it makes.
+const {auraOf, heights, players} = await import('../jaar.mjs');
+for (const {name, text} of Object.values(players)) { check(name, 'jaar.mjs'); check(text, 'jaar.mjs'); }
+for (const [, like] of heights) check('Zo hoog wordt je stapel als elk bord 10 centimeter dik is. Hoger dan ' + like + '!', 'jaar.mjs');
+for (let hue = 0; hue < 360; hue += 5) { const [r, g, b] = [0, 120, 240].map(at => Math.round(150 + 60 * Math.cos((hue - at) * Math.PI / 180)).toString(16)); check(auraOf(['#' + r + g + b]).name, 'jaar.mjs'); }
+for (const [, value] of read('jaar-doen.mjs').matchAll(/(?:title: |text: |say\(|done\(|label: |button\('[\w -]+', |[?:] |, )'([A-Z][^'<{}]* [^'<{}]*[.!?a-z])'/g)) if (!/ $/.test(value)) check(value, 'jaar-doen.mjs');
+for (const text of ['312 puzzels!', '1.201 puzzels', '7,4 meter', 'Je snelste puzzel ooit: level 12, zonder één fout.', 'Je snelste puzzel ooit: level 12.', '15 min en 2 fouten. En toch gehaald!', '0:45 min en 1 fout. En toch gehaald!', '3 min, en geen enkele fout. Knap!', '1 fout, en hij is weg', '22 fouten, allemaal weg',
+  'En 737 puzzels haalde je helemaal zonder fout.', '4 van de 13 in de lucht. Tik nog eens voor een nieuwe foto.', 'Op nummer één: Luna!', 'Samen haalden jullie level 12.', 'Plek 3', 'Nog 90 punten en je springt weer een trede hoger.', '2 van de 3 goed', 'Dat is net zo lang als 28 films achter elkaar.', 'Dat is net zo lang als 9 liedjes achter elkaar.', '55 uur en 26 min']) check(text, 'jaar-doen.mjs');
 // Everything the cats say.
 const {lines} = await import('../puzzle-show.mjs'), {chat} = await import('../home-show.mjs');
 for (const [name, list] of [...Object.entries(lines), ...Object.entries(chat)]) for (const line of [list].flat()) check(line.replace('{n}', '3'), 'wat de katten zeggen: ' + name);

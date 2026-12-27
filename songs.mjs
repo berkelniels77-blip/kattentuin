@@ -131,6 +131,38 @@ export const songs = {
       if (full) for (const at of [0, 8]) play('kick', 0, at, 2, .26);
       for (let at = 0; at < 16; at += 2) play('glock', up(at / 2 % 4) + 24, at, 3, .12, at % 4 ? .5 : -.5, 'combo');
     }},
+  // "Jouw 2026": a music box alone in the night. Every few pages somebody joins in, until the whole band plays.
+  jaar: {bpm: 104, beats: 4, swing: .55, loud: 1.05, lead: ['vibes', 'piano'], leadVol: .56, second: 'violin',
+    parts: {
+      a: [chords('F Am Dm Bb F/A C Bb C'), bars(`c5/4 f5/4 a5/6 g5/2
+        e5/4 c5/4 a4/8
+        d5/4 f5/4 a5/4 f5/4
+        d5/4 bb4/4 f5/8
+        a5/4 f5/4 c5/6 f5/2
+        e5/4 g5/4 c5/8
+        d5/4 f5/4 bb5/4 f5/4
+        g5/12 -/4`)],
+      b: [chords('Dm Bb F C Dm Bb C C'), bars(`a5/6 f5/2 d5/8
+        f5/4 d5/4 bb4/8
+        c5/4 f5/4 a5/8
+        g5/4 e5/4 c5/8
+        a5/4 f5/4 d5/4 f5/4
+        d5/4 f5/4 bb5/8
+        c6/4 g5/4 e5/4 g5/4
+        c5/12 -/4`)]
+    }, order: ['a', 'b', 'a', 'b*'],
+    band: ({low, up, play, full, last}) => {
+      for (let at = 0; at < 16; at += 4) play('glock', up([0, 2, 1, 3][at / 4]) + 24, at + 2, 3, .13, at % 8 ? .4 : -.4);
+      play('bass', low, 0, 6, .46, 0, 'jaar1'); play('bass', low + 7, 8, 5, .34, 0, 'jaar1');
+      for (const at of [0, 6, 10]) for (const tone of [0, 1, 2]) play('harp', up(tone), at + tone, 5, .24, -.35, 'jaar2');
+      for (let at = 0; at < 16; at += 2) play('shaker', 0, at, 1, at % 4 ? .13 : .07, .35, 'jaar3');
+      for (const at of [4, 12]) for (const tone of [0, 1, 2]) play('pizz', up(tone), at, 3, .26, tone * .3 - .3, 'jaar3');
+      for (const at of [0, 8]) play('kick', 0, at, 2, .36, 0, 'jaar4'); for (const at of [4, 12]) play('snare', 0, at, 2, .15, -.15, 'jaar4');
+      for (const tone of [0, 1, 2]) play('strings', up(tone), 0, 15, .17, tone * .5 - .5, 'jaar5');
+      if (full) for (const at of [2, 6, 10, 14]) play('tamb', 0, at, 1, .14, .45, 'jaar6');
+      for (let at = 0; at < 16; at += 2) play('glock', up(at / 2 % 4) + 24, at, 2, .1, at % 4 ? .5 : -.5, 'jaar7');
+      if (last) for (const at of [8, 10, 12, 13, 14, 15]) play('snare', 0, at, 1, .08 + (at - 8) * .015, -.2, 'jaar4');
+    }},
   // The bus: a clarinet and a walking bass, like a small band on the back seat.
   bus: {bpm: 120, beats: 4, swing: .64, loud: 1.2, lead: ['reed', 'piano'], leadVol: .5, second: 'violin',
     parts: {
