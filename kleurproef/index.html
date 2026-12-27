@@ -49,7 +49,7 @@ const svgImage = (color, gradient) => `url("data:image/svg+xml,${encodeURICompon
 const png = (color, size = 1) => { const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); x.fillStyle = color; x.fillRect(0, 0, size, size); return c.toDataURL(); };
 const inverse = color => '#' + [1, 3, 5].map(i => (255 - parseInt(color.slice(i, i + 2), 16)).toString(16).padStart(2, '0')).join('');
 const rgb = color => [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
-if (CSS.paintWorklet) CSS.paintWorklet.addModule(URL.createObjectURL(new Blob([`registerPaint('verf', class { static get inputProperties() { return ['--verf']; } paint(x, s, p) { x.fillStyle = String(p.get('--verf')).trim(); x.fillRect(0, 0, s.width, s.height); } });`], {type: 'text/javascript'})));
+if (CSS.paintWorklet) CSS.paintWorklet.addModule(URL.createObjectURL(new Blob([`registerPaint('verf', class { static get inputProperties() { return ['--verf']; } paint(x, s, p) { x.fillStyle = String(p.get('--verf')).trim(); x.fillRect(0, 0, s.width, s.height); } }); registerPaint('verloop', class { static get inputProperties() { return ['--verf']; } paint(x, s, p) { const c = String(p.get('--verf')).trim(), g = x.createLinearGradient(0, 0, s.width || 1, 0); g.addColorStop(0, c); g.addColorStop(1, c); x.fillStyle = g; x.fillRect(0, 0, s.width, s.height); } });`], {type: 'text/javascript'})));
 const el = (tag, css) => { const node = document.createElement(tag); node.className = 't'; node.style.cssText = css; return node; };
 const ways = [
   ['gewoon', c => el('i', `background:${c}`)],
@@ -70,7 +70,7 @@ const ways = [
   ['only dark', c => el('i', `background:${c};color-scheme:only dark`)],
   ['only light', c => el('i', `background:${c};color-scheme:only light`)],
   ['adjust none', c => el('i', `background:${c};forced-color-adjust:none`)],
-  ['mengen', c => el('i', `background:${c};mix-blend-mode:screen`)],
+  ['paint verl.', c => el('i', `--verf:${c};background:paint(verloop)`)],
   ['inline effen', c => { const n = document.createElementNS(NS, 'svg'); n.setAttribute('class', 't'); n.innerHTML = `<rect width="100%" height="100%" fill="${c}"/>`; return n; }]
 ];
 ways.forEach(([name, make], i) => {
@@ -90,7 +90,7 @@ const words = [
   ['C clip', n => { n.innerHTML = `<span style="color:transparent;background:${svgImage(ink, true).replace(/"/g, '&quot;')} 0 0/100% 100%;-webkit-background-clip:text;background-clip:text">Abc</span>`; }],
   ['D schaduw', n => { n.innerHTML = `<span style="color:transparent;text-shadow:0 0 0 ${ink}">Abc</span>`; }],
   ['E svg', n => { n.innerHTML = `<svg viewBox="0 0 44 24" width="44" height="24"><text x="22" y="19" text-anchor="middle" font-size="19" font-weight="800" fill="${pot(ink)}">Abc</text></svg>`; }],
-  ['F paint', n => { n.innerHTML = `<span style="color:transparent;--verf:${ink};background:paint(verf);-webkit-background-clip:text;background-clip:text">Abc</span>`; }]
+  ['F paint', n => { n.innerHTML = `<span style="color:transparent;--verf:${ink};background:paint(verloop);-webkit-background-clip:text;background-clip:text">Abc</span>`; }]
 ];
 for (const [name, make] of words) {
   const cell = document.createElement('div'), word = document.createElement('div'), label = document.createElement('small');
