@@ -38,6 +38,19 @@ export function logQuest(amounts) {
   });
 }
 
+// Every new puzzle with the moment it was solved, or went wrong: for the chain of the rocket (vuurpijl.mjs).
+// And the score of every round of the Blokkendoos.
+function logLine(name, item, most) {
+  try {
+    const week = thisWeek(), old = readLog(), log = old?.week === week ? old : {week, counts: {}}, day = isoDay(dutchDay(Date.now())), list = (log[name] ||= {})[day] ||= [];
+    list.push(item);
+    list.splice(0, list.length - most);
+    localStorage.setItem(key, JSON.stringify(log));
+  } catch {}
+}
+export const logChain = good => logLine('chains', [Math.floor(Date.now() / 1000), good ? 1 : 0], 150);
+export const logRound = score => { if (Number.isInteger(score) && score > 0) logLine('rounds', score, 60); };
+
 // How many times in a row something went well. One mistake and it starts again; the best row of the week counts.
 export function logRun(kind, good) {
   let row = 0;

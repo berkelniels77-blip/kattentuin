@@ -16,6 +16,7 @@ import {happyHour,xpFactor} from './casino.mjs';
 import {baron} from './moord.mjs';
 import {allQuests,applyQuestLog,dailyQuests,gameQuests,settleDays,questGroups,questState} from './battle-quests.mjs';
 import {readLog} from './questlog.mjs';
+import {rocketWeek,tallyOf} from './vuurpijl.mjs';
 import {questArt} from './quest-art.mjs';
 
 const key='weekly.004';
@@ -500,6 +501,19 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
       (current.passItems ||= {})[item.id] ||= {...item};
       return true;
     }),
+    // The rocket everybody fills together (raket.mjs). Its XP goes to the pass of that week, also when you collect it later.
+    rocket:{
+      tally:()=>tallyOf(data().weeks?.[rocketWeek],readLog(),today()),
+      claims:()=>data().weeks?.[rocketWeek]?.rocket || {},
+      claim:prize=>change((current,active)=>{
+        const week=current.weeks[rocketWeek] || active;
+        if (week.rocket?.[prize.id]) return false;
+        (week.rocket ||= {})[prize.id]=true;
+        week.xp+=prize.xp;
+        if (prize.skin) (current.passSkins ||= {})[prize.skin.id] ||= {...prize.skin};
+        return true;
+      })
+    },
     // Was this present given (kerst.mjs)?
     gave:name=>Boolean(data().gifts?.[name]),
     items:()=>Object.values(data().passItems || {}).filter(item=>item.type!=='Extra').map(item=>({...item,passExclusive:true})),

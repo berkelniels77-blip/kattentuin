@@ -35,7 +35,8 @@ import {initPresents} from './kerst.mjs';
 import {initWeekStrip} from './weekstrips.mjs';
 import {initCampfire} from './kampvuur.mjs';
 import {music} from './sound.mjs';
-import {logQuest, logRun} from './questlog.mjs';
+import {initRocket} from './raket.mjs';
+import {logChain, logQuest, logRun} from './questlog.mjs';
 showGarden();
 music.start('tuin');
 applySeason();
@@ -449,9 +450,9 @@ function placeCat(index) {
   // For the weekly quests only a puzzle counts that you had not solved yet.
   const fresh = !best.has(level.id) && !read(levelKey(level), {}).completed;
   if (state.won && fresh) speedBonus=speedPoints(level,playedTime());
-  if (!hit && fresh) logRun('tuin-schoon', false);
+  if (!hit && fresh) { logRun('tuin-schoon', false); logChain(false); }
   if (state.won && fresh) {
-    if (attempts.every(at => level.solution.includes(at))) logRun('tuin-schoon', true);
+    if (attempts.every(at => level.solution.includes(at))) { logRun('tuin-schoon', true); logChain(true); logQuest({'tuin-gaaf':1}); }
     const hour = Number(new Intl.DateTimeFormat('en-GB', {hour:'2-digit', hourCycle:'h23', timeZone:'Europe/Amsterdam'}).format(new Date()));
     logQuest({'tuin-flits':speedBonus >= 40 ? 1 : 0, 'tuin-nacht':hour >= 22 || hour < 4 ? 1 : 0});
   }
@@ -575,7 +576,7 @@ function renderCell(index, late = 0) {
   if (cell.dataset.mark === signature) return;
   cell.dataset.mark = signature;
   nameCell(index);
-  if (mark === 1) cell.replaceChildren(liveCat(skinFile(skin)));
+  if (mark === 1) cell.replaceChildren(liveCat(cellFile(skin)));
   else if (mark === 2) cell.replaceChildren(lively ? show.cross(wrong) : crossArt({wrong}));
   else if (lively) show.wipe(index);
   else cell.replaceChildren();
@@ -670,9 +671,11 @@ function skinFile(id) {
   const pass = weekly.skinArt(id);
   return pass ? './assets/' + pass : (wheelCats.some(cat => cat.id === id) ? './skin-' : './assets/skin-') + id + '.svg';
 }
+// In a small square of the board the capybara is only its head: whole it would be too small to see.
+const cellFile = id => skinFile(id).replace('skin-capibara.svg', 'skin-capibara-kop.svg');
 function publishCat() {
   const id = selectedSkin(), pass = weekly.skinArt(id);
-  loadCat(skinFile(id));
+  loadCat(skinFile(id)); loadCat(cellFile(id));
   const art = pass ? 'assets/' + pass : wheelCats.some(cat => cat.id === id) ? 'skin-' + id + '.svg' : 'assets/skin-' + id + '.svg';
   try { localStorage.setItem(prefix + 'cat', JSON.stringify({id, art})); } catch {}
 }
@@ -1409,6 +1412,8 @@ try {
   byId('play').disabled = false;
   accounts = initAccount({card:() => ({level:solved(), coins:Math.max(0, coins())}), home:() => !byId('home').hidden && !document.querySelector('dialog[open]'), nickname:() => read('ranking', null)?.name});
   profiles = initProfile({read, write, facts:trophyFacts, me:profileCard, today, feedback, home:() => !byId('home').hidden && !document.querySelector('dialog[open], .midnight')});
+  initRocket({read, write, today, feedback, weekly:weekly.rocket, me:() => ({token:read('ranking', null)?.token, cat:selectedSkin()}), home:() => !byId('home').hidden && !document.querySelector('dialog[open], .midnight'),
+    play:() => byId('play').click(), join:() => byId('ranking-open').click(), wear});
   year = initYear({read, write, today, feedback, facts:yearFacts, levelOf:id => levels.find(item => item.id === id), gift:() => weekly.present('jaar-2026', watch),
     async rivals() { const {boards, players} = await rankingRequest(); return (boards?.algemeen || players || []).map(({name, score}) => ({name, score})); }});
   showHome(false);

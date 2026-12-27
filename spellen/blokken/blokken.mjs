@@ -3,7 +3,7 @@ import {hit, ladder, music} from '../../sound.mjs';
 import {sfx} from '../sfx.mjs';
 import * as R from './rules.mjs';
 import {store, buzz, calm, toast, confetti, countUp, chosenCat} from '../kit.mjs';
-import {logQuest, logBest} from '../../questlog.mjs';
+import {logQuest, logBest, logRound} from '../../questlog.mjs';
 import {countedOf, totalOf} from '../../ranking-sync.mjs';
 import {followScene} from '../../scene.mjs';
 import {createSky} from '../../capy-fx.mjs';
@@ -204,6 +204,7 @@ function endDrag(dropped) {
   logQuest({'blokken-rijen': result.lines, 'blokken-dubbel': result.lines >= 2 ? 1 : 0, 'blokken-leeg': result.empty ? 1 : 0, 'blokken-drie': result.lines >= 3 ? 1 : 0, 'blokken-record': result.over && start > 0 && game.score > start ? 1 : 0,
     'blokken-potjes': result.over ? 1 : 0});
   logBest('blokken-punten', game.score);
+  if (result.over) logRound(game.score);
   logBest('blokken-play', 1);
   buzz(result.lines ? 24 : 10);
   thump(landed);

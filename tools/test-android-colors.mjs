@@ -60,7 +60,7 @@ assert.equal(ring.image.kind, 'radial'); assert.equal(turn.image.stops.length, 2
 assert.equal(read('linear-gradient(red, blue) 0 / 40% 100% no-repeat #333')[0].again2, 'no-repeat');
 assert.throws(() => read('radial-gradient(min(60cqw, 34cqh) at 50% 60%, red, blue)'), 'wat hij niet kent laat hij zoals het is');
 const missed = [];
-for (const file of ['basis.css', 'tuin.css', 'show.css', 'capy-house.css', 'jaar.css', 'verhaal/verhaal.css', 'spellen/spel.css', 'spellen/blokken/blokken.css', 'spellen/bus/bus.css', 'spellen/post/post.css', 'boerderij/farm.css'])
+for (const file of ['basis.css', 'tuin.css', 'show.css', 'capy-house.css', 'jaar.css', 'raket.css', 'verhaal/verhaal.css', 'spellen/spel.css', 'spellen/blokken/blokken.css', 'spellen/bus/bus.css', 'spellen/post/post.css', 'boerderij/farm.css'])
   for (const [, value] of (await readFile(new URL(file, root), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/[;{\s]background: *([^;}]+)/g)) {
     if (/url\(|paint\(|var\(--suits|^(none|initial|inherit|unset|transparent|currentcolor)\b/i.test(value)) continue;
     try { read(value.replace(/\s*!important/, ''), {unknown: true}); } catch (error) { missed.push(file + ': ' + value.slice(0, 90) + ' (' + error.message + ')'); }

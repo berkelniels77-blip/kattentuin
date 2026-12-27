@@ -104,6 +104,60 @@ async function playerOf(rank, {name, board, score}) {
   return '';
 }
 
+// ---------- The rocket everybody fills together (vuurpijl.mjs in the game has the rules) ----------
+// Only what everybody did per day is kept here, and it only goes up. Two devices of one player never undo each other.
+const rocket = {week: '2026-12-28', opens: '2026-12-28', last: '2027-01-03', goal: 600, closed: Date.parse('2027-01-11T00:00:00+01:00')};
+const rocketKinds = {'s-dag': 3, 's-week': 13, puzzle: 400, 'tuin-gaaf': 400, 'hoeve-lever': 400, 'hoeve-oogst': 5000, 'hoeve-dier': 5000, 'hoeve-maak': 5000, 'blokken-punten': 1e6, 'blokken-rijen': 5000,
+  'renner-run': 1e5, 'renner-vis': 2e4, 'bus-levels': 400, 'bus-gaafst': 400, 'post-punten': 1e6, 'post-rij': 2000};
+const dutchDay = now => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Amsterdam', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(now));
+function mergeDay(old, raw, day, now) {
+  const next = {...old};
+  for (const [kind, most] of Object.entries(rocketKinds)) { const n = Math.floor(Number(raw?.[kind])); if (n > 0 && n > (next[kind] || 0)) next[kind] = Math.min(most, n); }
+  // The puzzles one by one, with their moment: together they are one chain of the whole group.
+  const links = new Map((old.keten || []).map(link => [link[0], link]));
+  for (const link of Array.isArray(raw?.keten) ? raw.keten.slice(-150) : []) {
+    const at = Math.floor(Number(link?.[0]));
+    if (at > 0 && at * 1000 <= now + 10 * minute && dutchDay(at * 1000) === day && !links.has(at)) links.set(at, [at, link[1] ? 1 : 0]);
+  }
+  // And the scores of the rounds of the Blokkendoos: two players look for two that are close together.
+  const rounds = new Set([...(old.rondes || []), ...(Array.isArray(raw?.rondes) ? raw.rondes.slice(-60) : []).map(score => Math.floor(Number(score))).filter(score => score > 0 && score < 1e6)]);
+  if (rounds.size) next.rondes = [...rounds].sort((a, b) => a - b).slice(-60);
+  if (links.size) next.keten = [...links.values()].sort((a, b) => a[0] - b[0]).slice(-150);
+  return next;
+}
+async function rocketTurn(db, rank, input, now) {
+  const {token, days} = input, player = typeof token === 'string' && /^[a-f0-9]{32}$/.test(token) ? await hash(token) : '', today = dutchDay(now);
+  if (!player || !await rank.prepare('SELECT 1 AS yes FROM players WHERE id = ?').bind(player).first()) throw new Refused(404, 'no-player');
+  if (today < rocket.week || now >= rocket.closed) throw new Refused(410, 'closed');
+  const rows = async () => (await db.prepare('SELECT player, day, body, saved FROM together WHERE week = ?').bind(rocket.week).all()).results;
+  let all = await rows();
+  const put = db.prepare('INSERT INTO together (week, player, day, body, saved) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(week, player, day) DO UPDATE SET body = ?4, saved = ?5'), writes = [];
+  for (const [day, raw] of Object.entries(days || {}).slice(0, 7)) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(day) || day < rocket.week || day > rocket.last || day > today) continue;
+    const old = JSON.parse(all.find(row => row.player === player && row.day === day)?.body || '{}'), next = mergeDay(old, raw, day, now);
+    if (JSON.stringify(next) !== JSON.stringify(old)) writes.push(put.bind(rocket.week, player, day, JSON.stringify(next), now));
+  }
+  if (writes.length) await db.batch(writes);
+  // Who takes part today is settled with the first visit of the day: everybody who was there in the last two days.
+  if (today >= rocket.opens && today <= rocket.last && !all.some(row => row.player === '*' && row.day === today)) {
+    // On the first day everybody on the leaderboard is in.
+    const since = now - 2 * 1440 * minute, players = (await rank.prepare('SELECT id FROM players').all()).results.map(row => row.id), seen = today === rocket.opens ? players : (await db.prepare('SELECT player FROM profiles WHERE saved > ?1 UNION SELECT player FROM together WHERE week = ?2 AND saved > ?1 AND player <> ?3').bind(since, rocket.week, '*').all()).results.map(row => row.player);
+    const known = new Set(players), roster = [...new Set([player, ...seen])].filter(id => known.has(id)).sort().slice(0, 60);
+    await db.prepare('INSERT INTO together (week, player, day, body, saved) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING').bind(rocket.week, '*', today, JSON.stringify(roster), now).run();
+    all = [];
+  }
+  if (writes.length || !all.length) all = await rows();
+  // Nobody gets to see the id of a player: each one has a short name for this week only.
+  const rosters = all.filter(row => row.player === '*').sort((a, b) => a.day < b.day ? -1 : 1), ids = [...new Set([...all.filter(row => row.player !== '*').map(row => row.player), ...rosters.flatMap(row => JSON.parse(row.body)), player])];
+  const short = new Map(await Promise.all(ids.map(async id => [id, (await hash(rocket.week + id)).slice(0, 8)]))), marks = ids.map(() => '?').join();
+  const names = new Map((await rank.prepare('SELECT id, name FROM players WHERE id IN (' + marks + ')').bind(...ids).all()).results.map(row => [row.id, row.name]));
+  const cats = new Map((await db.prepare('SELECT player, body FROM profiles WHERE player IN (' + marks + ')').bind(...ids).all()).results.map(row => [row.player, JSON.parse(row.body).cat]));
+  const tallies = {};
+  for (const row of all) if (row.player !== '*') (tallies[short.get(row.player)] ||= {})[row.day] = JSON.parse(row.body);
+  return {today, me: short.get(player), goal: rocket.goal, members: ids.filter(id => names.has(id)).map(id => ({id: short.get(id), name: names.get(id), cat: cats.get(id) || 'miso'})),
+    rosters: Object.fromEntries(rosters.map(row => [row.day, JSON.parse(row.body).map(id => short.get(id)).filter(Boolean)])), days: tallies};
+}
+
 async function newSession(db, account, now) {
   const token = random(32);
   await db.batch([
@@ -199,6 +253,12 @@ export async function handle(request, db, now = Date.now(), origin = '', rank = 
   if (what === 'POST /profile/see') {
     const player = await playerOf(rank, await readJson(request)), row = player && await db.prepare('SELECT body FROM profiles WHERE player = ?').bind(player).first();
     return {profile: row ? JSON.parse(row.body) : null};
+  }
+
+  if (what === 'POST /rocket') {
+    let input;
+    try { input = JSON.parse(new TextDecoder().decode(await readBody(request, 60000))) || {}; } catch (error) { throw error instanceof Refused ? error : new Refused(400, 'json'); }
+    return rocketTurn(db, rank, input, now);
   }
 
   const {account, token} = await whose(db, request);

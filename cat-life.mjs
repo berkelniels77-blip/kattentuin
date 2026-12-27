@@ -42,7 +42,7 @@ function draw(host, text) {
     // The closed eyes: two bows. Laughing they go up, asleep they hang down.
     const bows = up => {
       const path = document.createElementNS(SVG, 'path');
-      path.setAttribute('d', [left, right].map(shape => `M${value(shape, 'cx') - 4.6} ${value(shape, 'cy') + (up ? 1.8 : -.6)}q4.6 ${up ? -6 : 5} 9.2 0`).join(''));
+      path.setAttribute('d', eyes.dataset[up ? 'glad' : 'dozy'] || [left, right].map(shape => `M${value(shape, 'cx') - 4.6} ${value(shape, 'cy') + (up ? 1.8 : -.6)}q4.6 ${up ? -6 : 5} 9.2 0`).join(''));
       path.setAttribute('class', up ? 'cat-glad' : 'cat-dozy');
       path.setAttribute('stroke', fill.startsWith('url') ? '#7cf06a' : fill);
       return path;

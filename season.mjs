@@ -137,6 +137,7 @@ const CATS = {
   carbid: {fur: '#eda352', stripe: '#a69a94'},
   feestbeest: {fur: '#b08a62', stripe: '#6f5038'},
   vadertijd: {fur: '#fbd9b8', stripe: '#2f3a78'},
+  capibara: {fur: '#c98f58', stripe: '#a86f42'},
   croupier: {fur: '#45404e', stripe: '#fffaf2'},
   jackpot: {fur: '#f2ad55', stripe: '#cf7f2f'},
   pokerface: {fur: '#a3a9ba', stripe: '#727a90'},

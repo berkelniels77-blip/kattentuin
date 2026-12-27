@@ -9,6 +9,7 @@ const amount = value => (value || 0).toLocaleString(globalThis.Language?.locale 
 const ROUND = 1.2, FAR = .265;
 // The colour of the sleeves: what the drawing of a cat stands on, or else the first thing that is painted.
 const sleeve = text => {
+  if (text.includes('data-heel')) return '#d9954f';
   const shapes = [...text.replace(/<defs>.*?<\/defs>/s, '').matchAll(/<path[^>]* d="M([\d.-]+)[ ,]?([\d.-]+)[^>]*>|<path d="M([\d.-]+)[ ,]?([\d.-]+)[^>]*>/g)].map(match => ({fill: / fill="([^"]+)"/.exec(match[0])?.[1], low: Number(match[2] ?? match[4]) > 92})).filter(({fill}) => fill && fill !== 'none');
   const fill = (shapes.find(shape => shape.low) || shapes[0])?.fill;
   if (fill?.startsWith('#')) return fill; const name = /url\(#([\w-]+)/.exec(fill || '')?.[1]; return new RegExp(`id="${name}"[^>]*>\\s*<stop[^>]*stop-color="(#\\w+)"`).exec(text)?.[1] || '#f4a94a';

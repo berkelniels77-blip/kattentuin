@@ -568,7 +568,7 @@ function finish(won) {
     level++;
     save.save({level, seen: true});
     logQuest({'bus-levels': 1});
-    if (!bumps) logRun('bus-gaaf', true);
+    if (!bumps) { logRun('bus-gaaf', true); logQuest({'bus-gaafst': 1}); }
     $('done').showModal();
     confetti(60);
   } else {

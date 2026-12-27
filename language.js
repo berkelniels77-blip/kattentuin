@@ -17,6 +17,33 @@
     "Kattentuin": "Kattentuin", "Kattenhoeve": "Cat Farm", "Blokkendoos": "Block Box", "Tuinrenner": "Garden Runner", "Kattenbus": "Cat Bus", "Nightmare": "Nightmare", "Daily Nightmare": "Daily Nightmare", "Puzzels": "Puzzles",
     "Kattenhoeve · Kattentuin": "Cat Farm · Kattentuin", "Blokkendoos · Kattentuin": "Block Box · Kattentuin", "Tuinrenner · Kattentuin": "Garden Runner · Kattentuin", "Kattenbus · Kattentuin": "Cat Bus · Kattentuin", "Nightmare · Kattentuin": "Nightmare · Kattentuin", "Nightmare · test": "Nightmare · test",
 
+    // ---------- The rocket (raket.mjs, vuurpijl.mjs) ----------
+    "Vuurpijl": "Rocket", "Zo werkt het": "How it works", "Doe taken en verdien vonken.": "Complete quests and earn sparks.",
+    "Alle vonken gaan in één vuurpijl, van jullie samen.": "All sparks go into one rocket that you share.", "Vol? Dan lanceren jullie hem en wint iedereen de eindprijs.": "Full? Then you launch it and everybody wins the grand prize.", "Dagtaak": "Daily quest",
+    "Weektaak": "Weekly quest", "Taak met je maatje": "Duo quest", "Taak met iedereen": "Team quest",
+    "Elke dag krijg je een ander maatje en nieuwe taken. Speelt iemand een dag niet, dan telt die dag alleen voor wie er wel was.": "You get a new partner and new quests every day. If somebody skips a day, that day only counts for whoever played.", "Jij en je maatje": "You and your partner", "Met z’n drieën": "The three of you",
+    "Met iedereen": "With everybody", "van {n} vonken": "of $1 sparks", "Laatste dag": "Last day",
+    "Afgelopen": "Over", "De ketting brak. Begin samen opnieuw.": "The chain broke. Start again together.", "Het kleinste verschil is nu {n} punten.": "The smallest gap is now $1 points.",
+    "Kies eerst een naam op het klassement. Dan tellen jouw vonken mee.": "Pick a name on the leaderboard first. Then your sparks count.", "Naar het klassement": "Go to the leaderboard", "Geen verbinding": "No connection",
+    "De vuurpijl is van jullie samen. Daarvoor heb je internet nodig.": "You share this rocket, so you need to be online.", "We halen op wat iedereen al deed.": "Getting what everybody did so far.", "Geen verbinding. Dit is hoe het de laatste keer was.": "No connection. This is how it was last time.",
+    "Klaar voor de lancering": "Ready for launch", "Jullie hebben het samen gehaald. Steek hem aan!": "You did it together. Light it!", "Lanceren": "Launch",
+    "Gelanceerd!": "Launched!", "De capibara is van jou. Je vindt hem bij je katten.": "The capybara is yours. You'll find it with your cats.", "Net niet": "So close",
+    "De week is voorbij. Jullie kwamen tot {n} van {n} vonken.": "The week is over. You got $1 of $2 sparks.", "Je bent de eerste": "You're the first", "Er speelde nog niemand anders. Morgen krijg je een maatje.": "Nobody else has played yet. You get a partner tomorrow.",
+    "Morgen doe je mee": "You join tomorrow", "De maatjes van vandaag waren al verdeeld. Je dagtaken en weektaken tellen wel al mee.": "Today's partners were already set. Your daily and weekly quests do count.", "De vuurpijl zit vol!": "The rocket is full!",
+    "Doe allemaal je eigen opdracht op dezelfde dag, dan gaat hij de lucht in. Lukt het vandaag niet, dan krijgt iedereen morgen een nieuwe.": "Everybody has to finish their own task on the same day, then it takes off. If it doesn't work today, everybody gets a new one tomorrow.", "Samen gelanceerd, en 500 XP erbij.": "Launched together, plus 500 XP.", "Speel met de capibara": "Play with the capybara",
+    "Samen gelanceerd in de week van Oud en Nieuw.": "Launched together in the week of New Year's Eve.", "Warmdraaien": "Warming Up", "Los allebei 6 nieuwe puzzels op.": "Both solve 6 new puzzles.",
+    "Vuurwerkbestelling": "Fireworks Delivery", "Lever samen {n} bestellingen.": "Deliver $1 orders together.", "Estafette": "Relay",
+    "Ren allebei 600 meter in één run.": "Both run 600 meters in one run.", "Tweeling": "Twins", "Haal in de Blokkendoos allebei minstens 500 punten, met hoogstens 50 verschil. Elke ronde van vandaag telt.": "Both score at least 500 points in Block Box, no more than 50 apart. Every round today counts.",
+    "Zonder blikschade": "Not a Dent", "Haal samen 8 buslevels zonder te botsen.": "Clear 8 bus levels together without a bump.", "Nieuwjaarspost": "New Year's Mail",
+    "Haal samen 12.000 punten in Kattenpost, elk met je beste ronde.": "Score 12,000 points together in Cat Mail, each with your best round.", "Blind vertrouwen": "Blind Trust", "Los samen 16 nieuwe puzzels op zonder fout.": "Solve 16 new puzzles together without a mistake.",
+    "Marktkooplui": "Market Traders", "De grote vangst": "The Big Catch", "Vang samen {n} vissen.": "Catch $1 fish together.",
+    "De ketting": "The Chain", "Los samen {n} nieuwe puzzels op rij op. Maakt iemand een fout, dan breekt de ketting.": "Solve $1 new puzzles in a row together. If anybody makes a mistake, the chain breaks.", "Ieder zijn hoek": "To Each Their Own",
+    "Blink allemaal uit in een ander spel.": "Everybody excels in a different game.", "Volle bak": "Full House", "Speel allemaal alle zes de spellen.": "Everybody plays all six games.",
+    "De blokkentoren": "The Block Tower", "Maak samen {n} rijen vol.": "Fill $1 rows together.", "Slotakkoord": "Grand Finale",
+    "Los samen {n} nieuwe puzzels op.": "Solve $1 new puzzles together.", "Ren 800 meter in één run": "Run 800 meters in one run", "Haal 1.200 punten in de Blokkendoos": "Score 1,200 points in Block Box",
+    "Bezorg 35 dozen op rij": "Deliver 35 boxes in a row", "Los 8 nieuwe puzzels op zonder fout": "Solve 8 new puzzles without a mistake", "Haal 6 buslevels zonder te botsen": "Clear 6 bus levels without a bump",
+    "Lever 10 bestellingen": "Deliver 10 orders",
+
     // ---------- Your 2026 (jaar.mjs) ----------
     "Jouw 2026": "Your 2026", "Sla over": "Skip", "Laat zien": "Show me", "Hoeveel puzzels haalde jij?": "How many puzzles did you solve?",
     "Precies goed!": "Exactly right!", "Jij kent jezelf goed.": "You know yourself well.", "Dat zijn er meer dan je dacht.": "That's more than you thought.", "Je dacht zelfs nog meer. Lekker zelfvertrouwen.": "You guessed even more. Love the confidence.",
@@ -390,7 +417,7 @@
     "Ho ho ho!": "Ho ho ho!", "Vrolijk kerstfeest!": "Merry Christmas!", "Wat een sneeuw!": "So much snow!", "Wie wil er een cadeau?": "Who wants a present?", "Speel je mee?": "Want to play?", "Mooi weer, hè?": "Lovely weather!", "Zin in een puzzel?": "Up for a puzzle?", "Is het al etenstijd?": "Is it dinner time?", "Kom, we gaan!": "Come on, let’s go!",
 
     // ---------- Travel cats ----------
-    "Reiskatten": "Travel Cats", "Reisserie": "Travel Series", "Kaart met alle reiskatten": "Map of all travel cats", "Elk land heeft een eigen kat": "Every country has its own cat", "Nog niet geweest": "Not visited yet",
+    "Reiskatten": "Travel Cats", "Samen gewonnen": "Won Together", "Capibara": "Capybara", "Reisserie": "Travel Series", "Kaart met alle reiskatten": "Map of all travel cats", "Elk land heeft een eigen kat": "Every country has its own cat", "Nog niet geweest": "Not visited yet",
     "Open het spel in een ander land en je krijgt de speciale kat van dat land.": "Open the game in another country and you unlock that country's special cat.", "Op de kaart zie je waar.": "The map shows where.", "Het werkt ook offline.": "It works offline too.",
     "Je hebt alle reiskatten!": "You found every travel cat!", "Zeven landen, zeven katten.": "Seven countries, seven cats.", "Deze kat krijg je alleen hier.": "You can only unlock this cat here.",
     "Nederland": "Netherlands", "België": "Belgium", "Luxemburg": "Luxembourg", "Duitsland": "Germany", "Frankrijk": "France", "Oostenrijk": "Austria", "Engeland": "UK",

@@ -292,6 +292,7 @@ html:has(.peeker) :is(.board-cat > svg, .paws) { opacity: 0; }
 [data-rarity="episch"] { --rarity: #c899f0; }
 [data-rarity="legendarisch"] { --rarity: #f8a653; }
 [data-rarity="reis"] { --rarity: #6fd6cb; }
+[data-rarity="samen"] { --rarity: #ff8e6e; }
 [data-rarity="brons"] { --rarity: #eab48a; }
 [data-rarity="zilver"] { --rarity: #d5dde8; }
 [data-rarity="goud"] { --rarity: #ffd24f; }
@@ -316,6 +317,7 @@ dialog.unlock[open] { display: grid; animation: fade-in .25s ease-out; }
 .unlock[data-rarity="zilver"] { --rarity: #93a5bb; --deep: #2c394a; }
 .unlock[data-rarity="goud"] { --rarity: #eeb02c; --deep: #6b4104; }
 .unlock[data-rarity="reis"] { --rarity: #46c4b8; --deep: #0c4a5e; }
+.unlock[data-rarity="samen"] { --rarity: #e2557c; --deep: #1d1450; }
 .unlock[data-rarity="kerst"] { --rarity: #ef6a6a; --deep: #6d1626; }
 .unlock-rays { position: absolute; top: 38%; left: 50%; width: 190vmax; height: 190vmax; margin: -95vmax; background: repeating-conic-gradient(rgb(255 255 255 / .2) 0 10deg, transparent 0 24deg); -webkit-mask: radial-gradient(closest-side, #000 8%, transparent 62%); mask: radial-gradient(closest-side, #000 8%, transparent 62%); animation: turn 46s linear infinite; }
 .unlock-stage { position: relative; align-self: center; display: grid; place-items: center; width: min(74vw, 44dvh, 340px); aspect-ratio: 1; }
@@ -417,8 +419,8 @@ img.cat-still, img[hidden] + .cat-live { display: none !important; }
 /* ---------- More life everywhere (levendig.mjs) ---------- */
 @media (prefers-reduced-motion: no-preference) {
   /* What is rare, shines: a band of light slides over it now and then. */
-  .skin:not(.worn):is([data-rarity=legendarisch], [data-rarity=episch], [data-rarity=reis], [data-rarity=kerst]) .skin-art, .stop:not(.claimed) .stop-art[data-rarity] { position: relative; overflow: hidden; }
-  .skin:not(.worn):is([data-rarity=legendarisch], [data-rarity=episch], [data-rarity=reis], [data-rarity=kerst]) .skin-art::before, .stop:not(.claimed) .stop-art[data-rarity]::before {
+  .skin:not(.worn):is([data-rarity=legendarisch], [data-rarity=episch], [data-rarity=reis], [data-rarity=kerst], [data-rarity=samen]) .skin-art, .stop:not(.claimed) .stop-art[data-rarity] { position: relative; overflow: hidden; }
+  .skin:not(.worn):is([data-rarity=legendarisch], [data-rarity=episch], [data-rarity=reis], [data-rarity=kerst], [data-rarity=samen]) .skin-art::before, .stop:not(.claimed) .stop-art[data-rarity]::before {
     content: ""; position: absolute; z-index: 1; inset: -30% -60%; background: linear-gradient(112deg, transparent 42%, rgb(255 255 255 / .15) 45%, rgb(255 255 255 / .75) 50%, rgb(190 240 255 / .35) 54%, transparent 58%); transform: translateX(-70%); pointer-events: none; animation: gleam 6.500s ease-in-out infinite;
   }
   .skin:nth-child(3n + 2) .skin-art::before, .stop:nth-child(3n + 2) .stop-art::before { animation-delay: -1.700s !important; } .skin:nth-child(3n) .skin-art::before, .stop:nth-child(3n) .stop-art::before { animation-delay: -3.600s !important; }

@@ -300,6 +300,7 @@ async function act(result, scored) {
   // Battlepass quests: only counts, nothing else leaves this game.
   logQuest({'post-leeg': result.events.some(event => event.kind === 'empty') ? 1 : 0, 'post-record': game.over && !game.ended && before > 0 && game.score > before ? 1 : 0});
   logBest('post-rij', game.combo);
+  logBest('post-punten', game.score);
   logBest('post-play', 1);
   const goalBefore = data.paid[game.day];
   if (scored) setTimeout(() => drawStatus(true), calm() ? 0 : 420);

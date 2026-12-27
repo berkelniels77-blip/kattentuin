@@ -61,6 +61,7 @@ function drawing({bust, left = 20, right = 80, picture, fur: chin}, fur, pose) {
   return {behind: `<svg class="lijf-back" viewBox="0 0 100 150" aria-hidden="true">${behind}${bust ? arms : ''}</svg>`, front: `<svg class="lijf-body" viewBox="0 0 100 150" aria-hidden="true">${body}</svg>`, over: clothes || !bust && arms ? `<svg class="lijf-front" viewBox="0 0 100 150" aria-hidden="true">${clothes || arms}</svg>` : ''};
 }
 
+const whole = file => /skin-capibara\.svg$/.test(file);
 // A whole cat. The box is 100 : 150; the feet stand on the bottom.
 export function wholeCat(file, {pose = 'sit', className = ''} = {}) {
   const node = document.createElement('span'), head = liveCat(file, 'lijf-head');
@@ -68,6 +69,8 @@ export function wholeCat(file, {pose = 'sit', className = ''} = {}) {
   node.dataset.cat = file;
   node.append(head);
   node.head = head;
+  // The capybara is painted whole already: it only sits down on the ground.
+  if (whole(file)) { node.classList.add('whole'); node.pose = async () => {}; node.ready = Promise.resolve(); return node; }
   const put = made => {
     const {behind, front, over} = drawing(made, furOf(file), pose);
     for (const old of node.querySelectorAll(':scope > svg')) old.remove();
@@ -85,6 +88,7 @@ const printed = new Map();
 export function printCat(file, pose = 'sit') {
   const key = file + pose;
   if (!printed.has(key)) printed.set(key, (async () => {
+    if (whole(file)) return {image: await pictureOf((await loadCat(file)).replace(/^[\s\S]*?<svg /, '<svg xmlns="http://www.w3.org/2000/svg" width="510" height="510" viewBox="-30 -14 170 170"><svg x="-5" y="40" width="110" height="110" ') + '</svg>'), foot: 150};
     const made = await measure(file), {behind, front, over} = drawing(made, furOf(file), pose), inner = svg => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, ''), head = (await loadCat(file)).replace(/^[\s\S]*?<svg /, '<svg x="0" y="0" width="100" height="100" ');
     const text = `<svg xmlns="http://www.w3.org/2000/svg" width="510" height="510" viewBox="-30 -14 170 170">${inner(behind)}${inner(front)}${head}${inner(over)}</svg>`;
     return {image: await pictureOf(text), foot: made.bust ? 136 : 150};
