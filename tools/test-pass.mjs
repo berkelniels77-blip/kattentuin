@@ -233,6 +233,12 @@ if (doom) {
   check(claimQuest(week, fish?.id) === null && week.xp === xp, 'Zonder spelopdrachten kon een spelopdracht toch geclaimd worden.');
 }
 
+// A garden of your own puts data-garden on <html> as well. Whoever looks for places for a scene must stay inside the page,
+// or the scene takes the place of the whole game.
+if (globalThis.process) {
+  const {readFileSync} = await import('node:fs');
+  if (/querySelector(All)?\('\[data-garden/.test(readFileSync(new URL('../app.js', import.meta.url), 'utf8'))) failures.push('app.js: a scene may not land on <html>');
+}
 if (failures.length) {
   console.error(failures.join('\n'));
   if (globalThis.process) process.exit(1);

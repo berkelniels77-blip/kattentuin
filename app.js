@@ -1042,7 +1042,8 @@ byId('home-cat').onclick = () => {
   cat.classList.add('hop');
 };
 followScene(byId('scene'));
-for (const garden of document.querySelectorAll('[data-garden]')) followScene(garden, {falling:garden.matches('.game-scene, .wheel-yard .scene')});
+// Only inside the page: with a garden of your own the word stands on <html> too, and that is not a place for a scene.
+for (const garden of document.querySelectorAll('body [data-garden]')) followScene(garden, {falling:garden.matches('.game-scene, .wheel-yard .scene')});
 const news = byId('news-dialog');
 byId('news-open').onclick = () => { byId('help-dialog').close(); news.showModal(); };
 news.addEventListener('close', () => {
