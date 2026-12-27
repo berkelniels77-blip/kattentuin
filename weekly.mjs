@@ -16,6 +16,7 @@ import {happyHour,xpFactor} from './casino.mjs';
 import {baron} from './moord.mjs';
 import {allQuests,applyQuestLog,dailyQuests,gameQuests,settleDays,questGroups,questState} from './battle-quests.mjs';
 import {readLog} from './questlog.mjs';
+import {questArt} from './quest-art.mjs';
 
 const key='weekly.004';
 const $=id=>document.getElementById(id);
@@ -262,7 +263,25 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
   const whereIs=(prize,skin)=>skin?'Je kiest hem bij Katten.':prize?.type==='Extra'?'Je zet het aan bij Katten, onder Extra’s.':prize?.type==='Accessoire'?'Je capibara kan het dragen.':'Het staat in je capibarahuis.';
 
   // Challenges, grouped per game.
-  const artFor={tuin:'tuin',hoeve:'hoeve',blokken:'blokken',renner:'renner',bus:'bus'};
+  const artFor={tuin:'tuin',hoeve:'hoeve',blokken:'blokken',renner:'renner',bus:'bus',post:'post'};
+  // How far you are. A row counts as it is now; a riddle only tells that you are getting warm.
+  const runOf=quest=>readLog()?.runs?.[quest.event] || 0;
+  function progressOf(quest,count) {
+    if (quest.secret) return count?'Warm! Ga zo door.':'Zoek het zelf uit.';
+    if (quest.run) return 'Nu '+amount(Math.min(quest.target,runOf(quest)))+' van '+amount(quest.target)+' op rij';
+    return amount(count)+' van '+amount(quest.target);
+  }
+  // The final of the week: a stamp for every quest that is done.
+  function finaleOf(quest,quests,status) {
+    const row=text('div','','quest-stamps');
+    row.setAttribute('aria-hidden','true');
+    row.append(...quests.filter(item=>item.key).map(item=>{
+      const stamp=text('i','',status.get(item)==='open'?'':'done');
+      stamp.innerHTML=questArt(item.key);
+      return stamp;
+    }));
+    return row;
+  }
   function renderQuests(week,weekId,active) {
     const factor=active?xpFactor(Date.now()):1;
     const quests=allQuests(week,weekId,active?today():undefined), status=new Map(quests.map(quest=>[quest,questState(week,quest)]));
@@ -290,11 +309,12 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     }));
     $('quest-hint').textContent=!hasDaily?'':tab==='dag'?'Morgen staan hier 20 nieuwe challenges.':'Je hebt tot en met zondag. Wat je vandaag doet, telt hier ook mee.';
     const order={ready:0,open:1,claimed:2};
-    $('quests').replaceChildren(...questGroups.map(group=>{
+    const finals=quests.some(quest=>quest.finale), groups=finals && tab==='week'?[...questGroups].sort((a,b)=>(b.id==='bonus')-(a.id==='bonus')):questGroups;
+    $('quests').replaceChildren(...groups.map(group=>{
       const items=quests.filter(quest=>quest.group===group.id && tabOf(quest)===tab)
         .sort((a,b)=>order[status.get(a)]-order[status.get(b)]);
       if (!items.length) return null;
-      const box=text('section','','quest-group');
+      const box=text('section','','quest-group'+(items[0].finale?' finale':''));
       const head=text('div','','quest-head');
       if (artFor[group.id]) {
         const picture=text('img');
@@ -302,7 +322,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
         picture.alt='';
         head.append(picture);
       }
-      head.append(text('h3',group.name));
+      head.append(text('h3',items[0].finale?items[0].name:group.name));
       if (active && (group.href || group.id==='tuin')) {
         const play=text(group.href?'a':'button','Speel','link');
         if (group.href) play.href=group.href;
@@ -311,11 +331,14 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
       }
       box.append(head,...items.map(quest=>{
         const state=status.get(quest), count=Math.min(quest.target,questEvents(week,quest)?.[quest.event] || 0);
-        const row=text('div','','quest '+state);
+        const row=text('div','','quest '+state+(quest.key?' special':''));
         const dot=text('span','','quest-dot'), info=text('div','','quest-text');
-        dot.style.setProperty('--p',count/quest.target);
-        info.append(text('strong',quest.label));
-        if (state==='open') info.append(text('small',amount(count)+' van '+amount(quest.target)));
+        dot.style.setProperty('--p',(quest.run && state==='open'?Math.min(quest.target,runOf(quest)):quest.secret && state==='open'?0:count)/quest.target);
+        if (quest.key) dot.innerHTML=questArt(state==='claimed'?'tik':quest.key);
+        if (quest.key) info.append(text('b',quest.name));
+        info.append(text(quest.key?'span':'strong',quest.secret && state!=='open'?quest.secret:quest.label));
+        if (state==='open') info.append(text('small',progressOf(quest,count)));
+        if (quest.finale) info.append(finaleOf(quest,quests,status));
         row.append(dot,info);
         if (state!=='ready') row.append(text('span',state==='claimed'?'Klaar':factor*quest.xp+' XP','quest-xp'));
         else {

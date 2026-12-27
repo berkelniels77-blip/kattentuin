@@ -144,7 +144,7 @@ if (casino) {
   for (let i = 0; i < 8; i++) event(state, config, dayOf(day), 'puzzle');
   check(claimQuest(week, list[0].id, list) && week.xp === 8 && !claimQuest(week, list[0].id, list), 'De puzzelchallenge werkt niet precies één keer.');
   check(settleDays(week, day) === 0 && settleDays(week, next) === 17 * 8 && settleDays(week, next) === 0, 'Niet-geclaimde challenges zijn niet één keer uitbetaald.');
-  for (const id2 of ['2026-12-21', '2026-12-28', '2027-01-04']) for (const quest of gameQuests(id2)) for (let i = 0; i < 7; i++)
+  for (const id2 of ['2026-12-21']) for (const quest of gameQuests(id2)) for (let i = 0; i < 7; i++)
     for (const small of dailyQuests(new Date(Date.parse(id2) + i * 86400000).toISOString().slice(0, 10)))
       if (small.event === quest.event) check(quest.target >= 5 * small.target && quest.xp > small.xp, quest.label + ': weekdoel is niet veel zwaarder dan het dagdoel.');
   check(gameQuests('2026-12-14').every(quest => quest.target <= 2000 && quest.xp < 60 || quest.group === 'bonus'), 'De Doemsdag-week kreeg andere doelen.');
@@ -182,7 +182,7 @@ check(!stagePrize(autumn, 4).skin, 'Herfstpass level 4 werd een skin.');
 
 // 6. Battlepass quests for every game: two per game each week, plus the bonus.
 check(gameQuests('2026-12-07').length === 0, 'Weken vóór de spelopdrachten kregen toch opdrachten.');
-const weekIds = ['2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04', '2027-06-07'];
+const weekIds = ['2026-12-14', '2026-12-21'];
 for (const id of weekIds) {
   const list = gameQuests(id);
   check(list.length === 9, id + ': verwacht 9 spelopdrachten, kreeg ' + list.length + '.');
@@ -194,6 +194,32 @@ for (const id of weekIds) {
   check(JSON.stringify(list) === JSON.stringify(gameQuests(id)), id + ': de keuze is niet vast.');
 }
 check(JSON.stringify(gameQuests('2026-12-14')) !== JSON.stringify(gameQuests('2026-12-21')), 'Twee weken op rij hebben dezelfde opdrachten.');
+// 6b. From 28 December: thirteen original quests and a final, each one worth something, and the theme's counting quests are gone.
+for (const id of ['2026-12-28', '2027-01-04', '2027-06-07']) {
+  const list = gameQuests(id), last = list.at(-1), monday = dayOf(id), state = createState();
+  check(list.length === 14 && new Set(list.map(q => q.id)).size === 14 && new Set(list.map(q => q.event)).size === 14, id + ': verwacht 13 eigen taken en een finale.');
+  check(list.every(q => q.name && q.label.length <= 75 && q.target > 0), id + ': een taak mist een naam of doel.');
+  const week = activeWeek(state, config, monday), shown = allQuests(week, id, id);
+  check(shown.length === 34, id + ': oude themataken staan er nog tussen.');
+  check(shown.reduce((sum, q) => sum + q.xp * (q.day ? 5 : 1), 0) >= requiredXp(stageCount), id + ': te weinig XP voor level 40.');
+  check(list.reduce((sum, q) => sum + q.xp, 0) === 760, id + ': samen geen 760 XP.');
+  // Five games on one day, three days long; the best day of orders; and the final counts the quests themselves.
+  const full = {'hoeve-lever': 3, 'blokken-rijen': 2, 'renner-runs': 1, 'bus-katten': 9, 'post-play': 1}, days = {};
+  for (let i = 0; i < 3; i++) days[new Date(Date.parse(id) + i * 86400000).toISOString().slice(0, 10)] = {...full};
+  days[id]['hoeve-lever'] = 8; days[id]['bus-katten'] = 0;
+  const log = {week: id, counts: {'renner-record': 1, 'tuin-schoon': 4, 'blokken-drie': 3, 'post-rij': 26, 'post-leeg': 5, 'blokken-leeg': 1, 'renner-dieet': 301}, days};
+  applyQuestLog(week, id, log);
+  const is = key => questState(week, list.find(q => q.key === key));
+  check(is('vijfkamp') === 'open' && week.events['dag-vijf'] === 2, id + ': een dag met vier spellen telde als vijf.');
+  check(is('topdag') === 'ready' && is('record') === 'ready' && is('schoon') === 'open', id + ': een afgeleide telling klopt niet.');
+  check(week.events['week-klaar'] === 7 && questState(week, last) === 'open', id + ': de finale telt verkeerd: ' + week.events['week-klaar']);
+  event(state, config, monday, 'puzzle'); // the fifth game of that Monday
+  Object.assign(log.counts, {'tuin-schoon': 5, 'bus-gaaf': 5});
+  applyQuestLog(week, id, log);
+  check(is('vijfkamp') === 'ready' && questState(week, last) === 'ready', id + ': de finale komt niet vrij bij tien taken.');
+  check(!applyQuestLog(week, id, log), id + ': twee keer lezen verandert iets.');
+  check(claimQuest(week, last.id, list) && !claimQuest(week, last.id, list) && week.xp === 110, id + ': de finale betaalt niet precies één keer.');
+}
 for (const theme of config.themes) check(theme.quests.every(quest => !quest.id.startsWith('g-')),
   theme.name + ': een thema-opdracht gebruikt het voorvoegsel van de spelopdrachten.');
 

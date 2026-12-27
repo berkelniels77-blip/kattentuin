@@ -1615,6 +1615,7 @@ function takeFish(o) {
   o.taken = true;
   const value = world.powers.dubbel > 0 ? 2 : 1;
   world.fish += value;
+  if (!world.caught) world.lean = world.dist;
   world.caught++;
   // Fish close after each other ring higher and higher.
   world.combo = world.t - world.lastFish < 0.75 ? world.combo + 1 : 0;
@@ -1658,13 +1659,14 @@ addEventListener('pagehide', () => { if (['run', 'paused', 'count'].includes(sta
 addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 function bank() {
   const points = R.score(world.dist, world.fish);
-  const record = points > best;
+  const record = points > best, better = record && best > 0;
   if (record) best = points;
   total += points;
   save.save({best, total, seen: true});
   // Battlepass quests: only counts, nothing else leaves this game.
   const metres = Math.floor(world.dist);
-  logQuest({'renner-vis': world.caught, 'renner-runs': 1, 'renner-meters': metres});
+  logQuest({'renner-vis': world.caught, 'renner-runs': 1, 'renner-meters': metres, 'renner-record': better ? 1 : 0});
+  logBest('renner-dieet', world.caught ? Math.floor(world.lean) : metres);
   logBest('renner-run', metres);
   logBest('renner-play', 1);
   return {points, record, metres};

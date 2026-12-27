@@ -35,6 +35,7 @@ import {initPresents} from './kerst.mjs';
 import {initWeekStrip} from './weekstrips.mjs';
 import {initCampfire} from './kampvuur.mjs';
 import {music} from './sound.mjs';
+import {logQuest, logRun} from './questlog.mjs';
 showGarden();
 music.start('tuin');
 applySeason();
@@ -445,7 +446,15 @@ function placeCat(index) {
   const dark = hit && level.lampen ? lightsOut(level, index).concat(level.spiegel ? lightsOut(level, both(level, index)[1] ?? index) : []).filter(at => !marks[at]) : [];
   for (const at of dark) marks[at] = 2;
   if (state.won || !state.lives) pauseClock();
-  if (state.won && !best.has(level.id) && !read(levelKey(level), {}).completed) speedBonus=speedPoints(level,playedTime());
+  // For the weekly quests only a puzzle counts that you had not solved yet.
+  const fresh = !best.has(level.id) && !read(levelKey(level), {}).completed;
+  if (state.won && fresh) speedBonus=speedPoints(level,playedTime());
+  if (!hit && fresh) logRun('tuin-schoon', false);
+  if (state.won && fresh) {
+    if (attempts.every(at => level.solution.includes(at))) logRun('tuin-schoon', true);
+    const hour = Number(new Intl.DateTimeFormat('en-GB', {hour:'2-digit', hourCycle:'h23', timeZone:'Europe/Amsterdam'}).format(new Date()));
+    logQuest({'tuin-flits':speedBonus >= 40 ? 1 : 0, 'tuin-nacht':hour >= 22 || hour < 4 ? 1 : 0});
+  }
   awardedCoins = saveRun();
   if (state.won) {
     const points = runScore(level, attempts);
@@ -1052,6 +1061,7 @@ function showCat() {
 document.addEventListener('season', showCat);
 byId('home-cat').onclick = () => {
   const cat = byId('home-cat');
+  logQuest({'tuin-aai':1});
   feedback('cat');
   cat.classList.remove('hop');
   void cat.offsetWidth;

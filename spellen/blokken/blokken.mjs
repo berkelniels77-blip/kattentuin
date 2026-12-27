@@ -34,7 +34,7 @@ let total = Math.max(totalOf(data), game.score), counted = countedOf(data, game.
 function persist() {
   total += game.score - counted;
   counted = game.score;
-  save.save({game, best, total, counted, seen: true});
+  save.save({game, best, total, counted, start, seen: true});
 }
 
 const cells = [];
@@ -115,6 +115,8 @@ function drawTray(dealt = false) {
 // Points count up; a new best score gets its own moment, once per game.
 const written = value => value.toLocaleString(globalThis.Language?.locale || 'nl-NL');
 let shown = null, counting = 0, toBeat = best;
+// The record before this round, also when the round goes on after a break.
+let start = Number.isInteger(data.start) ? data.start : best;
 function drawScore(bump) {
   const from = shown ?? game.score, to = game.score, start = performance.now(), time = Math.min(700, 180 + (to - from) * 3);
   cancelAnimationFrame(counting);
@@ -199,7 +201,7 @@ function endDrag(dropped) {
   const result = R.place(game, slot, target[0], target[1]);
   if (!result.ok) return;
   // Battlepass quests: only counts, nothing else leaves this game.
-  logQuest({'blokken-rijen': result.lines, 'blokken-dubbel': result.lines >= 2 ? 1 : 0, 'blokken-leeg': result.empty ? 1 : 0,
+  logQuest({'blokken-rijen': result.lines, 'blokken-dubbel': result.lines >= 2 ? 1 : 0, 'blokken-leeg': result.empty ? 1 : 0, 'blokken-drie': result.lines >= 3 ? 1 : 0, 'blokken-record': result.over && start > 0 && game.score > start ? 1 : 0,
     'blokken-potjes': result.over ? 1 : 0});
   logBest('blokken-punten', game.score);
   logBest('blokken-play', 1);
@@ -346,7 +348,7 @@ function restart() {
   mood(null);
   delete $('crate').dataset.mood;
   for (const cell of cells) for (const move of cell.getAnimations()) move.cancel();
-  toBeat = best;
+  toBeat = start = best;
   shown = null;
   drawBoard();
   drawTray(true);

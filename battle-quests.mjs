@@ -13,6 +13,8 @@ export const questGroups = [
   {id: 'blokken', name: 'Blokkendoos', href: './spellen/blokken/'},
   {id: 'renner', name: 'Tuinrenner', href: './spellen/renner/'},
   {id: 'bus', name: 'Kattenbus', href: './spellen/bus/'},
+  {id: 'post', name: 'Kattenpost', href: './spellen/post/'},
+  {id: 'overal', name: 'Overal en nergens'},
   {id: 'bonus', name: 'Bonus'}
 ];
 
@@ -92,11 +94,47 @@ export function settleDays(week, today) {
   }
   return xp;
 }
+// From the last week of 2026 on the weekly quests are no counting any more ("solve 30 puzzles"): each one asks for a trick,
+// a gamble or a riddle. They replace the quests of the theme too. run: so many times in a row, and one mistake starts it
+// again. secret: only a riddle, and what it was once you have found it. `later`: the name after New Year.
+export const originalStart = '2026-12-28';
+const original = [
+  {key: 'schoon', group: 'tuin', event: 'tuin-schoon', target: 5, run: true, name: 'Schone lei', label: 'Los 5 nieuwe puzzels achter elkaar op zonder één fout'},
+  {key: 'flits', group: 'tuin', event: 'tuin-flits', target: 5, name: 'Voor de klok', label: 'Los 5 nieuwe puzzels op zolang de bliksem nog +6 geeft'},
+  {key: 'nacht', group: 'tuin', event: 'tuin-nacht', target: 3, name: 'Nachtploeg', label: 'Los 3 nieuwe puzzels op na tien uur ’s avonds'},
+  {key: 'topdag', group: 'hoeve', event: 'dag-lever', target: 8, name: 'Oudejaarsinkoop', later: 'Marktdag', label: 'Lever 8 bestellingen op één dag'},
+  {key: 'leeg', group: 'blokken', event: 'blokken-leeg', target: 1, name: 'Grote schoonmaak', label: 'Speel de doos helemaal leeg'},
+  {key: 'drie', group: 'blokken', event: 'blokken-drie', target: 3, name: 'Knaller', label: 'Ruim 3 keer drie rijen op met één blok'},
+  {key: 'dieet', group: 'renner', event: 'renner-dieet', target: 300, name: 'Goede voornemens', later: 'Op dieet', label: 'Ren 300 meter zonder één vis te pakken'},
+  {key: 'gaaf', group: 'bus', event: 'bus-gaaf', target: 5, run: true, name: 'Geen krasje', label: 'Haal 5 levels achter elkaar zonder te botsen'},
+  {key: 'rij', group: 'post', event: 'post-rij', target: 25, name: 'Op dreef', label: 'Bezorg 25 dozen achter elkaar'},
+  {key: 'vloer', group: 'post', event: 'post-leeg', target: 5, name: 'Lege vloer', label: 'Bezorg 5 keer alles, tot er geen doos meer ligt'},
+  {key: 'vijfkamp', group: 'overal', event: 'dag-vijf', target: 3, name: 'Vijfkamp', label: 'Speel op 3 dagen 5 verschillende spellen'},
+  {key: 'record', group: 'overal', event: 'spel-record', target: 1, name: 'Alles of niets', label: 'Verbeter je record in Blokkendoos, Tuinrenner of Kattenpost'},
+  {key: 'raadsel', group: 'overal', event: 'tuin-aai', target: 12, secret: 'Aai je kat op het beginscherm, één keer voor elke slag', name: 'Geheime taak', label: 'De klok slaat twaalf. Jij ook, maar dan heel zacht, op iets wat spint.'}
+];
+const originalXp = 50, finale = {id: 'w-finale', group: 'bonus', event: 'week-klaar', target: 10, xp: 110, finale: true, name: 'De finale', label: 'Haal 10 van deze 13 taken'};
+const originalQuests = weekId => [...original.map(({key, later, ...quest}) => ({id: 'w-' + key, key, xp: originalXp, ...quest, name: weekId > originalStart && later || quest.name})), finale];
+// What follows from the other counts: the best day, how many days were full, and how many quests are done.
+const recordKinds = ['blokken-record', 'renner-record', 'post-record'], dayGames = ['hoeve', 'blokken', 'renner', 'bus', 'post'];
+export const gamesOn = day => (day?.puzzle > 0 ? 1 : 0) + dayGames.filter(game => Object.keys(day || {}).some(kind => kind.startsWith(game + '-') && day[kind] > 0)).length;
+function deriveCounts(week, weekId) {
+  if (weekId < originalStart) return false;
+  const days = Object.values(week.days || {}), events = week.events, before = JSON.stringify(events);
+  const up = (kind, n) => { if (n > (events[kind] || 0)) events[kind] = n; };
+  up('dag-lever', Math.max(0, ...days.map(day => day['hoeve-lever'] || 0)));
+  up('dag-vijf', days.filter(day => gamesOn(day) >= 5).length);
+  up('spel-record', recordKinds.reduce((sum, kind) => sum + (events[kind] || 0), 0));
+  up(finale.event, original.filter(({event, target}) => (events[event] || 0) >= target).length);
+  return before !== JSON.stringify(events);
+}
+
 const bonus = {id: 'g-bonus-alles', group: 'bonus', event: 'games', target: 5, xp: 50, label: 'Speel deze week alle 5 spellen'};
 const weekMs = 7 * 86400000;
 
 export function gameQuests(weekId) {
   if (typeof weekId !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(weekId) || weekId < questStart) return [];
+  if (weekId >= originalStart) return originalQuests(weekId);
   const index = Math.floor(Date.parse(weekId + 'T00:00:00Z') / weekMs);
   const list = [];
   Object.entries(pools).forEach(([group, pool], offset) => {
@@ -113,11 +151,11 @@ export function gameQuests(weekId) {
 
 // Everything to show in the pass for one week: the theme's quests first, then the games.
 export function allQuests(week, weekId, today) {
-  return [...dailyQuests(today), ...(week?.theme?.quests || []).map(quest => ({...quest, group: 'tuin'})), ...gameQuests(weekId)];
+  return [...dailyQuests(today), ...(weekId >= originalStart ? [] : week?.theme?.quests || []).map(quest => ({...quest, group: 'tuin'})), ...gameQuests(weekId)];
 }
 
 const sideGames = ['hoeve', 'blokken', 'renner', 'bus'];
-const kindPattern = /^(hoeve|blokken|renner|bus)-[a-z]{2,12}$/;
+const kindPattern = /^(hoeve|blokken|renner|bus|post|tuin)-[a-z]{2,12}$/;
 
 // Copies the side games' tally (questlog.mjs) into the week. Counts only ever go up, so reading the
 // same tally twice changes nothing. Also counts how many of the 5 games were played this week.
@@ -149,7 +187,7 @@ export function applyQuestLog(week, weekId, log) {
     week.events.games = played;
     changed = true;
   }
-  return changed;
+  return deriveCounts(week, weekId) || changed;
 }
 
 export const questState = (week, quest) => week?.questClaims?.[quest.id] ? 'claimed' :

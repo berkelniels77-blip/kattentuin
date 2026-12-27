@@ -1,7 +1,7 @@
 // Kattenbus: the screen. Rules live in rules.mjs; this file draws the lot, the stops and the line of cats.
 import * as R from './rules.mjs';
 import {store, buzz, calm, dark, toast, fitCanvas, confetti, season, isDoom, meteor, aurora, chosenCat} from '../kit.mjs';
-import {logQuest} from '../../questlog.mjs';
+import {logQuest, logRun} from '../../questlog.mjs';
 import {sfx} from '../sfx.mjs';
 import {music} from '../../sound.mjs';
 import {enliven, hop as jump, mood, shake} from '../../cat-life.mjs';
@@ -491,6 +491,7 @@ function tapAt(x, y) {
     buzz(25);
     sfx.honk();
     bumps++;
+    logRun('bus-gaaf', false);
     side.fright();
     bump(bus, result.blocked);
     const [cx, cy] = busCenter(bus);
@@ -567,6 +568,7 @@ function finish(won) {
     level++;
     save.save({level, seen: true});
     logQuest({'bus-levels': 1});
+    if (!bumps) logRun('bus-gaaf', true);
     $('done').showModal();
     confetti(60);
   } else {

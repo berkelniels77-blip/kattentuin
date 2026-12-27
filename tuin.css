@@ -411,6 +411,30 @@ html { overflow-x: hidden; }
 .quest-xp { color: var(--ink-soft); font-weight: 700; white-space: nowrap; }
 .quest.ready .quest-dot { background: var(--gold); }
 .quest.claimed .quest-dot { background: var(--good) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat; }
+/* The original weekly quests: a name, what to do, and a drawing in a larger ring. */
+.quest.special { grid-template-columns: 46px minmax(0, 1fr) auto; padding: 11px 0; }
+.quest.special .quest-dot { --quest-paper: var(--card); display: grid; place-items: center; width: 46px; color: var(--ink); background: radial-gradient(closest-side, var(--card) 84%, transparent 87%), conic-gradient(var(--good) calc(var(--p) * 1turn), var(--tint) 0); }
+.quest.special .quest-dot svg { width: 25px; height: 25px; }
+.quest.special.ready .quest-dot { --quest-paper: var(--gold); background: var(--gold); color: var(--on-gold); }
+.quest.special.claimed .quest-dot { background: var(--good); color: #fff; }
+.quest.special .quest-text { display: grid; gap: 2px; }
+.quest-text b { font-size: 1.125rem; font-weight: 800; line-height: 1.15; }
+.quest-text span { font-weight: 500; line-height: 1.28; text-wrap: pretty; }
+.quest.special .quest-text small { font-weight: 600; }
+.quest.special.claimed :is(b, span) { color: var(--ink-soft); }
+.quest-group.finale { padding-bottom: 12px; }
+.quest-group.finale .quest { grid-template-columns: minmax(0, 1fr) auto; align-items: start; row-gap: 3px; padding-top: 0; }
+.quest-group.finale .quest-dot { display: none; }
+.quest-stamps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; margin-top: 4px; }
+.quest-group.finale .quest-text { display: contents; }
+.quest-group.finale .quest-text strong { grid-column: 1; grid-row: 1; }
+.quest-group.finale .quest-text small { grid-column: 1; grid-row: 2; }
+.quest-group.finale :is(.quest-xp, .claim) { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+.quest-group.finale .quest-stamps { grid-column: 1 / -1; }
+.quest-stamps i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: var(--tint); color: var(--ink-soft); }
+.quest-stamps i svg { width: 58%; height: 58%; opacity: .55; }
+.quest-stamps i.done { background: var(--gold); color: var(--on-gold); --quest-paper: var(--gold); }
+.quest-stamps i.done svg { opacity: 1; }
 .quest.claimed .quest-text strong, .quest.claimed .quest-xp { color: var(--ink-soft); font-weight: 500; }
 .quest-hint { margin-top: 16px; color: var(--ink-soft); text-align: center; }
 .week-select { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink-soft); font-weight: 600; }

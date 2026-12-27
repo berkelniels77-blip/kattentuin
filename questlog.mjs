@@ -38,6 +38,19 @@ export function logQuest(amounts) {
   });
 }
 
+// How many times in a row something went well. One mistake and it starts again; the best row of the week counts.
+export function logRun(kind, good) {
+  let row = 0;
+  try {
+    const week = thisWeek(), old = readLog(), log = old?.week === week ? old : {week, counts: {}}, runs = log.runs ||= {};
+    row = good ? (Number(runs[kind]) || 0) + 1 : 0;
+    if (!good && !runs[kind]) return;
+    runs[kind] = row;
+    localStorage.setItem(key, JSON.stringify(log));
+  } catch {}
+  if (row) logBest(kind, row);
+}
+
 // Keeps the highest value, for "in one game" quests such as a score in a single run.
 export function logBest(kind, value) {
   if (!Number.isInteger(value) || value <= 0) return;

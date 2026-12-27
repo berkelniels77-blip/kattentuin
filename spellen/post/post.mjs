@@ -7,6 +7,7 @@ import {createSky} from '../../capy-fx.mjs';
 import {enliven, liveCat, mood, pick} from '../../cat-life.mjs';
 import {currentPassLevel, requiredXp} from '../../pass-track.mjs';
 import {isoDay, dutchDay, weekStart} from '../../economy.mjs';
+import {logQuest, logBest} from '../../questlog.mjs';
 import {countedOf, totalOf} from '../../ranking-sync.mjs';
 import {mailVan} from '../zijwaarts.mjs';
 const side = mailVan();
@@ -294,7 +295,12 @@ const later = time => new Promise(done => setTimeout(done, calm() ? 0 : time));
 async function act(result, scored) {
   if (!result.ok) { draw(); return; }
   if (!$('next').parentElement.classList.contains('full')) $('hint').textContent = '';
+  const before = Number.isInteger(game.record) ? game.record : game.record = data.best || 0;
   persist();
+  // Battlepass quests: only counts, nothing else leaves this game.
+  logQuest({'post-leeg': result.events.some(event => event.kind === 'empty') ? 1 : 0, 'post-record': game.over && !game.ended && before > 0 && game.score > before ? 1 : 0});
+  logBest('post-rij', game.combo);
+  logBest('post-play', 1);
   const goalBefore = data.paid[game.day];
   if (scored) setTimeout(() => drawStatus(true), calm() ? 0 : 420);
   const events = result.events, has = kind => events.filter(event => event.kind === kind);
