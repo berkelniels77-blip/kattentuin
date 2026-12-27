@@ -62,7 +62,7 @@ const klok = {id: 'klok', on: '#fff', veil: '24 14 60', title: 'is bijna voorbij
     const now = angle(event), step = ((now - last + 540) % 360) - 180;
     last = now; turned = limit(turned + step, 0, full);
     if (turned > 24) gone();
-    if (Math.floor(turned / 24) !== tick) { tick = Math.floor(turned / 24); kit.hit('wood', 72 + tick % 7 * 2, {vol: .13}); }
+    if (Math.floor(turned / 24) !== tick) { tick = Math.floor(turned / 24); kit.play('tick', {vol: .5, pitch: tick % 2 * -2}); }
     show();
     if (turned < full) return;
     old.classList.add('up'); hop(old.head, 8, 420); mood(mine.head, 'glad', 3000); kit.hit('bell', 50, {vol: .42});
@@ -409,7 +409,7 @@ const snel = {id: 'snel', on: '#fff', veil: '50 14 90', title: 'Op naar je snels
     ctx.fillStyle = '#fff'; ctx.fillRect(cx - w * 1.25, top, w * 2.5, high); ctx.fillStyle = '#2a1440'; for (let r = 0; r < 2; r++) for (let c = 0; c < 17; c++) if ((r + c) % 2) for (const edge of [top, top + high - cell]) ctx.fillRect(Math.max(cx - w * 1.25, cx - w * 1.25 + c * cell - cell * .3), edge + r * cell / 2, cell, cell / 2);
     ctx.font = `900 ${(high * .5).toFixed(1)}px Gabarito, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('FINISH', cx, top + high * .52);
   }
-  const push = () => { if (over) return; gone(); speed = Math.min(26, speed + 4.4); taps++; kit.hit('bass', 30 + Math.floor(speed * .9), {vol: .26}); kit.hit('wood', 62 + taps % 2 * 5, {vol: .12}); if (!kit.calm) { const box = car.getBoundingClientRect(); for (const side of [.14, .86]) kit.burst('smoke', box.left + box.width * side, box.bottom - 8, 2, {color: ['#ffd9c2', '#c98ad0'], speed: 90, up: 30, g: -30, size: 1.1, life: .6}); } };
+  const push = () => { if (over) return; gone(); speed = Math.min(26, speed + 4.4); taps++; if (taps % 6 === 1) kit.play('vroom', {vol: .34, pitch: Math.min(9, taps / 3)}); kit.hit('bass', 30 + Math.floor(speed * .9), {vol: .2}); kit.hit('wood', 62 + taps % 2 * 5, {vol: .12}); if (!kit.calm) { const box = car.getBoundingClientRect(); for (const side of [.14, .86]) kit.burst('smoke', box.left + box.width * side, box.bottom - 8, 2, {color: ['#ffd9c2', '#c98ad0'], speed: 90, up: 30, g: -30, size: 1.1, life: .6}); } };
   kit.node.addEventListener('pointerdown', push); kit.node.tabIndex = 0; kit.node.onkeydown = event => { if ((event.key === ' ' || event.key === 'Enter') && event.target === kit.node) { event.preventDefault(); push(); } };
   kit.loop((dt, time) => {
     speed = Math.max(0, speed - dt * (over ? 16 : 10)); place += speed * dt; const fast = speed / 26, bump = Math.sin(time * 38) * fast * 1.6;

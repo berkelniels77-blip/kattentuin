@@ -81,7 +81,7 @@ const fouten = {id: 'fouten', on: '#fff', title: 'Van je fouten maken we confett
     <path d="M0 0h${W}v${H}H0Z" fill="url(#fWall)"/><path d="M0 0h${W}v${n(floor - 20)}H0Z" fill="url(#fTile)"/>
     ${[.07, .93].map(at => { const low = wide ? 74 : H * .37; return `<g transform="translate(${n(wide ? zone.x + zone.w * at : W * at)} 0)"><path d="M0-10V${n(low - 20)}" stroke="#0c5c5e" stroke-width="3"/><circle cy="${n(low)}" r="130" fill="url(#fLight)"/><path d="M-21 ${n(low)}q0-21 21-21t21 21Z" fill="#e8384f"/><path d="M-21 ${n(low)}q4-17 21-19-10 6-12 19Z" fill="#fff" opacity=".3"/><circle cy="${n(low + 1)}" r="8" fill="#fff6d0"/></g>`; }).join('')}
     ${wide ? '' : shelf(-6, H * .56, 74, ['#ff5d6b', '#ffd05a']) + shelf(W - 68, H * .56, 74, ['#7cc6f0', '#c9a2ee']) + shelf(-6, H * .67, 60, ['#7fd6a0']) + shelf(W - 54, H * .67, 60, ['#ff9fc0'])}
-    <path d="M0 ${n(floor - 22)}h${W}v10H0Z" fill="#0f6f6d"/><path d="M0 ${n(floor - 12)}h${W}V${H}H0Z" fill="url(#fFloor)"/><path d="${each(9, i => `M${n(cx + (i - 4) * 34)} ${n(floor - 12)}L${n(cx + (i - 4) * 78)} ${H}`)}" stroke="#7a4028" stroke-width="2" opacity=".55"/><ellipse cx="${n(cx)}" cy="${n(floor + 8)}" rx="${n(166 * k)}" ry="15" fill="#4a2018" opacity=".4"/>
+    <path d="M0 ${n(floor - 22)}h${W}v10H0Z" fill="#0f6f6d"/><path d="M0 ${n(floor - 12)}h${W}V${H}H0Z" fill="url(#fFloor)"/><path d="${each(9, i => `M${n(cx + (i - 4) * 34)} ${n(floor - 12)}L${n(cx + (i - 4) * 78)} ${H}`)}" stroke="#7a4028" stroke-width="2" opacity=".55"/><ellipse cx="${n(cx)}" cy="${n(floor + 8)}" rx="${n(166 * k)}" ry="15" fill="#4a2018" opacity=".4"/><g class="f-floor"></g>
     <g transform="translate(${n(cx)} ${n(floor + 6)}) scale(${k})"><g class="f-machine">${horn(-1)}${horn(1)}<path d="M-92-150q-30 6-30 40v44h16v-40q0-24 14-28ZM92-150q30 6 30 40v44h-16v-40q0-24-14-28Z" fill="url(#fBrass)"/>
       <path d="M-66-302H66V-190H-66Z" fill="#0e5553" opacity=".5"/><g class="f-bits" clip-path="url(#fTank)"></g><path d="M-66-302H66V-190H-66Z" fill="url(#fGlass)"/><path d="M-54-292v84" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/><path d="M-72-306H72v13H-72ZM-72-200H72v15H-72Z" fill="url(#fBrass)"/><path d="M-72-294h144M-72-186h144" stroke="#7a430f" stroke-width="2" opacity=".5"/>
       <path d="M-84-372H84Q70-330 34-318V-304H-34V-318Q-70-330-84-372Z" fill="url(#fBrass)"/><ellipse cy="-372" rx="84" ry="17" fill="#8a4c10"/><ellipse cy="-372" rx="74" ry="12.500" fill="#3a1d1a"/><path d="M-84-372a84 17 0 0 0 168 0" fill="none" stroke="#fff0b0" stroke-width="4"/>
@@ -90,7 +90,7 @@ const fouten = {id: 'fouten', on: '#fff', title: 'Van je fouten maken we confett
       <circle cx="0" cy="-86" r="47" fill="url(#fBrass)"/><circle cx="0" cy="-86" r="38" fill="#0e3d4a"/>
       <g transform="translate(-78 -88)"><circle r="25" fill="url(#fBrass)"/><circle r="19.500" fill="#fffdf4"/><path d="M-14 7A15.600 15.600 0 0 1 0-15.600" stroke="#5fd3a0" stroke-width="5" fill="none"/><path d="M0-15.600A15.600 15.600 0 0 1 14 7" stroke="#ff5d6b" stroke-width="5" fill="none"/><g class="f-needle" style="transform:rotate(-115deg)"><path d="M-2.500 4 0-15 2.500 4Z" fill="#35242f"/></g><circle r="3.500" fill="#35242f"/></g>
       ${cog(80, -94, 21, 9, '#ffd05a')}${cog(66, -64, 13, 7, '#8fe0ea')}${each(5, i => `<circle class="f-lamp" cx="${-40 + i * 20}" cy="-20" r="6.500"/>`)}<path d="M-96-34h20M-96-26h20M-96-18h20M76-34h20M76-26h20M76-18h20" stroke="#7a1230" stroke-width="3.500" stroke-linecap="round"/></g></g>`);
-  const machine = svg.$('.f-machine'), bits = svg.$('.f-bits'), lamps = svg.$$('.f-lamp'), needle = svg.$('.f-needle'), top = floor + 6 - 376 * k;
+  const machine = svg.$('.f-machine'), bits = svg.$('.f-bits'), litter = svg.$('.f-floor'), lamps = svg.$$('.f-lamp'), needle = svg.$('.f-needle'), top = floor + 6 - 376 * k;
   // Your cat runs it, behind the round window.
   const port = el('div', 'f-port'), mine = cat(kit.f.mine); port.append(mine); kit.put(port, cx, floor + 6 - 86 * k, 76 * k, {high: 76 * k, foot: false});
   const base = wide ? 58 : many > 8 ? 70 : 80; let left = many, killed = 0;
@@ -117,7 +117,15 @@ const fouten = {id: 'fouten', on: '#fff', title: 'Van je fouten maken we confett
     kit.after(420, () => { machine.classList.remove('chugs'); machine.classList.add('booms'); kit.hit('snare', 60, {vol: .3}); mood(mine, 'small', 700); });
     kit.after(1150, () => {
       bits.replaceChildren(); kit.play('boom', {vol: .5}); kit.play('confetti'); mood(mine, 'glad', 5000);
-      if (!kit.calm) for (const side of [-1, 1]) for (let i = 0; i < 120; i++) { const a = -Math.PI / 2 + side * (.28 + Math.random() * .62), fast = 380 + Math.random() * 760; kit.sky.fx.add({kind: i % 9 ? 'confetti' : 'star', x: (cx + side * 128 * k) * scale, y: (floor - 224 * k) * scale, vx: Math.cos(a) * fast, vy: Math.sin(a) * fast, g: 520, drag: .95, sway: 60, spin: 7 * (Math.random() - .5), size: .9 + Math.random() * .8, life: 2.4 + Math.random() * 1.6, age: -Math.random() * .75, color: tints[i % 7]}); }
+      if (!kit.calm) {
+        const {fx} = kit.sky, shoot = (i, x, y, a, fast, late) => fx.add({kind: i % 11 ? 'confetti' : 'star', x: x * scale, y: y * scale, vx: Math.cos(a) * fast * scale, vy: Math.sin(a) * fast * scale, g: 560, drag: 1.05, sway: 70, spin: 8 * (Math.random() - .5), size: (.9 + Math.random() * .9) * Math.min(1.4, scale), life: 2.8 + Math.random() * 1.8, age: -late, color: tints[i % 7]});
+        // Both horns blow a fan over the screen, the bowl on top is a fountain, and then it goes on snowing confetti.
+        for (const side of [-1, 1]) for (let i = 0; i < 125; i++) shoot(i, cx + side * 132 * k, floor - 214 * k, -Math.PI / 2 + side * (wide ? .2 + Math.random() * .85 : .3 - Math.random() * .8), wide ? 300 + Math.random() * 700 : 460 + Math.random() * 1000, Math.random() * .45);
+        for (let i = 0; i < 150; i++) shoot(i, cx + (Math.random() - .5) * 90 * k, top, -Math.PI / 2 + (Math.random() - .5) * (wide ? 1.9 : .95), wide ? 200 + Math.random() * 520 : 380 + Math.random() * 820, Math.random() * .8);
+        kit.after(700, () => { fx.pour(1.9, 70, () => ({kind: 'confetti', x: Math.random() * innerWidth, y: -10, vx: (Math.random() - .5) * 60, vy: 130 + Math.random() * 130, g: 50, drag: .2, sway: 55, spin: 5 * (Math.random() - .5), size: .9 + Math.random() * .7, life: 5, color: tints[Math.floor(Math.random() * 7)]})); kit.sky.wake(); });
+      }
+      // Some of it stays on the floor.
+      litter.innerHTML = each(wide ? 60 : 84, i => { const deep = roll() ** .8, x = wide ? zone.x + roll() * zone.w : roll() * W, y = floor + 2 + deep * (H - floor - 8), size = .75 + deep * .6; return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(roll() * 180)}) scale(${size.toFixed(2)} ${(size * .72).toFixed(2)})"><rect class="f-litter" style="animation-delay:${n(900 + roll() * 1900)}ms" x="-6" y="-3.500" width="12" height="7" rx="1.400" fill="${tints[Math.floor(roll() * 7)]}"/></g>`; });
       kit.sky.wake();
       kit.done({foil: say(wrong), tint: 'rood', big: wrong === 1 ? 'fout, nu confetti' : 'fouten, nu confetti', small: flawless > 1 ? 'En ' + say(flawless) + ' puzzels haalde je helemaal zonder fout.' : 'Van fouten word je beter. Echt.', party: false});
     });
@@ -168,19 +176,20 @@ const foto = {id: 'foto', on: '#fff', title: 'Allemaal lachen!', text: '', act: 
   });
   // What you see through the camera.
   const lens = el('div', 'yr-art p-lens'), corner = (x, y, sx, sy) => `<path d="M${n(x)} ${n(y + sy * 26)}V${n(y)}H${n(x + sx * 26)}"/>`, {x, y, w, h} = box;
-  lens.innerHTML = `<svg viewBox="0 0 ${n(W)} ${n(H)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h${n(W)}v${n(H)}H0ZM${n(x)} ${n(y)}v${n(h)}h${n(w)}v${n(-h)}Z" fill="#140a30" opacity=".32"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${corner(x, y, 1, 1)}${corner(x + w, y, -1, 1)}${corner(x, y + h, 1, -1)}${corner(x + w, y + h, -1, -1)}</g><g stroke="#fff" stroke-width="1" opacity=".32"><path d="M${n(x + w / 3)} ${n(y)}v${n(h)}M${n(x + w * 2 / 3)} ${n(y)}v${n(h)}M${n(x)} ${n(y + h / 3)}h${n(w)}M${n(x)} ${n(y + h * 2 / 3)}h${n(w)}"/></g><g class="p-focus" fill="none" stroke="#ffe27a" stroke-width="3" stroke-linecap="round"><path d="M-30-18V-30H-18M18-30H30V-18M30 18V30H18M-18 30H-30V18"/></g><circle class="p-rec" cx="${n(x + 18)}" cy="${n(y + 18)}" r="5.500" fill="#ff4f5e"/></svg>`;
+  lens.innerHTML = `<svg viewBox="0 0 ${n(W)} ${n(H)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h${n(W)}v${n(H)}H0ZM${n(x)} ${n(y)}v${n(h)}h${n(w)}v${n(-h)}Z" fill="#140a30" opacity=".32"/><g class="p-edge" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${corner(x, y, 1, 1)}${corner(x + w, y, -1, 1)}${corner(x, y + h, 1, -1)}${corner(x + w, y + h, -1, -1)}</g><g stroke="#fff" stroke-width="1" opacity=".32"><path d="M${n(x + w / 3)} ${n(y)}v${n(h)}M${n(x + w * 2 / 3)} ${n(y)}v${n(h)}M${n(x)} ${n(y + h / 3)}h${n(w)}M${n(x)} ${n(y + h * 2 / 3)}h${n(w)}"/></g><g class="p-focus" fill="none" stroke="#ffe27a" stroke-width="3" stroke-linecap="round"><path d="M-30-18V-30H-18M18-30H30V-18M30 18V30H18M-18 30H-30V18"/></g><circle class="p-rec" cx="${n(x + 18)}" cy="${n(y + 18)}" r="5.500" fill="#ff4f5e"/></svg>`;
   kit.node.append(lens, snap); const focus = lens.querySelector('.p-focus');
   if (wide) kit.put(snap, W - 44, H * .52, 70, {high: 70, foot: false}); else kit.put(snap, W / 2, H * .823, 76, {high: 76, foot: false});
   kit.node.classList.toggle('p-low', !wide);
   let frozen = false, aim = 0, next = 0;
   kit.loop((dt, time) => {
     if (frozen) return;
-    // Now and then they all jump together: that is the moment.
-    const together = Math.max(0, Math.sin(time * 1.35)) ** 5;
+    // Now and then they all jump together: first everybody ducks, then they fly. That is the moment.
+    const beat = time * 1.7 % (Math.PI * 2), together = Math.max(0, Math.sin(beat)) ** 5, duck = kit.calm ? 0 : Math.max(0, 1 - Math.abs(beat - .42) / .4), solo = beat < 2.4 ? .15 : 1;
     for (const one of actors) {
-      const alone = Math.max(0, Math.sin(time * one.pace + one.phase)) ** 2 * .4; one.up = kit.calm ? .4 : Math.max(alone, together * (.78 + Math.sin(one.phase) * .2)); one.turn = Math.sin(time * 1.9 + one.phase) * 8 * one.up; const flat = one.up < .06 && !kit.calm ? 1 - (.06 - one.up) * .9 : 1;
+      const alone = Math.max(0, Math.sin(time * one.pace + one.phase)) ** 2 * .34 * solo; one.up = kit.calm ? .4 : Math.max(alone, together * (1.12 + Math.sin(one.phase) * .24)); one.turn = Math.sin(time * 1.9 + one.phase) * 8 * Math.min(1, one.up); const flat = kit.calm ? 1 : (one.up < .06 ? 1 - (.06 - one.up) * .9 : 1 + Math.min(.05, one.up * .06)) - duck * .15;
       one.node.style.transform = `translateY(${n(-one.up * one.w * .56 * scale)}px) rotate(${n(one.turn)}deg) scale(${(2 - flat).toFixed(3)}, ${flat.toFixed(3)})`;
     }
+    lens.classList.toggle('now', actors.every(({up}) => up > .36));
     if (time > next) { next = time + 1.1; aim = (aim + 5) % actors.length; } const {x, y, w, up} = actors[aim]; focus.setAttribute('transform', `translate(${n(x)} ${n(y - w * .95 - up * w * .56)}) scale(${n(w / 64 * 10) / 10})`);
   });
   snap.onclick = () => {
@@ -233,7 +242,7 @@ const top = {id: 'top', on: '#fff', title: 'Jouw drie zeldzaamste katten', text:
       if (open || !ctx) return; gone();
       const r = foil.getBoundingClientRect(), px = (event.clientX - r.left) / r.width * cw, py = (event.clientY - r.top) / r.height * ch; ctx.beginPath(); ctx.moveTo(...(last || [px - .1, py])); ctx.lineTo(px, py); ctx.stroke();
       const steps = last ? Math.ceil(Math.hypot(px - last[0], py - last[1]) / 8) : 1; for (let i = 1; i <= steps; i++) { const ax = last ? last[0] + (px - last[0]) * i / steps : px, ay = last ? last[1] + (py - last[1]) * i / steps : py; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const gx = Math.floor(ax / cw * 7 + a * .8), gy = Math.floor(ay / ch * 10 + b * .8); if (gx >= 0 && gx < 7 && gy >= 0 && gy < 10) seen.add(gx + ',' + gy); } }
-      last = [px, py]; if (performance.now() - sound > 80) { sound = performance.now(); kit.hit('brush', 70, {vol: .12}); kit.burst('crumb', event.clientX, event.clientY, 3, {color: metals[place].slice(0, 3), speed: 110, up: 40, g: 520, size: .55, life: .8}); }
+      last = [px, py]; if (performance.now() - sound > 80) { sound = performance.now(); kit.play('scrub', {vol: .34, long: .13, pitch: Math.random() * 5}); kit.burst('crumb', event.clientX, event.clientY, 3, {color: metals[place].slice(0, 3), speed: 110, up: 40, g: 520, size: .55, life: .8}); }
       if (seen.size < 42) return;
       open = true; foil.classList.add('gone'); card.classList.add('open'); sign.classList.add('open'); left--; kit.pop(card, 'star', place ? 16 : 34, ['#ffe08a', '#fff', light], {speed: 330}); kit.ding(5 + (2 - place) * 3, .3); kit.hit('harp', 60 + (2 - place) * 5, {vol: .22}); mood(actor.head, 'glad', 6000); hop(actor.head, 14);
       if (!left) kit.after(520, () => { kit.exit(() => kit.middle(cards[0])); kit.done({foil: 'TOP 3', big: best[0].name, small: 'Dat is je zeldzaamste kat.', party: ['#ffe08a', '#fff', '#ff9fc4']}); });
@@ -265,7 +274,7 @@ const kleur = {id: 'kleur', on: '#fff', title: 'De kleur van jouw jaar', text: '
   const spoon = el('div', 'm-spoon'); spoon.innerHTML = '<svg viewBox="0 0 60 210" aria-hidden="true"><path d="M25 190 40 12q2-9 11-7t6 11L37 192Z" fill="#a86434"/><path d="M27 188 41 14q2-6 7-5L34 190Z" fill="#e0a066"/><ellipse cx="31" cy="192" rx="17" ry="7" fill="#6a3a1c" opacity=".45"/></svg>'; kit.put(spoon, cx + r * .4, cy + 8, wide ? 50 : 62);
   // A splash of every cat's colour.
   const drops = [], pour = (one, i) => { const a = i * 2.4, far = i ? N * .3 * Math.sqrt((i + .3) / tints.length) * 1.2 : 0; drops.push({x: mid + Math.cos(a) * far, y: mid + Math.sin(a) * far, r: 0, most: N * (tints.length > 5 ? .2 : .27), color: channels(one.fur)}); kit.hit('bubble', 56 + i * 2, {vol: .2}); if (fans[i]) hop(fans[i], 9); };
-  tints.forEach((one, i) => kit.after(500 + i * 170, () => pour(one, i)));
+  tints.forEach((one, i) => kit.after(500 + i * 170, () => pour(one, i))); kit.after(480, () => kit.play('pour', {vol: .5}));
   let swirl = 0, mixed = 0, last = null, over = false, sound = 0, sx = cx + r * .4, sy = cy + 8, push = [0, 0];
   const gone = hint(kit, 'round', cx, cy + r * .1);
   const place = event => { let [x, y] = kit.spot(event); let dx = (x - cx) / r, dy = (y - cy) / (r * flat); const far = Math.hypot(dx, dy); if (far > .78) { dx *= .78 / far; dy *= .78 / far; } return [dx, dy]; };

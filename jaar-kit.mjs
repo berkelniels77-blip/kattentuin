@@ -40,7 +40,7 @@ export function drag(node, {down, move, up}) {
 }
 // A white glove that shows what to do, until somebody does it. x and y in the measure of the scene.
 export function hint(kit, way, x, y) {
-  const hand = el('i', 'yr-hand ' + way), {scale} = kit.view;
+  const hand = el('i', 'yr-hand way-' + way), {scale} = kit.view;
   hand.style.left = x * scale + 'px'; hand.style.top = y * scale + 'px';
   hand.innerHTML = `<svg viewBox="0 0 60 70" aria-hidden="true"><path d="M22 38V11a6 6 0 0 1 12 0v17l15 3.500a8.500 8.500 0 0 1 6.300 9.600L53 55a15 15 0 0 1-14.800 12.500H31A17 17 0 0 1 17.500 61L4.800 44.500a5.500 5.500 0 0 1 8-7.500Z" fill="#fff" stroke="#2b1b3d" stroke-width="3.500" stroke-linejoin="round"/><path d="M34 30v9M42 32v8" stroke="#2b1b3d" stroke-width="3" stroke-linecap="round" opacity=".35"/><path d="M19 62.500h22l-1.500 6h-19Z" fill="#ff6f88" stroke="#2b1b3d" stroke-width="3" stroke-linejoin="round"/></svg>`;
   kit.node.append(hand);

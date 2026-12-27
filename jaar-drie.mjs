@@ -80,7 +80,7 @@ const toneel = {id: 'toneel', on: '#fff', title: 'Jouw records', text: '', act: 
   function reveal() {
     over = true; goal = 1; kit.hit('whoosh', 60, {vol: .2}); kit.play('curtain', {vol: .8}); kit.act('');
     signs.forEach(({node, text}, i) => kit.after(620 + i * 430, () => {
-      node.classList.add('on'); kit.hit('wood', 62 + i * 3, {vol: .22}); kit.ding(i * 2 + 2, .24); hop(mine.head, 7);
+      node.classList.add('on'); kit.play('rope', {vol: .4, pitch: i}); kit.hit('wood', 62 + i * 3, {vol: .22, at: .3}); kit.ding(i * 2 + 2, .24); hop(mine.head, 7);
       let begin = 0; kit.loop((dt, time) => { begin = limit(time / (kit.calm ? .01 : .8)); text(1 - (1 - begin) ** 3); return begin < 1; });
       if (i < signs.length - 1) return;
       kit.after(950, () => {
@@ -125,7 +125,7 @@ const capi = {id: 'capi', on: '#fff', title: 'Even opwarmen', text: '', act: 'Wr
   const splash = (x, y, big = 1) => kit.burst('drop', x * scale, y * scale, 9 * big, {color: ['#e8fffb', '#9be8e4', '#fff'], speed: 150 * big, up: 150, g: 620, size: .55 * big, life: .7});
   function drop(i) {
     const one = front.$$('.c-fruit')[i], [x, y, s] = fruit[i]; one.classList.add('on');
-    if (kit.calm) return one.classList.add('in'); one.animate([{transform: `translateY(${n(-y / s - 60)}px) rotate(-200deg)`}, {transform: 'none'}], {duration: 620, easing: 'cubic-bezier(.5, 0, .9, .7)'}).finished.then(() => { if (!kit.alive) return; one.classList.add('in'); splash(x, y, 1.4); kit.hit('bubble', 56 + i * 3, {vol: .3}); }).catch(() => {});
+    if (kit.calm) return one.classList.add('in'); one.animate([{transform: `translateY(${n(-y / s - 60)}px) rotate(-200deg)`}, {transform: 'none'}], {duration: 620, easing: 'cubic-bezier(.5, 0, .9, .7)'}).finished.then(() => { if (!kit.alive) return; one.classList.add('in'); splash(x, y, 1.4); kit.play('splash', {vol: .3, pitch: 3 + i}); }).catch(() => {});
   }
   drag(kit.node, {down(event) { last = [event.clientX, event.clientY]; }, move(event) {
     const dx = event.clientX - last[0], dy = event.clientY - last[1]; last = [event.clientX, event.clientY];
@@ -140,7 +140,7 @@ const capi = {id: 'capi', on: '#fff', title: 'Even opwarmen', text: '', act: 'Wr
     if (capy.outfit?.hat) finish(); else { onHead.hidden = false; let fall = 0; kit.loop(dt => { fall = Math.min(1, fall + dt / .55); const [x, y] = animal.point('top'); onHead.style.left = x + 'px'; onHead.style.top = y + 16 * scale - (1 - fall * fall) * y * 1.1 + 'px'; if (fall === 1 && !onHead.done) { onHead.done = true; animal.nod?.(); kit.hit('boink', 64, {vol: .2}); finish(); } }); }
   }, up() { animal.stroke(0); animal.look(null); }});
   function finish() {
-    animal.express('laugh', 4); mood(mine.head, 'glad', 6000); hop(mine.head, 12); splash(px - pw * .34, line, 2.2); splash(px + pw * .34, line, 2.2); kit.pop([px * scale, (line - pw * .4) * scale], 'heart', 34, ['#ff7d92', '#ffb3c1', '#fff'], {speed: 330});
+    animal.express('laugh', 4); kit.play('splash', {vol: .7}); mood(mine.head, 'glad', 6000); hop(mine.head, 12); splash(px - pw * .34, line, 2.2); splash(px + pw * .34, line, 2.2); kit.pop([px * scale, (line - pw * .4) * scale], 'heart', 34, ['#ff7d92', '#ffb3c1', '#fff'], {speed: 330});
     kit.after(420, () => { const level = String(capy.level || 1); kit.done({foil: level + '♥', tint: [...[...level].map(() => 'koper'), 'rood'], big: 'Beste vrienden', small: capy.level > 1 ? 'Samen haalden jullie level ' + capy.level + '.' : 'Jullie avontuur begint nog maar net.', party: ['#ff9a2e', '#ff7d92', '#ffd05a', '#fff']}); });
   }
   kit.loop(dt => { rest -= dt; if (rest < 0) animal.stroke(0); animal.tick(dt); });
@@ -248,7 +248,7 @@ const plek = {id: 'plek', wait: true, on: '#fff', title: 'Spring naar jouw plek'
   const actor = wholeCat(kit.f.mine, {pose: 'cheer', className: 'q-cat'}), cw = wide ? 62 : 88; place(actor, cx, base, cw);
   const near = kit.draw(`<g class="q-l3">${[[.02, -.5], [1, -1.1], [.06, -1.7]].map(([x, y], i) => cloud(left + x * (W - left), H * .5 + y * H, 1.7, '#fff', '#d3e4fb', i + 40)).join('')}</g>`, 'q-haze');
   let at = 0, t = 1, camera = 0, waiting = 0, over = false; const gone = hint(kit, 'tap', cx + 34, base - cw * .4), l1 = far_.$('.q-l1'), l2 = far_.$('.q-l2'), l3 = near.$('.q-l3'), eve = sky.$('.q-eve');
-  const jump = event => { if (event?.target.closest?.('button') || over) return; if (t < 1 || at >= many) { waiting = Math.min(1, waiting + 1); return; } gone(); at++; t = 0; kit.hit('boink', 58 + at * 3, {vol: .18}); kit.hit('whoosh', 62, {vol: .07}); };
+  const jump = event => { if (event?.target.closest?.('button') || over) return; if (t < 1 || at >= many) { waiting = Math.min(1, waiting + 1); return; } gone(); at++; t = 0; kit.play('jump', {vol: .5, pitch: at}); };
   kit.node.addEventListener('pointerdown', jump); kit.node.tabIndex = 0; kit.node.setAttribute('role', 'button'); kit.node.setAttribute('aria-label', kit.t('Tik om te springen')); kit.node.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); jump(); } };
   kit.loop((dt, time) => {
     if (t < 1) { t = Math.min(1, t + dt / (kit.calm ? .01 : .52)); if (t === 1) land(); }
@@ -288,7 +288,7 @@ const kaart = {id: 'kaart', on: '#fff', title: 'Wie ben jij?', text: '', act: 'V
   }, up() { held = false; if (!open && !moved) flip(); }});
   kit.node.tabIndex = 0; kit.node.setAttribute('role', 'button'); kit.node.setAttribute('aria-label', kit.t('Veeg je kaart om')); kit.node.onkeydown = event => { if (!open && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); gone(); flip(); } };
   function flip() {
-    if (open) return; open = true; if (turn < 0) turn += 360; kit.play('page') || kit.hit('whoosh', 60, {vol: .2}); kit.hit('harp', 67, {vol: .3}); kit.node.classList.add('turned');
+    if (open) return; open = true; if (turn < 0) turn += 360; kit.play('page'); kit.play('reveal', {vol: .6}); kit.node.classList.add('turned');
     kit.after(430, () => { kit.pop([cx * scale, cy * scale], 'star', 46, [who.color, '#ffd34f', '#fff', light], {speed: 430}); mood(actor.head, 'glad', 5000); hop(actor.head, 12); [0, 4, 7, 12].forEach((step, i) => kit.after(i * 80, () => kit.ding(step, .2))); kit.done({foil: kit.t('JIJ!'), tint: 'goud', big: who.name, small: 'Beweeg de kaart maar eens.', party: [who.color, light, '#ffd34f', '#fff']}); });
   }
   kit.loop((dt, time) => { if (!held || !open) { const goal = open ? 180 + (kit.calm ? 0 : Math.sin(time * 1.1) * 13) : held ? turn : kit.calm ? 0 : Math.sin(time * 1.4) * 9; turn += (goal - turn) * Math.min(1, dt * (open ? 5.5 : 6)); tip += ((open && !kit.calm ? Math.cos(time * .9) * 6 : 0) - tip) * Math.min(1, dt * 5); } paint(time); });
@@ -337,8 +337,20 @@ const aftel = {id: 'aftel', on: '#fff', title: 'Tel af!', text: '', act: 'Prik d
     // Everybody on the square shouts it.
     if (!kit.calm) { const shout = el('b', 'e-shout', String(number)); shout.translate = false; Object.assign(shout.style, {left: cx * scale + 'px', top: H * (wide ? .42 : .45) * scale + 'px', fontSize: (wide ? 190 : 260) * scale + 'px'}); kit.node.append(shout); kit.after(650, () => shout.remove()); }
     next--; turnTo(next); if (next) return kit.say(String(next), '', {own: true});
-    for (const one of kit.node.querySelectorAll('.e-shout')) one.remove(); kit.say(''); kit.act(''); kit.foot.querySelector('.yr-skip').hidden = true; kit.node.classList.add('cheers', 'midnight'); kit.hit('bell', 50, {vol: .5}); kit.after(500, () => kit.hit('bell', 50, {vol: .4})); kit.play('confetti'); kit.party(); kit.after(260, () => kit.party());
-    const words = kit.t('NU!'), big = kit.balloons(words, {high: shoutSize, tint: ['goud', 'roze', 'blauw', 'goud']}); big.classList.add('e-now'); kit.put(big, cx, H * (wide ? .4 : .4), parseFloat(big.style.width) / scale, {foot: false}); kit.after(1900, () => kit.go());
+    for (const one of kit.node.querySelectorAll('.e-shout')) one.remove(); kit.say(''); kit.act(''); kit.foot.querySelector('.yr-skip').hidden = true; kit.node.classList.add('cheers', 'strikes'); kit.hit('bell', 50, {vol: .5}); kit.after(500, () => kit.hit('bell', 50, {vol: .4})); kit.play('confetti'); kit.party(); kit.after(260, () => kit.party());
+    if (!kit.calm) {
+      // The stroke goes over the city, everybody throws a hat, and it rains confetti.
+      const {fx} = kit.sky, ring = (tint, wide) => { fx.add({kind: 'ring', x: cx * scale, y: face * scale, reach: Math.max(W, H) * scale * .62, wide, life: 1.1, color: tint}); kit.sky.wake(); };
+      ring('#ffe27a', 34); kit.after(160, () => ring('#ff9fc0', 22)); kit.after(500, () => ring('#fff', 26));
+      for (let i = 0; i < 150; i++) fx.add({kind: i % 9 ? 'confetti' : 'star', x: (left + Math.random() * span) * scale, y: (ground + 40) * scale, vx: (Math.random() - .5) * 240 * scale, vy: -(520 + Math.random() * 820) * scale, g: 640, drag: .85, sway: 50, spin: 8 * (Math.random() - .5), size: .9 + Math.random() * .8, life: 2.6 + Math.random() * 1.4, age: -Math.random() * .5, color: ['#ffd34f', '#ff7fa8', '#7fe3d4', '#9ab8ff', '#fff', '#c9a2ee'][i % 6]});
+      each(wide ? 12 : 11, i => {
+        const hat = el('i', 'e-hat'), size = (wide ? 26 : 34) * (.8 + roll() * .55), x = left + (i + .2 + roll() * .6) * span / (wide ? 12 : 11), y = ground + 26 + roll() * (H - ground) * .5, up = (y - H * .16) * (.55 + roll() * .45), aside = (roll() - .5) * 90, spin = (roll() < .5 ? -1 : 1) * (300 + roll() * 420);
+        hat.innerHTML = `<svg viewBox="-20-96 40 54" aria-hidden="true"><path d="M-15-51 1-88 16-50Q0-44-15-51Z" fill="${party[i % 5]}"/><path d="M-10-62Q0-56 11-61M-5-74Q1-70 7-74" stroke="#fff" stroke-width="3.500" fill="none" opacity=".8"/><circle cx="1" cy="-89" r="5.500" fill="#fff"/></svg>`;
+        kit.put(hat, x, y, size, {high: size * 1.35, foot: false}); const move = (px, py, turn) => `translate(${n(px * scale)}px, ${n(py * scale)}px) rotate(${n(turn)}deg)`;
+        hat.animate([{transform: move(0, 0, 0), easing: 'cubic-bezier(.12,.6,.4,1)'}, {transform: move(aside * .5, -up, spin * .5), offset: .46, easing: 'cubic-bezier(.6,0,.9,.6)'}, {transform: move(aside, H - y + 60, spin)}], {duration: 1700 + roll() * 700, delay: roll() * 240, fill: 'both'}); return '';
+      });
+    }
+    const words = kit.t('NU!'), big = kit.balloons(words, {high: shoutSize, tint: ['goud', 'roze', 'blauw', 'goud']}); big.classList.add('e-now'); kit.put(big, cx, H * (wide ? .4 : .4), parseFloat(big.style.width) / scale, {foot: false}); kit.after(2200, () => kit.go());
   }
   kit.loop(dt => { idle += dt; if (idle > 3 && next) all.find(one => one.number === next)?.classList.add('now'); return next > 0; });
   if (!kit.calm) { const stop = kit.sky.fx.pour(1e6, 5, () => ({kind: 'snow', x: Math.random() * innerWidth, y: -10, vy: 34 + Math.random() * 46, sway: 26, size: .3 + Math.random() * .5, life: 15, color: '#fff'})); kit.sky.wake(); kit.onEnd(() => { stop(); kit.sky.fx.clear('snow'); }); }
@@ -365,16 +377,16 @@ const vuurwerk = {id: 'vuurwerk', on: '#fff', title: 'Steek jouw vuurwerk af', t
   const size = () => { w = kit.node.clientWidth; h = kit.node.clientHeight; sparks.resize(w, h); pool.width = w; pool.height = Math.max(1, (quay - shore) * scale); }; size(); addEventListener('resize', size); kit.onEnd(() => removeEventListener('resize', size));
   const gone = hint(kit, 'tap', left + span * .5, H * .42), low = (shore - (wide ? 70 : 120)) * scale;
   function fire(x, y, kind = kinds[shots % kinds.length], big = 1) { shots++; const from = left * scale + span * scale * (.2 + Math.random() * .6); sparks.fire([from + (x - from) * .4, (shore + 12) * scale], [x, Math.min(y, low)], {kind, size: (wide ? 74 : 92) * scale * big, color: tints[(shots * 3 + 1) % tints.length], other: tints[(shots * 5 + 2) % tints.length], step: shots}); kit.hit('whoosh', 64 + shots % 5, {vol: .1}); }
-  function blow({tx, ty, color, step}) {
-    kit.play('boom', {vol: .32, pitch: step % 5 - 2}) || kit.hit('drum', 50, {vol: .3}); [0, 2, 4].forEach((plus, i) => kit.hit('glock', kit.ladder(step % 7 + plus) + 12, {vol: .15, at: i * .06}));
+  function blow({tx, ty, color, kind, step}) {
+    kit.play('boom', {vol: .32, pitch: step % 5 - 2}); if (['wilg', 'chrysant', 'palm'].includes(kind)) kit.play('crackle', {vol: .28, at: .5}); [0, 2, 4].forEach((plus, i) => kit.hit('glock', kit.ladder(step % 7 + plus) + 12, {vol: .15, at: i * .06}));
     if (!kit.calm) { glare.style.background = `radial-gradient(circle at ${n(tx / w * 100)}% ${n(ty / h * 100)}%, ${color}, transparent 72%)`; glare.animate([{opacity: .5}, {opacity: 0}], {duration: 900, easing: 'ease-out'}); } const fan = fans[step % fans.length]; if (fan) { hop(fan.head, 9); mood(fan.head, 'glad', 1600); }
     if (shots >= 9 && !over) finale();
   }
   function finale() {
-    over = true; const list = ['wilg', 'kat', 'pioen', 'chrysant', 'hart', 'wilg', 'palm', 'ring', 'kat', 'wilg', 'pioen', 'chrysant']; list.forEach((kind, i) => kit.after(420 + i * 210, () => fire((left + span * (.12 + (i * 37 % 78) / 100)) * scale, H * scale * ((wide ? .14 : .33) + (i * 23 % 20) / 100), kind, i === 1 || i === 8 ? 1.25 : 1)));
+    over = true; const list = ['wilg', 'kat', 'pioen', 'chrysant', 'hart', 'wilg', 'palm', 'ring', 'kat', 'wilg', 'pioen', 'chrysant']; list.forEach((kind, i) => kit.after(420 + i * 210, () => fire((left + span * (.12 + (i * 37 % 78) / 100)) * scale, H * scale * (wide ? .14 + (i * 23 % 20) / 100 : (i < 4 ? .28 : .44) + (i * 23 % 13) / 100), kind, i === 1 || i === 8 ? 1.25 : 1)));
     kit.after(1500, () => { for (const fan of fans) { mood(fan.head, 'glad', 9000); hop(fan.head, 14, Math.random() * 300); } kit.done({foil: '2027', tint: ['goud', 'roze', 'blauw', 'goud'], big: kit.f.night ? 'Op naar het nieuwe jaar!' : 'Gelukkig nieuwjaar!', small: 'Vader Tijd heeft nog iets voor je.', label: 'Pak je cadeau', party: false}); });
     // It goes on quietly while you look.
-    const more = () => { if (!kit.alive) return; fire((left + span * (.1 + Math.random() * .8)) * scale, H * scale * ((wide ? .14 : .36) + Math.random() * .16)); kit.after(1100 + Math.random() * 1500, more); }; kit.after(4600, more);
+    const more = () => { if (!kit.alive) return; fire((left + span * (.1 + Math.random() * .8)) * scale, H * scale * (wide ? .14 + Math.random() * .16 : .44 + Math.random() * .11)); kit.after(1100 + Math.random() * 1500, more); }; kit.after(4600, more);
   }
   kit.node.addEventListener('pointerdown', event => { if (event.target.closest('button') || over && shots > 200) return; gone(); const r = kit.node.getBoundingClientRect(); if (performance.now() - last < 70) return; last = performance.now(); fire(event.clientX - r.left, event.clientY - r.top); });
   kit.node.tabIndex = 0; kit.node.setAttribute('role', 'button'); kit.node.setAttribute('aria-label', kit.t('Tik overal in de lucht')); kit.node.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); gone(); fire((left + span * (.15 + Math.random() * .7)) * scale, H * scale * (.2 + Math.random() * .25)); } };

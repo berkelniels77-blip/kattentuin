@@ -78,7 +78,7 @@ const moves = {
   iris(old, page, {box, at: [x, y], tints}) {
     const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 20, open = (node, delay) => node.animate([{clipPath: `circle(0 at ${x}px ${y}px)`}, {clipPath: `circle(${far}px at ${x}px ${y}px)`}], {duration: 620, delay, easing: ease, fill: 'both'});
     const discs = tints.map((tint, i) => { const disc = sheet(box, '', 'background:' + tint); open(disc, i * 90); return disc; });
-    box.append(page);
+    box.append(page); page.style.zIndex = 4;
     return open(page, 190).finished.then(() => discs.forEach(disc => disc.remove()));
   },
   // Through a window: the old page flies past you, the new one is behind the glass.
@@ -102,19 +102,29 @@ const moves = {
     const shut = sides.map((cloth, i) => cloth.animate([{transform: `translateX(${i ? 101 : -101}%)`}, {transform: 'none'}], {duration: 420, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both'}).finished);
     return Promise.all(shut).then(() => { page.style.visibility = ''; old.remove(); return Promise.all(sides.map((cloth, i) => cloth.animate([{transform: 'none'}, {transform: `translateX(${i ? 101 : -101}%)`}], {duration: 620, delay: 90, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'both'}).finished)); }).then(() => sides.forEach(cloth => cloth.remove()));
   },
-  // Paint runs down over the screen.
+  // Paint runs down over the screen: fat drops go first, long strings come last.
   paint(old, page, {box, tints}) {
-    const paint = sheet(box, 'yr-paint'), wide = 390, drip = seed => { let d = 'M0 0'; for (let i = 0; i < 9; i++) { const x = i * wide / 8.4, w = wide / 8.4, deep = 30 + ((i * 7919 + seed) % 97) * 1.35; d += `L${x.toFixed(0)} 0Q${x.toFixed(0)} ${deep.toFixed(0)} ${(x + w * .4).toFixed(0)} ${deep.toFixed(0)}T${(x + w * .8).toFixed(0)} ${(deep * .35).toFixed(0)}T${(x + w).toFixed(0)} 0`; } return d + 'Z'; };
+    const paint = sheet(box, 'yr-paint'), wide = innerWidth, edge = (many, thin, long, seed) => {
+      let d = 'M0-2', shine = '';
+      for (let i = 0; i < many; i++) { const roll = (i * 7919 + seed * 131) % 97 / 97, half = wide / many / 2, x = (i * 2 + 1) * half, r = half * (thin + roll * .22), deep = long * (.3 + (i * 5 + seed) % 7 / 10 + roll * .1), foot = deep - r; d += `V0Q${(x - r).toFixed(1)} 0 ${(x - r).toFixed(1)} 16V${foot.toFixed(1)}A${r.toFixed(1)} ${r.toFixed(1)} 0 0 0 ${(x + r).toFixed(1)} ${foot.toFixed(1)}V16Q${(x + r).toFixed(1)} 0 ${(x + half).toFixed(1)} 0`; shine += `M${(x - r * .4).toFixed(1)} 14V${(foot - 4).toFixed(1)}`; }
+      return `<path d="${d}V-2Z"/><path class="shine" d="${shine}"/>`;
+    };
     paint.style.setProperty('--paint', tints[0]);
-    paint.innerHTML = `<svg viewBox="0 0 ${wide} 170" preserveAspectRatio="none"><path d="${drip(3)}"/></svg>`;
+    paint.innerHTML = `<svg viewBox="0 0 ${wide} 190" preserveAspectRatio="none">${edge(Math.round(wide / 43), .5, 184, 3)}</svg><svg class="last" viewBox="0 0 ${wide} 190" preserveAspectRatio="none"><path d="M0-2V0${Array.from({length: Math.round(wide / 26)}, (_, i) => { const half = wide / Math.round(wide / 26) / 2, x = (i * 2 + 1) * half, tall = 45 + (i * 61 + 23) % 97 * 1.45, lean = (i * 37) % 9 - 4; return `Q${x - 3} 3 ${x + lean} ${tall.toFixed(0)}Q${x + 3} 3 ${x + half} 0`; }).join('')}V-2Z"/></svg>`;
     page.style.visibility = 'hidden';
-    return paint.animate([{transform: 'translateY(-130%)'}, {transform: 'translateY(0)'}], {duration: 620, easing: 'cubic-bezier(.5,.1,.6,1)', fill: 'both'}).finished
-      .then(() => { page.style.visibility = ''; old.remove(); return paint.animate([{transform: 'translateY(0)'}, {transform: 'translateY(135%)'}], {duration: 700, delay: 60, easing: 'cubic-bezier(.5,0,.7,.6)', fill: 'both'}).finished; }).then(() => paint.remove());
+    return paint.animate([{transform: 'translateY(calc(-100% - 195px))'}, {transform: 'translateY(0)'}], {duration: 600, easing: 'cubic-bezier(.45,.1,.7,1)', fill: 'both'}).finished
+      .then(() => { page.style.visibility = ''; old.remove(); return paint.animate([{transform: 'translateY(0)'}, {transform: 'translateY(calc(100% + 195px))'}], {duration: 760, easing: 'cubic-bezier(.4,.05,.75,.7)', fill: 'both'}).finished; }).then(() => paint.remove());
   },
+  // Clouds of steam come up out of the water, close the view, and blow away.
   mist(old, page, {box}) {
-    const mist = sheet(box, 'yr-mist');
-    page.animate([{opacity: 0}, {opacity: 0, offset: .4}, {opacity: 1, offset: .55}, {opacity: 1}], {duration: 1000, fill: 'backwards'});
-    return mist.animate([{opacity: 0, transform: 'scale(1.5)'}, {opacity: 1, transform: 'scale(1.1)', offset: .45}, {opacity: 1, offset: .55}, {opacity: 0, transform: 'scale(1.9)'}], {duration: 1000, easing: 'ease-in-out', fill: 'both'}).finished.then(() => mist.remove());
+    const mist = sheet(box, ''), side = Math.max(innerWidth, innerHeight) * .27, step = side * .56, puffs = [];
+    page.style.visibility = 'hidden';
+    for (let y = 0, row = 0; y < innerHeight + step; y += step, row++) for (let x = row % 2 ? -step * .5 : 0; x < innerWidth + step; x += step) {
+      const puff = document.createElement('i'), roll = Math.random(); puff.className = 'yr-puff'; puff.style.cssText = `width:${side / 2}px;height:${side / 2}px;left:${x - side / 4}px;top:${y - side / 4}px;z-index:${Math.round(y / 10 + roll * 30)}`;
+      mist.append(puff); puffs.push({puff, up: y / innerHeight, roll});
+    }
+    const all = (from, to, easing) => Promise.all(puffs.map(({puff, up, roll}) => puff.animate([{transform: from}, {transform: to}], {duration: 330, delay: (1 - Math.min(1, up)) * 240 + roll * 40, easing, fill: 'both'}).finished));
+    return all('translateY(150px) scale(0)', 'scale(2.15)', 'cubic-bezier(.3,.3,.4,1)').then(() => { page.style.visibility = ''; old.remove(); return all('scale(2.15)', 'translateY(-150px) scale(0)', 'cubic-bezier(.4,.1,.7,.9)'); }).then(() => mist.remove());
   },
   // A page of a book turns over.
   leaf(old, page) {
@@ -182,7 +192,7 @@ export function initYear({read, write, today, facts, levelOf, rivals, gift, feed
     foot.append(act, next, skip);
     shut.setAttribute('aria-label', 'Sluiten');
     shut.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
-    shut.onclick = () => dialog.close();
+    shut.onclick = leave;
     dots.append(...pages.map(() => el('i')));
     bar.append(clock, dots, shut);
     dialog.append(words, foot, bar);
@@ -199,12 +209,22 @@ export function initYear({read, write, today, facts, levelOf, rivals, gift, feed
     node.replaceChildren(...list.flatMap((word, i) => i ? [' ', word] : [word]));
   }
 
+  // At the end everything goes back into the button on the home screen.
+  function leave() {
+    if (calm() || !dialog.animate) return dialog.close();
+    if (dialog.classList.contains('yr-goes')) return;
+    const spot = chip.getBoundingClientRect(), x = spot.width ? spot.left + spot.width / 2 : innerWidth / 2, y = spot.width ? spot.top + spot.height / 2 : innerHeight / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 20;
+    dialog.classList.add('yr-goes');
+    hit('whoosh', 54, {vol: .13});
+    const move = dialog.animate([{clipPath: `circle(${far}px at ${x}px ${y}px)`}, {clipPath: `circle(0px at ${x}px ${y}px)`}], {duration: 560, easing: 'cubic-bezier(.5,0,.25,1)', fill: 'both'});
+    move.finished.catch(() => {}).then(() => { dialog.close(); move.cancel(); dialog.classList.remove('yr-goes'); if (spot.width) chip.animate([{scale: 1}, {scale: 1.14}, {scale: 1}], {duration: 260, easing: 'ease-out'}); });
+  }
   // One page: a scene where it happens, a title, what to do, and a button that comes when it is done.
   function open(index, again = false) {
     if (busy) return;
     while (index < pages.length && pages[index].when && !pages[index].when(f)) index++;
-    if (index >= pages.length) return dialog.close();
-    const page = pages[index], node = el('section', 'yr-page yr-' + page.id), before = box.lastElementChild, leaves = !again && before && !calm() ? pages[at]?.leave || ['iris'] : null, exit = leaves && stop?.exit?.();
+    if (index >= pages.length) return leave();
+    const page = pages[index], node = el('section', 'yr-page yr-' + page.id), before = box.lastElementChild, leaves = !again && before && !calm() ? pages[at]?.leave || ['iris'] : null, exit = leaves && stop?.exit?.(), fresh = dialog.classList.contains('yr-comes');
     stop?.();
     busy = true;
     at = index;
@@ -214,10 +234,10 @@ export function initYear({read, write, today, facts, levelOf, rivals, gift, feed
     dialog.style.setProperty('--on', page.on || '#fff');
     dialog.classList.remove('ready');
     dialog.classList.toggle('left', page.side === 'left');
-    foil.replaceChildren();
+    foil.replaceChildren(); foil.style.setProperty('--wait', fresh ? '430ms' : '0ms');
     title.dataset.said = text.dataset.said = ''; title.replaceChildren(); text.replaceChildren();
-    write_(title, typeof page.title === 'function' ? page.title(f) : page.title, {late: before ? 320 : 120});
-    write_(text, (typeof page.text === 'function' ? page.text(f) : page.text) || '', {late: before ? 480 : 260});
+    write_(title, typeof page.title === 'function' ? page.title(f) : page.title, {late: before ? 320 : fresh ? 620 : 120});
+    write_(text, (typeof page.text === 'function' ? page.text(f) : page.text) || '', {late: before ? 480 : fresh ? 760 : 260});
     act.textContent = page.act || '';
     act.hidden = !page.act; skip.hidden = !!page.last; next.textContent = 'Verder'; next.hidden = true;
     // On a phone on its side a light scene gets a soft shade behind the words.
@@ -280,7 +300,7 @@ export function initYear({read, write, today, facts, levelOf, rivals, gift, feed
         if (party) { feedback('win'); kit.party(party.length ? party : undefined); }
         if (!calm()) next.animate([{transform: 'translateY(30px) scale(.8)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 420, delay: 260, fill: 'backwards', easing: 'cubic-bezier(.2,.9,.3,1.35)'});
       },
-      again() { start(); }, close() { dialog.close(); },
+      again() { start(); }, close() { leave(); },
       go() { open(at + 1); },
       // Where the next page comes out of this one: a spot, or a window {x, y, width, height}.
       exit(run) { stop.exit = run; },
@@ -296,7 +316,12 @@ export function initYear({read, write, today, facts, levelOf, rivals, gift, feed
     const settle = () => { for (const other of [...box.children]) if (other !== node) other.remove(); busy = false; node.dispatchEvent(new Event('there')); };
     page.play(kit);
     if (page.soon) { const [words, tint, like] = page.soon(f, kit); kit.warm(words, {tint, like}); }
-    if (!leaves) settle();
+    if (before) before.style.zIndex = '';
+    if (fresh) {
+      // The first page comes out of the button on the home screen.
+      moves.iris(null, node, {box, at: from, tints: ['#ffd34f', '#ff7fa8', '#4a3fb8']}).then(() => { dialog.classList.remove('yr-comes'); settle(); }, settle);
+      kit.pop(from, 'star', 26, ['#ffd34f', '#ff7fa8', '#7fe3d4', '#fff'], {speed: 420, up: 40, g: 320, size: 1.1}); hit('whoosh', 58, {vol: .15});
+    } else if (!leaves) settle();
     else {
       const [kind, ...tints] = leaves, rect = exit && !Array.isArray(exit) ? exit : null, spot = Array.isArray(exit) ? exit : rect ? [rect.x + rect.width / 2, rect.y + rect.height / 2] : from;
       hit('whoosh', 58, {vol: .13});
@@ -316,15 +341,15 @@ export function initYear({read, write, today, facts, levelOf, rivals, gift, feed
     pages = all.filter(page => page.wait || !page.when || page.when(f));
     rivals().then(list => { f.rivals = list; }).catch(() => {});
     parts = build();
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) { dialog.classList.toggle('yr-comes', !calm() && !!dialog.animate); dialog.showModal(); }
     shape = innerWidth > innerHeight ? 'wide' : 'tall';
     music.start('jaar');
     open(typeof first === 'string' ? Math.max(0, pages.findIndex(({id}) => id === first)) : first);
   }
   // Somebody turns the phone: the scene is drawn again for that shape.
   addEventListener('resize', () => { const now = innerWidth > innerHeight ? 'wide' : 'tall'; if (!dialog.open || now === shape || at < 0) return; shape = now; setTimeout(() => { if (dialog.open) { busy = false; open(at, true); } }, 260); });
-  chip.onclick = event => { from = [event.clientX || innerWidth / 2, event.clientY || 80]; start().catch(error => { console.error(error); dialog.close(); }); };
-  dialog.addEventListener('close', () => { stop?.(); at = -1; forget(); dialog.replaceChildren(); music.start('tuin'); refresh(); done?.(); });
+  chip.onclick = event => { const spot = chip.getBoundingClientRect(); from = [event.clientX || spot.left + spot.width / 2, event.clientY || spot.top + spot.height / 2]; if (!calm()) chip.animate?.([{scale: 1}, {scale: .92}, {scale: 1.1}, {scale: 1}], {duration: 320, easing: 'ease-out'}); start().catch(error => { console.error(error); dialog.close(); }); };
+  dialog.addEventListener('close', () => { dialog.classList.remove('yr-comes'); stop?.(); at = -1; forget(); dialog.replaceChildren(); music.start('tuin'); refresh(); done?.(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   setInterval(refresh, 30000);
   refresh();

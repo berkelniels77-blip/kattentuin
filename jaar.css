@@ -1,11 +1,14 @@
 /* "Jouw 2026" (jaar.mjs). Everything lives inside .year-dialog, in four layers: the scenes, what flies through them,
    the words, and the bar with the time. Every scene is drawn over the whole screen (jaar-een/twee/drie.mjs). */
 .year-dialog { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: #141645; color: var(--on, #fff); --top-edge: max(12px, env(safe-area-inset-top)); --low-edge: max(18px, env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-dialog.year-dialog.year-dialog { inset: 0; width: 100vw !important; max-width: none !important; height: 100dvh !important; max-height: none !important; padding: 0 !important; margin: 0 !important; background-image: none; animation: yr-open .35s ease-out !important; } @keyframes yr-open { from { opacity: 0; } }
+dialog.year-dialog.year-dialog { inset: 0; width: 100vw !important; max-width: none !important; height: 100dvh !important; max-height: none !important; padding: 0 !important; margin: 0 !important; background-image: none; animation: none !important; transition: none !important; }
 .year-dialog::backdrop { background: #141645; }
+/* It comes out of the button on the home screen, and goes back into it: then you see the garden around it. */
+dialog.year-dialog.yr-comes { background: none; } .year-dialog:is(.yr-comes, .yr-goes)::backdrop { background: none; }
+.yr-comes :is(.yr-bar, .yr-foot) { opacity: 0; } .yr-bar, .yr-foot { transition: opacity .3s; }
 .year-dialog button { font: inherit; }
 .year-dialog :focus-visible { outline: 3px solid #ffd34f; outline-offset: 3px; }
-.yr-pages { position: absolute; inset: 0; overflow: hidden; }
+.yr-pages { isolation: isolate; position: absolute; inset: 0; overflow: hidden; }
 .yr-page { isolation: isolate; position: absolute; inset: 0; overflow: hidden; background: linear-gradient(var(--top, #1c2456), var(--end, #4b4a92)); touch-action: none; }
 .yr-art, .yr-art > svg, .yr-page > canvas.yr-full { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .yr-art > svg { overflow: visible; }
@@ -35,7 +38,7 @@ dialog.year-dialog.year-dialog { inset: 0; width: 100vw !important; max-width: n
 .yr-foil { display: grid; justify-items: inherit; }
 .yr-foil .foil { margin: 2px 0 12px; }
 .foil { position: relative; display: inline-block; height: var(--high); pointer-events: none; }
-.foil-one { position: absolute; transform-origin: 50% 110%; animation: foil-in .95s calc(var(--i) * 95ms) cubic-bezier(.2, .8, .3, 1) backwards, foil-sway 4.6s calc(var(--i) * -1.300s) ease-in-out infinite; }
+.foil-one { position: absolute; transform-origin: 50% 110%; animation: foil-in .95s calc(var(--wait, 0ms) + var(--i) * 95ms) cubic-bezier(.2, .8, .3, 1) backwards, foil-sway 4.6s calc(var(--i) * -1.300s) ease-in-out infinite; }
 .foil-one > canvas { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 calc(var(--high) * .05) calc(var(--high) * .05) rgb(15 8 40 / .34)); }
 .foil-line { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; } .foil-line path { fill: none; stroke: #fff; stroke-width: 2; opacity: .85; }
 @keyframes foil-in { 0% { scale: .1 .3; opacity: 0; } 30% { scale: .55 .8; opacity: 1; } 55% { scale: 1.16 1.1; } 72% { scale: .95 .97; } 86% { scale: 1.03 1.02; } 100% { scale: 1; } }
@@ -65,7 +68,7 @@ dialog.year-dialog.year-dialog { inset: 0; width: 100vw !important; max-width: n
 /* The glove that shows what to do */
 .yr-hand { position: absolute; z-index: 3; width: 58px; height: 68px; margin: -12px 0 0 -26px; pointer-events: none; transition: opacity .3s; filter: drop-shadow(0 6px 8px rgb(20 10 40 / .35)); }
 .yr-hand svg { width: 100%; height: 100%; overflow: visible; } .yr-hand.gone { opacity: 0; }
-.yr-hand.tap svg { animation: yr-tap 1.15s infinite; } .yr-hand.press svg { animation: yr-press 2.2s infinite; } .yr-hand.side svg { animation: yr-side 2s ease-in-out infinite; } .yr-hand.round svg { animation: yr-round 2.6s linear infinite; }
+.yr-hand.way-tap svg { animation: yr-tap 1.15s infinite; } .yr-hand.way-press svg { animation: yr-press 2.2s infinite; } .yr-hand.way-side svg { animation: yr-side 2s ease-in-out infinite; } .yr-hand.way-round svg { animation: yr-round 2.6s linear infinite; }
 @keyframes yr-tap { 40% { transform: translateY(-18px) rotate(-7deg); } 55% { transform: scale(.88); } }
 @keyframes yr-press { 0%, 100% { transform: translateY(-16px); } 18%, 82% { transform: scale(.88); } }
 @keyframes yr-side { 0%, 100% { transform: translateX(-80px) rotate(-9deg); } 50% { transform: translateX(80px) rotate(9deg); } }
@@ -81,8 +84,8 @@ dialog.year-dialog.year-dialog { inset: 0; width: 100vw !important; max-width: n
 .yr-move { position: absolute; inset: 0; z-index: 3; }
 .yr-cloth { width: 52%; background: linear-gradient(rgb(255 190 150 / .16), rgb(50 0 14 / .55)), repeating-linear-gradient(90deg, #7e1024 0 9px, #b81f38 15px 25px, #dd3b4f 32px 36px, #a5182f 46px, #7e1024 52px); } .yr-cloth.l { right: auto; } .yr-cloth.r { left: auto; }
 .yr-cloth::after { content: ""; position: absolute; top: 0; bottom: 0; width: 12px; background: repeating-linear-gradient(#ffe08a 0 7px, #e39a1c 7px 12px); } .yr-cloth.l::after { right: 0; } .yr-cloth.r::after { left: 0; }
-.yr-paint { background: var(--paint); } .yr-paint svg { position: absolute; left: 0; top: calc(100% - 1px); width: 100%; height: 190px; fill: var(--paint); }
-.yr-mist { background: radial-gradient(circle at 30% 30%, #fff 0, rgb(255 255 255 / .9) 30%, transparent 62%), radial-gradient(circle at 75% 60%, #fff 0, rgb(255 255 255 / .9) 34%, transparent 66%), radial-gradient(circle at 40% 90%, #fff 0, #fff 30%, transparent 64%), rgb(255 255 255 / .75); }
+.yr-paint { background: linear-gradient(90deg, rgb(255 255 255 / .24), transparent 24%, transparent 72%, rgb(60 10 50 / .14)), var(--paint); } .yr-paint svg { position: absolute; left: 0; top: calc(100% - 1px); width: 100%; height: 190px; fill: var(--paint); overflow: visible; } .yr-paint .last { top: auto; bottom: calc(100% - 1px); scale: 1 -1; } .yr-paint .shine { fill: none; stroke: #fff; stroke-width: 4.5; stroke-linecap: round; opacity: .42; }
+.yr-puff { position: absolute; border-radius: 50%; background: radial-gradient(circle at 36% 26%, #fff 0 30%, #f3f3ff 56%, #d9dbf8 82%, #c3c4ee 100%); }
 
 /* THE SCENES */
 /* The watch */
@@ -134,13 +137,13 @@ dialog.year-dialog.year-dialog { inset: 0; width: 100vw !important; max-width: n
 .f-machine { transform-box: fill-box; transform-origin: 50% 100%; } .f-machine.chugs { animation: f-chug .34s ease-in-out; } @keyframes f-chug { 25% { transform: scale(1.04, .95); } 60% { transform: scale(.98, 1.03); } } .f-machine.booms { animation: f-boom .11s linear infinite; } @keyframes f-boom { 25% { transform: translate(-3px, 1px); } 75% { transform: translate(3px, -1px); } }
 .f-cog { transform-box: fill-box; transform-origin: center; animation: yr-turn 9s linear infinite; } .f-machine.chugs .f-cog, .f-machine.booms .f-cog { animation-duration: 1s; }
 .f-lamp { fill: #6b4a52; transition: fill .2s; } .f-lamp.on { fill: #ffe27a; filter: drop-shadow(0 0 5px #ffc83d); } .f-needle { transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); }
-.f-bit { animation: f-bit .5s cubic-bezier(.4, 0, .7, 1) backwards; } @keyframes f-bit { from { transform: translateY(-120px) rotate(200deg); opacity: 0; } }
+.f-bit, .f-litter { animation: f-bit .5s cubic-bezier(.4, 0, .7, 1) backwards; } .f-litter { animation-duration: .8s; } @keyframes f-bit { from { transform: translateY(-120px) rotate(200deg); opacity: 0; } }
 .f-horn { transform-box: fill-box; transform-origin: 50% 100%; } .booms .f-horn { animation: f-horn .22s ease-in-out infinite; } @keyframes f-horn { 50% { transform: scale(1.09); } }
 /* The group photo */
 .yr-foto { background: linear-gradient(#241a5e, #a3508f); } .p-room { position: absolute; inset: 0; transform-origin: var(--cx) var(--cy); transition: transform .7s cubic-bezier(.3, 1.2, .4, 1); } .p-view { position: absolute; inset: 0; clip-path: inset(0 0 0 0); transition: clip-path .35s ease-out; }
 .p-frame { position: absolute; left: calc(var(--l) - 13px); right: calc(var(--r) - 13px); top: calc(var(--t) - 13px); bottom: calc(var(--b) - 58px); border-radius: 8px; background: #fffdf6; box-shadow: 0 22px 50px rgb(20 8 50 / .5); opacity: 0; transition: opacity .1s; } .p-frame b { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: calc(25px * var(--s, 1)); font-weight: 900; color: #4a3550; transform: rotate(-1.500deg); }
 .p-room.shot { transform: rotate(-3.500deg) scale(.86); } .p-low .p-room.shot { transform: translateY(5.200%) rotate(-3.500deg) scale(.82); } .p-snap svg { width: 62%; opacity: 0; } .shot .p-snap svg { opacity: 1; } .shot .p-frame { opacity: 1; } .shot .p-view { clip-path: inset(var(--t) var(--r) var(--b) var(--l) round 3px); } .shot .p-view::after { content: ""; position: absolute; inset: 0; z-index: 9; background: #fdf6e8; opacity: 0; animation: p-dries 1.9s .1s ease-out backwards; } @keyframes p-dries { 0% { opacity: 1; } 40% { opacity: .75; } 100% { opacity: 0; } }
-.p-lens { transition: opacity .2s; z-index: 6; } .yr-foto.shot .p-lens { opacity: 0; } .p-focus { transition: transform .22s ease-out; } .p-rec { animation: yr-twinkle 1.1s infinite; }
+.p-lens { transition: opacity .2s; z-index: 6; } .yr-foto.shot .p-lens { opacity: 0; } .p-focus { transition: transform .22s ease-out; } .p-rec { animation: yr-twinkle 1.1s infinite; } .p-edge { transition: stroke .12s; } .p-lens.now .p-edge { stroke: #ffe27a; stroke-width: 6.5px; filter: drop-shadow(0 0 6px #ffc83d); } .p-lens.now ~ .p-snap { scale: 1.1; }
 .p-snap { z-index: 7; padding: 0; border: 6px solid #fff; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #ff9aa0, #f0394f 60%); box-shadow: 0 6px 18px rgb(20 8 50 / .45), inset 0 0 0 4px rgb(255 255 255 / .35); transition: scale .1s; } .p-snap:active { scale: .88; } .shot .p-snap { background: radial-gradient(circle at 36% 30%, #fff3b8, #ffc22e 60%); }
 .p-snap { display: grid; place-items: center; } .p-low.shot .p-snap { width: 60px !important; height: 60px !important; border-width: 5px; left: 85% !important; top: 79% !important; } .year-dialog[data-page="foto"] .yr-act { margin-bottom: 0; }
 /* Scratch */
@@ -191,12 +194,14 @@ dialog.year-dialog.year-dialog { inset: 0; width: 100vw !important; max-width: n
 .d-paws { clip-path: inset(0 0 72px 0); mix-blend-mode: color-dodge; opacity: calc(var(--shine, .4) * .8); background: linear-gradient(115deg, transparent 30%, #ffd9f0 42%, #c8f4ff 50%, #fff2b8 58%, transparent 70%); background-size: 260% 260%; background-position: var(--hx) var(--hy); --paw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 40 40'%3E%3Cg transform='rotate(-14 20 20)'%3E%3Cellipse cx='20' cy='24' rx='6.500' ry='5.500'/%3E%3Ccircle cx='12' cy='17' r='2.800'/%3E%3Ccircle cx='17' cy='13' r='3'/%3E%3Ccircle cx='23' cy='13' r='3'/%3E%3Ccircle cx='28' cy='17' r='2.800'/%3E%3C/g%3E%3C/svg%3E"); -webkit-mask-image: var(--paw); mask-image: var(--paw); }
 .d-glare { mix-blend-mode: soft-light; opacity: .8; background: radial-gradient(circle at var(--gx) var(--gy), rgb(255 255 255 / .95), rgb(255 255 255 / .25) 34%, transparent 58%); }
 /* Counting down */
-.e-second { transition: transform .28s cubic-bezier(.3, 1.9, .5, 1); } .e-halo { opacity: .3; transition: opacity .3s; } .midnight .e-halo { opacity: 1; }
+.e-second { transition: transform .28s cubic-bezier(.3, 1.9, .5, 1); } .e-halo { opacity: .3; transition: opacity .3s; } .strikes .e-halo { opacity: 1; } .e-hat { position: absolute; z-index: 3; pointer-events: none; } .e-hat svg { display: block; width: 100%; height: 100%; }
 .e-ball { padding: 0; border: 0; background: none; touch-action: manipulation; animation: e-float 4.2s calc(var(--i) * -.9s) ease-in-out infinite; } @keyframes e-float { 0%, 100% { transform: translateY(4px); } 50% { transform: translateY(-8px); } } .e-ball .foil { position: absolute; left: 50%; top: 50%; translate: -50% -50%; } .e-ball .e-string { position: absolute; left: 50%; top: 78%; translate: -50% 0; overflow: visible; pointer-events: none; }
 .e-ball.now .foil { animation: e-now .62s ease-in-out infinite alternate; } @keyframes e-now { from { filter: drop-shadow(0 0 2px #fff); scale: 1; } to { filter: drop-shadow(0 0 14px #fff); scale: 1.13; } }
 .e-shout { position: absolute; z-index: 0; translate: -50% -50%; line-height: 1; font-weight: 900; color: #fff; pointer-events: none; animation: e-shout .62s ease-out forwards; } @keyframes e-shout { from { transform: scale(.3); opacity: .75; } to { transform: scale(1.5); opacity: 0; } } .e-now.e-now { z-index: 4; }
 /* The fireworks */
 .w-pool { position: absolute; opacity: .8; mix-blend-mode: screen; pointer-events: none; } .w-glare { position: absolute; inset: 0; opacity: 0; mix-blend-mode: soft-light; pointer-events: none; }
+/* A little night behind the words, so the last blossoms do not shine through them. */
+@media (max-aspect-ratio: 23 / 20) { .yr-vuurwerk::after { content: ""; position: absolute; inset: 14% -10% auto; height: 34%; background: radial-gradient(50% 50%, rgb(9 7 44 / .74), rgb(9 7 44 / .5) 45%, transparent); opacity: 0; transition: opacity .7s; pointer-events: none; } .yr-vuurwerk.ready::after { opacity: 1; } }
 /* The poster */
 .g-frame { filter: drop-shadow(0 18px 34px rgb(10 0 40 / .5)); } .g-frame img { display: block; width: 100%; height: 100%; border-radius: 10px; } .g-frame.done::after { content: ""; position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(112deg, transparent 38%, rgb(255 255 255 / .55) 48%, transparent 58%) 130% 0 / 260% 100% no-repeat; animation: g-gloss 1.3s .2s ease-in-out backwards; } @keyframes g-gloss { from { background-position: 130% 0; } to { background-position: -60% 0; } }
 .g-roll { position: absolute; z-index: 1; left: -9px; right: -9px; top: -13px; height: 26px; border-radius: 13px; background: linear-gradient(#fff, #f3ead8 30%, #b9a88c 75%, #8f7d62); box-shadow: 0 7px 10px rgb(10 0 40 / .4); transition: opacity .4s; } .g-frame:not(.open) .g-roll { animation: g-wait .5s ease-in-out infinite alternate; } @keyframes g-wait { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } } .g-frame.done .g-roll { opacity: 0; } .yr-next:disabled { opacity: .5; }
