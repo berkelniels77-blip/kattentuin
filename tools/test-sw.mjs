@@ -51,8 +51,8 @@ function follow(from) {
   }
 }
 for (const page of pages) add(page, 'de paginalijst');
-// The code builds the names of the cats itself, so every cat drawing counts as used.
-for (const folder of ['assets/', '']) for (const name of readdirSync(fileURLToPath(new URL(folder || '.', root)))) if (/^skin-[\w-]+\.svg$/.test(name)) add(folder + name, 'de katten');
+// The code builds the names of the cats and of the evidence itself, so every such drawing counts as used.
+for (const folder of ['assets/', '']) for (const name of readdirSync(fileURLToPath(new URL(folder || '.', root)))) if (/^(skin|bewijs)-[\w-]+\.svg$/.test(name)) add(folder + name, 'de katten en het bewijs');
 
 assert.equal(read('sw.js'), stamp(read('sw.js')), 'er is iets veranderd: draai eerst node tools/stempel.mjs');
 const missing = [...used].filter(([path]) => !list.has(path));

@@ -210,6 +210,12 @@ export function noise({at = 0, dur = .2, vol = .2, freq = 1200, to = null, type 
   source.connect(filter).connect(gain).connect(soundBus);
   source.start(start, Math.random() * .5); source.stop(start + dur + .02);
 }
+// Far away and low: a crack that rolls on. Never loud.
+export function thunder(vol = 1) {
+  noise({dur: .45, vol: .1 * vol, freq: 520, to: 130, type: 'lowpass'});
+  noise({at: .1, dur: 2.3, vol: .3 * vol, freq: 170, to: 48, type: 'lowpass'});
+  noise({at: .85, dur: 1.9, vol: .17 * vol, freq: 120, to: 42, type: 'lowpass'});
+}
 
 // ---------- Music ----------
 const layers = new Set();

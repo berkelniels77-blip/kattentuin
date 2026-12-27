@@ -6,6 +6,7 @@ body { background: #59bde0; }
 body.in-world { overflow: hidden; }
 .world { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; background: #59bde0; }
 /* Signs and bubbles on top of the 3D picture; taps go through to the farm. */
+.farm-storm { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .world.world-overlay { background: none; pointer-events: none; }
 
 /* ---------- Floating: level, coins, the next step ---------- */

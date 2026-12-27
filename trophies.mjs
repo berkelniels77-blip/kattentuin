@@ -26,7 +26,8 @@ export const trophies = [
   // From: before that day nobody can win it, so nobody sees it yet either.
   {id: 'jaar2027', name: 'Erbij in 2027', help: 'Speel in de eerste dagen van 2027', from: '2026-12-31', special: true, value: f => f.newYear},
   {id: 'geluk', name: 'Geluksvogel', help: 'Win de Gelukskat op het rad', from: '2027-01-04', special: true, value: f => f.luckyCat},
-  {id: 'poker', name: 'Pokerkoning', help: 'Win met een straat of beter', from: '2027-01-04', special: true, value: f => f.poker}
+  {id: 'poker', name: 'Pokerkoning', help: 'Win met een straat of beter', from: '2027-01-04', special: true, value: f => f.poker},
+  {id: 'speurder', name: 'Speurneus', help: 'Los de moord op de Baron op', from: '2027-01-11', special: true, value: f => f.murder}
 ];
 export const trophyOf = id => trophies.find(trophy => trophy.id === id);
 export const tierFor = (trophy, facts) => { const value = Number(trophy.value(facts)) || 0; return trophy.special ? value ? 3 : 0 : trophy.steps.filter(step => value >= step).length; };
@@ -57,7 +58,8 @@ export const signs = {
   blokken: '<path d="M3 3h8v8h10v10H3Zm10 0h8v6h-8Z"/>', renner: '<path d="M12 11q4.5 0 6.3 4.3Q19.5 20 15.5 20q-1.7 0-3.5-1-1.8 1-3.5 1-4 0-2.8-4.7Q7.5 11 12 11ZM4.5 7.5a2.3 3 0 1 0 .1 0ZM9.2 3a2.3 3 0 1 0 .1 0Zm5.5 0a2.3 3 0 1 0 .1 0Zm4.8 4.5a2.3 3 0 1 0 .1 0Z"/>', bus: '<path d="M4 3h16q2 0 2 2v12h-2a2.5 2.5 0 0 1-5 0H9a2.5 2.5 0 0 1-5 0H2V5q0-2 2-2Zm0 3v5h7V6Zm9 0v5h7V6Z" fill-rule="evenodd"/>',
   post: '<path d="M2 5h20l-10 8Zm0 2.7 10 8 10-8V19H2Z"/>', capibara: '<path d="M12 21Q-1 12 2.5 5.5 6.5 1 12 6q5.5-5 9.5-.5Q25 12 12 21Z"/>', spaarpot: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm-1 3v8h2V8Z" fill-rule="evenodd"/>', nederland: '<path d="M12 22.5q-7.5-8-7.5-13a7.5 7.5 0 0 1 15 0q0 5-7.5 13Zm0-16.5a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 0 0 12 6Z" fill-rule="evenodd"/>',
   wereld: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 2.5V11H6.5Q7 6.5 11 4.5Zm2 0q4 2 4.5 6.5H13Zm-6.5 8.5H11v6.5Q7 17.5 6.5 13Zm6.5 0h4.5q-.5 4.5-4.5 6.5Z" fill-rule="evenodd"/>', jaar2027: '<path d="M11 2h2v6h-2Zm0 14h2v6h-2ZM2 11h6v2H2Zm14 0h6v2h-6ZM5 6.5 6.5 5l4 4L9 10.5Zm8.5 8.5 1.5-1.5 4 4-1.5 1.5ZM5 17.5l4-4 1.5 1.5-4 4ZM13.5 9l4-4L19 6.5l-4 4Z"/>',
-  geluk: '<path d="M12 11.5Q6 9 7.5 5 9.5 1.5 12 5q2.5-3.5 4.5 0 1.5 4-4.5 6.5 2.5-6 6.5-4.5 3.5 2 0 4.5 3.5 2.5 0 4.5-4 1.5-6.5-4.5 1 6 2.5 10.5h-2.5Q11 17 12 11.5q-2.5 6-6.5 4.5-3.5-2 0-4.5-3.5-2.5 0-4.5Q9.5 5.5 12 11.5Z"/>', poker: '<path d="M12 2q11 8.5 9.5 13.5-2 4.5-7.5 1.5l1.5 5h-7l1.5-5q-5.5 3-7.5-1.5Q1 10.5 12 2Z"/>'
+  geluk: '<path d="M12 11.5Q6 9 7.5 5 9.5 1.5 12 5q2.5-3.5 4.5 0 1.5 4-4.5 6.5 2.5-6 6.5-4.5 3.5 2 0 4.5 3.5 2.5 0 4.5-4 1.5-6.5-4.5 1 6 2.5 10.5h-2.5Q11 17 12 11.5q-2.5 6-6.5 4.5-3.5-2 0-4.5-3.5-2.5 0-4.5Q9.5 5.5 12 11.5Z"/>', poker: '<path d="M12 2q11 8.5 9.5 13.5-2 4.5-7.5 1.5l1.5 5h-7l1.5-5q-5.5 3-7.5-1.5Q1 10.5 12 2Z"/>',
+  speurder: '<path d="M10 1.5a8.5 8.5 0 0 1 6.9 13.4l5.5 5.5q1.2 1.5-.2 2.7t-2.6.1L14 17.6A8.5 8.5 0 1 1 10 1.5ZM10 4.6a5.4 5.4 0 1 0 0 10.8 5.4 5.4 0 0 0 0-10.8ZM6.7 6.9l2 1.5h2.6l2-1.5v4.3q-.7 2.4-3.3 2.4t-3.3-2.4Z"/>'
 };
 export function trophyArt(id, tier = 0) {
   const holder = document.createElement('span'), [body, dark, light, deep] = metal[tier];

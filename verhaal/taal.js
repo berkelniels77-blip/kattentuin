@@ -351,7 +351,7 @@ Language.add({
   "Muntthee": "Mint tea",
   "Gezond!-Maakt-ook-vlekken!": "Healthy!-Still-stains!",
   "Je mag alleen naar binnen als je er belangrijk uitziet.": "You only get in if you look important.",
-  "Nepsnor": "Fake mustache",
+  
   "Welkom terug, meneer de directeur.": "Welcome back, Mr. Director.",
   "U bent vast heel geheim. Loop maar door.": "You must be very secret. Go right ahead.",
   "Bolhoed": "Bowler hat",
@@ -490,7 +490,7 @@ Language.add({
   "Waar is dat net voor?": "What's the net for?",
   "Ik had beter moeten luisteren.": "I should have listened better.",
   "Midden in de weide zat een gat. Niet donker. Gewoon: niks.": "In the middle of the meadow was a hole. Not dark. Just: nothing.",
-  "Is daar iemand?": "Is somebody there?",
+  
   "Nee. Niemand.": "No. Nobody.",
   "Niemand houdt jullie tegen.": "Nobody's going to stop you.",
   "O, gelukkig.": "Oh, good.",

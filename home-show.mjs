@@ -1,7 +1,7 @@
 // The show around everything else: the way from one screen to the next, and the home screen that is never quite still.
 // Only a show, like puzzle-show.mjs: nothing waits for it and nothing depends on it. Windows: window-show.mjs.
 import {createSky} from './capy-fx.mjs';
-import {blink, calm, catsIn, hop, look, lookAt, mood, pick, shake, tilt} from './cat-life.mjs';
+import {blink, calm, catsIn, hop, liveCat, look, lookAt, mood, pick, shake, tilt} from './cat-life.mjs';
 import {critter} from './visitors.mjs';
 import {comeIn, initWindowShow} from './window-show.mjs';
 
@@ -21,6 +21,9 @@ export const chat = {
   nieuwjaar: ['Gelukkig nieuwjaar!', 'Op een mooi jaar!', 'Nog één oliebol dan.'],
   kerst: ['Ho ho ho!', 'Vrolijk kerstfeest!', 'Wat een sneeuw!', 'Wie wil er een cadeau?'],
   casino: ['Welkom in het casino!', 'Ik voel een zeven aankomen!', 'Alles op rood!', 'Het huis wint altijd.', 'Kijk niet in mijn kaarten!'],
+  // Inspecteur Haarbal, and what a cat says who is a suspect.
+  moord: ['Niemand verlaat het landgoed.', 'Iedereen is verdacht. Jij ook.', 'Waar was jij vannacht?', 'De butler? Te makkelijk.', 'Ik hoest het wel op.', 'Een haar! O, die is van mij.'],
+  verdacht: ['Ik was het niet!', 'Ik sliep. Echt waar.', 'Waarom kijkt iedereen naar mij?', 'Ik heb een alibi. Een dutje.'],
   hero: ['Hoi!', 'Speel je mee?', 'Mooi weer, hè?', 'Zin in een puzzel?'],
   mine: ['Miauw!', 'Zullen we spelen?', 'Prrr!', 'Is het al etenstijd?', 'Kom, we gaan!']
 };
@@ -70,7 +73,7 @@ export function count(node, value) {
 
 export function initHomeShow({catFile, fur}) {
   const home = document.getElementById('home');
-  initWindowShow({catFile, fur, skip: '#capy-dialog, #profile-dialog, #trophy-dialog'});
+  initWindowShow({catFile, fur, skip: '#capy-dialog, #profile-dialog, #trophy-dialog, #case-dialog'});
 
   // The leaderboard is filled a little later.
   const ranking = document.getElementById('ranking-list');
@@ -78,7 +81,7 @@ export function initHomeShow({catFile, fur}) {
 
   // ---------- The home screen ----------
   const {fx, wake} = createSky(home, 160);
-  const winter = () => document.documentElement.dataset.seasonMood === 'kerst', eve = () => document.documentElement.dataset.seasonMood === 'oudjaar';
+  const winter = () => document.documentElement.dataset.seasonMood === 'kerst', eve = () => document.documentElement.dataset.seasonMood === 'oudjaar', manor = () => document.documentElement.dataset.seasonMood === 'moord';
   const mine = () => home.querySelector('.cast-cat .cat-live'), hero = () => { const picture = document.getElementById('home-hero'); return picture.hidden ? null : picture.nextElementSibling; };
   const quiet = () => !home.hidden && !document.hidden && !calm() && !document.querySelector('dialog[open]');
   let saying;
@@ -118,7 +121,7 @@ export function initHomeShow({catFile, fur}) {
     async talk(still) {
       const [a, b] = [mine(), hero()], one = b && Math.random() < .55 ? b : a;
       if (!one) return;
-      say(one, pick(one === a ? chat.mine : winter() ? chat.kerst : document.documentElement.dataset.seasonMood === 'casino' ? chat.casino : eve() ? new Date().getMonth() ? chat.oudjaar : chat.nieuwjaar : chat.hero));
+      say(one, pick(one === a ? manor() && Math.random() < .6 ? chat.verdacht : chat.mine : manor() ? chat.moord : winter() ? chat.kerst : document.documentElement.dataset.seasonMood === 'casino' ? chat.casino : eve() ? new Date().getMonth() ? chat.oudjaar : chat.nieuwjaar : chat.hero));
       hop(one, 4);
       const other = one === a ? b : a;
       if (other) { look(other, middle(one).x > middle(other).x ? 1 : -1, 0); await wait(1500); if (still()) { mood(other, 'glad', 1200); look(other); } }
@@ -175,12 +178,54 @@ export function initHomeShow({catFile, fur}) {
     },
     async cat() { for (const cat of catsIn(home)) { hop(cat, 5, Math.random() * 260); blink(cat, 2); } await wait(900); }
   };
-  const often = ['icon', 'icon', 'dock', 'talk', 'talk', 'friends', 'play', 'play', 'visit', 'cat'];
+  // ---------- Only in the murder mystery week ----------
+  Object.assign(events, {
+    // The inspector takes a very close look at your cat.
+    async inspect(still) {
+      const [a, b] = [mine(), hero()];
+      if (!a || !b) return events.talk(still);
+      const lean = b.parentElement.animate([{translate: '0 0', rotate: '0deg'}, {translate: '-9% -1%', rotate: '-9deg', offset: .16}, {translate: '-11% 0', rotate: '-10deg', offset: .8}, {translate: '0 0', rotate: '0deg'}], {duration: 3600, easing: 'ease-in-out'});
+      look(b, -1, .2);
+      await wait(700);
+      if (!still()) return lean.finish();
+      mood(a, 'small', 2300);
+      say(b, pick(['Hm. Verdacht.', 'Stilzitten.', 'Aha!', 'Kijk me eens aan.']), 1900);
+      const {x, y, width} = middle(a);
+      for (const side of [-1, 1]) setTimeout(() => { fx.burst('drop', x + side * width * .3, y - width * .3, 3, {color: ['#9fd8f2', '#d5f0fb'], speed: 60, up: 90, g: 420, size: .8, life: .8}); wake(); }, 300);
+      await wait(2400);
+      shake(a); look(b);
+      await wait(700);
+    },
+    // Two eyes behind the hill. Gone as soon as somebody looks.
+    async lurk(still) {
+      const cast = home.querySelector('.cast'), left = innerWidth < 600 || Math.random() < .5, node = el('span', 'lurker' + (left ? ' left' : ''));
+      node.append(liveCat('./assets/skin-schim.svg'));
+      cast.prepend(node);
+      await wait(120);
+      const deep = 'translateY(100%)', up = 'translateY(38%)';
+      node.animate([{transform: deep}, {transform: up}], {duration: 1100, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards'});
+      look(node.firstChild, left ? 1 : -1, 0);
+      await wait(1900);
+      const one = pick([mine(), hero()].filter(Boolean));
+      if (one && still()) { look(one, left ? -1 : 1, 0); mood(one, 'small', 900); }
+      await wait(260);
+      await node.animate([{transform: up}, {transform: deep}], {duration: 240, easing: 'ease-in', fill: 'forwards'}).finished.catch(() => {});
+      node.remove();
+      if (one) { await wait(500); look(one); }
+    }
+  });
+  document.addEventListener('lightning', () => {
+    if (!quiet()) return;
+    const cat = mine(), other = hero();
+    if (cat) { mood(cat, 'small', 1500); hop(cat, 9); if (Math.random() < .35) setTimeout(() => quiet() && say(cat, pick(['Dat was vlakbij!', 'Ik hou niet van onweer.', 'Doe het licht aan!']), 1500), 700); }
+    if (other) blink(other);
+  });
+  const often = ['icon', 'icon', 'dock', 'talk', 'talk', 'friends', 'play', 'play', 'visit', 'cat'], suspicious = ['icon', 'dock', 'talk', 'talk', 'inspect', 'inspect', 'lurk', 'lurk', 'cat'];
   let before = '', run = 0;
   (function plan(soon) {
     setTimeout(async () => {
       if (quiet()) {
-        const name = pick(often.filter(other => other !== before)), ticket = ++run;
+        const name = pick((manor() ? suspicious : often).filter(other => other !== before)), ticket = ++run;
         before = name;
         try { await events[name](() => ticket === run && quiet()); } catch { /* Only a show. */ }
       }

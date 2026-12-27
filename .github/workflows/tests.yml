@@ -34,6 +34,8 @@ jobs:
         run: node tools/test-wheel.mjs
       - name: "Casino week: happy hour, gold chip and poker hand"
         run: node tools/test-casino.mjs
+      - name: "Murder mystery week: the clues, the days and the accusing"
+        run: node tools/test-moord.mjs
       - name: "Accounts: one save for all devices, never overwritten by accident"
         run: node tools/test-accounts.mjs
       - name: Two devices put together

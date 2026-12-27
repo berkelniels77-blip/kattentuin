@@ -2,7 +2,7 @@
 // obstacles, fish and the cat seen from behind. Rules live in rules.mjs.
 import * as R from './rules.mjs';
 import {makeLands} from './landen.mjs';
-import {store, buzz, calm, dark, rand, fitCanvas, confetti, countUp, season, isCasino, isDoom, isWinter as winter, meteor, aurora, chosenCat} from '../kit.mjs';
+import {store, buzz, calm, dark, rand, fitCanvas, confetti, countUp, season, isCasino, isDoom, isManor, isWinter as winter, meteor, aurora, chosenCat} from '../kit.mjs';
 import {sfx} from '../sfx.mjs';
 import {hit, music} from '../../sound.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
@@ -280,6 +280,39 @@ function doomSky(ctx, sky, time) {
   hills(ctx, hy + 2, hy * .26, 1.6, -view.camX * 6, '#1d3326', null);
   hills(ctx, hy + 2, hy * .14, 2.7, -view.camX * 12 + w * .3, '#23402d', '#2f5a3d');
 }
+// The murder mystery week: the manor on the hill, rain, and lightning that lights up everything twice in a row.
+const lightning = time => { if (calm()) return 0; const t = time % 11300; return t < 90 ? 1 : t < 170 ? .15 : t < 260 ? .8 : t < 760 ? .8 * (1 - (t - 260) / 500) : 0; };
+const manorShape = typeof Path2D === 'function' && new Path2D('M-96 0V-46H-74V-92L-54-128-34-92V-46H-26V-62H-16V-54L4-74 26-52V-62H36V-46H62L78-30H98V0Z');
+const manorLights = [[-60, -84, 10, 13], [-60, -34, 10, 13], [-1, -48, 12, 17], [-24, -26, 9, 11], [22, -26, 9, 11], [42, -26, 9, 11], [74, -20, 9, 10]];
+const drops = Array.from({length: 54}, (_, i) => [i * .75488 % 1, i * .56984 % 1, .55 + i % 5 * .13]);
+function manorHill(ctx, time) {
+  const {w, h, hy} = view, scale = Math.min(w * .0036, hy * .0042, h * .0024), x = w * .27 - view.camX * 4, y = hy * .93, flash = lightning(time);
+  if (flash > 0) {
+    ctx.fillStyle = `rgba(226,236,255,${.42 * flash})`; ctx.fillRect(0, 0, w, hy + 2);
+    const at = w * [.46, .62, .12, .54][Math.floor(time / 11300) % 4], high = hy * .72;
+    ctx.globalAlpha = Math.min(1, flash * 1.3); ctx.strokeStyle = '#fff8d6'; ctx.lineWidth = Math.max(3, h * .006); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(at, 0); ctx.lineTo(at - w * .03, high * .3); ctx.lineTo(at + w * .015, high * .34); ctx.lineTo(at - w * .035, high * .68); ctx.lineTo(at + w * .005, high * .7); ctx.lineTo(at - w * .04, high); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+  ctx.fillStyle = flash > .3 ? '#6b5a86' : '#2c2140';
+  ctx.beginPath(); ctx.ellipse(0, 26, 170, 42, 0, 0, 6.3); ctx.fill();
+  ctx.fillStyle = flash > .3 ? '#8d7aa8' : '#3a2b52'; ctx.fill(manorShape);
+  ctx.fillStyle = '#ffc95c';
+  manorLights.forEach(([lx, ly, lw, lh], i) => { if ((Math.floor(time / 2600) + i) % 7) ctx.fillRect(lx, ly, lw, lh); });
+  ctx.restore();
+}
+function rainfall(ctx, time) {
+  const {w, h} = view, t = calm() ? .3 : time / 1000, flash = lightning(time);
+  ctx.strokeStyle = '#d5e6f0'; ctx.lineCap = 'round';
+  for (const [fx, fy, r] of drops) {
+    const y = ((fy + t * (1.1 + r * .9)) % 1.1 - .05) * h, x = ((fx - t * .1 * r) % 1 + 1) % 1 * w * 1.1, long = h * .035 * r;
+    ctx.globalAlpha = (.2 + r * .3) * outdoors; ctx.lineWidth = 1 + r;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - long * .24, y + long); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  if (flash > 0) { ctx.fillStyle = `rgba(226,236,255,${.2 * flash * outdoors})`; ctx.fillRect(0, 0, w, h); }
+}
 // The casino week: a skyline with lit windows, neon signs and two searchlights behind the hills.
 const towers = Array.from({length: 15}, (_, i) => ({x: i / 14, w: .05 + (i * 37 % 5) * .008, h: .24 + (i * 53 % 7) * .055}));
 function neonTown(ctx, time, still) {
@@ -310,7 +343,7 @@ function neonTown(ctx, time, still) {
 }
 function drawSky(ctx, sky, time) {
   if (isDoom()) return doomSky(ctx, sky, time);
-  const {w, h, hy} = view, u = Math.min(w, h), W = winter(), C = isCasino(), still = calm();
+  const {w, h, hy} = view, u = Math.min(w, h), W = winter(), C = isCasino(), M = isManor(), still = calm();
   const grad = ctx.createLinearGradient(0, 0, 0, hy);
   // The sky carries this week's colours, by day and (darker) by night.
   const s = season(), k = s && !W ? 0.3 : 0;
@@ -318,6 +351,7 @@ function drawSky(ctx, sky, time) {
   grad.addColorStop(0.55, tint(sky, W ? '#c6e1f0' : mixHex('#b3e0f0', s?.end || '#b3e0f0', k), '#f4a3a0', '#26376b'));
   grad.addColorStop(1, tint(sky, W ? '#fdeada' : mixHex('#eef8f3', s?.bg || '#eef8f3', k), '#ffd59a', '#4b6097'));
   if (C) { grad.addColorStop(0, '#2a1547'); grad.addColorStop(.55, '#8f3d76'); grad.addColorStop(1, '#f39a62'); }
+  if (M) { grad.addColorStop(0, '#182836'); grad.addColorStop(.55, '#3a5663'); grad.addColorStop(1, '#8a9c90'); }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, hy + 2);
   if (sky.night > 0.02) {
@@ -358,6 +392,7 @@ function drawSky(ctx, sky, time) {
   for (const [cx, cy, size] of clouds) cloud(ctx, (((cx + drift * size) % 1.3) - 0.15) * w, cy * hy, size * u * 0.042, fill);
   ctx.globalAlpha = 1;
   if (C) neonTown(ctx, time, still);
+  if (M) manorHill(ctx, time);
   balloon(ctx, time, sky);
   // Two rows of hills, or the shapes of the land you are coming to, that shift a little when the cat changes lanes.
   hills(ctx, hy + 2, hy * 0.26, 1.6, -view.camX * 6, W ? tint(sky, '#bcd6e9', '#dcb7bd', '#25376a') : tint(sky, '#bcdcb0', '#e0c49c', '#2b4a55'), null);
@@ -1392,7 +1427,7 @@ function draw(time) {
   const {ctx, w, h} = fitCanvas(canvas);
   view = frame(w, h);
   // Doemsdag is always a storm night; other weeks follow the day cycle.
-  const sky = isDoom() ? {night: .85, gold: 0} : isCasino() ? {night: .55, gold: .35} : R.skyAt(world.dist + world.skyShift), night = sky.night > 0.5;
+  const sky = isDoom() ? {night: .85, gold: 0} : isCasino() ? {night: .55, gold: .35} : isManor() ? {night: .66, gold: 0} : R.skyAt(world.dist + world.skyShift), night = sky.night > 0.5;
   ctx.save();
   if (state === 'crash' && !calm()) ctx.translate(Math.sin(time / 25) * 5 * (1 - world.crash / 0.9), 0);
   drawSky(ctx, sky, time);
@@ -1435,7 +1470,7 @@ function draw(time) {
   if (world.inside < .98) {
     const layer = 1 - world.inside;
     ctx.save(); outdoors = layer;
-    if (winter()) snowfall(ctx, time); else if (!isDoom() && !isCasino()) blossom(ctx, time);
+    if (winter()) snowfall(ctx, time); else if (isManor()) rainfall(ctx, time); else if (!isDoom() && !isCasino()) blossom(ctx, time);
     ctx.restore();
   }
   ctx.restore();

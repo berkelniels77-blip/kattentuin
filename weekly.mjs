@@ -13,6 +13,7 @@ import {giveStoryCats} from './verhaal/gifts.mjs';
 import {styleOf} from './locker.mjs';
 import {canTurn} from './wheel-table.mjs';
 import {happyHour,xpFactor} from './casino.mjs';
+import {baron} from './moord.mjs';
 import {allQuests,applyQuestLog,dailyQuests,gameQuests,settleDays,questGroups,questState} from './battle-quests.mjs';
 import {readLog} from './questlog.mjs';
 
@@ -162,7 +163,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     const hero=$('pass-hero');
     for (const [name,color] of Object.entries(theme.colors)) hero.style.setProperty('--theme-'+name,color);
     // Every pass has the same garden; weeks without their own look get a wash of their colour.
-    hero.style.setProperty('--wash',['kerst','oudjaar','casino'].includes(theme.mood)?0:.24);
+    hero.style.setProperty('--wash',['kerst','oudjaar','casino','moord'].includes(theme.mood)?0:.24);
     mountScene($('pass-scene'),{mood:theme.mood,night:document.documentElement.dataset.theme==='dark' || theme.mood==='doom',falling:false});
     const picture=$('theme-image');
     picture.hidden=!skin && !theme.image;
@@ -461,6 +462,14 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     refresh:()=>change(),
     care:()=>change(current=>event(current,config,dutchDay(Date.now()),'care')),
     coins:()=>data().coins,
+    // The murder is solved (zaak.mjs): the Baron comes along with you. Once.
+    solveCase:fee=>change(current=>{
+      if (current.gifts?.[baron.id]) return false;
+      (current.gifts ||= {})[baron.id]=true;
+      (current.passSkins ||= {})[baron.id] ||= {...baron};
+      current.coins+=fee;
+      return true;
+    }),
     // Was this present given (kerst.mjs)?
     gave:name=>Boolean(data().gifts?.[name]),
     items:()=>Object.values(data().passItems || {}).filter(item=>item.type!=='Extra').map(item=>({...item,passExclusive:true})),

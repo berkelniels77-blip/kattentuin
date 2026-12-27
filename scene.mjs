@@ -1,6 +1,8 @@
 // The garden on the home screen and at the top of the Battlepass: painted layers without lines, so the
 // outlined cats in front of it stand out. The look follows the week (mood) and light or dark mode.
 // Only drawing here; no game data.
+import {storm} from './storm.mjs';
+
 const pine = (x, y, s, dark, light, snow) => {
   const side = (top, half, base) => `C${half * .22} ${top + (base - top) * .42} ${half * .62} ${top + (base - top) * .74} ${half} ${base}Q0 ${base + 9} ${-half} ${base}C${-half * .62} ${top + (base - top) * .74} ${-half * .22} ${top + (base - top) * .42} 0 ${top}Z`;
   const cap = (top, half, base) => {
@@ -17,7 +19,15 @@ const bush = (x, y, s, dark, light) => `<g transform="translate(${x} ${y}) scale
 // A palm tree with a string of lights around its trunk.
 const palm = (x, y, s, dark, light, trunk = '#7a4a55') => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 2Q-1-50 5-92l7 1Q8-48 7 2Z" fill="${trunk}"/>${[[1, -10], [3, -28], [5, -46], [7, -64], [9, -80]].map(([a, b], i) => `<circle class="bulb" cx="${a}" cy="${b}" r="2.6" fill="${i % 2 ? '#ffe39b' : '#ff9ad0'}"/>`).join('')}<g transform="translate(9 -92)">${[[-150, dark], [-28, dark], [178, light], [2, light], [-122, light], [-60, light], [-90, dark]].map(([turn, fill]) => { const flip = Math.abs(turn) > 90 ? -1 : 1, lean = flip < 0 ? 180 - turn : turn; return `<path transform="scale(${flip} 1) rotate(${lean})" d="M0 0Q22-15 50 5q-9 1-11 5-5-6-10-3-3-4-9-1-8-4-20-6Z" fill="${fill}"/>`; }).join('')}<circle r="4.5" fill="${trunk}"/></g></g>`;
 
+// A bare tree, for the murder mystery week. `edge` is the light that lightning throws on it.
+const bare = (x, y, s, color) => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round"><path d="M-3 6Q-5-26 2-60" stroke-width="10"/><path d="M-13 7q9-3 10-12M9 7q-8-3-9-12" stroke-width="5"/><path d="M0-28Q-15-42-25-68M2-46Q18-56 29-80M2-60Q-4-82-13-100M2-60Q10-84 21-104" stroke-width="5"/><path d="M-13-46Q-28-50-40-46M-21-58Q-34-68-37-84M15-56Q30-60 42-54M23-68Q38-76 42-92M-7-84Q-20-92-24-108M12-84Q26-94 28-112M-1-74Q2-94-2-116" stroke-width="2.6"/><path d="M-30-49q-7-6-9-13M-33-72q-9-2-13-8M31-58q6-6 13-7M34-78q9-1 14 4M-17-94q-10 0-14-5M20-94q10-1 15-6" stroke-width="1.5"/></g>`;
+
 const looks = {
+  // The murder mystery week: a storm over the manor. The light mode is the hour before it gets dark.
+  moord: {
+    day: {sky: ['#2c4756', '#587a83', '#dcc48e'], moon: '#fbf3cf', far: '#6f8a83', mid: '#58756c', near: '#486258', tree: ['#33293f', '#3f3350'], back: ['#546e72', '#5d7879'], wall: '#6a567c', wall2: '#524164', roof: '#382b49', edge: '#8f7aa6', window: '#ffd27a', dark: '#40334f', door: '#8c2740', fence: '#2c2438', rail: '#2c2438', stone: '#8d8799', stone2: '#6f6a80', cloud: ['#3a5563', '#486671', '#5b7a82'], mist: '#e9eddc', path: '#a79f8d'},
+    night: {sky: ['#070d15', '#13252f', '#3d4e49'], moon: '#fbf3cf', far: '#1c2f33', mid: '#182829', near: '#142022', tree: ['#0c0a15', '#14101f'], back: ['#17272c', '#1b2d31'], wall: '#2f2742', wall2: '#241d35', roof: '#15111f', edge: '#5b4c7c', window: '#ffca66', dark: '#1a1529', door: '#5d1a2e', fence: '#07060d', rail: '#07060d', stone: '#4d4a5e', stone2: '#3a384a', cloud: ['#0d1922', '#14242e', '#1c313a'], mist: '#9fb5b4', path: '#4f5350'}
+  },
   winter: {
     day: {sky: ['#8dbfe0', '#c6e1f0', '#fdeada'], sun: '#fff3d6', far: '#bcd6e9', mid: '#d3e6f2', near: '#e3eff6', tree: ['#4b8f7c', '#5da28d'], back: ['#83b1bb', '#95bfc8'], snow: '#ffffff', wall: '#cb6552', wall2: '#a94b40', roof: '#ffffff', window: '#ffd98a', door: '#5b3440', fence: '#ffffff', rail: '#cddde8', wire: '#5d8a85'},
     night: {sky: ['#0c1530', '#1c2e5d', '#4b6097'], moon: '#fff2cf', far: '#25376a', mid: '#304678', near: '#3b5387', tree: ['#1d4a52', '#28595f'], back: ['#213a65', '#294571'], snow: '#c4d3f0', wall: '#7f3d48', wall2: '#642d3a', roof: '#c4d3f0', window: '#ffcf70', door: '#3a1d2b', fence: '#b4c4e4', rail: '#7a8dba', wire: '#1a2747'}
@@ -41,7 +51,66 @@ const bulbs = ['#e8434f', '#ffd05a', '#4fb37a', '#58b4e0'];
 const starSpots = [[402, 60, 1.6], [455, 28, 1.1], [505, 86, 1.3], [540, 40, 1.8], [588, 22, 1], [640, 62, 1.4], [668, 24, 1.2], [612, 118, 1.2], [790, 44, 1.7], [330, 90, 1.4], [260, 40, 1.6], [880, 70, 1.5], [950, 30, 1.3], [180, 80, 1.2], [1040, 90, 1.5], [95, 50, 1.4], [1120, 44, 1.5]];
 let count = 0;
 
+// ---------- The manor of the murder mystery: Landgoed Negen Levens ----------
+// Somebody walks past the windows with a candle. Lightning (storm.mjs) lights up everything with the class "lit".
+function manorSvg(c, night) {
+  const id = 's' + count++, many = (length, draw) => Array.from({length}, (_, i) => draw(i)).join('');
+  const arch = (x, y, w, h, on, more = '') => `<path ${on ? 'class="window"' : ''} d="M${x - w / 2} ${y}v${-h + w / 2}q0 ${-w / 2} ${w / 2} ${-w / 2}t${w / 2} ${w / 2}V${y}Z" fill="${on ? c.window : c.dark}" ${more}/><path d="M${x} ${y}v${-h}M${x - w / 2} ${y - h * .45}h${w}" stroke="${c.wall2}" stroke-width="1.7"/>`;
+  const glow = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}c)"/>`;
+  // Heavy clouds with a flat, darker belly.
+  const gust = ([x, y, s, k]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-78 14q-17-1-16-14 1-12 17-13 1-18 21-20 6-19 28-19 20 0 27 15 9-8 21-5 14 3 16 17 18-2 21 12 3 13-12 17 1 11-12 12H-66q-13 1-12-2Z" fill="${c.cloud[k]}"/><path d="M-94 1q10 9 26 5 14 10 34 4 20 9 38 1 22 8 53-6 2 12-12 13 1 11-12 12H-66q-13 1-12-2-17-1-16-27Z" fill="${c.cloud[Math.max(0, k - 1)]}"/></g>`;
+  // The house stands on its own hill, high enough to look over the heads of the cats.
+  const house = `<g transform="translate(606 292)">${glow(0, -70, 190)}
+    <path d="M-66-150h13v34h-13ZM52-158h14v42H52Z" fill="${c.wall2}"/><path d="M-69-154h19v7h-19ZM49-162h20v7H49Z" fill="${c.roof}"/>
+    <path d="M96 2V-66h58V2Z" fill="${c.wall2}"/><path d="M88-64l12-30h50l12 30Z" fill="${c.roof}"/>
+    <path d="M-100 2V-92H100V2Z" fill="${c.wall}"/><path d="M46 2V-92h54V2Z" fill="${c.wall2}" opacity=".55"/>
+    <path d="M-110-88l22-42H88l22 42Z" fill="${c.roof}"/>
+    ${[-64, 64].map(x => `<path d="M${x - 17}-96v-15l17-19 17 19v15Z" fill="${c.wall}"/><path d="M${x - 22}-108l22-26 22 26-4 4-18-20-18 20Z" fill="${c.roof}"/><circle class="window" cx="${x}" cy="-108" r="6.500" fill="${c.window}"/><path d="M${x}-114.500v13M${x - 6.5}-108h13" stroke="${c.wall2}" stroke-width="1.500"/>`).join('')}
+    <path d="M-40 2V-104L0-150l40 46V2Z" fill="${c.wall}"/><path d="M0-150l40 46V2H16V-122Z" fill="${c.wall2}" opacity=".5"/><path d="M-50-94 0-157l50 63-6 5L0-144l-44 55Z" fill="${c.roof}"/>
+    <path d="M-150 2v-136h46V2Z" fill="${c.wall}"/><path d="M-120 2v-136h16V2Z" fill="${c.wall2}" opacity=".6"/><path d="M-160-130l33-74 33 74q-33 9-66 0Z" fill="${c.roof}"/>
+    <g class="vane"><path d="M-127-202v-20" stroke="${c.roof}" stroke-width="3"/><path d="M-146-218q8-7 20-5 6 1 9 4l7-5-2 6 2 6-7-5q-5 4-13 3-10-1-16-4Z" fill="${c.roof}"/></g>
+    ${arch(-127, -98, 15, 25, true)}${arch(-127, -60, 15, 27, false)}${arch(-127, -14, 15, 27, true)}
+    ${arch(-78, -52, 17, 28, true)}${arch(-56, -52, 17, 28, false)}${arch(-78, -10, 17, 28, true)}${arch(-56, -10, 17, 28, true)}
+    ${arch(58, -52, 17, 28, true)}${arch(80, -52, 17, 28, true)}${arch(58, -10, 17, 28, false)}${arch(80, -10, 17, 28, true)}${arch(113, -18, 15, 26, true)}${arch(137, -18, 15, 26, false)}
+    <clipPath id="${id}w"><path d="M-17-62v-30q0-17 17-17t17 17v30Z"/></clipPath><path d="M-21-59v-33q0-21 21-21t21 21v33Z" fill="${c.wall2}"/><path d="M-17-62v-30q0-17 17-17t17 17v30Z" fill="${c.window}"/>
+    <g clip-path="url(#${id}w)"><g class="walks"><circle cy="-76" cx="13" r="9" fill="#fff6d0" opacity=".9"/><path d="M-9-60v-15q-3-4-2-13l5 4q4-2 8 0l5-4q1 9-2 13v3l7-1v-6h2v12l-9 1v6Z" fill="#241a33"/></g></g>
+    <path d="M0-109v47M-17-86h34" stroke="${c.wall2}" stroke-width="2"/>
+    <path d="M-24 2v-36q0-3 3-3h42q3 0 3 3V2Z" fill="${c.wall2}"/><path d="M-15 2v-18q0-15 15-15t15 15V2Z" fill="${c.door}"/><path d="M0-31V2" stroke="${c.roof}" stroke-width="1.600"/><circle cx="-4" cy="-12" r="1.700" fill="${c.window}"/><circle cx="4" cy="-12" r="1.700" fill="${c.window}"/>
+    ${[-29, 29].map(x => glow(x, -26, 17) + `<path d="M${x - 3.500}-31h7l-1.500 10h-4Z" fill="${c.window}"/>`).join('')}
+    <path d="M-30 2h60l7 8h-74Z" fill="${c.stone}"/>
+    <g class="lit" fill="none" stroke="#eaf6ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-160-130l33-74 12 27M-110-88l22-42h38M-50-94 0-157l18 22M52-158h14M88-64l12-30h30M-150 0v-128M-100 0v-86"/></g></g>`;
+  const owl = `<g class="owl" transform="translate(413 213)"><path d="M-10 12q-4-24 10-24t10 24q-10 7-20 0Z" fill="${c.wall2}"/><path d="M-9-7l2-8 6 4h2l6-4 2 8Z" fill="${c.wall2}"/><g class="owl-look"><circle cx="-4.200" cy="-3" r="4.300" fill="#ffd75e"/><circle cx="4.200" cy="-3" r="4.300" fill="#ffd75e"/><circle cx="-4.200" cy="-3" r="1.900" fill="#1d1628"/><circle cx="4.200" cy="-3" r="1.900" fill="#1d1628"/></g><path d="M-1.500 1h3L0 4Z" fill="#e8913a"/></g>`;
+  // An iron fence with points, stone posts with the nine of the house, and police tape across.
+  const bars = many(71, i => { const x = 5 + i * 17; return `<path d="M${x} 378v-46l3-10 3 10v46Z" fill="${c.fence}"/>`; });
+  const post = x => `<path d="M${x - 15} 382v-62h30v62Z" fill="${c.stone}"/><path d="M${x + 4} 382v-62h11v62Z" fill="${c.stone2}"/><path d="M${x - 19} 322v-8h38v8Z" fill="${c.stone}"/><circle cx="${x}" cy="304" r="10" fill="${c.stone}"/><path d="M${x + 2} 294.300a10 10 0 0 1 0 19.400q5-9 0-19.400Z" fill="${c.stone2}"/><text x="${x - 1}" y="354" text-anchor="middle" font-family="Gabarito, sans-serif" font-weight="800" font-size="15" fill="${c.stone2}" translate="no">IX</text>`;
+  const tape = (d, more = '') => `<g fill="none" ${more}><path d="${d}" stroke="#ffd23e" stroke-width="10"/><path d="${d}" stroke="#2b2436" stroke-width="10" stroke-dasharray="8 13"/></g>`;
+  return `<svg class="scene-art manor" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="${id}a" x2="0" y2="1"><stop stop-color="${c.sky[0]}"/><stop offset=".52" stop-color="${c.sky[1]}"/><stop offset=".86" stop-color="${c.sky[2]}"/></linearGradient>
+<radialGradient id="${id}b"><stop stop-color="#fff4cf" stop-opacity="${night ? .55 : .75}"/><stop offset="1" stop-color="#fff4cf" stop-opacity="0"/></radialGradient>
+<radialGradient id="${id}c"><stop stop-color="#ffcf74" stop-opacity="${night ? .5 : .42}"/><stop offset="1" stop-color="#ffcf74" stop-opacity="0"/></radialGradient>
+<linearGradient id="${id}m" x2="0" y2="1"><stop stop-color="${c.mist}" stop-opacity="0"/><stop offset=".5" stop-color="${c.mist}" stop-opacity="${night ? .2 : .42}"/><stop offset="1" stop-color="${c.mist}" stop-opacity="0"/></linearGradient></defs>
+<rect y="-700" width="1200" height="701" fill="${c.sky[0]}"/><rect width="1200" height="420" fill="url(#${id}a)"/>
+<circle cx="735" cy="96" r="96" fill="url(#${id}b)"/><circle cx="735" cy="96" r="29" fill="${c.moon}"/><circle cx="726" cy="89" r="5.500" fill="#e6d7a4"/><circle cx="744" cy="106" r="3.600" fill="#e6d7a4"/>
+<g class="cloud">${[[812, 134, .72, 2], [330, 120, .8, 2], [980, 128, .9, 2], [180, 140, .9, 2]].map(gust).join('')}</g>
+<g class="bolt"><path d="M556 58 534 116l18-4-24 54 54-72-21 3 21-39Z" fill="#fff8d6"/><path d="M546 112l22 26-8 1 13 22M574 70l18 22-6 1 12 19" fill="none" stroke="#fff8d6" stroke-width="3" stroke-linejoin="round"/></g>
+<g class="cloud">${[[560, 62, .98, 1], [900, 72, 1.1, 1], [400, 72, 1.05, 1], [1080, 76, 1.1, 1], [220, 70, 1.1, 1]].map(gust).join('')}</g>
+<g class="cloud">${[[660, 10, 1.25, 0], [470, 4, 1.35, 0], [850, 6, 1.45, 0], [280, 8, 1.5, 0], [1050, 4, 1.5, 0], [100, 10, 1.5, 0]].map(gust).join('')}</g>
+<g class="flight" fill="${c.roof}"><path d="M0 0q5-9 13-7 1-4 3-1h3q2-3 3 1 8-2 13 7-6-3-9 1-4-3-8 3-5-6-9-3-3-4-9-1Z"/><path transform="translate(46 -18) scale(.75)" d="M0 0q5-9 13-7 1-4 3-1h3q2-3 3 1 8-2 13 7-6-3-9 1-4-3-8 3-5-6-9-3-3-4-9-1Z"/><path transform="translate(38 16) scale(.6)" d="M0 0q5-9 13-7 1-4 3-1h3q2-3 3 1 8-2 13 7-6-3-9 1-4-3-8 3-5-6-9-3-3-4-9-1Z"/></g>
+<path d="M0 300q120-52 270-22t250-18 240 6 220-20 220 38v170H0Z" fill="${c.far}"/>
+${bare(300, 292, .62, c.back[0])}${bare(352, 296, .5, c.back[1])}${bare(845, 286, .6, c.back[0])}${bare(900, 290, .48, c.back[1])}${bare(1010, 286, .6, c.back[0])}${bare(200, 296, .5, c.back[1])}
+<path d="M300 330q120-40 306-46t330 44v90H300Z" fill="${c.mid}"/><path d="M0 334q170-44 360-16t330-4 280 2 230 6v110H0Z" fill="${c.mid}"/>
+${house}
+<path d="M592 300h28q-6 22 22 34t60 90H500q20-60 62-86 34-18 30-38Z" fill="${c.path}" opacity=".7"/>
+<rect class="mist" x="-200" y="270" width="1600" height="60" fill="url(#${id}m)"/>
+${bare(424, 352, 1.4, c.tree[0])}${owl}${bare(806, 350, 1.15, c.tree[0])}${bare(905, 352, .9, c.tree[1])}${bare(300, 350, .95, c.tree[1])}
+<path d="M0 356q200-30 420-12t380-6 400 8v80H0Z" fill="${c.near}"/>
+<path d="M0 340h1200v4H0ZM0 366h1200v4H0Z" fill="${c.rail}"/>${bars}${post(462)}${post(748)}${post(180)}${post(1030)}
+${tape('M196 350Q320 372 446 344')}${tape('M764 344Q900 374 1014 340')}
+<rect class="mist late" x="-200" y="322" width="1600" height="56" fill="url(#${id}m)"/></svg>`.replace(/(\.\d*?[1-9])0+(?=[^\d])/g, '$1');
+}
+
 export function sceneSvg({mood = '', night = false} = {}) {
+  if (mood === 'moord') return manorSvg(looks.moord[night ? 'night' : 'day'], night);
   const casino = mood === 'casino', eve = mood === 'oudjaar', christmas = mood === 'kerst', winter = christmas || eve, c = looks[casino ? 'casino' : eve ? 'eve' : winter ? 'winter' : 'garden'][night ? 'night' : 'day'], dark = night || eve || casino;
   const tree = winter ? pine : casino ? (x, y, s, a, b) => palm(x, y, s, a, b, c.trunk) : bush, snow = winter ? c.snow : '', id = 's' + count++;
   const range = (length, draw) => Array.from({length}, (_, i) => draw(i)).join('');
@@ -147,6 +216,7 @@ export function mountScene(host, {mood, night, falling = true} = {}) {
   if (host.dataset.look === look) return;
   host.dataset.look = look;
   host.innerHTML = sceneSvg({mood, night});
+  if (mood === 'moord' && falling) storm(host, night);
   if (mood === 'kerst' && falling) {
     const canvas = document.createElement('canvas');
     canvas.className = 'scene-snow';

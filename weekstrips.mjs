@@ -5,6 +5,7 @@ import {sceneSvg} from './scene.mjs';
 import {hop, liveCat, mood} from './cat-life.mjs';
 import {dutchDay, isoDay, weekStart} from './economy.mjs';
 import {hit, play} from './sound.mjs';
+import {bedroom, corridor, dark, salon} from './landgoed.mjs';
 import {bricks, dice, glow, lampions, post, single, sky, snowOn, starry, town, wire} from './verhaal/verf.mjs';
 
 // ---------- The places ----------
@@ -34,15 +35,18 @@ const hall = (() => {
 const table = `<path d="M-10 200v-22q190-22 380 0v22Z" fill="#7a4a2c"/><path d="M-10 200v-14q190-20 380 0v14Z" fill="#13754f"/><g transform="translate(180 188)"><ellipse rx="15" ry="5" cy="4" fill="#0b4a33"/><ellipse rx="13" ry="5" fill="#c8323c"/><ellipse rx="13" ry="5" cy="-5" fill="#ffd34f"/><ellipse rx="13" ry="5" cy="-10" fill="#fff"/><ellipse rx="6" ry="2.300" cy="-10" fill="#c8323c"/></g>`;
 const street = on => `${night('#120f2c', on ? '#5a2a68' : '#2c2a52', 6)}${town(150, 11, '#1f1b42', '#ffd97a', {low: 30, high: 70, on: on ? 1 : .3})}<path d="M100 200V56h180v144Z" fill="${on ? '#3b2258' : '#262045'}"/><path d="M88 58q102-62 204 0v10H88Z" fill="${on ? '#a32c45' : '#40264a'}"/>${bulbs(Array.from({length: 13}, (_, i) => [96 + i * 15.7, 63]), on ? '#ffe39a' : '#5b5273')}<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" stroke="${on ? '#ff7fc4' : '#5b5273'}"><path d="M190 86q-12-14-20 0-4 9 20 24 24-15 20-24-8-14-20 0Z"/></g><g fill="none" stroke-width="5" stroke-linejoin="round" stroke="${on ? '#7fe3d4' : '#5b5273'}"><path d="m132 82 14 17-14 17-14-17Zm116 0 14 17-14 17-14-17Z"/></g><path d="M160 200v-60q0-14 30-14t30 14v60Z" fill="${on ? '#ffd97a' : '#1a1636'}"/><path d="M0 184h360v16H0Z" fill="${on ? '#4a2d63' : '#2b2648'}"/>`;
 const places = {
-  tuin: 0, dak: roof, kamer: room, toren: tower(false), middernacht: tower(true), klok: gears, plein: square, zaal: hall, tafel: hall, casino: street(true), dicht: street(false)
+  tuin: 0, dak: roof, kamer: room, toren: tower(false), middernacht: tower(true), klok: gears, plein: square, zaal: hall, tafel: hall, casino: street(true), dicht: street(false),
+  slaapkamer: bedroom, gang: corridor, salon, donker: dark
 };
 const view = inner => single(`<svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${inner}</svg>`);
 
 // ---------- Who ----------
 // The sound of a voice, and "ik" is your own cat.
-const voices = {roetsnor: 58, kerstman: 55, belletje: 76, rinkel: 66, vadertijd: 54, oliebol: 64, appelflap: 72, carbid: 57, feestbeest: 74, croupier: 67, casinobaas: 53, jackpot: 78, pokerface: 60, ik: 69};
+const voices = {roetsnor: 58, kerstman: 55, belletje: 76, rinkel: 66, vadertijd: 54, oliebol: 64, appelflap: 72, carbid: 57, feestbeest: 74, croupier: 67, casinobaas: 53, jackpot: 78, pokerface: 60, butler: 57, kappertje: 73, weduwe: 63, placebo: 71, distel: 59, seance: 67, haarbal: 52, baron: 55, ik: 69};
 const one = (place, who, text, more = {}) => ({place, cast: [{who, x: 50}], say: text ? [{who, text}] : [], ...more});
 const two = (place, [a, first], [b, second], more = {}) => ({place, cast: [{who: a, x: 25}, {who: b, x: 75}], say: [{who: a, text: first}, {who: b, text: second}].filter(({text}) => text), ...more});
+// Everybody who could have done it.
+const suspects = ['butler', 'kappertje', 'weduwe', 'seance', 'placebo', 'distel'].map((who, i) => ({who, x: i < 4 ? 12.5 + i * 25 : i === 4 ? 25 : 75, up: i < 4 ? 25 : 0}));
 const cover = (mood, hero, small, title) => [{mood, cast: [{who: hero, x: 50, big: true}], cover: small, title}];
 
 // ---------- What happens ----------
@@ -97,6 +101,27 @@ export const weekStrips = {
         one('zaal', 'casinobaas', 'Hier, mijn hoed. Hij brengt geluk en ruikt naar vis.'),
         one('dicht', 'croupier', 'Het was mij een genoegen.', {caption: 'Het neon gaat uit.'})]
     ]
+  },
+  // Who did it does not stand here either: everybody finds that out for himself (moord.mjs, ontknoping.mjs).
+  '2027-01-11': {
+    begin: [
+      cover('moord', 'haarbal', 'Nieuwe Battlepass', 'Moordmysterie'),
+      [{mood: 'moord', caption: 'Landgoed Negen Levens, vlak voor middernacht.', cast: [], strikes: true},
+        one('gang', 'schim', '', {shout: 'KLETS!', big: true}),
+        two('slaapkamer', ['butler', 'De Baron is dood.'], ['baron', 'Een beetje. Ik heb er nog acht.'])],
+      [two('slaapkamer', ['haarbal', 'Wat heeft u gezien?'], ['baron', 'Niets. Het was donker en het rook naar vis.']),
+        {place: 'salon', caption: 'Zes verdachten. Niemand heeft iets gezien.', cast: suspects, many: true},
+        {mood: 'moord', caption: 'Elke dag ligt er een aanwijzing in een puzzel!', cast: [{who: 'haarbal', x: 25}, {who: 'ik', x: 75}], say: [{who: 'haarbal', text: 'Jij kunt puzzelen. Kom mee.'}]}]
+    ],
+    slot: [
+      cover('moord', 'schim', 'Het slot van', 'Moordmysterie'),
+      [{place: 'salon', caption: 'Iedereen moet in de salon komen.', cast: suspects, many: true},
+        two('salon', ['weduwe', 'Kan dit vlug? Ik heb een begrafenis.'], ['baron', 'Ja. De mijne.']),
+        one('salon', 'haarbal', 'Een van jullie ruikt naar vis. Allemaal, eigenlijk.')],
+      [{place: 'donker', caption: 'Dan valt het licht uit.', cast: [], shout: 'KLETS!'},
+        one('salon', 'baron', 'Mis! Haha! Dat was de lamp.', {feel: 'glad'}),
+        two('salon', ['haarbal', 'Nu is het klaar. Wie was het?'], ['ik', 'Ik heb zo mijn vermoeden.'])]
+    ]
   }
 };
 
@@ -114,20 +139,20 @@ const onlyHead = file => /skin-(miso|pixel|mochi|luna|kaneel|mint|parel|nova|aur
 const words = text => globalThis.Language?.t(text) ?? text;
 const pop = 'cubic-bezier(.3,.7,.3,1)';
 
-// myCat(): the picture of your own cat. ready(): has this player played before. done(): the rest of the home screen may go on.
+// myCat(): the picture of your own cat. ready(): has this player played before. done(which): the rest of the home screen may go on.
 export function initWeekStrip({read, write, myCat, ready, done}) {
   const dialog = document.getElementById('week-strip'), sheet = dialog.querySelector('.pages'), leaf = dialog.querySelector('.leaf'), turn = dialog.querySelector('.big');
-  let telling = null, pages = [], panels = [], page = 0, at = -1, wait = 0;
+  let telling = null, told = '', pages = [], panels = [], page = 0, at = -1, wait = 0;
   const waiting = () => { const strip = stripNow(); return strip && ready() && !read('weekstrips', {})[strip.id] ? strip : null; };
 
-  function draw({place, mood: garden, cast, say = [], caption, shout, cover: small, title, table: front, x, up = 0, big, feel}) {
-    const node = make('figure', 'panel' + (small ? ' cover-page' : '') + (say.length > 1 ? ' two' : '') + (caption && say.length ? ' told' : '')), back = make('div', 'panel-back'), stage = make('div', 'panel-cast'), before = make('div', 'panel-front');
+  function draw({place, mood: garden, cast, say = [], caption, shout, cover: small, title, table: front, x, up = 0, big, feel, many, strikes}) {
+    const node = make('figure', 'panel' + (small ? ' cover-page' : '') + (say.length > 1 ? ' two' : '') + (caption && say.length ? ' told' : '') + (many ? ' many' : '') + (strikes ? ' strikes' : '')), back = make('div', 'panel-back'), stage = make('div', 'panel-cast'), before = make('div', 'panel-front');
     back.innerHTML = garden ? sceneSvg({mood: garden, night: true}) : view(places[place]);
     if (front) before.innerHTML = view(table);
     const actors = cast.map(person => {
       const file = person.who === 'ik' ? myCat() : './assets/skin-' + person.who + '.svg', actor = make('span', 'actor' + (person.big || big ? ' giant' : '') + (onlyHead(file) ? ' head' : ''));
       actor.style.setProperty('--x', x ?? person.x);
-      actor.style.setProperty('--up', up);
+      actor.style.setProperty('--up', person.up ?? up);
       actor.append(liveCat(file));
       stage.append(actor);
       return actor;
@@ -189,6 +214,7 @@ export function initWeekStrip({read, write, myCat, ready, done}) {
     if (!telling || Date.now() < wait) return;
     if (last()) {
       write('weekstrips', {...read('weekstrips', {}), [telling]: true});
+      told = telling;
       telling = null;
       dialog.close();
       return;
@@ -203,7 +229,7 @@ export function initWeekStrip({read, write, myCat, ready, done}) {
   sheet.onclick = next;
   // Escape and the back button of Android do not close it. Some browsers close it anyway the second time: then it comes back.
   dialog.addEventListener('cancel', event => event.preventDefault());
-  dialog.addEventListener('close', () => { if (telling) dialog.showModal(); else setTimeout(done); });
+  dialog.addEventListener('close', () => { if (telling) dialog.showModal(); else setTimeout(done, 0, told); });
   addEventListener('resize', () => { if (telling) for (const panel of panels) panel.place(); });
 
   // As soon as you are on the home screen and nothing else is open.

@@ -1,9 +1,9 @@
 // Small helpers shared by the side games: their own storage, dark mode, toast, haptics and a seeded random.
 // Each game keeps its own key; nothing here touches the coins, levels or Battlepass of Katten Tuin.
 // The games only add to the Battlepass quest tally in ../questlog.mjs.
-import {applySeason, isCasino, isDoom, isWinter, meteor, aurora, chosenCat, wearCat} from '../season.mjs';
+import {applySeason, isCasino, isDoom, isManor, isWinter, meteor, aurora, chosenCat, wearCat} from '../season.mjs';
 import {initWindowShow} from '../window-show.mjs';
-export {isCasino, isDoom, isWinter, meteor, aurora, chosenCat, wearCat};
+export {isCasino, isDoom, isManor, isWinter, meteor, aurora, chosenCat, wearCat};
 // Who you are on this page. In the story you are somebody else than the cat you wear.
 let me = chosenCat;
 export const playAs = who => { me = who; };

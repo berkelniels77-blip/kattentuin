@@ -34,7 +34,7 @@ html { overflow-x: hidden; }
 .home-bar h1 { line-height: 0; }
 .wordmark { width: clamp(132px, 41vw, 176px); height: auto; color: var(--ink); }
 /* New Year's Eve and the casino street have a dark sky in the light mode too. */
-:is(:root[data-garden=oudjaar], :root[data-garden=casino], :root:not([data-garden]):is([data-season-mood=oudjaar], [data-season-mood=casino])) .wordmark { color: #fff; }
+:is(:root[data-garden=oudjaar], :root[data-garden=casino], :root[data-garden=moord], :root:not([data-garden]):is([data-season-mood=oudjaar], [data-season-mood=casino], [data-season-mood=moord])) .wordmark { color: #fff; }
 
 .cast { grid-area: 2 / 1; z-index: 1; position: relative; container-type: size; clip-path: inset(-100vh 0 0); }
 .cast :is(img, .cat-live) { display: block; width: 100%; height: 100%; }
@@ -49,6 +49,15 @@ html { overflow-x: hidden; }
 @keyframes breathe { 50% { transform: scale(1.012, 1.028); } }
 @keyframes hop { 18% { transform: scale(1.08, .88); } 48% { transform: translateY(-5%) scale(.93, 1.14) rotate(-3deg); } 78% { transform: scale(1.05, .94); } }
 .home > .hill { grid-area: 2 / 1; z-index: 2; align-self: end; margin-bottom: -1px; }
+
+/* The murder mystery week: police tape along the edge of the hill, in front of the cats. */
+:root[data-season-mood=moord] .home::after { content: ""; z-index: 2; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 60' preserveAspectRatio='none' fill='none'%3E%3Cpath transform='translate(0 5)' d='M-6 27Q62 8 128 7t130-1 140 17' stroke='%23140d1c' stroke-opacity='.28' stroke-width='13'/%3E%3Cpath d='M-6 27Q62 8 128 7t130-1 140 17' stroke='%23ffd23e' stroke-width='14.4'/%3E%3Cpath transform='translate(0 -5.95)' d='M-6 27Q62 8 128 7t130-1 140 17' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='0.00'/%3E%3Cpath transform='translate(0 -4.25)' d='M-6 27Q62 8 128 7t130-1 140 17' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='1.70'/%3E%3Cpath transform='translate(0 -2.55)' d='M-6 27Q62 8 128 7t130-1 140 17' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='3.40'/%3E%3Cpath transform='translate(0 -0.85)' d='M-6 27Q62 8 128 7t130-1 140 17' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='5.10'/%3E%3Cpath transform='translate(0 0.85)' d='M-6 27Q62 8 128 7t130-1 140 17' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='6.80'/%3E%3Cpath transform='translate(0 2.55)' d='M-6 27Q62 8 128 7t130-1 140 17' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='8.50'/%3E%3Cpath transform='translate(0 4.25)' d='M-6 27Q62 8 128 7t130-1 140 17' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='10.20'/%3E%3Cpath transform='translate(0 5.95)' d='M-6 27Q62 8 128 7t130-1 140 17' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='11.90'/%3E%3Cpath transform='translate(0 -5.9)' d='M-6 27Q62 8 128 7t130-1 140 17' stroke='%23fff' stroke-opacity='.38' stroke-width='1.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+:root[data-season-mood=moord] .home::after { grid-area: 2 / 1; align-self: end; height: 60px; margin-bottom: -13px; filter: drop-shadow(0 2px 0 rgb(20 12 28 / .18)); animation: tape-in .6s .5s cubic-bezier(.3, .7, .3, 1.2) backwards; }
+/* Somebody is watching from behind the hill. */
+.lurker { position: absolute; right: max(-8px, calc(50% - 290px)); bottom: 24px; width: min(30cqw, 130px); aspect-ratio: 1; transform: translateY(100%); }
+.lurker.left { right: auto; left: max(-36px, calc(50% - 340px)); }
+#pass-dialog[data-mood=moord] .pass-hero::after { content: ""; position: absolute; z-index: 2; inset: auto 0 -13px; height: 52px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 52' preserveAspectRatio='none' fill='none'%3E%3Cpath transform='translate(0 5)' d='M-6 21Q62 4 128 5t130 5 140 11' stroke='%23140d1c' stroke-opacity='.28' stroke-width='13'/%3E%3Cpath d='M-6 21Q62 4 128 5t130 5 140 11' stroke='%23ffd23e' stroke-width='14.4'/%3E%3Cpath transform='translate(0 -5.95)' d='M-6 21Q62 4 128 5t130 5 140 11' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='0.00'/%3E%3Cpath transform='translate(0 -4.25)' d='M-6 21Q62 4 128 5t130 5 140 11' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='1.70'/%3E%3Cpath transform='translate(0 -2.55)' d='M-6 21Q62 4 128 5t130 5 140 11' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='3.40'/%3E%3Cpath transform='translate(0 -0.85)' d='M-6 21Q62 4 128 5t130 5 140 11' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='5.10'/%3E%3Cpath transform='translate(0 0.85)' d='M-6 21Q62 4 128 5t130 5 140 11' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='6.80'/%3E%3Cpath transform='translate(0 2.55)' d='M-6 21Q62 4 128 5t130 5 140 11' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='8.50'/%3E%3Cpath transform='translate(0 4.25)' d='M-6 21Q62 4 128 5t130 5 140 11' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='10.20'/%3E%3Cpath transform='translate(0 5.95)' d='M-6 21Q62 4 128 5t130 5 140 11' stroke='%23292233' stroke-width='2.05' stroke-dasharray='11 15' stroke-dashoffset='11.90'/%3E%3Cpath transform='translate(0 -5.9)' d='M-6 21Q62 4 128 5t130 5 140 11' stroke='%23fff' stroke-opacity='.38' stroke-width='1.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+@keyframes tape-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 .home-actions {
   grid-area: 3 / 1; z-index: 2; display: grid; gap: clamp(14px, 2.3dvh, 22px); width: 100%; max-width: 460px; margin-inline: auto;
@@ -327,7 +336,7 @@ html { overflow-x: hidden; }
 }
 .pass-hero .scene { position: absolute; inset: 0; isolation: isolate; }
 .pass-hero .scene::after { content: ""; position: absolute; inset: 0; background: var(--theme-accent, transparent); opacity: var(--wash, 0); mix-blend-mode: multiply; }
-#pass-dialog:is([data-mood=oudjaar], [data-mood=casino]) #theme-name { color: #fff; }
+#pass-dialog:is([data-mood=oudjaar], [data-mood=casino], [data-mood=moord]) #theme-name { color: #fff; }
 .pass-hero .hill { position: absolute; inset: auto 0 -1px; height: 40px; }
 #theme-image { position: absolute; right: 24px; bottom: 26px; width: 164px; height: 164px; object-fit: contain; }
 /* The close button stays in reach while you scroll through the challenges. */

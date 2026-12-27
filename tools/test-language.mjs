@@ -27,7 +27,7 @@ for (const theme of JSON.parse(read('themes.json')).themes) {
 }
 const {dailyQuests, gameQuests} = await import('../battle-quests.mjs');
 for (let day = 21; day < 28; day++) for (const quest of dailyQuests('2026-12-' + day)) check(quest.label, 'battle-quests.mjs');
-for (const week of ['2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04']) for (const quest of gameQuests(week)) check(quest.label, 'battle-quests.mjs');
+for (const week of ['2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11']) for (const quest of gameQuests(week)) check(quest.label, 'battle-quests.mjs');
 for (const file of ['economy.mjs', 'locker.mjs', 'provinces.mjs', 'pass-items.mjs', 'rarity.mjs', 'boerderij/rules.mjs', 'nightmare-test/rules.mjs', 'spellen/renner/rules.mjs', 'capy.js', 'capy-items.mjs', 'capy-rooms.mjs', 'app.js', 'travel.mjs', 'extras.mjs', 'newyear.mjs', 'spellen/post/post.mjs']) {
   for (const [, value] of read(file).matchAll(/\b(?:label|one|description|name|help|explain|short|welcome): ?'((?:[^'\\]|\\.)+)'/g)) if (!/^(heg|waslijn|kar)$|^Kies $/.test(value)) check(value, file);
 }
@@ -73,6 +73,16 @@ for (const {name} of Object.values((await import('../boerderij/winkels.mjs')).sh
 // The comics of the week.
 const {weekStrips} = await import('../weekstrips.mjs');
 for (const parts of Object.values(weekStrips)) for (const {say = [], caption, shout, cover, title} of Object.values(parts).flat(2)) for (const text of [...say.map(line => line.text), caption, shout, cover, title].filter(Boolean)) check(text, 'weekstrip');
+// The murder mystery week: the files, the clues, and what the screens around them say.
+const murder = await import('../moord.mjs');
+for (const cat of murder.suspects) for (const text of [cat.name, cat.short, cat.why, cat.tells, cat.answer, ...murder.lines.map(([key]) => cat[key]), 'Beschuldig ' + cat.name, cat.name + ' was het niet', cat.name + ', valt af']) check(text, 'moord.mjs');
+for (const fact of Object.values(murder.facts)) for (const text of [fact.name, fact.text, fact.so, fact.not]) check(text, 'moord.mjs');
+for (const text of [...murder.lines.map(([, label]) => label), ...murder.grumbles, murder.baron.name, murder.baron.from, 'Kies ' + murder.baron.name]) check(text, 'moord.mjs');
+for (const text of ['Zoek aanwijzing 3', 'In je volgende puzzel ligt aanwijzing 3 onder een kat.', 'Iedereen zit in de salon. Maar je mist nog 1 aanwijzing.', 'Iedereen zit in de salon. Maar je mist nog 3 aanwijzingen.', 'Nog 8 levens', 'Aanwijzing 2 gevonden!', 'Prikbord, 2 van 5 aanwijzingen', '2 van 5 aanwijzingen', 'Verdachte 4']) check(text, 'zaak.mjs');
+// Every text between quotes that starts with a capital and has a small letter in it.
+for (const file of ['zaak.mjs', 'ontknoping.mjs']) for (const [, value] of read(file).matchAll(/'((?:[A-ZÉ][^'\\\n]*[a-z][^'\\\n]*))'/g)) if (!/ $|^(Escape|Enter)$/.test(value) && !/^M[\d-]/.test(value)) check(value, file);
+for (const [, list] of read('capy-house.mjs').matchAll(/say\((?:oneOf\()?\[([^\]]+)\]/g)) for (const [, value] of list.matchAll(/'([^']+)'/g)) check(value, 'capy-house.mjs');
+for (const [, list] of read('home-show.mjs').matchAll(/pick\(\[('[^\]]+)\]\)/g)) for (const [, value] of list.matchAll(/'([A-Z][^']+)'/g)) check(value, 'home-show.mjs');
 // The whole story, and every button in it. That page has a list of its own next to the big one (verhaal/taal.js).
 const big = Object.keys(words).length, extra = [];
 box.Language.add = (add => more => { extra.push(...Object.keys(more)); add(more); })(box.Language.add);

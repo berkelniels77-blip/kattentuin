@@ -268,6 +268,7 @@ export function createHouse(scene, act) {
     node.driving = false;
   }
   const snowfall = seconds => pour(seconds, 26, () => ({kind: 'flake', x: Math.random() * width, y: -12, vy: 70 + Math.random() * 60, sway: 26, spin: 1, size: .5 + Math.random() * .6, life: 8}));
+  const oneOf = list => list[Math.floor(Math.random() * list.length)];
   const cheer = (seconds = 1.3) => { if (!view.asleep) { animal.express('happy', seconds); animal.hop(.6); } };
   const toggle = (id, node) => { sounds.click(); squish(node); return act.toggle(id); };
   const tricks = {
@@ -313,6 +314,42 @@ export function createHouse(scene, act) {
       sounds.pop(1.2); setTimeout(() => { sounds.bounce(.8); burst('diamond', x, y, 7, {color: ['#ff6b74', '#fff'], up: 120}); say(a === b ? 'Dubbel ' + a + '!' : 'Je gooit ' + (a + b) + '.'); if (a === b) cheer(1.8); }, 620);
     },
     pokertafel({node, x, y}) { squish(node); sounds.page(); burst(['heart', 'spade'][Math.floor(Math.random() * 2)], x, y - 30 * unit, 9, {color: ['#d8303a', '#3b2630', '#fff'], up: 150}); say(['Hij kijkt je strak aan.', 'Zou hij bluffen?', 'Hij heeft vier azen. Zegt hij.'][Math.floor(Math.random() * 3)]); },
+    // Moordmysterie.
+    krijtkleed({x, y}) { sounds.page(); burst('crumb', x, y, 9, {color: ['#ffffff', '#efe6f5'], up: 70, size: .8}); say(oneOf(['Hij past er precies in.', 'Dit kleed heeft iets meegemaakt.', 'Niet over de lijn lopen!'])); },
+    'zingende-makreel'({node, x, y}) {
+      if (node.dataset.busy) return;
+      node.dataset.busy = '1';
+      const flap = (part, angle, times) => motion.matches || node.querySelector(part)?.animate([{transform: 'none'}, {transform: `rotate(${angle}deg)`, offset: .5}, {transform: 'none'}], {duration: 400, iterations: times, easing: 'ease-in-out'});
+      flap('.ch-fish-head', -24, 4); flap('.ch-fish-tail', 26, 4);
+      sounds.sing();
+      for (let i = 0; i < 4; i++) setTimeout(() => burst('note', x + 40 * unit, y - 14 * unit, 2, {color: ['#5d92b5', '#ffd34f', '#ee6f62'], g: -50, up: 80, size: .9, life: 1.5}), i * 400);
+      say(oneOf(['Hij kent maar één liedje.', 'Vals. Maar met gevoel.', 'Dit was het moordwapen.']));
+      if (!view.asleep) { animal.dance(true); }
+      setTimeout(() => { delete node.dataset.busy; if (!node.closest('.scene, body')?.querySelector('.playing')) animal.dance(false); }, 1900);
+    },
+    'geheime-gang'({node, x, y}) {
+      const open = node.classList.toggle('open');
+      sounds.click();
+      setTimeout(open ? sounds.whoosh : sounds.thud, 260);
+      if (open) { burst('smoke', x, y + 60 * unit, 7, {color: ['#cbbfd3', '#a89ab5'], speed: 60, g: -10, size: 1.1, life: 1.2}); say(oneOf(['Is daar iemand?', 'Het tocht hier.', 'Dus zo kwam de dader weg!'])); }
+    },
+    'meekijkend-portret'({node}) { sounds.tap(); play(node.querySelector('.ch-wax'), ['none', 'translateY(-3px) rotate(-5deg)', 'rotate(5deg)', 'translateY(-2px) rotate(-3deg)', 'none'].map(transform => ({transform})), 620); say(oneOf(['Hij knipperde. Toch?', 'Zijn ogen volgen je.', 'Opa Baron zag alles.'])); },
+    'verdachte-thee'({node, x, y, waiting}) { shake(node); if (waiting) return; sounds.gulp(); burst('drop', x + 20 * unit, y - 30 * unit, 7, {color: ['#8fd15c', '#c6ef9b'], up: 130, g: 480, size: .6}); say(oneOf(['Ruikt naar amandelen.', 'Na jou.', 'Eén klontje of twee?'])); },
+    'kristallen-bol'({id, node, x, y, on}) {
+      if (!on) toggle(id, node);
+      const next = (Number(node.dataset.vision ?? 3) + 1) % 4;
+      node.dataset.vision = next;
+      sounds.magic();
+      burst('star', x, y - 20 * unit, 10, {color: ['#c3a8ff', '#ffffff', '#ffd34f'], up: 110, size: .8});
+      say(['Ik zie vis. Veel vis.', 'Iemand denkt aan je. Het is de kat.', 'Ik zie een kat. Verrassend.', 'Morgen win je. Of overmorgen.'][next]);
+    },
+    harnas({node, x, y}) {
+      const visor = node.querySelector('.ch-visor');
+      sounds.click();
+      if (!motion.matches) visor?.animate([{transform: 'none'}, {transform: 'translateY(-19px) scaleY(.5)', offset: .14}, {transform: 'translateY(-19px) scaleY(.5)', offset: .82}, {transform: 'none', offset: .9}, {transform: 'translateY(-3px)', offset: .95}, {transform: 'none'}], {duration: 1900, easing: 'ease-in-out'});
+      setTimeout(sounds.thud, 1680);
+      say(oneOf(['Er zit niemand in. Toch?', 'Hij zag jou ook.', 'Niet aankomen. Net gepoetst.']));
+    },
     'fluwelen-gordijn'({node, x, y}) {
       sounds.whoosh();
       for (const [name, side] of [['.ch-left', -1], ['.ch-right', 1]]) node.querySelector(name)?.animate([{transform: 'none'}, {transform: `translateX(${side * -5}px) scaleX(1.3)`, offset: .4}, {transform: 'none'}], {duration: 1300, easing: 'ease-in-out'});

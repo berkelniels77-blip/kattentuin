@@ -122,6 +122,18 @@
 :is([data-light=night], [data-light=evening]) .ch-halo { opacity: .4; }
 .lampoff .ch-halo { opacity: .95; }
 .off :is(.ch-halo, .ch-fire, .ch-flame) { display: none; }
+/* Moordmysterie: a bookcase that opens, eyes that follow you, and a ball with something in it. */
+.ch-bookdoor { transition: transform .75s cubic-bezier(.6, 0, .3, 1); } .open .ch-bookdoor { transform: scaleX(.15) skewY(9deg); }
+.ch-book { transition: transform .22s; } .open .ch-book { transform: rotate(14deg); }
+.ch-lurks { transform: translate(46px, 12px); transition: transform .3s; } .open .ch-lurks { transform: none; transition: transform .5s .9s cubic-bezier(.3, .7, .3, 1); }
+.ch-blinks, .ch-peeks { transform-box: fill-box; transform-origin: 50% 50%; animation: ch-blinks 4.2s infinite; }
+@keyframes ch-blinks { 0%, 91%, 97%, 100% { transform: none; } 94% { transform: scaleY(.1); } }
+.ch-pupils { animation: ch-looks 7s cubic-bezier(.6, 0, .3, 1) infinite; }
+@keyframes ch-looks { 0%, 22% { transform: translate(-3px, 1px); } 28%, 52% { transform: translate(3px, 1px); } 58%, 74% { transform: translate(0, 3px); } 80%, 100% { transform: translate(-3px, 1px); } }
+.ch-mist path { animation: ch-mist 6s steps(36) infinite alternate; } .ch-mist path + path { animation-direction: alternate-reverse; }
+@keyframes ch-mist { from { transform: translateX(-8px); } to { transform: translateX(8px); } }
+.ch-vision { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; transform: scale(.4); transition: opacity .35s, transform .5s cubic-bezier(.3, .7, .3, 1.3); }
+:not([data-vision]) > svg .ch-vision:first-child, [data-vision="0"] .ch-vision:nth-child(1), [data-vision="1"] .ch-vision:nth-child(2), [data-vision="2"] .ch-vision:nth-child(3), [data-vision="3"] .ch-vision:nth-child(4) { opacity: .95; transform: none; }
 .off .ch-fairy > circle { opacity: .35; }
 .ch-thing .ch-fairy circle { animation: ch-twinkle 2.4s steps(6) infinite; }
 .ch-thing .ch-fairy circle:nth-child(2n) { animation-delay: -1.2s; }

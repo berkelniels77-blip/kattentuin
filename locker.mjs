@@ -18,7 +18,8 @@ export const families = [
   {id: 'helden', name: 'Helden', start: '2026-12-14', cats: ['pass-vonkpoot', 'pass-schildwacht', 'pass-donderstaart', 'pass-spreukpoot', 'pass-doemsnor']},
   {id: 'kerst', name: 'Kerstkatten', start: '2026-12-21', cats: ['pass-belletje', 'pass-peperkoek', 'pass-warrel', 'pass-sneeuwpop', 'pass-rinkel', 'pass-notenkraker', 'pass-kerstengel', 'pass-pegel', 'pass-roetsnor', 'pass-kerstman', 'pass-restjes'], secret: ['pass-restjes']},
   {id: 'feest', name: 'Feestkatten', start: '2026-12-28', cats: ['pass-oliebol', 'pass-appelflap', 'pass-vuurwerk', 'pass-carbid', 'pass-feestbeest', 'pass-vadertijd', 'pass-kat2027']},
-  {id: 'casino', name: 'Casinokatten', start: '2027-01-04', cats: ['pass-croupier', 'pass-jackpot', 'pass-pokerface', 'pass-casinobaas', 'gelukskat']}
+  {id: 'casino', name: 'Casinokatten', start: '2027-01-04', cats: ['pass-croupier', 'pass-jackpot', 'pass-pokerface', 'pass-casinobaas', 'gelukskat']},
+  {id: 'moord', name: 'Verdachte katten', start: '2027-01-11', cats: ['pass-distel', 'pass-kappertje', 'pass-butler', 'pass-placebo', 'pass-seance', 'pass-weduwe', 'pass-schim', 'pass-haarbal', 'pass-baron'], secret: ['pass-baron']}
 ];
 
 // of: the cat it belongs to. You need that cat before you can buy its style. story: earned in the story, not for sale.

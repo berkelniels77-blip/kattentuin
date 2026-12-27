@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="./capy-house.css">
   <link rel="stylesheet" href="./profile.css">
   <link rel="stylesheet" href="./strip.css">
+  <link rel="stylesheet" href="./zaak.css">
   <link rel="stylesheet" href="./landscape.css">
   <script type="module" src="./start.mjs" data-main="./app.js ./hub.mjs"></script>
   <link rel="modulepreload" href="./app.js">
@@ -44,6 +45,7 @@
       </header>
       <button id="tour-open" class="tour-chip" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5q-7-7.5-7-12.5a7 7 0 0 1 14 0q0 5-7 12.5Z"/><circle cx="12" cy="9" r="2.6"/></svg><span>Provincies</span><b>0/12</b></button>
       <button id="poker-open" class="tour-chip poker-chip" type="button" hidden><svg viewBox="0 0 30 24" aria-hidden="true"><g stroke="#3b2630" stroke-width="1.6" stroke-linejoin="round"><rect x="4" y="4.5" width="11" height="15.5" rx="2" fill="#c42a3a" transform="rotate(-16 9.5 12)"/><rect x="14.5" y="4.5" width="11" height="15.5" rx="2" fill="#fff" transform="rotate(12 20 12)"/></g><path d="M20 16.5q-5-3.7-3.5-6 1.6-1.7 3.3.300 2-1.5 3.2.500.800 2.7-3 5.2Z" fill="#d8303a"/></svg><b>0/5</b></button>
+      <button id="case-open" class="tour-chip poker-chip case-chip" type="button" hidden><svg viewBox="0 0 30 28" aria-hidden="true"><rect x="5" y="5" width="20" height="21" rx="2" fill="#fffdf6" stroke="#3b2630" stroke-width="1.8" transform="rotate(-7 15 15)"/><path d="M8.6 9.7 20 8.3l1.2 9.8-11.4 1.4Z" fill="#8c2740"/><path d="M11.5 17.6q-.5-5.6 1.200-6.400l1.3 1.2 2-.3 1-1.5q1.800.5 2.3 6.2Z" fill="#fffdf6"/><path d="M15 5.5 27 1" stroke="#d32a3e" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="5" r="3.2" fill="#e0394b" stroke="#7d1526" stroke-width="1.2"/></svg><b>0/5</b></button>
       <div class="cast">
         <img id="home-hero" class="cast-hero" alt="" hidden>
         <button id="home-cat" class="cast-cat" type="button" aria-label="Aai je kat"><img class="mascot" src="./assets/skin-miso.svg" alt="" fetchpriority="high"></button>
@@ -89,6 +91,7 @@
           <img src="./assets/fish.png" alt=""><img src="./assets/fish.png" alt=""><img src="./assets/fish.png" alt="">
         </div>
         <img id="chip-here" class="chip-here" src="./assets/fiche.svg" alt="Hier ligt een gouden fiche onder een kat" hidden>
+        <img id="clue-here" class="clue-here" src="./assets/loep.svg" alt="Hier ligt een aanwijzing onder een kat" hidden>
         <div id="puzzle-speed" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.3a1 1 0 0 0 .8 1.6h4.7l-1 6.1a.6.6 0 0 0 1.1.5L19 10.7a1 1 0 0 0-.8-1.6h-4.7l1.1-6.1a.6.6 0 0 0-1.1-.5Z"/></svg>
           <span id="puzzle-speed-label"></span>
@@ -389,6 +392,7 @@
     </div>
     <ol id="tiers" class="trail" aria-label="Beloningen van de Battlepass"></ol>
     <p id="stage-info" class="stage-info" role="status"></p>
+    <button id="case-extra" class="case-extra" type="button" hidden><img src="./assets/loep.svg" alt=""><span><strong>Het prikbord</strong><small></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
     <details id="casino-extra" class="more casino-extra" hidden><summary>Extra deze week</summary>
       <ul>
         <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#7a4326"/><path d="M16 16V6a10 10 0 0 1 8.7 5ZM16 16l8.7 5A10 10 0 0 1 16 26ZM16 16l-8.7 5a10 10 0 0 1 0-10Z" fill="#c42a3a"/><path d="M16 16V6a10 10 0 0 0-8.7 5ZM16 16l8.7-5a10 10 0 0 1 0 10ZM16 16v10a10 10 0 0 1-8.7-5Z" fill="#2f2733"/><circle cx="16" cy="16" r="3.5" fill="#f0c763"/></svg><p><strong>Prijzenrad</strong> Elke 3 uur een gratis draai, met grotere prijzen.</p></li>
@@ -405,6 +409,7 @@
     </section>
     <label class="week-select">Eerdere passes<select id="week-picker"></select></label>
   </dialog>
+  <dialog id="case-dialog" class="case-dialog" aria-labelledby="case-title"></dialog>
   <dialog id="poker-dialog" class="poker-dialog" aria-labelledby="poker-name">
     <form method="dialog" class="poker-close"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
     <div class="poker-table"><div id="poker-cards" class="poker-cards" role="group" aria-label="Jouw kaarten"></div></div>

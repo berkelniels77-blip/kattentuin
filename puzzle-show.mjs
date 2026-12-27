@@ -73,6 +73,8 @@ export function crossArt({drawn = false, wrong = false, late = 0} = {}) {
   const holder = el('div'), kind = wrong ? '' : extraFor('cross'), stars = kind === 'sterretjes';
   if (stars) holder.innerHTML = '<svg class="cross star-cross' + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M20 9.5V30.5"/><path pathLength="1" d="M9.5 20H30.5"/><path pathLength="1" d="M12.8 12.8 27.2 27.2"/><path pathLength="1" d="M27.2 12.8 12.8 27.2"/><circle cx="20" cy="20" r="3.2"/></svg>';
   else if (kind === 'fiches') holder.innerHTML = '<svg class="cross chip-cross' + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path class="chip-rim" d="M20 3v6M20 31v6M3 20h6M31 20h6M8 8l4.2 4.2M27.8 27.8 32 32M32 8l-4.2 4.2M12.2 27.8 8 32"/><path d="M15 15 25 25"/><path d="M25 15 15 25"/></svg>';
+  // The number comes from the style sheet: it counts them along the board.
+  else if (kind === 'bewijsbordjes') holder.innerHTML = '<span class="cross tag-cross' + (drawn ? ' drawn' : '') + '"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 5.5h16L34.5 33h-29Z"/></svg></span>';
   else if (kind === 'zuurstokken') holder.innerHTML = '<svg class="cross candy-cross' + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true">' + [1, -1].map(side => { const cane = 'd="M25.500 32 14.200 13.600Q11 8.200 7.200 10.600T7.600 18"'; return '<g transform="translate(20 20) scale(' + side + ' 1) translate(-20 -20)"><path class="candy-edge" ' + cane + '/><path class="candy-white" ' + cane + '/><path class="candy-red" ' + cane + '/></g>'; }).join('') + '</svg>';
   else holder.innerHTML = '<svg class="cross' + (wrong ? ' wrong-cross' : '') + (drawn ? ' drawn' : '') + '" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M12 12 28 28"/><path pathLength="1" d="M28 12 12 28"/></svg>';
   if (late) holder.firstChild.style.setProperty('--late', late + 'ms');
@@ -289,13 +291,24 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
     trail(cells[index]);
     const cell = cells[index], {x, y, size} = box(cell), scale = size / 44, tile = cell.style.getPropertyValue('--tile').trim(), color = /^#[0-9a-f]{6}$/i.test(tile) ? tile : '#f3bc57';
     // A playing card lies on the square, turns over, and there is the cat.
-    const card = extraFor('bang') === 'kaartflip', gift = extraFor('bang') === 'cadeauknal', wait = card ? 300 : gift ? 470 : 0;
+    const card = extraFor('bang') === 'kaartflip', gift = extraFor('bang') === 'cadeauknal', torch = extraFor('bang') === 'zaklamp' && !board.querySelector('.torch'), wait = card ? 300 : gift ? 470 : torch ? 400 : 0;
     if (card) {
       const back = el('i', 'flip-card'), front = el('i', 'flip-card front');
       cell.append(front, back);
       back.animate([{opacity: 0, transform: 'perspective(300px) translateY(-60%) scale(1.5) rotate(-14deg)'}, {opacity: 1, transform: 'perspective(300px) scale(1.180) rotateY(0)', offset: .45}, {transform: 'perspective(300px) scale(1.3) rotateY(90deg)'}], {duration: 330, easing: 'ease-in', fill: 'forwards'}).onfinish = () => back.remove();
       front.animate([{opacity: 1, transform: 'perspective(300px) scale(1.3) rotateY(-90deg)'}, {opacity: 1, transform: 'perspective(300px) scale(1.180) rotateY(0)', offset: .32}, {opacity: 1, transform: 'scale(1.080)', offset: .75}, {opacity: 0, transform: 'scale(1)'}], {duration: 720, delay: 330, easing: 'ease-out', fill: 'both'}).onfinish = () => front.remove();
       setTimeout(() => { fx.burst(pick(['heart', 'diamond', 'spade', 'club']), x, y, 14, {color: ['#d8303a', '#3b2630', '#fff', '#d8303a'], speed: 250 * scale, up: 120 * scale, g: 300, size: scale * .8, life: 1.1, drag: 1.4}); feedback('flap'); wake(); }, 340);
+    }
+    // The light goes out, a torch looks around, and there it is.
+    if (torch) {
+      const night_ = el('i', 'torch'), beam = el('b'), whole = box(board), at = [x - whole.x, y - whole.y], away = [between(-.42, .42) * whole.size, between(-.42, .42) * whole.size], spot = ([dx, dy]) => `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;
+      night_.style.setProperty('--reach', size * .92 + 'px');
+      night_.append(beam);
+      board.append(night_);
+      beam.animate([{transform: spot(away)}, {transform: spot([at[0] * .3 - away[0] * .5, at[1] * 1.2]), offset: .3}, {transform: spot([at[0] * 1.12, at[1] * 1.08]), offset: .52}, {transform: spot(at), offset: .62}, {transform: spot(at)}], {duration: 700, easing: 'ease-in-out', fill: 'forwards'});
+      night_.animate([{opacity: 0}, {opacity: 1, offset: .08}, {opacity: 1, offset: .78}, {opacity: 0}], {duration: 1050, fill: 'forwards'}).onfinish = () => night_.remove();
+      feedback('tick');
+      setTimeout(() => { fx.add({kind: 'ring', x, y, reach: size * 1.1, wide: 8 * scale, color: '#fff3b8', life: .5}); fx.burst('star', x, y, 9, {color: ['#fff3b8', '#ffd34f', '#fff'], speed: 210 * scale, up: 90 * scale, g: 240, size: scale * .7, life: 1}); wake(); }, wait + 40);
     }
     // A present falls on the square, the lid flies off, and out comes the cat.
     if (gift) {
@@ -325,7 +338,7 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
       fx.burst('spark', x, y, 7 + Math.min(8, streak), {color: ['#fff', '#ffe08a', '#fff6d8'], speed: 170 * scale, up: 40, g: 60, size: scale * .85, life: .75, drag: 2});
       wake();
     };
-    if (gift) setTimeout(bursts, wait); else bursts();
+    if (gift || torch) setTimeout(bursts, wait); else bursts();
     if (extraFor('bang') === 'knalplof') {
       fx.add({kind: 'star', x, y, size: 3.4 * scale, grow: .9, life: .3, spin: 5, color: '#fff3b0'});
       fx.add({kind: 'ring', x, y, reach: size * 2.3, wide: 13 * scale, color: '#ffd34f', life: .6});
@@ -460,6 +473,34 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
         wake();
       }, 1080);
     },
+    // Police tape across the screen, everybody takes a photo, and down comes the stamp.
+    closed({left, top, size}) {
+      const scene = el('div', 'closed-party'), seal = el('strong', '', globalThis.Language?.t('Zaak gesloten') ?? 'Zaak gesloten'), x = left + size / 2, y = top + size / 2;
+      scene.setAttribute('aria-hidden', 'true');
+      scene.style.cssText = `--px:${x.toFixed(0)}px;--py:${y.toFixed(0)}px;--ps:${size.toFixed(0)}px`;
+      scene.append(el('i'), el('i'), seal);
+      game.append(scene);
+      setTimeout(() => scene.remove(), 3600);
+      for (const wait of [140, 330]) setTimeout(() => { if (over) feedback('flap'); }, wait);
+      setTimeout(() => {
+        if (!over || game.hidden) return;
+        feedback('bang');
+        fx.add({kind: 'ring', x, y, reach: size * .6, wide: 12, color: '#c4263a', life: .5});
+        fx.burst('confetti', x, y, 46, {color: ['#ffd23e', '#2b2233', '#fffaf0', '#c4263a'], speed: size * 1.5, up: size * .5, g: 420, drag: 1.4, sway: 40, size: 1, life: 2.2});
+        wake();
+      }, 760);
+      this.flashes({left, top, size}, 1);
+    },
+    // Photographers everywhere.
+    flashes({left, top, size}, late = 0) {
+      for (let i = 0; i < 9; i++) {
+        const x = left + between(-.05, 1.05) * size, y = top + between(-.2, 1.1) * size, age = -late - i * .19 - Math.random() * .08;
+        fx.add({kind: 'star', x, y, size: between(3.4, 5.4), grow: .3, spin: .6, life: .2, age, color: '#ffffff'});
+        fx.add({kind: 'ring', x, y, reach: size * .16, wide: 10, color: '#fff6d8', life: .34, age});
+        setTimeout(() => { if (over && !game.hidden) fx.burst('spark', x, y, 6, {color: ['#fff', '#ffe08a'], speed: 150, up: 20, g: 90, size: .7, life: .6}); }, -age * 1000);
+      }
+      wake();
+    },
     // Three reels stop one after the other on a seven, and then the coins come.
     jackpot({left, top, size}) {
       const y = top + size * .42, wide = size * .3, end = i => .62 + i * .34;
@@ -527,6 +568,8 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
     visitors?.rest();
     mine?.remove();
     if (calm()) return;
+    // A party in the dark is no party.
+    for (const torch of board.querySelectorAll('.torch')) torch.remove();
     wake();
     // Measured once: asking every square where it is, in between moving them, makes a phone stutter.
     const all = box(board), size = all.size / level.n, spot = i => { const at = place(i); return {x: all.left + (at % level.n + .5) * size, y: all.top + (Math.floor(at / level.n) + .5) * size}; }, from = spot(index);
@@ -544,7 +587,7 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
       setTimeout(() => cat.firstElementChild.animate([{transform: 'none'}, {transform: `translateY(-15%) rotate(${lean * 9}deg)`}, {transform: 'scale(1.09,.88)'}, {transform: `translateY(-15%) rotate(${lean * -9}deg)`}, {transform: 'scale(1.09,.88)'}, {transform: 'none'}], {duration: 860, iterations: 5, easing: 'ease-in-out'}), 420 + i * 55);
     });
     if (myCat()) mood(myCat(), 'glad', 5200);
-    if (guests) parties[{middernachtfeest: 'midnight', jackpotfeest: 'jackpot'}[extraFor('party')] || another('party', night ? byNight : winter() ? [...byDay, 'gifts'] : document.documentElement.dataset.seasonMood === 'oudjaar' ? [...byDay, 'fireworks', 'cannons'] : document.documentElement.dataset.seasonMood === 'casino' ? [...byDay, 'jackpot', 'cards', 'cards'] : byDay)]({left: all.left, top: all.top, size: all.size});
+    if (guests) parties[{middernachtfeest: 'midnight', jackpotfeest: 'jackpot', zaakgesloten: 'closed'}[extraFor('party')] || another('party', night ? byNight : winter() ? [...byDay, 'gifts'] : document.documentElement.dataset.seasonMood === 'oudjaar' ? [...byDay, 'fireworks', 'cannons'] : document.documentElement.dataset.seasonMood === 'casino' ? [...byDay, 'jackpot', 'cards', 'cards'] : document.documentElement.dataset.seasonMood === 'moord' ? [...byDay, 'flashes', 'flashes', 'bats', 'closed'] : byDay)]({left: all.left, top: all.top, size: all.size});
     wake();
   }
   // Big words that jump in letter by letter.

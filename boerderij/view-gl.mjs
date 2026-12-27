@@ -9,7 +9,7 @@ import {parts as farmParts, live, movingMeshes, seaMesh} from './world-gl.mjs';
 import {bounds, camHome, plotSpot, PLOT, spots, penSize} from './world3d.mjs';
 import {nightAt, duskAt} from './view3d.mjs';
 import {icon} from './art.mjs';
-import {isCasino, isDoom, isWinter, chosenCat} from '../season.mjs';
+import {isCasino, isDoom, isManor, isWinter, chosenCat} from '../season.mjs';
 
 const ink = '#35242f';
 const FOV = 32 * Math.PI / 180;
@@ -269,7 +269,7 @@ export function createGLView({canvas, getState, now, onTap, calm, insets = () =>
     frames++;
     const doom = isDoom();
     // The casino week is a long evening: just dark enough for the lights.
-    const casino = isCasino(), night = doom ? Math.max(0.35, nightAt() * 0.8) : Math.max(casino ? 0.3 : 0, nightAt() * 0.8), dusk = doom ? 0 : casino ? Math.max(0.75, duskAt()) : duskAt();
+    const casino = isCasino(), night = doom ? Math.max(0.35, nightAt() * 0.8) : Math.max(casino ? 0.3 : isManor() ? 0.42 : 0, nightAt() * 0.8), dusk = doom || isManor() ? 0 : casino ? Math.max(0.75, duskAt()) : duskAt();
     cam.night = night;
     const state = getState(), t = now();
     if (glide) {

@@ -42,6 +42,8 @@ export const sounds = {
   morning: () => play('morning', {vol: .8, song: true}) || run('kalimba', [0, 2, 3, 5], .12, {vol: .26}),
   level: sfx.levelUp,
   oops: () => play('miss', {vol: .7}) || hit('boink', 53, {vol: .28}),
+  // The mackerel on the wall knows one song.
+  sing: () => run('flute', [0, 2, 4, 2, 5, 4, 2, 0], .2, {vol: .2, long: .24}),
   thud: () => hit('thud', 60, {vol: .3}), mew
 };
 

@@ -9,7 +9,8 @@ import {createGLView} from './view-gl.mjs';
 import {plotSpot, spots, PLOT} from './world3d.mjs';
 import {sfx} from '../spellen/sfx.mjs';
 import {music} from '../sound.mjs';
-import {applySeason, chosenCat} from '../season.mjs';
+import {applySeason, chosenCat, isManor} from '../season.mjs';
+import {storm} from '../storm.mjs';
 import {farmAir} from '../spellen/zijwaarts.mjs';
 import {enliven} from '../cat-life.mjs';
 import {comeIn, initWindowShow} from '../window-show.mjs';
@@ -854,3 +855,17 @@ render();
 view?.start();
 if (!state.delivered && state.xp === 0) toast('Welkom op je hoeve! Volg de tips bovenin, of tik op ? voor uitleg.');
 music.start('hoeve');
+
+// The murder mystery week: it rains on the farm too.
+let raining = false;
+function weather() {
+  if (raining || !isManor()) return;
+  raining = true;
+  const sky = document.createElement('div');
+  sky.className = 'farm-storm';
+  sky.setAttribute('aria-hidden', 'true');
+  document.getElementById('world').after(sky);
+  storm(sky);
+}
+// The look of the week may come in a little later, the first time.
+for (const wait of [0, 1200, 4000]) setTimeout(weather, wait);

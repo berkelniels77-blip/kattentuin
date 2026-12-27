@@ -2,6 +2,9 @@ import { initWheel, wheelCats } from './wheel.js';
 import { catsNow } from './wheel-table.mjs';
 import { chipSpot, takeChip } from './casino.mjs';
 import { initPoker } from './poker.mjs';
+import { initCase } from './zaak.mjs';
+import { initAccusing } from './ontknoping.mjs';
+import { murderStart } from './moord.mjs';
 import { initAccount } from './account-ui.mjs';
 import { initProfile } from './profile.mjs';
 import { hands } from './casino.mjs';
@@ -244,6 +247,8 @@ function openLevel(item, reset = false) {
   const fresh = !state.won && !best.has(level.id) && !read(levelKey(level), {}).completed;
   chipCell = fresh ? chipSpot({solved:weekly.solvedToday(), wheel:read('wheel', {}), open:level.solution.filter(cat => !state.cats.has(cat)), id:level.id}) : -1;
   byId('chip-here').hidden = chipCell < 0;
+  clueCell = fresh ? murder.spot({open:level.solution.filter(cat => !state.cats.has(cat)), id:level.id}) : -1;
+  byId('clue-here').hidden = clueCell < 0;
   const startClock=()=>{
     clearTimeout(beginTimer);
     if (clockStarted===null && !state.won && state.lives && !document.hidden && !byId('game').hidden && level===next) clockStarted=performance.now();
@@ -274,7 +279,7 @@ function nameBoard() {
   name.textContent = !level.name ? '' : secret ? '?' : level.name;
 }
 // The gold chip of the casino week lay under this cat: it jumps up, turns round and flies to the top. One more turn at the wheel.
-let chipCell = -1;
+let chipCell = -1, clueCell = -1;
 async function foundChip(index) {
   chipCell = -1;
   const mark = byId('chip-here'), from = cells[index].getBoundingClientRect(), to = mark.getBoundingClientRect();
@@ -452,6 +457,8 @@ function placeCat(index) {
   catMood(state.won ? 'won' : hit ? 'happy' : 'sad', !state.lives);
   render(hit ? '' : 'Daar kan geen kat zitten. Je bent een visje kwijt.', dark, index);
   if (hit && both(level, index).includes(chipCell)) foundChip(chipCell);
+  // In the murder mystery week there is a clue under one of them (zaak.mjs).
+  if (hit && both(level, index).includes(clueCell)) { murder.found(cells[clueCell], byId('clue-here')); clueCell = -1; }
   if (hit) {
     if (level.grijs || level.mist) colorBoard(index);
     show.hit(index, regionIcons[parseInt(level.regions[index], 36)]);
@@ -470,6 +477,7 @@ function placeCat(index) {
     const done = level;
     // A new puzzle in the casino week: a card for your poker hand.
     weekly.win(level).then(xp => { if (xp != null) poker.won(byId('gains'), () => level === done && !byId('game').hidden && !byId('gains').hidden); });
+    setTimeout(() => murder.won(byId('gains'), () => level === done && !byId('game').hidden && !byId('gains').hidden), 60);
     refreshWallet();
     show.win(index);
     board.classList.add('won');
@@ -1009,9 +1017,16 @@ const poker = initPoker({read, write, transact, refreshWallet, feedback, openPuz
   const item = nextLevel();
   if (item) openLevel(item);
 }});
+const murder = initCase({read, write, transact, refreshWallet, feedback, accusing:initAccusing({wear}), ready:() => solved() > 0, reward:weekly.solveCase, openPuzzle() {
+  const item = nextLevel();
+  if (item) openLevel(item);
+}});
 initCampfire();
 // The comic of the week goes before everything else.
-const weekStrip = initWeekStrip({read, write, myCat:() => allSkins().find(item => item.id === selectedSkin())?.file || './assets/skin-miso.svg', ready:() => solved() > 0, done:() => openDay()});
+const weekStrip = initWeekStrip({read, write, myCat:() => allSkins().find(item => item.id === selectedSkin())?.file || './assets/skin-miso.svg', ready:() => solved() > 0, done:strip => {
+  // On Saturday everybody is in the drawing room, waiting for you to say who did it.
+  if (strip === murderStart + '.slot' && !murder.solved()) murder.open(() => openDay()); else openDay();
+}});
 const newYear = initNewYear({read, write, feedback, wear, owns:() => weekly.skins().some(skin => skin.id === 'pass-' + yearCat.id), refresh:weekly.refresh, done:() => { if (!presents.visit() && !travel.visit()) visitWheel(); }});
 const presents = initPresents({read, write, feedback, wear, gave:weekly.gave, today, refresh:weekly.refresh, done:() => { if (!travel.visit()) visitWheel(); }});
 byId('travel-open').onclick = travel.open;
@@ -1241,7 +1256,7 @@ function trophyFacts() {
     cats:owned.filter(id => !styleOf(id)).length, styles:owned.filter(id => styleOf(id)).length, ...weekly.trophies(), coins:Math.max(0, coins()),
     story:Object.keys(read('verhaal.001', {}).done || {}).length, farm:read('farm.001', {}).level, blocks:read('blokken.001', {}).best, runner:read('renner.001', {}).best, bus:read('bus.001', {}).level,
     mail:read('nacht.001', {}).best, capybara:read('capybara', {}).level, provinces:Object.keys(read('provinces', {}).visits || {}).length, countries:travelCats(read('travel', null)).length,
-    newYear:owned.includes('pass-' + yearCat.id), luckyCat:!!wheel.cats?.includes('gelukskat'), poker:hands.findIndex(hand => hand.id === poker.best) >= 4
+    newYear:owned.includes('pass-' + yearCat.id), luckyCat:!!wheel.cats?.includes('gelukskat'), poker:hands.findIndex(hand => hand.id === poker.best) >= 4, murder:murder.solved()
   };
 }
 const profileCard = () => { const {owned, selected} = inventory(); return {name:profile?.name, token:profile?.token, cat:selected, art:skinFile(selected), level:solved(), cats:owned.filter(id => !styleOf(id)).length, pass:weekly.level()}; };

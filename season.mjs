@@ -39,9 +39,9 @@ export function paint(season, root = document.documentElement) {
 export function tintBar() {
   const root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
-  const night = root.dataset.theme === 'dark', look = root.dataset.garden || root.dataset.seasonMood, winter = look === 'kerst', eve = look === 'oudjaar', casino = look === 'casino';
+  const night = root.dataset.theme === 'dark', look = root.dataset.garden || root.dataset.seasonMood, winter = look === 'kerst', eve = look === 'oudjaar', casino = look === 'casino', manor = look === 'moord';
   const home = document.getElementById('home'), bg = root.style.getPropertyValue('--season-bg') || '#dcebcf';
-  meta.content = home && !home.hidden ? (casino ? night ? '#12081f' : '#4a2a6e' : eve ? night ? '#0a1130' : '#3d4c92' : winter ? night ? '#0c1530' : '#8dbfe0' : night ? '#101a35' : '#9fd3ea')
+  meta.content = home && !home.hidden ? (manor ? night ? '#070d15' : '#2c4756' : casino ? night ? '#12081f' : '#4a2a6e' : eve ? night ? '#0a1130' : '#3d4c92' : winter ? night ? '#0c1530' : '#8dbfe0' : night ? '#101a35' : '#9fd3ea')
     : night ? mix(bg, '#131a2d', .07) : mix(bg, '#ffffff', .36);
 }
 
@@ -53,6 +53,8 @@ export function current(config, now = Date.now()) {
 export const isDoom = () => typeof document !== 'undefined' && document.documentElement.dataset.seasonMood === 'doom';
 // The casino week: neon and searchlights.
 export const isCasino = () => typeof document !== 'undefined' && document.documentElement.dataset.seasonMood === 'casino';
+// The murder mystery week: a storm over the manor.
+export const isManor = () => typeof document !== 'undefined' && document.documentElement.dataset.seasonMood === 'moord';
 // Christmas and New Year: then there is snow, in the runner and on the farm.
 export const isWinter = () => typeof document !== 'undefined' && ['kerst', 'oudjaar'].includes(document.documentElement.dataset.seasonMood);
 
@@ -140,6 +142,15 @@ const CATS = {
   pokerface: {fur: '#a3a9ba', stripe: '#727a90'},
   gelukskat: {fur: '#fffaf0', stripe: '#e8a24a'},
   casinobaas: {fur: '#fffdf8', stripe: '#dfe3ee'},
+  butler: {fur: '#f6e8d3', stripe: '#6f4c47'},
+  kappertje: {fur: '#fffdf8', stripe: '#ee9a4a'},
+  weduwe: {fur: '#6d5b8a', stripe: '#927db0'},
+  placebo: {fur: '#c0b4aa', stripe: '#94867c'},
+  distel: {fur: '#ef9d4c', stripe: '#c96f2c'},
+  seance: {fur: '#eec3b1', stripe: '#d59a88'},
+  haarbal: {fur: '#b7937a', stripe: '#9a745d'},
+  baron: {fur: '#cfd3e0', stripe: '#9aa1b8'},
+  schim: {fur: '#3a3157', stripe: '#5a4e80'},
   restjes: {fur: '#d98634', stripe: '#6b3512'},
   kat2027: {fur: '#fffdf8', stripe: '#f2bf45'},
   warrelsjaal: {fur: '#a88be0', stripe: '#d8404a'},

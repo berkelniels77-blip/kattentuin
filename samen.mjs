@@ -25,7 +25,7 @@ function both(name, before, a, b) {
   if (/^(campaign|level|world)\./.test(name)) return !!a?.completed !== !!b?.completed ? (a?.completed ? a : b) : (b?.elapsedMs || 0) > (a?.elapsedMs || 0) && !a?.completed ? b : a;
   // Two farms cannot be one: the one that got furthest.
   if (name === 'farm.001') { const far = farm => [farm?.level || 0, farm?.pass?.total || 0], [x, y] = far(a), [u, v] = far(b); return u > x || u === x && v > y ? b : a; }
-  return mix(name, before, a, b, /^(trophies|nacht\.001|travel|provinces)/.test(name) ? 'top' : /^poker/.test(name) ? 'poker' : '');
+  return mix(name, before, a, b, /^(trophies|nacht\.001|travel|provinces|moord)/.test(name) ? 'top' : /^poker/.test(name) ? 'poker' : '');
 }
 export function together(before, here, there) {
   const [old, one, two] = [before || '[]', here, there].map(text => new Map(JSON.parse(text))), list = [];

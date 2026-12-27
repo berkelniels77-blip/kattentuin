@@ -1010,6 +1010,236 @@
           "label": "Draai op 5 dagen aan het roulettewiel"
         }
       ]
+    },
+    {
+      "start": "2027-01-11",
+      "name": "Moordmysterie",
+      "description": "De Baron is vermoord. Gelukkig heeft hij nog acht levens. Zoek elke dag een aanwijzing, streep verdachten weg en wijs vanaf zaterdag de dader aan.",
+      "note": "Inspecteur Haarbal op level 40.",
+      "mood": "moord",
+      "colors": {
+        "accent": "#8c2740",
+        "background": "#dad6e6",
+        "end": "#cfe0dc"
+      },
+      "skin": {
+        "id": "haarbal",
+        "name": "Inspecteur Haarbal",
+        "art": "skin-haarbal.svg"
+      },
+      "passItems": [
+        {
+          "id": "speurderspet",
+          "stage": 2,
+          "label": "Speurderspet",
+          "icon": "🕵️",
+          "type": "Accessoire"
+        },
+        {
+          "id": "bewijsbordjes",
+          "stage": 4,
+          "label": "Bewijsbordjes",
+          "icon": "🔢",
+          "type": "Extra"
+        },
+        {
+          "id": "distel",
+          "stage": 6,
+          "label": "Tuinman Distel",
+          "icon": "🌿",
+          "type": "Skin"
+        },
+        {
+          "id": "krijtkleed",
+          "stage": 8,
+          "label": "Kleed met krijtlijn",
+          "icon": "🩹",
+          "type": "Meubel",
+          "room": "living"
+        },
+        {
+          "id": "kappertje",
+          "stage": 10,
+          "label": "Kokkin Kappertje",
+          "icon": "🍳",
+          "type": "Skin"
+        },
+        {"id": "zingende-makreel", "stage": 12, "label": "Zingende makreel", "icon": "🐟", "type": "Meubel", "room": "living"},
+        {
+          "id": "zaklamp",
+          "stage": 14,
+          "label": "Zaklamp",
+          "icon": "🔦",
+          "type": "Extra"
+        },
+        {
+          "id": "butler",
+          "stage": 16,
+          "label": "De Butler",
+          "icon": "🛎️",
+          "type": "Skin"
+        },
+        {
+          "id": "nepsnor",
+          "stage": 18,
+          "label": "Nepsnor",
+          "icon": "🥸",
+          "type": "Accessoire"
+        },
+        {
+          "id": "placebo",
+          "stage": 20,
+          "label": "Dokter Placebo",
+          "icon": "🧪",
+          "type": "Skin"
+        },
+        {
+          "id": "geheime-gang",
+          "stage": 22,
+          "label": "Geheime gang",
+          "icon": "🚪",
+          "type": "Meubel",
+          "room": "living"
+        },
+        {
+          "id": "meekijkend-portret",
+          "stage": 24,
+          "label": "Portret dat meekijkt",
+          "icon": "🖼️",
+          "type": "Meubel",
+          "room": "bedroom"
+        },
+        {
+          "id": "stormnacht",
+          "stage": 26,
+          "label": "Landhuis in de storm",
+          "icon": "⛈️",
+          "type": "Extra"
+        },
+        {
+          "id": "seance",
+          "stage": 28,
+          "label": "Madame Séance",
+          "icon": "🔮",
+          "type": "Skin"
+        },
+        {
+          "id": "verdachte-thee",
+          "stage": 30,
+          "label": "Verdachte thee",
+          "icon": "🫖",
+          "type": "Meubel",
+          "room": "kitchen"
+        },
+        {
+          "id": "weduwe",
+          "stage": 32,
+          "label": "Weduwe Fluweel",
+          "icon": "🌹",
+          "type": "Skin"
+        },
+        {
+          "id": "kristallen-bol",
+          "stage": 34,
+          "label": "Kristallen bol",
+          "icon": "🔮",
+          "type": "Speelgoed",
+          "room": "living"
+        },
+        {
+          "id": "regenjas",
+          "stage": 35,
+          "label": "Regenjas",
+          "icon": "🧥",
+          "type": "Accessoire"
+        },
+        {
+          "id": "zaakgesloten",
+          "stage": 36,
+          "label": "Zaak gesloten",
+          "icon": "📁",
+          "type": "Extra"
+        },
+        {
+          "id": "harnas",
+          "stage": 37,
+          "label": "Harnas",
+          "icon": "🛡️",
+          "type": "Meubel",
+          "room": "living"
+        },
+        {
+          "id": "schim",
+          "stage": 38,
+          "label": "De Schim",
+          "icon": "🌑",
+          "type": "Skin"
+        }
+      ],
+      "tiers": [
+        {
+          "id": "dossier",
+          "xp": 20,
+          "label": "Dossiermap",
+          "reward": {
+            "coins": 25
+          }
+        },
+        {
+          "id": "ribbon",
+          "xp": 60,
+          "label": "Vlinderstrik",
+          "reward": {
+            "item": "bow"
+          }
+        },
+        {
+          "id": "gold",
+          "xp": 110,
+          "label": "Gouden muntjes",
+          "reward": {
+            "coins": 60
+          }
+        },
+        {
+          "id": "feast",
+          "xp": 170,
+          "label": "Bessen uit de provisiekast",
+          "reward": {
+            "item": "berry"
+          }
+        }
+      ],
+      "quests": [
+        {
+          "id": "mm-puzzle30",
+          "event": "puzzle",
+          "target": 30,
+          "xp": 90,
+          "label": "Kam het hele landgoed uit: los 30 puzzels op"
+        },
+        {
+          "id": "mm-care15",
+          "event": "care",
+          "target": 15,
+          "xp": 40,
+          "label": "Stel je geschrokken capibara 15 keer gerust"
+        },
+        {
+          "id": "mm-daily5",
+          "event": "daily",
+          "target": 5,
+          "xp": 50,
+          "label": "Open op 5 dagen je dagcadeau"
+        },
+        {
+          "id": "mm-spin5",
+          "event": "spin",
+          "target": 5,
+          "xp": 50,
+          "label": "Waag op 5 dagen een draai aan het rad"
+        }
+      ]
     }
   ]
 }

@@ -11,10 +11,10 @@ export const RARITIES = {
 };
 const cats = {
   gewoon: ['miso', 'pixel'],
-  ongewoon: ['mochi', 'luna', 'belletje', 'peperkoek', 'vonkpoot', 'oliebol', 'sterretjes', 'fiches'],
-  zeldzaam: ['kaneel', 'mint', 'warrel', 'sneeuwpop', 'rinkel', 'schildwacht', 'mosbaard', 'rimpel', 'appelflap', 'vuurwerk', 'knalplof', 'zuurstokken', 'croupier', 'kaartflip'],
-  episch: ['parel', 'aurora', 'saffier', 'notenkraker', 'kerstengel', 'pegel', 'roetsnor', 'donderstaart', 'spreukpoot', 'carbid', 'feestbeest', 'oudejaarstuin', 'middernachtfeest', 'warrelsjaal', 'dwaallicht', 'espresso', 'stempel', 'warreluitvinder', 'donderstaartwolk', 'jackpot', 'pokerface', 'casinostraat', 'jackpotfeest', 'cadeauknal'],
-  legendarisch: ['nova', 'pompoenpoot', 'doemsnor', 'kerstman', 'vadertijd', 'kat2027', 'doemsnorvrij', 'casinobaas', 'gelukskat', 'niemand', 'sterre', 'iemand', 'restjes'],
+  ongewoon: ['mochi', 'luna', 'belletje', 'peperkoek', 'vonkpoot', 'oliebol', 'sterretjes', 'fiches', 'bewijsbordjes'],
+  zeldzaam: ['kaneel', 'mint', 'warrel', 'sneeuwpop', 'rinkel', 'schildwacht', 'mosbaard', 'rimpel', 'appelflap', 'vuurwerk', 'knalplof', 'zuurstokken', 'croupier', 'kaartflip', 'distel', 'kappertje', 'zaklamp'],
+  episch: ['parel', 'aurora', 'saffier', 'notenkraker', 'kerstengel', 'pegel', 'roetsnor', 'donderstaart', 'spreukpoot', 'carbid', 'feestbeest', 'oudejaarstuin', 'middernachtfeest', 'warrelsjaal', 'dwaallicht', 'espresso', 'stempel', 'warreluitvinder', 'donderstaartwolk', 'jackpot', 'pokerface', 'casinostraat', 'jackpotfeest', 'cadeauknal', 'butler', 'placebo', 'seance', 'weduwe', 'schim', 'stormnacht', 'zaakgesloten'],
+  legendarisch: ['nova', 'pompoenpoot', 'doemsnor', 'kerstman', 'vadertijd', 'kat2027', 'doemsnorvrij', 'casinobaas', 'gelukskat', 'niemand', 'sterre', 'iemand', 'restjes', 'haarbal', 'baron'],
   reis: ['delfje', 'wafel', 'leeuw', 'pretzel', 'baguette', 'skipoot', 'berenmuts']
 };
 const byCat = Object.fromEntries(Object.entries(cats).flatMap(([rarity, ids]) => ids.map(id => [id, rarity])));
