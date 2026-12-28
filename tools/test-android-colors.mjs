@@ -10,16 +10,19 @@ for (const page of ['index', 'boerderij/index', 'verhaal/index', 'spellen/bus/in
   assert.match(await readFile(new URL(page + '.html', root), 'utf8'), /<script src="[./]+theme\.js"><\/script>/, page + ' mist theme.js');
 
 function start(userAgent, {saved = null, night = false} = {}) {
-  const document = {documentElement: {dataset: {}}, currentScript: {src: 'https://x.nl/kattentuin/theme.js'}, write(html) { this.documentElement.dataset.meta = html; }};
+  const view = {content: 'width=device-width'}, document = {querySelector: () => view, documentElement: {dataset: {}}, currentScript: {src: 'https://x.nl/kattentuin/theme.js'}, write(html) { this.documentElement.dataset.meta = html; }};
   const localStorage = {getItem: key => key === 'kattentuin.v1./kattentuin/.dark-mode' ? saved : null};
   vm.runInNewContext(detector, {navigator: {userAgent}, document, localStorage, URL, matchMedia: () => ({matches: night})});
-  return document.documentElement.dataset;
+  return {...document.documentElement.dataset, view: view.content};
 }
 const samsung = 'Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-A546B) SamsungBrowser/28.0 Chrome/130 Mobile Safari/537.36';
 const pixel = 'Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) Chrome/130 Mobile', iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Safari/604.1';
 assert.equal(start(samsung).platform, 'android');
 assert.equal(start(samsung).theme, 'dark');
 assert.equal(start(samsung).browser, 'samsung');
+for (const phone of [samsung, pixel]) assert.match(start(phone).view, /maximum-scale=1,user-scalable=no/, 'met twee vingers zoomt de pagina niet in');
+assert.equal(start(iphone).view, 'width=device-width');
+assert.match(css, /data-platform="?android"?\][^{}]*\{[^}]*touch-action: pan-x pan-y/);
 assert.match(start(samsung).meta, /color-scheme" content="light dark"/);
 assert.equal(start(pixel).browser, undefined);
 assert.equal(start(iphone).meta, undefined, 'iPhone en iPad blijven zoals ze waren');

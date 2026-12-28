@@ -107,6 +107,7 @@ h3 { font-size: 1.1875rem; }
 strong, b { font-weight: 700; }
 small { font-size: .875rem; }
 button, input, select { font: inherit; color: inherit; }
+:root[data-platform="android"], :root[data-platform="android"] :is(body, dialog, button) { touch-action: pan-x pan-y; }
 button { border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; }
 a { color: inherit; }

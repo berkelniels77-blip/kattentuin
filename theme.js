@@ -12,6 +12,10 @@
   if (!android) return;
   root.dataset.platform = 'android';
   if (samsung) root.dataset.browser = 'samsung';
+  // Two fingers on a board zoomed the whole page in, and then every window hung half off the screen. This also puts a page
+  // that is zoomed in already back to its own size. (basis.css: touch-action, for browsers that zoom regardless.)
+  const view = document.querySelector('meta[name="viewport"]');
+  if (view) view.content += ',maximum-scale=1,user-scalable=no';
   // Written into the page itself, not added later: Samsung Internet decides early whether it recolours a page.
   document.write('<meta name="color-scheme" content="light dark">');
 })();
