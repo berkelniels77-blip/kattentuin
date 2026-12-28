@@ -463,3 +463,4 @@ img.cat-still, img[hidden] + .cat-live { display: none !important; }
 /* The one-time tip on Samsung Internet (samsung.mjs). */
 .samsung-tip ol { display: grid; gap: 10px; margin: 16px 0 22px; padding-left: 1.5em; text-align: left; }
 .samsung-tip li::marker { font-weight: 800; }
+.samsung-tip { text-align: center; } .samsung-tip p { margin: 12px 0 20px; } .samsung-tip a.big { display: grid; place-items: center; text-decoration: none; } .samsung-tip .quiet { width: 100%; min-height: 48px; margin-top: 8px; font-weight: 700; }

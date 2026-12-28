@@ -9,16 +9,22 @@ const detector = await readFile(new URL('theme.js', root), 'utf8');
 for (const page of ['index', 'boerderij/index', 'verhaal/index', 'spellen/bus/index', 'spellen/blokken/index', 'spellen/renner/index', 'spellen/post/index'])
   assert.match(await readFile(new URL(page + '.html', root), 'utf8'), /<script src="[./]+theme\.js"><\/script>/, page + ' mist theme.js');
 
-function start(userAgent, {saved = null, night = false} = {}) {
+function start(userAgent, {saved = null, night = false, look = null, search = ''} = {}) {
   const view = {content: 'width=device-width'}, document = {querySelector: () => view, documentElement: {dataset: {}}, currentScript: {src: 'https://x.nl/kattentuin/theme.js'}, write(html) { this.documentElement.dataset.meta = html; }};
-  const localStorage = {getItem: key => key === 'kattentuin.v1./kattentuin/.dark-mode' ? saved : null};
-  vm.runInNewContext(detector, {navigator: {userAgent}, document, localStorage, URL, matchMedia: () => ({matches: night})});
+  const localStorage = {getItem: key => key === 'kattentuin.kleur' ? look : key === 'kattentuin.v1./kattentuin/.dark-mode' ? saved : null};
+  vm.runInNewContext(detector, {navigator: {userAgent}, document, localStorage, URL, URLSearchParams, location: {search}, matchMedia: () => ({matches: night})});
   return {...document.documentElement.dataset, view: view.content};
 }
 const samsung = 'Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-A546B) SamsungBrowser/28.0 Chrome/130 Mobile Safari/537.36';
 const pixel = 'Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) Chrome/130 Mobile', iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Safari/604.1';
 assert.equal(start(samsung).platform, 'android');
 assert.equal(start(samsung).theme, 'dark');
+// Somebody who picked another look on this phone gets that one (kleurproef/).
+assert.deepEqual([start(samsung, {look: 'licht-gewoon'}).theme, start(samsung, {look: 'licht-gewoon'}).ink], [undefined, 'no']);
+assert.deepEqual([start(samsung, {look: 'donker-gewoon'}).theme, start(samsung, {look: 'donker-gewoon'}).ink], ['dark', 'no']);
+assert.equal(start(samsung, {look: 'licht-gewoon', search: '?kleur=donker'}).theme, 'dark');
+assert.equal(start(iphone, {look: 'donker'}).theme, undefined);
+assert.equal(start(pixel).ink, 'no');
 assert.equal(start(samsung).browser, 'samsung');
 for (const phone of [samsung, pixel]) assert.match(start(phone).view, /maximum-scale=1,user-scalable=no/, 'met twee vingers zoomt de pagina niet in');
 assert.equal(start(iphone).view, 'width=device-width');
@@ -42,7 +48,7 @@ assert.equal(mixSrgb('#dbeccc', '#426d49', .77), '#b8cfae');
 assert.equal(androidDarkTile('#8fbe6c'), '#7a9e60');
 
 // On Samsung Internet alone every plain colour in a drawing becomes a gradient (inkt.mjs, and sw.js for the files).
-assert.match(await readFile(new URL('start.mjs', root), 'utf8'), /dataset\.browser === 'samsung'\) await import\('\.\/inkt\.mjs'\)/);
+assert.match(await readFile(new URL('start.mjs', root), 'utf8'), /dataset\.ink !== 'no'\) await import\('\.\/inkt\.mjs'\)/);
 const worker = await readFile(new URL('sw.js', root), 'utf8'), inked = worker.match(/async function inked[\s\S]*?\n}\n/)[0];
 assert.match(worker, /const inks = \/SamsungBrowser\/i\.test/);
 assert.match(worker, /return inks && saved\.ok && key\.endsWith\('\.svg'\)/, 'andere telefoons krijgen het bestand zoals het is');
