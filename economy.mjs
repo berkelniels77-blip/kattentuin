@@ -107,37 +107,6 @@ export function event(state,config,day,kind,xp=0) {
   week.xp += xp;
   return week;
 }
-// A Battlepass can never be finished on one day: all XP of a day together stops at dayMost and what is over waits in the bank
-// until the next day. But playing on always brings something: every giftXp above it, or after the last level, is a present
-// with coins, as many as you like.
-// The rocket (vuurpijl.mjs) stands outside of it: that one takes a whole week.
-export const limitFrom = '2026-12-29', dayMost = 500, giftXp = 100, giftCoins = 30;
-export function startDay(week,day) {
-  if (isoDay(day)<limitFrom || week.dayXp?.day>=day) return;
-  const paid = Math.min(dayMost,week.dayXp?.bank || 0);
-  week.dayXp = {day,start:week.xp,bank:(week.dayXp?.bank || 0)-paid};
-  week.xp += paid;
-}
-// full: the XP of the last level.
-export function limitDay(state,week,full) {
-  const today = week.dayXp;
-  if (!today) return;
-  const over = Math.max(0,week.xp-today.start-dayMost);
-  week.xp -= over;
-  if (week.xp<full) today.bank += over;
-  const from = Math.max(full,today.counted ?? today.start), beyond = Math.max(0,week.xp-from);
-  if (beyond) today.counted = week.xp;
-  if (!over && !beyond) return;
-  const before = Math.floor((today.extra || 0)/giftXp);
-  today.extra = (today.extra || 0)+over+beyond;
-  state.coins = (state.coins || 0)+(Math.floor(today.extra/giftXp)-before)*giftCoins;
-}
-// A week that is over gets everything that was still waiting.
-export function emptyBank(week) {
-  if (!(week.dayXp?.bank>0)) return;
-  week.xp += week.dayXp.bank;
-  week.dayXp.bank = 0;
-}
 export function recordWeekPuzzle(state,config,day,id,xp) {
   const week=activeWeek(state,config,day);
   week.puzzleXp ||= {};
@@ -246,12 +215,12 @@ export function validateThemes(config) {
       throw Error('Geef de weekskin een naam, unieke ID en bestandsnaam skin-ID.svg.');
     }
     if (theme.passItems!==undefined && (!Array.isArray(theme.passItems) ||
-      !theme.passItems.every(item=>safeId(item?.id) && safeInt(item.stage,39) &&
+      !theme.passItems.every(item=>safeId(item?.id) && safeInt(item.stage,theme.start>='2027-01-04' ? 59 : 39) &&
         typeof item.label==='string' && item.label.trim() && item.label.length<=45 &&
         typeof item.icon==='string' && item.icon.trim() && item.icon.length<=12 &&
         (['Accessoire','Skin','Extra'].includes(item.type) || (['Speelgoed','Meubel'].includes(item.type) && ['living','kitchen','bath','bedroom'].includes(item.room)))) ||
       !unique(theme.passItems.map(item=>item.id)) || !unique(theme.passItems.map(item=>item.stage)))) {
-      throw Error('Gebruik unieke item-ID’s en levels van 1 t/m 39. Kies een type en, voor meubels en speelgoed, een kamer.');
+      throw Error('Gebruik unieke item-ID’s en levels onder het laatste. Kies een type en, voor meubels en speelgoed, een kamer.');
     }
     if (theme.mood!==undefined && !['doom','kerst','oudjaar','casino','moord'].includes(theme.mood)) throw Error('Onbekende passstijl.');
     if (theme.image && (typeof theme.image!=='string' || !/^(?:custom\/)?[a-z0-9-]+\.(webp|svg|png|jpg|jpeg)$/.test(theme.image))) throw Error('Gebruik een lokale afbeelding, bijvoorbeeld mascot.webp of custom/mijn-thema.webp.');

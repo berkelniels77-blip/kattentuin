@@ -1,8 +1,8 @@
 import {rarityOf} from './rarity.mjs';
 import {unlock} from './unlock.mjs';
 import {giveGift,questEvents,activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,isoDay,itemLabels,nextMidnight,
-  recordWeekPuzzle,emptyBank,giftCoins,giftXp,limitDay,startDay,takeBonusXp,validateThemes,visit,weekStart} from './economy.mjs';
-import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageCoins,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
+  recordWeekPuzzle,takeBonusXp,validateThemes,visit,weekStart} from './economy.mjs';
+import {currentPassLevel,puzzleXp,requiredXp,stagesOf,stageCoins,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
 import {timeLeft} from './pass-doom.mjs';
 import {mountScene} from './scene.mjs';
 import {itemArt} from './capy-art.mjs';
@@ -12,7 +12,7 @@ import {givePresents} from './kerst.mjs';
 import {giveStoryCats} from './verhaal/gifts.mjs';
 import {styleOf} from './locker.mjs';
 import {canTurn} from './wheel-table.mjs';
-import {happyHour,xpFactor} from './casino.mjs';
+import {doubleWeekend,happyHour,xpFactor} from './casino.mjs';
 import {baron} from './moord.mjs';
 import {allQuests,applyQuestLog,dailyQuests,gameQuests,settleDays,questGroups,questState} from './battle-quests.mjs';
 import {readLog} from './questlog.mjs';
@@ -64,8 +64,6 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
       if (prize) current.passSkins[base]={id:base,name:prize.label,art:'skin-'+base+'.svg'};
     }
     const active=activeWeek(current,config,day);
-    for (const week of Object.values(current.weeks)) if (week!==active) emptyBank(week);
-    startDay(active,day);
     // Pass XP from the Kattenhoeve. Only reads the farm save; never writes it.
     const farm=read('farm.001',null);
     takeBonusXp(current,active,'farm',farm?.id,farm?.pass?.total,day);
@@ -79,7 +77,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
       const date=isoDay(current.latestWeek+i);
       if (!(mail?.days?.[date]>=3000) || mail.paid?.[date] || active.mail?.[date]) continue;
       (active.mail ||= {})[date]=true;
-      active.xp=Math.max(active.xp,requiredXp(Math.min(stageCount,currentPassLevel(active)+2)));
+      active.xp=Math.max(active.xp,requiredXp(Math.min(stagesOf(active),currentPassLevel(active)+2)));
     }
     // XP that was won on the prize wheel; at most ten times a day.
     const {spinDay,xp:wheelXp}=read('wheel',{});
@@ -101,7 +99,6 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
       // Happy hour: whatever came in just now counts twice.
       const gained=week.xp-(had.get(week) ?? week.xp);
       if (gained>0) week.xp+=gained*(xpFactor(Date.now())-1);
-      limitDay(current,week,requiredXp(stageCount));
       if (before!==JSON.stringify(current) && !write(key,current)) return null;
       return result;
     });
@@ -122,7 +119,6 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
   }
   let orderId=0;
   const order=new WeakMap();
-  let displayedExtra=0;
   function render() {
     const current=stored();
     if (!current) return;
@@ -130,7 +126,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     if (displayedWeek===id && week.xp>displayedXp) {
       const up=level>displayedLevel;
       hudLabel.textContent=up?'Level '+level+' gehaald!':'+'+amount(week.xp-displayedXp)+' XP';
-      hudXp.textContent=happyHour()?'Happy hour ×2':up?'':'Battlepass '+level;
+      hudXp.textContent=doubleWeekend()?'Dubbele XP':happyHour()?'Happy hour ×2':up?'':'Battlepass '+level;
       hud.classList.add('show');
       clearTimeout(hudTimer);
       hudTimer=setTimeout(()=>hud.classList.remove('show'),2600);
@@ -140,17 +136,6 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
         ring.classList.add('up');
       }
     }
-    // Above the most of a day everything goes into a present with coins (economy.mjs).
-    const extra=week.dayXp?.extra || 0;
-    if (displayedWeek===id && extra>displayedExtra) {
-      const won=Math.floor(extra/giftXp)-Math.floor(displayedExtra/giftXp);
-      hudLabel.textContent=won?'Cadeau! +'+amount(won*giftCoins)+' muntjes':'+'+amount(extra-displayedExtra)+' XP';
-      hudXp.textContent=won?'':'Cadeau '+extra%giftXp+' van '+giftXp;
-      hud.classList.add('show');
-      clearTimeout(hudTimer);
-      hudTimer=setTimeout(()=>hud.classList.remove('show'),2600);
-    }
-    displayedExtra=extra;
     displayedWeek=id;
     displayedLevel=level;
     displayedXp=week.xp;
@@ -163,7 +148,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     const weeks=Object.keys(current.weeks).sort().reverse();
     if (!current.weeks[pickedWeek]) pickedWeek=latest;
     const week=current.weeks[pickedWeek], level=currentPassLevel(week), theme=week.theme;
-    const snapshot=JSON.stringify([weeks,pickedWeek,week,today(),happyHour()]);
+    const snapshot=JSON.stringify([weeks,pickedWeek,week,today(),happyHour(),doubleWeekend()]);
     if (lastPassData===snapshot) return;
     lastPassData=snapshot;
     const skin=week.track?.skin || trackSkin(week);
@@ -186,27 +171,25 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     picture.hidden=!skin && !theme.image;
     if (skin || theme.image) {
       picture.src=theme.image==='capy-portrait.webp' && !skin ? './capy-portrait.webp' : './assets/'+(skin?.art || theme.image.split('/').at(-1));
-      picture.alt=skin?'Te winnen op level '+stageCount+': '+skin.name:'';
+      picture.alt=skin?'Te winnen op level '+stagesOf(week)+': '+skin.name:'';
     }
-    const top=level>=stageCount, from=requiredXp(level), to=top?from:requiredXp(level+1);
+    const top=level>=stagesOf(week), from=requiredXp(level), to=top?from:requiredXp(level+1);
     $('pass-level').textContent=level;
     $('pass-ring').style.setProperty('--p',top?1:Math.max(0,Math.min(1,(week.xp-from)/(to-from))));
     $('pass-xp').textContent=top?'Alle levels gehaald!':'Nog '+amount(to-week.xp)+' XP';
-    const present=week===current.weeks[latest] && (week.dayXp?.extra>0 || top && week.dayXp), waiting=week.dayXp?.bank || 0;
-    $('pass-next').textContent=present?'Cadeau: '+(week.dayXp.extra || 0)%giftXp+' van '+giftXp+' XP':top?amount(week.xp)+' XP verdiend':'tot level '+(level+1);
-    if (present && waiting && !top) $('pass-xp').textContent='Morgen +'+amount(waiting)+' XP';
+    $('pass-next').textContent=top?amount(week.xp)+' XP verdiend':'tot level '+(level+1);
     const stamp=pickedWeek+':'+level;
     const advanced=lastPaint!==stamp;
     lastPaint=stamp;
     const list=$('tiers'), scroll=list.scrollLeft;
     // Only the levels with something on them. A week without its own prizes has no trail, just one line about it.
-    const all=Array.from({length:stageCount},(_,i)=>i+1);
-    const stops=all.filter(stage=>stageReward(week,stage) || (stage===stageCount && skin) || stageCoins(week,stage));
+    const all=Array.from({length:stagesOf(week)},(_,i)=>i+1);
+    const stops=all.filter(stage=>stageReward(week,stage) || (stage===stagesOf(week) && skin) || stageCoins(week,stage));
     list.hidden=!stops.length;
     const ready=stops.filter(stage=>stageClaimStatus(current,week,stage)==='ready');
     if (advanced || !stops.includes(pickedStage)) pickedStage=null;
     list.replaceChildren(...stops.map((stage,index)=>{
-      const prize=stageReward(week,stage), status=stageClaimStatus(current,week,stage), last=stage===stageCount, coins=stageCoins(week,stage);
+      const prize=stageReward(week,stage), status=stageClaimStatus(current,week,stage), last=stage===stagesOf(week), coins=stageCoins(week,stage);
       const prizeSkin=last?skin:prize?.skin, name=coins?rewardText({coins}):prizeSkin?.name || prize?.label || 'Level '+stage;
       const next=stops[index+1];
       const item=text('li','','stop '+(status==='ready'?'ready':status==='claimed'?'claimed':stage<=level?'open':'locked')+
@@ -250,7 +233,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     function select(stage) {
       pickedStage=stage;
       for (const button of list.querySelectorAll('button')) button.setAttribute('aria-pressed',Number(button.dataset.stage)===stage);
-      const prize=stageReward(week,stage), prizeSkin=stage===stageCount?skin:prize?.skin, xp=requiredXp(stage);
+      const prize=stageReward(week,stage), prizeSkin=stage===stagesOf(week)?skin:prize?.skin, xp=requiredXp(stage);
       const coins=stageCoins(week,stage), status=stageClaimStatus(current,week,stage), name=coins?rewardText({coins}):prizeSkin?prizeSkin.name+' ('+rarityOf(prizeSkin.id).label.toLowerCase()+')':prize?.label || 'Level '+stage;
       $('stage-info').textContent=status==='claimed'?(coins?name+' opgehaald.':name+' is van jou. '+whereIs(prize,prizeSkin)):
         stage<=level?name+' is gehaald.':active?name+': nog '+amount(xp-week.xp)+' XP':name+' was te halen op level '+stage+'.';
@@ -381,25 +364,25 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
   function leftBehind(current) {
     const id=weekBefore(current), week=current.weeks[id];
     if (!week) return 0;
-    return Array.from({length:stageCount},(_,i)=>i+1).filter(stage=>stageClaimStatus(current,week,stage)==='ready').length+allQuests(week,id,undefined).filter(quest=>questState(week,quest)==='ready').length;
+    return Array.from({length:stagesOf(week)},(_,i)=>i+1).filter(stage=>stageClaimStatus(current,week,stage)==='ready').length+allQuests(week,id,undefined).filter(quest=>questState(week,quest)==='ready').length;
   }
   // The Battlepass line on the home screen: your level, the way to the next one, and what is ready.
   function renderBanner(current,week,level,weekId) {
-    const banner=$('pass-open'), theme=week.theme, top=level>=stageCount;
+    const banner=$('pass-open'), theme=week.theme, top=level>=stagesOf(week);
     const from=requiredXp(level), to=top?from:requiredXp(level+1);
     $('bp-level').textContent=level;
     $('bp-theme').textContent='Battlepass';
     $('bp-ring').style.setProperty('--p',top?1:Math.max(0,Math.min(1,(week.xp-from)/(to-from))));
-    const happy=happyHour();
+    const weekend=doubleWeekend(), happy=happyHour() || weekend;
     banner.classList.toggle('happy',happy);
-    $('bp-sub').textContent=happy?'Dubbele XP tot 21:00':top?'Alle levels gehaald!':theme.name+', nog '+amount(to-week.xp)+' XP';
+    $('bp-sub').textContent=weekend?top?'Dubbele XP dit weekend':'Dubbele XP, nog '+amount(to-week.xp)+' XP':happy?'Dubbele XP tot 21:00':top?'Alle levels gehaald!':theme.name+', nog '+amount(to-week.xp)+' XP';
     const quests=allQuests(week,weekId,today());
-    const tiers=Array.from({length:stageCount},(_,i)=>i+1).filter(stage=>stageClaimStatus(current,week,stage)==='ready').length;
+    const tiers=Array.from({length:stagesOf(week)},(_,i)=>i+1).filter(stage=>stageClaimStatus(current,week,stage)==='ready').length;
     const ready=tiers+quests.filter(quest=>questState(week,quest)==='ready').length;
     const alert=$('bp-alert'), old=leftBehind(current);
     alert.hidden=!ready && !old;
     alert.textContent=(ready || old)+' klaar';
-    banner.setAttribute('aria-label','Battlepass '+theme.name+', level '+level+' van '+stageCount+(ready?', '+ready+' klaar om op te halen':''));
+    banner.setAttribute('aria-label','Battlepass '+theme.name+', level '+level+' van '+stagesOf(week)+(ready?', '+ready+' klaar om op te halen':''));
     // A gold dot on the wheel while today's present is still waiting.
     const day=dutchDay(Date.now());
     $('wheel-open').classList.toggle('has-gift',day>(current.daily.lastClaim ?? -Infinity) || canTurn(read('wheel',{})));
@@ -496,7 +479,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
         'campaign.006.'+level.id,puzzleXp(level)));
     },
     // For the trophies: days in a row, and the passes that were played to the end.
-    trophies:()=>({streak:data().daily?.streak || 0,passes:Object.values(data().weeks || {}).filter(week=>week.xp>=requiredXp(stageCount)).length}),
+    trophies:()=>({streak:data().daily?.streak || 0,passes:Object.values(data().weeks || {}).filter(week=>week.xp>=requiredXp(stagesOf(week))).length}),
     level:()=>{ const week=data().weeks?.[isoDay(weekStart(dutchDay(Date.now())))]; return week?currentPassLevel(week):0; },
     solvedToday:()=>data().weeks?.[isoDay(weekStart(dutchDay(Date.now())))]?.days?.[today()]?.puzzle || 0,
     spin:()=>change(),
@@ -527,7 +510,6 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
         if (week.rocket?.[prize.id]) return false;
         (week.rocket ||= {})[prize.id]=true;
         week.xp+=prize.xp;
-        if (week.dayXp) week.dayXp.start+=prize.xp;
         if (prize.skin) (current.passSkins ||= {})[prize.skin.id] ||= {...prize.skin};
         return true;
       })
@@ -539,7 +521,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     coming() {
       const current=stored(), week=current?.weeks[isoDay(current.latestWeek)];
       if (!week) return [];
-      return Array.from({length:stageCount-1},(_,i)=>i+1).map(stage=>({prize:stageReward(week,stage),stage}))
+      return Array.from({length:stagesOf(week)-1},(_,i)=>i+1).map(stage=>({prize:stageReward(week,stage),stage}))
         .filter(({prize})=>prize && !prize.skin && prize.type!=='Extra' && !current.passItems?.[prize.id]).map(({prize,stage})=>({...prize,stage}));
     },
     skins:()=>Object.values(data().passSkins || {}).map(skin=>({...skin,id:'pass-'+skin.id,description:skin.from || 'Verdiend met de Battlepass.'})),
@@ -547,14 +529,14 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     winnable() {
       const current=stored(), week=current?.weeks[isoDay(current.latestWeek)];
       if (!week) return [];
-      const prizes=Array.from({length:stageCount-1},(_,i)=>stageReward(week,i+1)?.skin);
+      const prizes=Array.from({length:stagesOf(week)-1},(_,i)=>stageReward(week,i+1)?.skin);
       return [...prizes,week.track?.skin || trackSkin(week)].filter(skin=>skin && !current.passSkins?.[skin.id]).map(skin=>({id:'pass-'+skin.id,name:skin.name}));
     },
     skinArt:id=>id.startsWith('pass-') ? data().passSkins?.[id.slice(5)]?.art : undefined,
     // The extras you have, and the ones this week's pass still has: {id, stage}, without a stage when it is yours.
     extras() {
       const current=stored(), week=current?.weeks[isoDay(current.latestWeek)], own=Object.values(current?.passItems || {}).filter(item=>item.type==='Extra').map(item=>({id:plainExtra(item.id)}));
-      const coming=!week?[]:Array.from({length:stageCount-1},(_,i)=>i+1).map(stage=>({prize:stageReward(week,stage),stage})).filter(({prize})=>prize?.type==='Extra')
+      const coming=!week?[]:Array.from({length:stagesOf(week)-1},(_,i)=>i+1).map(stage=>({prize:stageReward(week,stage),stage})).filter(({prize})=>prize?.type==='Extra')
         .map(({prize,stage})=>({id:plainExtra(prize.id),stage})).filter(({id})=>!own.some(item=>item.id===id));
       return [...own,...coming];
     },

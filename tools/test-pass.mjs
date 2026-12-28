@@ -6,7 +6,7 @@ import {giveYearCat, midnight} from '../newyear.mjs';
 import {givePresents, presents} from '../kerst.mjs';
 import {dutchDay, event,giveGift,activeWeek,claimQuest,createState,themeFor,validateThemes} from '../economy.mjs';
 import {allQuests,applyQuestLog,dailyQuests,settleDays,gameQuests,questStart,questState} from '../battle-quests.mjs';
-import {claimMilestone,requiredXp,stageClaimStatus,stageCoins,stageCount,stagePrize} from '../pass-track.mjs';
+import {claimMilestone,currentPassLevel,requiredXp,stageClaimStatus,stageCoins,stagesOf,stagePrize} from '../pass-track.mjs';
 import {itemForStage} from '../pass-items.mjs';
 
 const raw = globalThis.process?.versions?.node
@@ -49,7 +49,7 @@ if (doom) {
   }
 
   // 4. Every stage of the doom pass has a prize; skins go to the shop, items to the house.
-  week.xp = requiredXp(stageCount);
+  week.xp = requiredXp(40);
   const heroes = doom.passItems.filter(item => item.type === 'Skin');
   check(heroes.length >= 4, 'Minder dan vier heldenkatten.');
   for (const item of doom.passItems) {
@@ -64,7 +64,7 @@ if (doom) {
     check(stageClaimStatus(state, week, item.stage) === 'claimed', 'Level ' + item.stage + ' staat niet op geclaimd.');
   }
   check(!week.track.skin, 'Een heldenkat werd als eindskin van de week opgeslagen.');
-  const finale = claimMilestone(state, week, stageCount);
+  const finale = claimMilestone(state, week, 40);
   check(finale?.skin?.id === doom.skin.id && week.track.skin?.id === doom.skin.id, 'Level 40 gaf niet ' + doom.skin.name + '.');
   check(stagePrize(week, 8).skin, 'Level 8 geeft geen skin.');
 }
@@ -78,9 +78,9 @@ if (kerst) {
   state.latestWeek = monday;
   const week = activeWeek(state, config, monday + 1);
   check(week.theme.name === kerst.name && week.xp === 80 && week.claims.spark && week.questClaims.puzzle2, 'De begonnen week werd niet netjes de kerstpass.');
-  week.xp = requiredXp(stageCount);
+  week.xp = requiredXp(40);
   for (const item of kerst.passItems) check(claimMilestone(state, week, item.stage), 'Kerstlevel ' + item.stage + ' kon niet geclaimd worden.');
-  check(claimMilestone(state, week, stageCount)?.skin?.id === 'kerstman', 'Level 40 gaf niet de Kerstman.');
+  check(claimMilestone(state, week, 40)?.skin?.id === 'kerstman', 'Level 40 gaf niet de Kerstman.');
   check(Object.keys(state.passSkins).length >= 9 && Object.keys(state.passItems).length >= 12, 'Verwacht minstens 9 kerstkatten en 12 spullen.');
   // The present: once, and an earned skin stays as it was.
   check(giveGift(state) && state.passSkins.doemsnor?.art === 'skin-doemsnor.svg', 'Keizer Doemsnor werd niet cadeau gegeven.');
@@ -92,9 +92,9 @@ const eve = config.themes.find(theme => theme.mood === 'oudjaar');
 check(eve?.start === '2026-12-28', 'De Oud-en-Nieuwpass begint niet op maandag 28 december.');
 if (eve) {
   const state = createState(), week = activeWeek(state, config, dayOf(eve.start)), types = {};
-  week.xp = requiredXp(stageCount);
+  week.xp = requiredXp(40);
   for (const item of eve.passItems) { types[item.type] = (types[item.type] || 0) + 1; check(claimMilestone(state, week, item.stage), 'Oud-en-Nieuwlevel ' + item.stage + ' kon niet geclaimd worden.'); }
-  check(claimMilestone(state, week, stageCount)?.skin?.id === 'vadertijd', 'Level 40 gaf niet Vader Tijd.');
+  check(claimMilestone(state, week, 40)?.skin?.id === 'vadertijd', 'Level 40 gaf niet Vader Tijd.');
   check(Object.keys(state.passSkins).length === 6 && types.Extra === 4 && types.Meubel + types.Speelgoed + types.Accessoire === 12, 'Verwacht 6 katten, 4 extra’s en 12 spullen.');
   for (const item of eve.passItems) if (item.type === 'Extra') check(extras[item.id] && kinds[extras[item.id].kind], item.id + ' doet niets.');
   for (const [day, gets] of [['2026-12-31', false], ['2027-01-01', true], ['2027-01-10', true], ['2027-01-11', false]]) {
@@ -121,9 +121,9 @@ const casino = config.themes.find(theme => theme.mood === 'casino');
 check(casino?.start === '2027-01-04', 'De Casinopass begint niet op maandag 4 januari.');
 if (casino) {
   const state = createState(), week = activeWeek(state, config, dayOf(casino.start)), types = {};
-  week.xp = requiredXp(stageCount);
+  week.xp = requiredXp(stagesOf(week));
   for (const item of casino.passItems) { types[item.type] = (types[item.type] || 0) + 1; check(claimMilestone(state, week, item.stage), 'Casinolevel ' + item.stage + ' kon niet geclaimd worden.'); }
-  check(claimMilestone(state, week, stageCount)?.skin?.id === 'casinobaas', 'Level 40 gaf niet De Casinobaas.');
+  check(claimMilestone(state, week, stagesOf(week))?.skin?.id === 'casinobaas', 'Level 60 gaf niet De Casinobaas.');
   check(JSON.stringify([types.Skin, types.Accessoire, types.Meubel + types.Speelgoed, types.Extra]) === '[6,3,8,4]', 'De Casinopass heeft niet het juiste aantal prijzen: ' + JSON.stringify(types));
   for (const item of casino.passItems) if (item.type === 'Extra') check(extras[item.id] && kinds[extras[item.id].kind], item.id + ' doet niets.');
 }
@@ -149,15 +149,15 @@ if (casino) {
       if (small.event === quest.event) check(quest.target >= 5 * small.target && quest.xp > small.xp, quest.label + ': weekdoel is niet veel zwaarder dan het dagdoel.');
   check(gameQuests('2026-12-14').every(quest => quest.target <= 2000 && quest.xp < 60 || quest.group === 'bonus'), 'De Doemsdag-week kreeg andere doelen.');
   const weekly = allQuests(week, id).reduce((sum, q) => sum + q.xp, 0), daily = list.reduce((sum, q) => sum + q.xp, 0);
-  check(weekly + 5 * daily >= requiredXp(stageCount), 'Vijf volle dagen plus de weekopdrachten is te weinig voor level 40.');
-  console.log('XP: week ' + weekly + ' + 5 dagen ' + 5 * daily + ' / nodig ' + requiredXp(stageCount));
+  check(weekly + 5 * daily >= requiredXp(40), 'Vijf volle dagen plus de weekopdrachten is te weinig voor level 40.');
+  console.log('XP: week ' + weekly + ' + 5 dagen ' + 5 * daily + ' / nodig ' + requiredXp(40));
 }
 
 // 4b. From 28 December every level without a prize gives coins, rising from 2 to 30.
 for (const start of ['2026-12-28', '2027-01-04', '2027-01-11']) {
   const theme = config.themes.find(item => item.start === start) || {start, name: 'Leeg'};
-  const week = {theme, xp: requiredXp(stageCount)}, state = {coins: 5}, coins = [];
-  for (let stage = 2; stage <= stageCount; stage++) {
+  const last = stagesOf({theme}), week = {theme, xp: requiredXp(last)}, state = {coins: 5}, coins = [];
+  for (let stage = 2; stage <= last; stage++) {
     check(stageClaimStatus(state, week, stage) === 'ready', start + ': level ' + stage + ' geeft niets.');
     const receipt = claimMilestone(state, week, stage);
     if (receipt?.coins) coins.push(receipt.coins);
@@ -172,7 +172,7 @@ check(stageCoins({theme: config.themes.find(theme => theme.start === '2026-12-21
   const theme = config.themes.find(item => item.start === '2027-01-04'), week = {theme: {start: theme.start}, xp: requiredXp(5)}, state = {coins: 0};
   claimMilestone(state, week, 2); claimMilestone(state, week, 3);
   week.theme = theme;
-  check(stageClaimStatus(state, week, 2) === 'ready' && stageClaimStatus(state, week, 3) === 'claimed', 'Een latere pass verliest een prijs.');
+  check(stageClaimStatus(state, week, 3) === 'ready' && stageClaimStatus(state, week, 2) === 'claimed', 'Een latere pass verliest een prijs.');
 }
 
 // 5. Older passes are unchanged.
@@ -201,7 +201,7 @@ for (const id of ['2026-12-28', '2027-01-04', '2027-06-07']) {
   check(list.every(q => q.name && q.label.length <= 75 && q.target > 0), id + ': een taak mist een naam of doel.');
   const week = activeWeek(state, config, monday), shown = allQuests(week, id, id);
   check(shown.length === 34, id + ': oude themataken staan er nog tussen.');
-  check(shown.reduce((sum, q) => sum + q.xp * (q.day ? 5 : 1), 0) >= requiredXp(stageCount), id + ': te weinig XP voor level 40.');
+  check(shown.reduce((sum, q) => sum + q.xp * (q.day ? 5 : 1), 0) >= requiredXp(40), id + ': te weinig XP voor level 40.');
   check(list.reduce((sum, q) => sum + q.xp, 0) === 760, id + ': samen geen 760 XP.');
   // Five games on one day, three days long; the best day of orders; and the final counts the quests themselves.
   const full = {'hoeve-lever': 3, 'blokken-rijen': 2, 'renner-runs': 1, 'bus-katten': 9, 'post-play': 1}, days = {};
@@ -265,36 +265,15 @@ if (globalThis.process) {
   const {readFileSync} = await import('node:fs');
   if (/querySelector(All)?\('\[data-garden/.test(readFileSync(new URL('../app.js', import.meta.url), 'utf8'))) failures.push('app.js: a scene may not land on <html>');
 }
+// From 4 January 60 levels: the first 40 as they were, then long ones. And double XP in the weekend.
+{
+  const {xpFactor} = await import('../casino.mjs'), old = {theme: {start: '2026-12-28'}, xp: 9999}, fresh = {theme: {start: '2027-01-04'}, xp: 1378}, at = text => Date.parse(text + '+01:00');
+  check(currentPassLevel(old) === 40 && currentPassLevel(fresh) === 40 && requiredXp(40) === 1378, 'De eerste 40 levels zijn veranderd.');
+  check(currentPassLevel({...fresh, xp: 1477}) === 40 && currentPassLevel({...fresh, xp: 1478}) === 41 && currentPassLevel({...fresh, xp: 99999}) === 60 && requiredXp(60) === 3378, 'De lange levels kloppen niet.');
+  for (const [time, factor] of [['2027-01-02T12:00:00', 1], ['2027-01-08T23:59:59', 1], ['2027-01-09T00:00:00', 2], ['2027-01-09T20:30:00', 2], ['2027-01-10T23:59:59', 2], ['2027-01-11T00:00:00', 1], ['2027-01-05T20:30:00', 2], ['2027-01-05T21:00:00', 1], ['2027-01-16T10:00:00', 2]]) check(xpFactor(at(time)) === factor, 'Dubbele XP klopt niet op ' + time);
+}
 if (failures.length) {
   console.error(failures.join('\n'));
   if (globalThis.process) process.exit(1);
 } else console.log('Battlepass: alle controles geslaagd.');
 export default failures;
-
-// ---------- Never a whole Battlepass on one day ----------
-{
-  const {activeWeek, dayMost, dutchDay, emptyBank, giftCoins, giftXp, limitDay, recordWeekPuzzle, startDay} = await import('../economy.mjs');
-  const {launchXp, stages} = await import('../vuurpijl.mjs'), {readFileSync} = await import('node:fs');
-  const config = JSON.parse(readFileSync(new URL('../themes.json', import.meta.url), 'utf8')), at = date => dutchDay(Date.parse(date + 'T12:00:00+01:00'));
-  const state = {coins: 0, weeks: {}, daily: {}, items: {}}, tuesday = at('2026-12-29'), full = requiredXp(40);
-  let week = activeWeek(state, config, tuesday); startDay(week, tuesday);
-  // The day of 28 December again: 104 late levels, and then every quest there is, twice over.
-  for (let i = 0; i < 104; i++) { recordWeekPuzzle(state, config, tuesday, 'p' + i, 15); limitDay(state, week, full); }
-  if (week.xp !== dayMost || state.coins !== Math.floor((104 * 15 - dayMost) / giftXp) * giftCoins) throw Error('Doorspelen geeft cadeaus: ' + state.coins);
-  const coins = state.coins; limitDay(state, week, full); if (state.coins !== coins) throw Error('Een cadeau komt één keer');
-  week.xp += 2000; limitDay(state, week, full); if (state.coins - coins !== 20 * giftCoins) throw Error('Ook daarna gaat het door');
-  if (week.xp !== dayMost) throw Error('Dagmaximum');
-  const rocket = launchXp + stages.reduce((sum, {xp}) => sum + xp, 0), post = requiredXp(40) - requiredXp(38);
-  if (dayMost + rocket + post >= requiredXp(40)) throw Error('Zelfs met de vuurpijl en Kattenpost mag het niet op één dag');
-  // Nothing is lost: the rest comes on the next days, and what is left when the week is over.
-  const bank = week.dayXp.bank, all = week.xp + bank;
-  startDay(week, tuesday); if (week.xp !== dayMost) throw Error('Dezelfde dag betaalt niet uit');
-  startDay(week, tuesday + 1); limitDay(state, week, full); if (week.xp !== 2 * dayMost || week.dayXp.bank !== bank - dayMost) throw Error('De volgende dag');
-  emptyBank(week); emptyBank(week); if (week.xp !== all) throw Error('Er ging XP verloren');
-  // Monday 28 December stays as it was.
-  const old = {xp: 1425}; startDay(old, tuesday - 1); limitDay(state, old, full); if (old.xp !== 1425 || old.dayXp) throw Error('Wie al klaar is, houdt alles');
-  startDay(old, tuesday); const mine = {coins: 0}; limitDay(mine, old, full); if (old.xp !== 1425 || mine.coins) throw Error('Ook een dag later');
-  // Whoever has all levels already keeps getting presents.
-  for (let i = 0; i < 20; i++) { old.xp += 14; limitDay(mine, old, full); } if (mine.coins !== 2 * giftCoins || old.dayXp.bank) throw Error('Na level 40 ook cadeaus: ' + mine.coins);
-  console.log('Dagmaximum: ' + dayMost + ' XP, niets gaat verloren.');
-}

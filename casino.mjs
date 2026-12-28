@@ -9,7 +9,9 @@ export const isCasinoWeek = (now = Date.now()) => isoDay(weekStart(dutchDay(now)
 // ---------- Happy hour: every evening from eight to nine, all XP counts twice ----------
 const clock = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Amsterdam', hour: 'numeric', hourCycle: 'h23'});
 export const happyHour = (now = Date.now()) => isCasinoWeek(now) && Number(clock.format(now)) === 20;
-export const xpFactor = now => happyHour(now) ? 2 : 1;
+// ---------- And from the weekend of 9 January every Saturday and Sunday, the whole day ----------
+export const doubleWeekend = (now = Date.now()) => { const day = dutchDay(now), monday = weekStart(day); return isoDay(monday) >= casinoStart && day - monday >= 5; };
+export const xpFactor = now => happyHour(now) || doubleWeekend(now) ? 2 : 1;
 
 // ---------- The gold chip: one a day, under a cat in one of the first three puzzles ----------
 const mixed = text => { let h = 2166136261; for (const letter of text) h = Math.imul(h ^ letter.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ h >>> 13) >>> 0; };

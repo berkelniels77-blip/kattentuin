@@ -1,9 +1,11 @@
 import {itemForStage} from './pass-items.mjs';
 
-export const stageCount=40;
+// From 4 January 2027 a Battlepass has 60 levels. The first 40 cost what they always did; every one after that is a long one.
+export const longFrom='2027-01-04', longXp=100, mostStages=60;
+export const stagesOf=week=>week?.theme?.start>=longFrom ? mostStages : 40;
 export const firstSkin={id:'pompoenpoot',name:'Pompoenpoot',art:'skin-pompoenpoot.svg'};
 const thresholds=[0];
-for (let i=0;i<stageCount-1;i++) thresholds.push(thresholds[i]+2+Math.floor(i*16/9));
+for (let i=0;i<mostStages-1;i++) thresholds.push(thresholds[i]+(i<39 ? 2+Math.floor(i*16/9) : longXp));
 export const requiredXp=stage=>thresholds[stage-1];
 
 // Reference pace: ten estimated puzzle seconds per XP. Time spent waiting never increases the award. The rating of a level
@@ -13,7 +15,7 @@ export function puzzleXp(puzzle) {
 }
 
 export function currentPassLevel(week) {
-  return Math.max(1,thresholds.filter(xp=>xp<=(week?.xp || 0)).length,week?.track?.cleared || 0);
+  return Math.max(1,Math.min(stagesOf(week),thresholds.filter(xp=>xp<=(week?.xp || 0)).length),week?.track?.cleared || 0);
 }
 
 export function trackSkin(week) {
@@ -24,18 +26,18 @@ export const stageReward=(week,stage)=>week.track?.prizes?.[stage] || itemForSta
 
 // From this week on a level without a prize gives coins: 2 on the first one, rising to 30 on the last one.
 const coinsFrom='2026-12-28';
-const hasPrize=(week,stage)=>Boolean(stage===stageCount ? trackSkin(week) : stageReward(week,stage));
+const hasPrize=(week,stage)=>Boolean(stage===stagesOf(week) ? trackSkin(week) : stageReward(week,stage));
 export function stageCoins(week,stage) {
   if (!(week.theme.start>=coinsFrom) || stage<2 || hasPrize(week,stage)) return 0;
   const free=[];
-  for (let i=2;i<=stageCount;i++) if (!hasPrize(week,i)) free.push(i);
+  for (let i=2;i<=stagesOf(week);i++) if (!hasPrize(week,i)) free.push(i);
   return Math.round(2+28*free.indexOf(stage)/Math.max(1,free.length-1));
 }
 
 export function stagePrize(week,stage) {
   const coins=stageCoins(week,stage);
   if (coins) return {coins};
-  if (stage===stageCount) return {skin:trackSkin(week)};
+  if (stage===stagesOf(week)) return {skin:trackSkin(week)};
   const item=stageReward(week,stage);
   return item?.skin ? {skin:item.skin} : {item};
 }
@@ -65,7 +67,7 @@ export function claimMilestone(state,week,stage) {
   }
   if (skin) {
     (state.passSkins ||= {})[skin.id]=skin;
-    if (stage===stageCount) track.skin=skin;
+    if (stage===stagesOf(week)) track.skin=skin;
   }
   return {stage,item,skin};
 }

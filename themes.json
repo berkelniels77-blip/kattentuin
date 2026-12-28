@@ -792,21 +792,21 @@
       "passItems": [
         {
           "id": "croupierspet",
-          "stage": 2,
+          "stage": 3,
           "label": "Croupierspet",
           "icon": "🟢",
           "type": "Accessoire"
         },
         {
           "id": "fiches",
-          "stage": 4,
+          "stage": 6,
           "label": "Fiches-kruisjes",
           "icon": "🪙",
           "type": "Extra"
         },
         {
           "id": "dobbelstenen",
-          "stage": 6,
+          "stage": 9,
           "label": "Pluchen dobbelstenen",
           "icon": "🎲",
           "type": "Speelgoed",
@@ -814,14 +814,14 @@
         },
         {
           "id": "croupier",
-          "stage": 8,
+          "stage": 12,
           "label": "De Croupier",
           "icon": "🃏",
           "type": "Skin"
         },
         {
           "id": "pokertafel",
-          "stage": 10,
+          "stage": 15,
           "label": "Pokertafel",
           "icon": "♠️",
           "type": "Meubel",
@@ -829,21 +829,21 @@
         },
         {
           "id": "pokerbril",
-          "stage": 12,
+          "stage": 18,
           "label": "Pokerbril",
           "icon": "🕶️",
           "type": "Accessoire"
         },
         {
           "id": "kaartflip",
-          "stage": 14,
+          "stage": 21,
           "label": "Kaartflip",
           "icon": "🎴",
           "type": "Extra"
         },
         {
           "id": "neonbord",
-          "stage": 16,
+          "stage": 24,
           "label": "Neonbord",
           "icon": "💡",
           "type": "Meubel",
@@ -851,7 +851,7 @@
         },
         {
           "id": "fluwelen-gordijn",
-          "stage": 18,
+          "stage": 27,
           "label": "Fluwelen gordijn",
           "icon": "🎭",
           "type": "Meubel",
@@ -859,14 +859,14 @@
         },
         {
           "id": "jackpot",
-          "stage": 20,
+          "stage": 30,
           "label": "Jackpot",
           "icon": "🎰",
           "type": "Skin"
         },
         {
           "id": "roulettewiel",
-          "stage": 22,
+          "stage": 33,
           "label": "Roulettewiel",
           "icon": "🎡",
           "type": "Speelgoed",
@@ -874,21 +874,21 @@
         },
         {
           "id": "croupier-neon",
-          "stage": 24,
+          "stage": 36,
           "label": "Croupier in Neon",
           "icon": "🌟",
           "type": "Skin"
         },
         {
           "id": "casinostraat",
-          "stage": 26,
+          "stage": 39,
           "label": "Casinostraat",
           "icon": "🌆",
           "type": "Extra"
         },
         {
           "id": "cocktailbar",
-          "stage": 28,
+          "stage": 42,
           "label": "Bar met krukken",
           "icon": "🍹",
           "type": "Meubel",
@@ -896,28 +896,28 @@
         },
         {
           "id": "gouden-ketting",
-          "stage": 30,
+          "stage": 45,
           "label": "Gouden ketting",
           "icon": "📿",
           "type": "Accessoire"
         },
         {
           "id": "pokerface",
-          "stage": 32,
+          "stage": 48,
           "label": "Pokerface",
           "icon": "😎",
           "type": "Skin"
         },
         {
           "id": "jackpot-diamant",
-          "stage": 34,
+          "stage": 51,
           "label": "Jackpot in Diamant",
           "icon": "💎",
           "type": "Skin"
         },
         {
           "id": "kroonluchter",
-          "stage": 35,
+          "stage": 53,
           "label": "Kroonluchter",
           "icon": "🕯️",
           "type": "Meubel",
@@ -925,21 +925,21 @@
         },
         {
           "id": "jackpotfeest",
-          "stage": 36,
+          "stage": 54,
           "label": "Jackpotfeest",
           "icon": "🎉",
           "type": "Extra"
         },
         {
           "id": "pokerface-joker",
-          "stage": 37,
+          "stage": 56,
           "label": "Pokerface als Joker",
           "icon": "🤡",
           "type": "Skin"
         },
         {
           "id": "gokkast",
-          "stage": 38,
+          "stage": 57,
           "label": "Gokkast",
           "icon": "🎰",
           "type": "Speelgoed",
@@ -1030,28 +1030,28 @@
       "passItems": [
         {
           "id": "speurderspet",
-          "stage": 2,
+          "stage": 3,
           "label": "Speurderspet",
           "icon": "🕵️",
           "type": "Accessoire"
         },
         {
           "id": "bewijsbordjes",
-          "stage": 4,
+          "stage": 6,
           "label": "Bewijsbordjes",
           "icon": "🔢",
           "type": "Extra"
         },
         {
           "id": "distel",
-          "stage": 6,
+          "stage": 9,
           "label": "Tuinman Distel",
           "icon": "🌿",
           "type": "Skin"
         },
         {
           "id": "krijtkleed",
-          "stage": 8,
+          "stage": 12,
           "label": "Kleed met krijtlijn",
           "icon": "🩹",
           "type": "Meubel",
@@ -1059,43 +1059,43 @@
         },
         {
           "id": "kappertje",
-          "stage": 10,
+          "stage": 15,
           "label": "Kokkin Kappertje",
           "icon": "🍳",
           "type": "Skin"
         },
-        {"id": "zingende-makreel", "stage": 12, "label": "Zingende makreel", "icon": "🐟", "type": "Meubel", "room": "living"},
+        {"id": "zingende-makreel", "stage": 18, "label": "Zingende makreel", "icon": "🐟", "type": "Meubel", "room": "living"},
         {
           "id": "zaklamp",
-          "stage": 14,
+          "stage": 21,
           "label": "Zaklamp",
           "icon": "🔦",
           "type": "Extra"
         },
         {
           "id": "butler",
-          "stage": 16,
+          "stage": 24,
           "label": "De Butler",
           "icon": "🛎️",
           "type": "Skin"
         },
         {
           "id": "nepsnor",
-          "stage": 18,
+          "stage": 27,
           "label": "Nepsnor",
           "icon": "🥸",
           "type": "Accessoire"
         },
         {
           "id": "placebo",
-          "stage": 20,
+          "stage": 30,
           "label": "Dokter Placebo",
           "icon": "🧪",
           "type": "Skin"
         },
         {
           "id": "geheime-gang",
-          "stage": 22,
+          "stage": 33,
           "label": "Geheime gang",
           "icon": "🚪",
           "type": "Meubel",
@@ -1103,7 +1103,7 @@
         },
         {
           "id": "meekijkend-portret",
-          "stage": 24,
+          "stage": 36,
           "label": "Portret dat meekijkt",
           "icon": "🖼️",
           "type": "Meubel",
@@ -1111,21 +1111,21 @@
         },
         {
           "id": "stormnacht",
-          "stage": 26,
+          "stage": 39,
           "label": "Landhuis in de storm",
           "icon": "⛈️",
           "type": "Extra"
         },
         {
           "id": "seance",
-          "stage": 28,
+          "stage": 42,
           "label": "Madame Séance",
           "icon": "🔮",
           "type": "Skin"
         },
         {
           "id": "verdachte-thee",
-          "stage": 30,
+          "stage": 45,
           "label": "Verdachte thee",
           "icon": "🫖",
           "type": "Meubel",
@@ -1133,14 +1133,14 @@
         },
         {
           "id": "weduwe",
-          "stage": 32,
+          "stage": 48,
           "label": "Weduwe Fluweel",
           "icon": "🌹",
           "type": "Skin"
         },
         {
           "id": "kristallen-bol",
-          "stage": 34,
+          "stage": 51,
           "label": "Kristallen bol",
           "icon": "🔮",
           "type": "Speelgoed",
@@ -1148,21 +1148,21 @@
         },
         {
           "id": "regenjas",
-          "stage": 35,
+          "stage": 53,
           "label": "Regenjas",
           "icon": "🧥",
           "type": "Accessoire"
         },
         {
           "id": "zaakgesloten",
-          "stage": 36,
+          "stage": 54,
           "label": "Zaak gesloten",
           "icon": "📁",
           "type": "Extra"
         },
         {
           "id": "harnas",
-          "stage": 37,
+          "stage": 56,
           "label": "Harnas",
           "icon": "🛡️",
           "type": "Meubel",
@@ -1170,7 +1170,7 @@
         },
         {
           "id": "schim",
-          "stage": 38,
+          "stage": 57,
           "label": "De Schim",
           "icon": "🌑",
           "type": "Skin"

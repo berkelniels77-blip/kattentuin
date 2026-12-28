@@ -5,7 +5,7 @@ import {sfx} from '../sfx.mjs';
 import {hit, ladder, music} from '../../sound.mjs';
 import {createSky} from '../../capy-fx.mjs';
 import {enliven, liveCat, mood, pick} from '../../cat-life.mjs';
-import {currentPassLevel, requiredXp} from '../../pass-track.mjs';
+import {currentPassLevel, requiredXp, stagesOf} from '../../pass-track.mjs';
 import {isoDay, dutchDay, weekStart} from '../../economy.mjs';
 import {logQuest, logBest} from '../../questlog.mjs';
 import {countedOf, totalOf} from '../../ranking-sync.mjs';
@@ -409,7 +409,7 @@ async function reward() {
       const key = prefix + 'weekly.004', state = JSON.parse(localStorage.getItem(key)), pass = state?.weeks?.[isoDay(weekStart(Math.round(Date.parse(day + 'T00:00:00Z') / 86400000)))];
       if (!pass) return false;
       // Already paid on the home screen (weekly.mjs).
-      if (!pass.mail?.[day]) pass.xp = Math.max(pass.xp, requiredXp(Math.min(40, currentPassLevel(pass) + 2)));
+      if (!pass.mail?.[day]) pass.xp = Math.max(pass.xp, requiredXp(Math.min(stagesOf(pass), currentPassLevel(pass) + 2)));
       localStorage.setItem(key, JSON.stringify(state));
       return true;
     } catch { return false; }
