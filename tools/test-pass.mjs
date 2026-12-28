@@ -6,7 +6,7 @@ import {giveYearCat, midnight} from '../newyear.mjs';
 import {givePresents, presents} from '../kerst.mjs';
 import {dutchDay, event,giveGift,activeWeek,claimQuest,createState,themeFor,validateThemes} from '../economy.mjs';
 import {allQuests,applyQuestLog,dailyQuests,settleDays,gameQuests,questStart,questState} from '../battle-quests.mjs';
-import {claimMilestone,currentPassLevel,requiredXp,stageClaimStatus,stageCoins,stagesOf,stagePrize} from '../pass-track.mjs';
+import {claimMilestone,currentPassLevel,finaleStage,requiredXp,stageClaimStatus,stageCoins,stagesOf,stagePrize} from '../pass-track.mjs';
 import {itemForStage} from '../pass-items.mjs';
 
 const raw = globalThis.process?.versions?.node
@@ -92,10 +92,10 @@ const eve = config.themes.find(theme => theme.mood === 'oudjaar');
 check(eve?.start === '2026-12-28', 'De Oud-en-Nieuwpass begint niet op maandag 28 december.');
 if (eve) {
   const state = createState(), week = activeWeek(state, config, dayOf(eve.start)), types = {};
-  week.xp = requiredXp(40);
+  week.xp = requiredXp(stagesOf(week), week);
   for (const item of eve.passItems) { types[item.type] = (types[item.type] || 0) + 1; check(claimMilestone(state, week, item.stage), 'Oud-en-Nieuwlevel ' + item.stage + ' kon niet geclaimd worden.'); }
   check(claimMilestone(state, week, 40)?.skin?.id === 'vadertijd', 'Level 40 gaf niet Vader Tijd.');
-  check(Object.keys(state.passSkins).length === 6 && types.Extra === 4 && types.Meubel + types.Speelgoed + types.Accessoire === 12, 'Verwacht 6 katten, 4 extra’s en 12 spullen.');
+  check(Object.keys(state.passSkins).length === 16 && types.Extra === 4 && types.Meubel + types.Speelgoed + types.Accessoire === 12, 'Verwacht 6 katten met 10 stijlen, 4 extra’s en 12 spullen.');
   for (const item of eve.passItems) if (item.type === 'Extra') check(extras[item.id] && kinds[extras[item.id].kind], item.id + ' doet niets.');
   for (const [day, gets] of [['2026-12-31', false], ['2027-01-01', true], ['2027-01-10', true], ['2027-01-11', false]]) {
     const other = createState();
@@ -121,7 +121,7 @@ const casino = config.themes.find(theme => theme.mood === 'casino');
 check(casino?.start === '2027-01-04', 'De Casinopass begint niet op maandag 4 januari.');
 if (casino) {
   const state = createState(), week = activeWeek(state, config, dayOf(casino.start)), types = {};
-  week.xp = requiredXp(stagesOf(week));
+  week.xp = requiredXp(stagesOf(week), week);
   for (const item of casino.passItems) { types[item.type] = (types[item.type] || 0) + 1; check(claimMilestone(state, week, item.stage), 'Casinolevel ' + item.stage + ' kon niet geclaimd worden.'); }
   check(claimMilestone(state, week, stagesOf(week))?.skin?.id === 'casinobaas', 'Level 60 gaf niet De Casinobaas.');
   check(JSON.stringify([types.Skin, types.Accessoire, types.Meubel + types.Speelgoed, types.Extra]) === '[6,3,8,4]', 'De Casinopass heeft niet het juiste aantal prijzen: ' + JSON.stringify(types));
@@ -156,20 +156,21 @@ if (casino) {
 // 4b. From 28 December every level without a prize gives coins, rising from 2 to 30.
 for (const start of ['2026-12-28', '2027-01-04', '2027-01-11']) {
   const theme = config.themes.find(item => item.start === start) || {start, name: 'Leeg'};
-  const last = stagesOf({theme}), week = {theme, xp: requiredXp(last)}, state = {coins: 5}, coins = [];
+  const last = stagesOf({theme}), finale = finaleStage({theme}), week = {theme, xp: requiredXp(last, {theme})}, state = {coins: 5}, coins = [];
   for (let stage = 2; stage <= last; stage++) {
     check(stageClaimStatus(state, week, stage) === 'ready', start + ': level ' + stage + ' geeft niets.');
     const receipt = claimMilestone(state, week, stage);
     if (receipt?.coins) coins.push(receipt.coins);
     check(stageClaimStatus(state, week, stage) === 'claimed' && !claimMilestone(state, week, stage), start + ': level ' + stage + ' kan twee keer.');
   }
-  check(coins[0] === 2 && coins.at(-1) === 30 && coins.every((n, i) => !i || n >= coins[i - 1]), start + ': muntjes lopen niet op van 2 naar 30.');
+  const early = last > finale ? coins.filter(n => n <= 30) : coins;
+  check(early[0] === 2 && early.at(-1) === 30 && coins.every((n, i) => !i || n >= coins[i - 1]), start + ': muntjes lopen niet op van 2 naar 30.');
   check(state.coins === 5 + coins.reduce((a, b) => a + b, 0), start + ': muntjes zijn niet bijgeschreven.');
   console.log(start + ': ' + coins.join(' ') + ' = ' + (state.coins - 5));
 }
 check(stageCoins({theme: config.themes.find(theme => theme.start === '2026-12-21')}, 4) === 0, 'De Kerstpass kreeg ook muntjes.');
 {
-  const theme = config.themes.find(item => item.start === '2027-01-04'), week = {theme: {start: theme.start}, xp: requiredXp(5)}, state = {coins: 0};
+  const theme = config.themes.find(item => item.start === '2027-01-04'), week = {theme: {start: theme.start}, xp: requiredXp(5, {theme})}, state = {coins: 0};
   claimMilestone(state, week, 2); claimMilestone(state, week, 3);
   week.theme = theme;
   check(stageClaimStatus(state, week, 3) === 'ready' && stageClaimStatus(state, week, 2) === 'claimed', 'Een latere pass verliest een prijs.');
@@ -265,11 +266,19 @@ if (globalThis.process) {
   const {readFileSync} = await import('node:fs');
   if (/querySelector(All)?\('\[data-garden/.test(readFileSync(new URL('../app.js', import.meta.url), 'utf8'))) failures.push('app.js: a scene may not land on <html>');
 }
-// From 4 January 60 levels: the first 40 as they were, then long ones. And double XP in the weekend.
+// New Year goes on to 100 levels, from 4 January there are 60 and the first 40 cost twice as much. Double XP in the weekend.
 {
-  const {xpFactor} = await import('../casino.mjs'), old = {theme: {start: '2026-12-28'}, xp: 9999}, fresh = {theme: {start: '2027-01-04'}, xp: 1378}, at = text => Date.parse(text + '+01:00');
-  check(currentPassLevel(old) === 40 && currentPassLevel(fresh) === 40 && requiredXp(40) === 1378, 'De eerste 40 levels zijn veranderd.');
-  check(currentPassLevel({...fresh, xp: 1477}) === 40 && currentPassLevel({...fresh, xp: 1478}) === 41 && currentPassLevel({...fresh, xp: 99999}) === 60 && requiredXp(60) === 3378, 'De lange levels kloppen niet.');
+  const {xpFactor} = await import('../casino.mjs'), at = text => Date.parse(text + '+01:00'), week = (start, xp) => ({theme: {start}, xp}), ny = '2026-12-28', casino = '2027-01-04';
+  check(requiredXp(40) === 1378 && requiredXp(40, week(ny)) === 1378 && requiredXp(100, week(ny)) === 1378 + 60 * 69 && requiredXp(100, week(ny)) - requiredXp(99, week(ny)) === requiredXp(40) - requiredXp(39), 'Oud en Nieuw kost meer of minder XP dan het was.');
+  check(currentPassLevel(week(ny, 1378)) === 40 && currentPassLevel(week(ny, 1447)) === 41 && currentPassLevel(week(ny, 99999)) === 100 && currentPassLevel(week('2026-12-21', 99999)) === 40, 'De lengte van de pass klopt niet.');
+  for (let stage = 1; stage <= 40; stage++) check(requiredXp(stage, week(casino)) === 2 * requiredXp(stage), 'Level ' + stage + ' kost niet twee keer zoveel.');
+  check(requiredXp(60, week(casino)) === 2756 + 20 * 140 && currentPassLevel(week(casino, 99999)) === 60, 'De Casinopass is niet 60 levels.');
+  // Somebody halfway through this week gets the longer pass, and keeps what was collected.
+  const long = config.themes.find(theme => theme.start === ny), short = {...long, passItems: long.passItems.filter(item => item.stage < 40)}, state = createState();
+  state.latestWeek = dayOf(ny); state.weeks = {[ny]: {theme: short, xp: 6000, claims: {}, questClaims: {}, events: {}, track: {claimed: {40: true, 3: true, 4: 2}}}}; state.passSkins = {vadertijd: long.skin};
+  const mine = activeWeek(state, config, dayOf(ny));
+  check(mine.theme.passItems.length === 31 && mine.xp === 6000 && stageClaimStatus(state, mine, 40) === 'claimed' && stageClaimStatus(state, mine, 4) === 'claimed' && stageClaimStatus(state, mine, 100) === 'ready', 'De langere pass komt niet goed aan.');
+  check(claimMilestone(state, mine, 100)?.skin?.id === 'vadertijd-goud' && stageCoins(mine, 41) === 40 && stageCoins(mine, 99) === 100, 'De prijzen na level 40 kloppen niet.');
   for (const [time, factor] of [['2027-01-02T12:00:00', 1], ['2027-01-08T23:59:59', 1], ['2027-01-09T00:00:00', 2], ['2027-01-09T20:30:00', 2], ['2027-01-10T23:59:59', 2], ['2027-01-11T00:00:00', 1], ['2027-01-05T20:30:00', 2], ['2027-01-05T21:00:00', 1], ['2027-01-16T10:00:00', 2]]) check(xpFactor(at(time)) === factor, 'Dubbele XP klopt niet op ' + time);
 }
 if (failures.length) {

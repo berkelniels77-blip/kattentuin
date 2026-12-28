@@ -1,12 +1,20 @@
 import {itemForStage} from './pass-items.mjs';
 
-// From 4 January 2027 a Battlepass has 60 levels. The first 40 cost what they always did; every one after that is a long one.
-export const longFrom='2027-01-04', longXp=100, mostStages=60;
-export const stagesOf=week=>week?.theme?.start>=longFrom ? mostStages : 40;
 export const firstSkin={id:'pompoenpoot',name:'Pompoenpoot',art:'skin-pompoenpoot.svg'};
-const thresholds=[0];
-for (let i=0;i<mostStages-1;i++) thresholds.push(thresholds[i]+(i<39 ? 2+Math.floor(i*16/9) : longXp));
-export const requiredXp=stage=>thresholds[stage-1];
+// How long a Battlepass is and what a level costs. Until New Year: 40 levels that get more expensive step by step. The week of
+// New Year goes on to 100 for whoever does not want to stop: every level after 40 costs as much as the last one, and holds
+// coins and styles; its big cat stays on 40. From 4 January: 60 levels, the first 40 for twice the XP.
+const base=i=>2+Math.floor(i*16/9), last=base(38);
+const lengths=[
+  {from:'2027-01-04', stages:60, finale:60, cost:i=>i<39 ? 2*base(i) : 140},
+  {from:'2026-12-28', stages:100, finale:40, cost:i=>i<39 ? base(i) : last, coins:[40,100]},
+  {from:'', stages:40, finale:40, cost:base}
+].map(kind=>({...kind,thresholds:Array.from({length:kind.stages-1}).reduce((list,_,i)=>[...list,list[i]+kind.cost(i)],[0])}));
+const kindOf=week=>lengths.find(({from})=>(week?.theme?.start || '')>=from);
+export const stagesOf=week=>kindOf(week).stages;
+// The level with the big cat of the week.
+export const finaleStage=week=>kindOf(week).finale;
+export const requiredXp=(stage,week)=>kindOf(week).thresholds[stage-1];
 
 // Reference pace: ten estimated puzzle seconds per XP. Time spent waiting never increases the award. The rating of a level
 // goes from about 5 to 200 (tools/make-levels.mjs), so a late level brings in about 15 XP and an early one about 6.
@@ -15,7 +23,7 @@ export function puzzleXp(puzzle) {
 }
 
 export function currentPassLevel(week) {
-  return Math.max(1,Math.min(stagesOf(week),thresholds.filter(xp=>xp<=(week?.xp || 0)).length),week?.track?.cleared || 0);
+  return Math.max(1,kindOf(week).thresholds.filter(xp=>xp<=(week?.xp || 0)).length,week?.track?.cleared || 0);
 }
 
 export function trackSkin(week) {
@@ -26,18 +34,19 @@ export const stageReward=(week,stage)=>week.track?.prizes?.[stage] || itemForSta
 
 // From this week on a level without a prize gives coins: 2 on the first one, rising to 30 on the last one.
 const coinsFrom='2026-12-28';
-const hasPrize=(week,stage)=>Boolean(stage===stagesOf(week) ? trackSkin(week) : stageReward(week,stage));
+const hasPrize=(week,stage)=>Boolean(stage===finaleStage(week) ? trackSkin(week) : stageReward(week,stage));
 export function stageCoins(week,stage) {
   if (!(week.theme.start>=coinsFrom) || stage<2 || hasPrize(week,stage)) return 0;
-  const free=[];
-  for (let i=2;i<=stagesOf(week);i++) if (!hasPrize(week,i)) free.push(i);
-  return Math.round(2+28*free.indexOf(stage)/Math.max(1,free.length-1));
+  // Beyond the big cat, in the week of New Year: a lot more of them.
+  const [least,most]=stage>finaleStage(week) ? kindOf(week).coins : [2,30], free=[];
+  for (let i=stage>finaleStage(week) ? finaleStage(week)+1 : 2;i<=(stage>finaleStage(week) ? stagesOf(week) : finaleStage(week));i++) if (!hasPrize(week,i)) free.push(i);
+  return Math.round(least+(most-least)*free.indexOf(stage)/Math.max(1,free.length-1));
 }
 
 export function stagePrize(week,stage) {
   const coins=stageCoins(week,stage);
   if (coins) return {coins};
-  if (stage===stagesOf(week)) return {skin:trackSkin(week)};
+  if (stage===finaleStage(week)) return {skin:trackSkin(week)};
   const item=stageReward(week,stage);
   return item?.skin ? {skin:item.skin} : {item};
 }
@@ -67,7 +76,7 @@ export function claimMilestone(state,week,stage) {
   }
   if (skin) {
     (state.passSkins ||= {})[skin.id]=skin;
-    if (stage===stagesOf(week)) track.skin=skin;
+    if (stage===finaleStage(week)) track.skin=skin;
   }
   return {stage,item,skin};
 }

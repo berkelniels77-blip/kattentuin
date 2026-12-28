@@ -409,7 +409,7 @@ async function reward() {
       const key = prefix + 'weekly.004', state = JSON.parse(localStorage.getItem(key)), pass = state?.weeks?.[isoDay(weekStart(Math.round(Date.parse(day + 'T00:00:00Z') / 86400000)))];
       if (!pass) return false;
       // Already paid on the home screen (weekly.mjs).
-      if (!pass.mail?.[day]) pass.xp = Math.max(pass.xp, requiredXp(Math.min(stagesOf(pass), currentPassLevel(pass) + 2)));
+      if (!pass.mail?.[day]) pass.xp = Math.max(pass.xp, requiredXp(Math.min(stagesOf(pass), currentPassLevel(pass) + 2), pass));
       localStorage.setItem(key, JSON.stringify(state));
       return true;
     } catch { return false; }

@@ -61,6 +61,8 @@ export function themeFor(config, monday) {
 // XP, quest progress and claims stay; a stand-in has no milestone prizes, so nothing can be lost.
 function upgradeTheme(week, config, id) {
   const planned = config.themes.find(theme=>theme.start===id);
+  // A Battlepass that got longer during its own week: the prizes that were there stay where they are.
+  if (planned?.passItems?.length>week.theme.passItems?.length) { week.theme=planned; return; }
   if (!planned || (!planned.skin && !planned.passItems) || week.theme.skin || week.theme.passItems) return;
   // Coins (a number) may have been collected already; a real prize (true) may not.
   if (Object.values(week.track?.claimed || {}).includes(true)) return;
@@ -215,7 +217,7 @@ export function validateThemes(config) {
       throw Error('Geef de weekskin een naam, unieke ID en bestandsnaam skin-ID.svg.');
     }
     if (theme.passItems!==undefined && (!Array.isArray(theme.passItems) ||
-      !theme.passItems.every(item=>safeId(item?.id) && safeInt(item.stage,theme.start>='2027-01-04' ? 59 : 39) &&
+      !theme.passItems.every(item=>safeId(item?.id) && safeInt(item.stage,theme.start==='2026-12-28' ? 100 : theme.start>='2027-01-04' ? 59 : 39) &&
         typeof item.label==='string' && item.label.trim() && item.label.length<=45 &&
         typeof item.icon==='string' && item.icon.trim() && item.icon.length<=12 &&
         (['Accessoire','Skin','Extra'].includes(item.type) || (['Speelgoed','Meubel'].includes(item.type) && ['living','kitchen','bath','bedroom'].includes(item.room)))) ||

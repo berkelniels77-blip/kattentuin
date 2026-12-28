@@ -706,6 +706,76 @@
           "icon": "🎊",
           "type": "Speelgoed",
           "room": "living"
+        },
+        {
+          "stage": 46,
+          "id": "oliebol-aardbei",
+          "label": "Oliebollenkat Aardbei",
+          "icon": "🐱",
+          "type": "Skin"
+        },
+        {
+          "stage": 52,
+          "id": "appelflap-bosbes",
+          "label": "Appelflapkat Bosbes",
+          "icon": "🐱",
+          "type": "Skin"
+        },
+        {
+          "stage": 58,
+          "id": "vuurwerk-goud",
+          "label": "Vuurwerk Knal Goudregen",
+          "icon": "🐱",
+          "type": "Skin"
+        },
+        {
+          "stage": 64,
+          "id": "carbid-koper",
+          "label": "Carbid Knal Koper",
+          "icon": "🐱",
+          "type": "Skin"
+        },
+        {
+          "stage": 70,
+          "id": "feestbeest-disco",
+          "label": "Feestbeest Disco",
+          "icon": "🐱",
+          "type": "Skin"
+        },
+        {
+          "stage": 76,
+          "id": "oliebol-choco",
+          "label": "Oliebollenkat Chocola",
+          "icon": "🐱",
+          "type": "Skin"
+        },
+        {
+          "stage": 82,
+          "id": "vuurwerk-nacht",
+          "label": "Vuurwerk Knal Nachtshow",
+          "icon": "🐱",
+          "type": "Skin"
+        },
+        {
+          "stage": 88,
+          "id": "feestbeest-gala",
+          "label": "Feestbeest Gala",
+          "icon": "🐱",
+          "type": "Skin"
+        },
+        {
+          "stage": 94,
+          "id": "vadertijd-nacht",
+          "label": "Vader Tijd om Middernacht",
+          "icon": "🐱",
+          "type": "Skin"
+        },
+        {
+          "stage": 100,
+          "id": "vadertijd-goud",
+          "label": "Vader Tijd in Goud",
+          "icon": "🐱",
+          "type": "Skin"
         }
       ],
       "tiers": [
