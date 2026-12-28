@@ -107,10 +107,34 @@ export function event(state,config,day,kind,xp=0) {
   week.xp += xp;
   return week;
 }
+// A Battlepass can never be finished on one day. The first puzzles of a day bring their full XP and every next one a single
+// point; and all XP of a day together stops at dayMost. What is over waits in the bank until the next day.
+// The rocket (vuurpijl.mjs) stands outside of it: that one takes a whole week.
+export const limitFrom = '2026-12-29', fullPuzzles = 25, dayMost = 500;
+export function startDay(week,day) {
+  if (isoDay(day)<limitFrom || week.dayXp?.day>=day) return;
+  const paid = Math.min(dayMost,week.dayXp?.bank || 0);
+  week.dayXp = {day,start:week.xp,bank:(week.dayXp?.bank || 0)-paid};
+  week.xp += paid;
+}
+export function limitDay(week) {
+  if (!week.dayXp) return;
+  const over = week.xp-week.dayXp.start-dayMost;
+  if (over<=0) return;
+  week.xp -= over;
+  week.dayXp.bank += over;
+}
+// A week that is over gets everything that was still waiting.
+export function emptyBank(week) {
+  if (!(week.dayXp?.bank>0)) return;
+  week.xp += week.dayXp.bank;
+  week.dayXp.bank = 0;
+}
 export function recordWeekPuzzle(state,config,day,id,xp) {
   const week=activeWeek(state,config,day);
   week.puzzleXp ||= {};
   if (Object.hasOwn(week.puzzleXp,id)) return null;
+  if (isoDay(day)>=limitFrom && (week.days?.[isoDay(day)]?.puzzle || 0)>=fullPuzzles) xp=Math.min(1,xp);
   week.puzzleXp[id]=xp;
   event(state,config,day,'puzzle',xp);
   return xp;

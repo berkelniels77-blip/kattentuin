@@ -270,3 +270,28 @@ if (failures.length) {
   if (globalThis.process) process.exit(1);
 } else console.log('Battlepass: alle controles geslaagd.');
 export default failures;
+
+// ---------- Never a whole Battlepass on one day ----------
+{
+  const {activeWeek, dayMost, dutchDay, emptyBank, fullPuzzles, limitDay, recordWeekPuzzle, startDay} = await import('../economy.mjs');
+  const {launchXp, stages} = await import('../vuurpijl.mjs'), {readFileSync} = await import('node:fs');
+  const config = JSON.parse(readFileSync(new URL('../themes.json', import.meta.url), 'utf8')), at = date => dutchDay(Date.parse(date + 'T12:00:00+01:00'));
+  const state = {coins: 0, weeks: {}, daily: {}, items: {}}, tuesday = at('2026-12-29');
+  let week = activeWeek(state, config, tuesday); startDay(week, tuesday);
+  // The day of 28 December again: 104 late levels, and then every quest there is, twice over.
+  for (let i = 0; i < 104; i++) { recordWeekPuzzle(state, config, tuesday, 'p' + i, 15); limitDay(week); }
+  if (week.xp !== fullPuzzles * 15 + 104 - fullPuzzles) throw Error('Na 25 puzzels nog 1 XP per puzzel, niet ' + week.xp);
+  week.xp += 2000; limitDay(week);
+  if (week.xp !== dayMost) throw Error('Dagmaximum');
+  const rocket = launchXp + stages.reduce((sum, {xp}) => sum + xp, 0), post = requiredXp(40) - requiredXp(38);
+  if (dayMost + rocket + post >= requiredXp(40)) throw Error('Zelfs met de vuurpijl en Kattenpost mag het niet op één dag');
+  // Nothing is lost: the rest comes on the next days, and what is left when the week is over.
+  const bank = week.dayXp.bank, all = week.xp + bank;
+  startDay(week, tuesday); if (week.xp !== dayMost) throw Error('Dezelfde dag betaalt niet uit');
+  startDay(week, tuesday + 1); limitDay(week); if (week.xp !== 2 * dayMost || week.dayXp.bank !== bank - dayMost) throw Error('De volgende dag');
+  emptyBank(week); emptyBank(week); if (week.xp !== all) throw Error('Er ging XP verloren');
+  // Monday 28 December stays as it was.
+  const old = {xp: 1425}; startDay(old, tuesday - 1); limitDay(old); if (old.xp !== 1425 || old.dayXp) throw Error('Wie al klaar is, houdt alles');
+  startDay(old, tuesday); limitDay(old); if (old.xp !== 1425) throw Error('Ook een dag later');
+  console.log('Dagmaximum: ' + dayMost + ' XP, niets gaat verloren.');
+}

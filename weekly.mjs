@@ -1,7 +1,7 @@
 import {rarityOf} from './rarity.mjs';
 import {unlock} from './unlock.mjs';
 import {giveGift,questEvents,activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,isoDay,itemLabels,nextMidnight,
-  recordWeekPuzzle,takeBonusXp,validateThemes,visit,weekStart} from './economy.mjs';
+  recordWeekPuzzle,emptyBank,limitDay,startDay,takeBonusXp,validateThemes,visit,weekStart} from './economy.mjs';
 import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageCoins,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
 import {timeLeft} from './pass-doom.mjs';
 import {mountScene} from './scene.mjs';
@@ -64,6 +64,8 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
       if (prize) current.passSkins[base]={id:base,name:prize.label,art:'skin-'+base+'.svg'};
     }
     const active=activeWeek(current,config,day);
+    for (const week of Object.values(current.weeks)) if (week!==active) emptyBank(week);
+    startDay(active,day);
     // Pass XP from the Kattenhoeve. Only reads the farm save; never writes it.
     const farm=read('farm.001',null);
     takeBonusXp(current,active,'farm',farm?.id,farm?.pass?.total,day);
@@ -99,6 +101,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
       // Happy hour: whatever came in just now counts twice.
       const gained=week.xp-(had.get(week) ?? week.xp);
       if (gained>0) week.xp+=gained*(xpFactor(Date.now())-1);
+      limitDay(week);
       if (before!==JSON.stringify(current) && !write(key,current)) return null;
       return result;
     });
@@ -177,7 +180,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     $('pass-level').textContent=level;
     $('pass-ring').style.setProperty('--p',top?1:Math.max(0,Math.min(1,(week.xp-from)/(to-from))));
     $('pass-xp').textContent=top?'Alle levels gehaald!':'Nog '+amount(to-week.xp)+' XP';
-    $('pass-next').textContent=top?amount(week.xp)+' XP verdiend':'tot level '+(level+1);
+    $('pass-next').textContent=top?amount(week.xp)+' XP verdiend':week===current.weeks[latest] && week.dayXp?.bank>0?'Dagmaximum gehaald, morgen +'+amount(week.dayXp.bank)+' XP':'tot level '+(level+1);
     const stamp=pickedWeek+':'+level;
     const advanced=lastPaint!==stamp;
     lastPaint=stamp;
@@ -510,6 +513,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
         if (week.rocket?.[prize.id]) return false;
         (week.rocket ||= {})[prize.id]=true;
         week.xp+=prize.xp;
+        if (week.dayXp) week.dayXp.start+=prize.xp;
         if (prize.skin) (current.passSkins ||= {})[prize.skin.id] ||= {...prize.skin};
         return true;
       })
