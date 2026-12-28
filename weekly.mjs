@@ -1,7 +1,7 @@
 import {rarityOf} from './rarity.mjs';
 import {unlock} from './unlock.mjs';
 import {giveGift,questEvents,activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,isoDay,itemLabels,nextMidnight,
-  recordWeekPuzzle,emptyBank,limitDay,startDay,takeBonusXp,validateThemes,visit,weekStart} from './economy.mjs';
+  recordWeekPuzzle,emptyBank,giftCoins,giftXp,limitDay,startDay,takeBonusXp,validateThemes,visit,weekStart} from './economy.mjs';
 import {currentPassLevel,puzzleXp,requiredXp,stageCount,stageCoins,stageReward,trackSkin,stageClaimStatus,claimMilestone} from './pass-track.mjs';
 import {timeLeft} from './pass-doom.mjs';
 import {mountScene} from './scene.mjs';
@@ -101,7 +101,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
       // Happy hour: whatever came in just now counts twice.
       const gained=week.xp-(had.get(week) ?? week.xp);
       if (gained>0) week.xp+=gained*(xpFactor(Date.now())-1);
-      limitDay(week);
+      limitDay(current,week,requiredXp(stageCount));
       if (before!==JSON.stringify(current) && !write(key,current)) return null;
       return result;
     });
@@ -122,6 +122,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
   }
   let orderId=0;
   const order=new WeakMap();
+  let displayedExtra=0;
   function render() {
     const current=stored();
     if (!current) return;
@@ -139,6 +140,17 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
         ring.classList.add('up');
       }
     }
+    // Above the most of a day everything goes into a present with coins (economy.mjs).
+    const extra=week.dayXp?.extra || 0;
+    if (displayedWeek===id && extra>displayedExtra) {
+      const won=Math.floor(extra/giftXp)-Math.floor(displayedExtra/giftXp);
+      hudLabel.textContent=won?'Cadeau! +'+amount(won*giftCoins)+' muntjes':'+'+amount(extra-displayedExtra)+' XP';
+      hudXp.textContent=won?'':'Cadeau '+extra%giftXp+' van '+giftXp;
+      hud.classList.add('show');
+      clearTimeout(hudTimer);
+      hudTimer=setTimeout(()=>hud.classList.remove('show'),2600);
+    }
+    displayedExtra=extra;
     displayedWeek=id;
     displayedLevel=level;
     displayedXp=week.xp;
@@ -180,7 +192,9 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     $('pass-level').textContent=level;
     $('pass-ring').style.setProperty('--p',top?1:Math.max(0,Math.min(1,(week.xp-from)/(to-from))));
     $('pass-xp').textContent=top?'Alle levels gehaald!':'Nog '+amount(to-week.xp)+' XP';
-    $('pass-next').textContent=top?amount(week.xp)+' XP verdiend':week===current.weeks[latest] && week.dayXp?.bank>0?'Dagmaximum gehaald, morgen +'+amount(week.dayXp.bank)+' XP':'tot level '+(level+1);
+    const present=week===current.weeks[latest] && (week.dayXp?.extra>0 || top && week.dayXp), waiting=week.dayXp?.bank || 0;
+    $('pass-next').textContent=present?'Cadeau: '+(week.dayXp.extra || 0)%giftXp+' van '+giftXp+' XP':top?amount(week.xp)+' XP verdiend':'tot level '+(level+1);
+    if (present && waiting && !top) $('pass-xp').textContent='Morgen +'+amount(waiting)+' XP';
     const stamp=pickedWeek+':'+level;
     const advanced=lastPaint!==stamp;
     lastPaint=stamp;

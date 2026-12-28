@@ -107,22 +107,30 @@ export function event(state,config,day,kind,xp=0) {
   week.xp += xp;
   return week;
 }
-// A Battlepass can never be finished on one day. The first puzzles of a day bring their full XP and every next one a single
-// point; and all XP of a day together stops at dayMost. What is over waits in the bank until the next day.
+// A Battlepass can never be finished on one day: all XP of a day together stops at dayMost and what is over waits in the bank
+// until the next day. But playing on always brings something: every giftXp above it, or after the last level, is a present
+// with coins, as many as you like.
 // The rocket (vuurpijl.mjs) stands outside of it: that one takes a whole week.
-export const limitFrom = '2026-12-29', fullPuzzles = 25, dayMost = 500;
+export const limitFrom = '2026-12-29', dayMost = 500, giftXp = 100, giftCoins = 30;
 export function startDay(week,day) {
   if (isoDay(day)<limitFrom || week.dayXp?.day>=day) return;
   const paid = Math.min(dayMost,week.dayXp?.bank || 0);
   week.dayXp = {day,start:week.xp,bank:(week.dayXp?.bank || 0)-paid};
   week.xp += paid;
 }
-export function limitDay(week) {
-  if (!week.dayXp) return;
-  const over = week.xp-week.dayXp.start-dayMost;
-  if (over<=0) return;
+// full: the XP of the last level.
+export function limitDay(state,week,full) {
+  const today = week.dayXp;
+  if (!today) return;
+  const over = Math.max(0,week.xp-today.start-dayMost);
   week.xp -= over;
-  week.dayXp.bank += over;
+  if (week.xp<full) today.bank += over;
+  const from = Math.max(full,today.counted ?? today.start), beyond = Math.max(0,week.xp-from);
+  if (beyond) today.counted = week.xp;
+  if (!over && !beyond) return;
+  const before = Math.floor((today.extra || 0)/giftXp);
+  today.extra = (today.extra || 0)+over+beyond;
+  state.coins = (state.coins || 0)+(Math.floor(today.extra/giftXp)-before)*giftCoins;
 }
 // A week that is over gets everything that was still waiting.
 export function emptyBank(week) {
@@ -134,7 +142,6 @@ export function recordWeekPuzzle(state,config,day,id,xp) {
   const week=activeWeek(state,config,day);
   week.puzzleXp ||= {};
   if (Object.hasOwn(week.puzzleXp,id)) return null;
-  if (isoDay(day)>=limitFrom && (week.days?.[isoDay(day)]?.puzzle || 0)>=fullPuzzles) xp=Math.min(1,xp);
   week.puzzleXp[id]=xp;
   event(state,config,day,'puzzle',xp);
   return xp;
