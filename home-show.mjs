@@ -82,7 +82,7 @@ export function initHomeShow({catFile, fur}) {
   // ---------- The home screen ----------
   const {fx, wake} = createSky(home, 160);
   const winter = () => document.documentElement.dataset.seasonMood === 'kerst', eve = () => document.documentElement.dataset.seasonMood === 'oudjaar', manor = () => document.documentElement.dataset.seasonMood === 'moord';
-  const mine = () => home.querySelector('.cast-cat .cat-live'), hero = () => { const picture = document.getElementById('home-hero'); return picture.hidden ? null : picture.nextElementSibling; };
+  const mine = () => home.querySelector('.cast-cat .cat-live'), hero = () => { const picture = document.getElementById('home-hero'); return picture.hidden || !picture.nextElementSibling?.getClientRects().length ? null : picture.nextElementSibling; };
   const quiet = () => !home.hidden && !document.hidden && !calm() && !document.querySelector('dialog[open]');
   let saying;
   function say(cat, text, time = 2100) {

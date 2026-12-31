@@ -6,10 +6,13 @@ import {questEvents} from './economy.mjs';
 import {dailyQuests} from './battle-quests.mjs';
 
 export const rocketWeek = '2026-12-28', rocketOpens = '2026-12-28', rocketLast = '2027-01-03';
-export const sparks = {day: 2, week: 5, duo: 15, team: 30}, dayMost = 3;
+export const sparks = {day: 2, week: 5, duo: 15, team: 30, puzzle: 1}, dayMost = 3;
+// Three new puzzles give a spark, up to twenty a day: just playing counts, but nobody fills the rocket alone.
+export const puzzlesPer = 3, puzzleMost = 20, puzzleSparks = puzzles => Math.min(puzzleMost, Math.floor((puzzles || 0) / puzzlesPer));
+// Everybody's own part of a day. With this many sparks of your own you get in the rocket.
+export const share = 8, goal = 275;
 export const prize = {id: 'capibara', name: 'Capibara', art: 'skin-capibara.svg', from: 'Samen gelanceerd in de week van Oud en Nieuw.'};
 export const stages = [{at: .25, xp: 50}, {at: .5, xp: 50}, {at: .75, xp: 50}], launchXp = 500;
-export const goalFor = players => 150 * Math.max(2, players);
 const dayNumber = day => Date.parse(day + 'T00:00:00Z') / 86400000;
 export const rocketDays = Array.from({length: 7}, (_, i) => new Date((dayNumber(rocketWeek) + i) * 86400000).toISOString().slice(0, 10));
 
@@ -17,9 +20,9 @@ export const rocketDays = Array.from({length: 7}, (_, i) => new Date((dayNumber(
 export const kinds = ['s-dag', 's-week', 'puzzle', 'tuin-gaaf', 'hoeve-lever', 'hoeve-oogst', 'hoeve-dier', 'hoeve-maak', 'blokken-punten', 'blokken-rijen', 'renner-run', 'renner-vis', 'bus-levels', 'bus-gaafst', 'post-punten', 'post-rij'];
 const of = (day, kind) => day?.[kind] || 0, sum = list => list.reduce((a, b) => a + b, 0);
 const games = [
-  {id: 'tuin', name: 'Puzzels', kind: 'puzzle', target: 10}, {id: 'hoeve', name: 'Kattenhoeve', kind: 'hoeve-lever', target: 8},
-  {id: 'blokken', name: 'Blokkendoos', kind: 'blokken-punten', target: 1000}, {id: 'renner', name: 'Tuinrenner', kind: 'renner-run', target: 600},
-  {id: 'bus', name: 'Kattenbus', kind: 'bus-levels', target: 6}, {id: 'post', name: 'Kattenpost', kind: 'post-punten', target: 5000}
+  {id: 'tuin', name: 'Puzzels', kind: 'puzzle', target: 7}, {id: 'hoeve', name: 'Kattenhoeve', kind: 'hoeve-lever', target: 5},
+  {id: 'blokken', name: 'Blokkendoos', kind: 'blokken-punten', target: 700}, {id: 'renner', name: 'Tuinrenner', kind: 'renner-run', target: 400},
+  {id: 'bus', name: 'Kattenbus', kind: 'bus-levels', target: 4}, {id: 'post', name: 'Kattenpost', kind: 'post-punten', target: 3500}
 ];
 export const gamesPlayed = day => ['puzzle', 'hoeve-', 'blokken-', 'renner-', 'bus-', 'post-'].filter(game => Object.keys(day || {}).some(kind => kind.startsWith(game) && of(day, kind) > 0)).length;
 
@@ -51,7 +54,7 @@ const corners = days => {
   const most = Math.min(days.length, games.length), value = days.filter((_, who) => seat(who, new Set())).length;
   return {value, target: most, done: value >= most, each: days.map((_, who) => [...taken.values()].includes(who) ? 1 : 0), where: days.map((_, who) => [...taken].find(([, one]) => one === who)?.[0])};
 };
-const fullTable = days => { const each = days.map(gamesPlayed); return {value: sum(each), target: 6 * days.length, done: each.every(n => n >= 6), each}; };
+const fullTable = days => { const each = days.map(gamesPlayed); return {value: sum(each.map(n => Math.min(4, n))), target: 4 * days.length, done: each.every(n => n >= 4), each}; };
 
 // One for every pair and one for the whole group, a day each.
 export const duoQuests = {
@@ -64,13 +67,13 @@ export const duoQuests = {
   '2027-01-03': {id: 'marktkoopman', game: 'hoeve', name: 'Marktkooplui', text: 'Lever samen 14 bestellingen', count: together('hoeve-lever', 7)}
 };
 export const teamQuests = {
-  '2026-12-28': {id: 'levering', game: 'hoeve', name: 'Vuurwerkbestelling', text: 'Lever samen {n} bestellingen', count: together('hoeve-lever', 8)},
-  '2026-12-29': {id: 'vangst', game: 'renner', name: 'De grote vangst', text: 'Vang samen {n} vissen', count: together('renner-vis', 250)},
-  '2026-12-30': {id: 'ketting', game: 'tuin', name: 'De ketting', text: 'Los samen {n} nieuwe puzzels op rij op. Maakt iemand een fout, dan breekt de ketting', count: chain(5)},
+  '2026-12-28': {id: 'levering', game: 'hoeve', name: 'Vuurwerkbestelling', text: 'Lever samen {n} bestellingen', count: together('hoeve-lever', 5)},
+  '2026-12-29': {id: 'vangst', game: 'renner', name: 'De grote vangst', text: 'Vang samen {n} vissen', count: together('renner-vis', 165)},
+  '2026-12-30': {id: 'ketting', game: 'tuin', name: 'De ketting', text: 'Los samen {n} nieuwe puzzels op rij op. Maakt iemand een fout, dan breekt de ketting', count: chain(3)},
   '2026-12-31': {id: 'hoeken', name: 'Ieder zijn hoek', text: 'Blink allemaal uit in een ander spel', count: corners},
-  '2027-01-01': {id: 'volle-bak', name: 'Volle bak', text: 'Speel allemaal alle zes de spellen', count: fullTable},
-  '2027-01-02': {id: 'toren', game: 'blokken', name: 'De blokkentoren', text: 'Maak samen {n} rijen vol', count: together('blokken-rijen', 60)},
-  '2027-01-03': {id: 'slotakkoord', game: 'tuin', name: 'Slotakkoord', text: 'Los samen {n} nieuwe puzzels op', count: together('puzzle', 10)}
+  '2027-01-01': {id: 'volle-bak', name: 'Volle bak', text: 'Speel allemaal vier verschillende spellen', count: fullTable},
+  '2027-01-02': {id: 'toren', game: 'blokken', name: 'De blokkentoren', text: 'Maak samen {n} rijen vol', count: together('blokken-rijen', 40)},
+  '2027-01-03': {id: 'slotakkoord', game: 'tuin', name: 'Slotakkoord', text: 'Los samen {n} nieuwe puzzels op', count: together('puzzle', 7)}
 };
 // The final: everybody a heavy job of their own, all on the same day. The next day everybody gets another one.
 export const finalJobs = [
@@ -119,10 +122,10 @@ export function countRocket(data, today) {
   let total = 0, launched = null;
   for (const day of rocketDays) {
     if (day > until) break;
-    const roster = data.rosters[day] || [], line = per[day] = {roster, duos: [], team: null, jobs: null};
+    const roster = data.rosters[day] || [], line = per[day] = {roster, own: {}, duos: [], team: null, jobs: null};
     for (const id of ids) {
       const small = Math.min(dayMost, of(tally(id, day), 's-dag')) * sparks.day, done = Math.max(weekly[id], Math.min(13, of(tally(id, day), 's-week')));
-      const gain = small + (done - weekly[id]) * sparks.week;
+      const gain = line.own[id] = small + (done - weekly[id]) * sparks.week + puzzleSparks(of(tally(id, day), 'puzzle'));
       weekly[id] = done; own[id] += gain; total += gain;
     }
     if (duoQuests[day]) line.duos = pairsOf(roster, day).map(pair => {
@@ -142,6 +145,21 @@ export function countRocket(data, today) {
     }
   }
   return {total, goal: data.goal, part: Math.min(1, total / data.goal), own: Object.fromEntries(Object.entries(own).map(([id, n]) => [id, Math.round(n)])), per, launched, open: total >= data.goal, over: today > rocketLast};
+}
+// Who is in the rocket today: every morning it is empty, and whoever did a part of the day gets in. Once the rocket is full
+// it is about the last job instead. You are always the first; somebody who is not on the list of today joins by playing.
+export function seatsOf(state, today, me) {
+  const line = state.per[today] || {roster: [], own: {}}, jobs = line.jobs, ids = [me, ...line.roster.filter(id => id !== me)];
+  for (const [id, n] of Object.entries(line.own)) if (n > 0 && !ids.includes(id)) ids.push(id);
+  return ids.filter(Boolean).slice(0, 6).map(id => {
+    const job = jobs?.find(({who}) => who === id), part = state.launched ? 1 : jobs ? job ? job.value / job.job.target : 1 : Math.min(1, (line.own[id] || 0) / share);
+    return {id, part, in: part >= 1, own: line.own[id] || 0, job: job?.job || null};
+  });
+}
+// What you still have to do to get in, the shortest way: day quests first, and puzzles for the rest.
+export function toGo(tally, own) {
+  const left = Math.max(0, share - own), quests = Math.min(dayMost - Math.min(dayMost, of(tally, 's-dag')), Math.floor(left / sparks.day)), rest = left - quests * sparks.day;
+  return {quests, puzzles: rest ? rest * puzzlesPer - of(tally, 'puzzle') % puzzlesPer : 0};
 }
 // What you may collect: `claims` is what you had already.
 export function rewardsOf(state, me, claims = {}) {

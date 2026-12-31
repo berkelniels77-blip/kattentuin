@@ -2,34 +2,42 @@
 // The glass in the middle fills with fire: --part (0 to 1) on the drawing or around it. .rk-fly is what takes off.
 const ink = '#3b2630', line = `stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
 const fade = (id, stops, more = 'x2="1"') => `<linearGradient id="${id}" ${more}>${stops.map(([at, color, alpha]) => `<stop offset="${at}" stop-color="${color}"${alpha === undefined ? '' : ` stop-opacity="${alpha}"`}/>`).join('')}</linearGradient>`;
-export const tube = {top: -136, low: -14}, box = {x: -66, y: -252, w: 132, h: 444};
-// Where a part of the tube is, in hundredths of the height of the drawing.
+export const tube = {top: 10, low: 150}, box = {x: -100, y: -190, w: 200, h: 374};
+// The big window in the nose is yours; the small ones in the body are for the others. In hundredths of the drawing.
+export const mine = {x: 0, y: -52, r: 45};
+export const spotOf = ({x, y, r}) => ({left: (x - box.x) / box.w * 100, top: (y - box.y) / box.h * 100, wide: r * 2 / box.w * 100});
+export const smallOnes = many => { const r = Math.min(21, 58 / Math.max(1, many) - 3), step = Math.min(53, 124 / Math.max(1, many)); return Array.from({length: many}, (_, i) => ({x: (i - (many - 1) / 2) * step, y: 44, r})); };
+// Where a part of the tank is, in hundredths of the height of the drawing.
 export const heightAt = part => (tube.low - part * (tube.low - tube.top) - box.y) / box.h * 100;
-export const rocketArt = (id, {marks = []} = {}) => `<svg class="rk-rocket" viewBox="${box.x} ${box.y} ${box.w} ${box.h}" aria-hidden="true"><defs>
+const esc = text => String(text).replace(/[&"<>]/g, '');
+// others: the cats of the others, {art, in, name}. me: {art, in} puts your own cat in the big window; art empty: only the light goes on.
+export const rocketArt = (id, {marks = [], others = [], me = null} = {}) => {
+  const pane = ({x, y, r}, cat, name, rim) => `<g class="rk-pane${cat?.in ? ' in' : ''}"><circle cx="${x}" cy="${y}" r="${r + rim}" fill="url(#${id}g)" ${line}/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}${cat?.in ? 'l' : 'n'})"/>${cat?.in && cat.art ? `<clipPath id="${id}${name}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><g clip-path="url(#${id}${name})"><image class="rk-pilot" href="${esc(cat.art)}" x="${x - r * .98}" y="${y - r * .82}" width="${r * 1.96}" height="${r * 1.96}"/></g>` : ''}
+    <circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${ink}" stroke-width="3"/><path d="M${x - r * .62} ${y - r * .3}Q${x - r * .5} ${y - r * .66} ${x - r * .12} ${y - r * .74}" fill="none" stroke="#fff" stroke-width="${Math.max(2, r * .1)}" stroke-linecap="round" opacity="${cat?.in ? .75 : .3}"/></g>`;
+  const face = `<g class="rk-face"><g class="rk-eyes"><ellipse cx="-27" cy="-58" rx="9" ry="12" fill="${ink}"/><ellipse cx="27" cy="-58" rx="9" ry="12" fill="${ink}"/><circle cx="-24" cy="-63" r="3.500" fill="#fff"/><circle cx="30" cy="-63" r="3.500" fill="#fff"/></g><path d="M-7-42H7L0-34Z" fill="#f0476a" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><path d="M0-34Q-5-23-14-28M0-34Q5-23 14-28" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><ellipse cx="-45" cy="-38" rx="8" ry="5" fill="#ff9a9a" opacity=".6"/><ellipse cx="45" cy="-38" rx="8" ry="5" fill="#ff9a9a" opacity=".6"/></g>`;
+  const level = part => tube.low - part * (tube.low - tube.top);
+  return `<svg class="rk-rocket" viewBox="${box.x} ${box.y} ${box.w} ${box.h}" aria-hidden="true"><defs>
   ${fade(id + 'r', [[0, '#ff7a6b'], [.3, '#f0476a'], [1, '#a81f4f']])}${fade(id + 'g', [[0, '#fff0b0'], [.35, '#ffcf4a'], [1, '#c98212']])}${fade(id + 'c', [[0, '#ffffff'], [.5, '#fff3e4'], [1, '#e2c6c4']])}
-  ${fade(id + 'n', [[0, '#120c33'], [.5, '#2b2264'], [1, '#120c33']])}${fade(id + 'f', [[0, '#fffbd0'], [.1, '#ffe45c'], [.45, '#ff8a2b'], [1, '#e5267a']], 'x2="0" y2="1"')}
-  ${fade(id + 'b', [[0, '#8fd6a0', .95], [.22, '#3f9a63', .92], [.7, '#1f6a49', .94], [1, '#12442f', .96]])}${fade(id + 'w', [[0, '#e8b57a'], [1, '#9a6234']])}
+  ${fade(id + 'n', [[0, '#0d0828'], [.5, '#221a55'], [1, '#0d0828']])}${fade(id + 'l', [[0, '#fff3b8'], [1, '#ffc45c']], 'x2="0" y2="1"')}${fade(id + 'f', [[0, '#fffbd0'], [.06, '#ffe45c'], [.45, '#ff8a2b'], [1, '#e5267a']], 'x2="0" y2="1"')}
   <radialGradient id="${id}h"><stop stop-color="#ffd76a" stop-opacity=".85"/><stop offset=".45" stop-color="#ff8a2b" stop-opacity=".3"/><stop offset="1" stop-color="#ff5a5a" stop-opacity="0"/></radialGradient>
-  <clipPath id="${id}t"><rect x="-21" y="${tube.top}" width="42" height="${tube.low - tube.top}" rx="18"/></clipPath></defs>
-  <g class="rk-base-back"><ellipse cx="4" cy="187" rx="52" ry="7" fill="#0c0a2c" opacity=".35"/></g>
-  <g class="rk-fly"><circle class="rk-halo" cx="0" cy="-74" r="118" fill="url(#${id}h)"/>
-    <path d="M-5-10V172H5V-10Z" fill="url(#${id}w)" ${line}/>
-    <path class="rk-fuse" d="M0 2C-2 20-22 14-26 30S-14 46-24 58" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/><path class="rk-fuse" d="M0 2C-2 20-22 14-26 30S-14 46-24 58" fill="none" stroke="#f3e2c0" stroke-width="3" stroke-dasharray="4 3"/>
-    <path d="M-33-62Q-60-44-60 10Q-48-6-33-8Z" fill="url(#${id}g)" ${line}/><path d="M33-62Q60-44 60 10Q48-6 33-8Z" fill="url(#${id}g)" ${line}/>
-    <path d="M-36-150H36V-8Q36 2 26 2H-26Q-36 2-36-8Z" fill="url(#${id}r)" ${line}/>
-    <path d="M-34-126L34-146V-150H-34ZM-34-86L34-106V-122L-34-102ZM-34-46L34-66V-82L-34-62ZM-34-6L34-26V-42L-34-22Z" fill="#fff" opacity=".2"/>
-    <rect x="-24" y="${tube.top - 3}" width="48" height="${tube.low - tube.top + 6}" rx="21" fill="url(#${id}g)" ${line}/>
-    <rect x="-20" y="${tube.top + 1}" width="40" height="${tube.low - tube.top - 2}" rx="17.500" fill="url(#${id}n)"/>
-    <g clip-path="url(#${id}t)"><g class="rk-fuel"><path class="rk-wave" d="M-62 ${tube.top + 3}q7.500-6 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0V${tube.low + 4}H-62Z" fill="url(#${id}f)"/>${[[-9, 34, 2.6], [7, 20, 2], [2, 62, 3], [-12, 84, 2.2], [11, 98, 2.8], [-3, 110, 1.8]].map(([x, y, r], i) => `<circle class="rk-bubble" style="--i:${i}" cx="${x}" cy="${tube.top + y}" r="${r}" fill="#fff8c8"/>`).join('')}</g>
-      <path d="M-15 ${tube.top + 22}V${tube.low - 22}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/><path d="M14 ${tube.top + 20}V${tube.top + 40}" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".35"/></g>
-    ${marks.map(part => { const y = tube.low - part * (tube.low - tube.top); return `<path d="M11 ${y}h11" stroke="${ink}" stroke-width="5" stroke-linecap="round"/><path d="M11 ${y}h11" stroke="#fff4c4" stroke-width="2.500" stroke-linecap="round"/>`; }).join('')}
-    <path d="M-37-182-50-222-18-206Z" fill="url(#${id}c)" ${line}/><path d="M-35-189-43-212-25-203Z" fill="#f59a9a"/><path d="M37-182 50-222 18-206Z" fill="url(#${id}c)" ${line}/><path d="M35-189 43-212 25-203Z" fill="#f59a9a"/>
-    <path d="M-41-150C-41-196-20-222 0-248 20-222 41-196 41-150Q0-140-41-150Z" fill="url(#${id}c)" ${line}/>
-    <path d="M-14-228Q-6-238 0-248 6-238 14-228 7-218 0-222-7-218-14-228Z" fill="url(#${id}r)" ${line}/>
-    <g class="rk-face"><g class="rk-eyes"><ellipse cx="-16" cy="-183" rx="5.500" ry="7" fill="${ink}"/><ellipse cx="16" cy="-183" rx="5.500" ry="7" fill="${ink}"/><circle cx="-14" cy="-186" r="2" fill="#fff"/><circle cx="18" cy="-186" r="2" fill="#fff"/></g>
-      <path d="M-4-173H4L0-168.500Z" fill="#f0476a" stroke="${ink}" stroke-width="1.500" stroke-linejoin="round"/><path d="M0-168.500Q-3-162-8-165M0-168.500Q3-162 8-165M-24-173-36-176M-24-168-36-167M24-173 36-176M24-168 36-167" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/><ellipse cx="-26" cy="-171" rx="5" ry="3.500" fill="#ff9a9a" opacity=".6"/><ellipse cx="26" cy="-171" rx="5" ry="3.500" fill="#ff9a9a" opacity=".6"/></g>
-    <path d="M-42-152Q0-141 42-152V-143Q0-132-42-143Z" fill="url(#${id}g)" ${line}/>
+  <clipPath id="${id}t"><rect x="-60" y="${tube.top}" width="120" height="${tube.low - tube.top}" rx="24"/></clipPath></defs>
+  <g class="rk-base"><ellipse cx="0" cy="176" rx="92" ry="8" fill="#0c0a2c" opacity=".28"/><g class="rk-smoke">${[[-58, 168, 17], [-30, 172, 13], [34, 171, 15], [62, 168, 18], [0, 174, 12]].map(([x, y, r], i) => `<circle style="--i:${i}" cx="${x}" cy="${y}" r="${r}" fill="#eceafc"/>`).join('')}</g></g>
+  <g class="rk-fly"><circle class="rk-halo" cx="0" cy="60" r="128" fill="url(#${id}h)"/>
+    <path class="rk-fuse" d="M0 158Q2 176 22 174T46 180" fill="none" stroke="${ink}" stroke-width="8" stroke-linecap="round"/><path class="rk-fuse" d="M0 158Q2 176 22 174T46 180" fill="none" stroke="#f3e2c0" stroke-width="4" stroke-dasharray="5 4"/>
+    <path d="M-62 74Q-96 92-94 172 Q-94 178-88 176 L-56 156Z" fill="url(#${id}g)" ${line}/><path d="M62 74Q96 92 94 172 Q94 178 88 176 L56 156Z" fill="url(#${id}g)" ${line}/>
+    <path d="M-26 156H26L20 168H-20Z" fill="url(#${id}g)" ${line}/>
+    <path d="M-70-6H70V132Q70 160 42 160H-42Q-70 160-70 132Z" fill="url(#${id}r)" ${line}/>
+    <rect x="-62" y="${tube.top - 2}" width="124" height="${tube.low - tube.top + 4}" rx="26" fill="url(#${id}n)" ${line}/>
+    <g clip-path="url(#${id}t)"><g class="rk-fuel"><path class="rk-wave" d="M-120 ${tube.top + 4}q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0V${tube.low + 6}H-120Z" fill="url(#${id}f)"/>${[[-42, 34, 4], [30, 24, 3], [8, 62, 5], [-26, 88, 3.4], [44, 98, 4.4], [-6, 112, 3]].map(([x, y, r], i) => `<circle class="rk-bubble" style="--i:${i}" cx="${x}" cy="${tube.top + y}" r="${r}" fill="#fff8c8"/>`).join('')}</g>
+      <path d="M-51 ${tube.top + 26}V${tube.low - 30}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".4"/></g>
+    ${marks.map(part => `<path d="M42 ${level(part)}h20" stroke="${ink}" stroke-width="7" stroke-linecap="round"/><path d="M42 ${level(part)}h20" stroke="#fff4c4" stroke-width="3.500" stroke-linecap="round"/>`).join('')}
+    ${others.map((cat, i) => { const spot = smallOnes(others.length)[i], wide = others.length > 2 ? 6 : 9, name = esc(cat.name || ''); return pane(spot, cat, 'o' + i, 4) + (name ? `<text class="rk-who-is" translate="no" x="${spot.x}" y="${spot.y + spot.r + 20}" font-size="${others.length > 2 ? 12 : 15}">${name.length > wide ? name.slice(0, wide - 1) + '…' : name}</text>` : ''); }).join('')}
+    <path d="M-62-62-84-134-28-104Z" fill="url(#${id}c)" ${line}/><path d="M-60-76-73-118-41-100Z" fill="#f59a9a"/><path d="M62-62 84-134 28-104Z" fill="url(#${id}c)" ${line}/><path d="M60-76 73-118 41-100Z" fill="#f59a9a"/>
+    <path d="M-70-4C-72-92-36-140 0-184 36-140 72-92 70-4Q0 14-70-4Z" fill="url(#${id}c)" ${line}/>
+    <path d="M-25-150Q-10-168 0-184 10-168 25-150 13-134 0-140-13-134-25-150Z" fill="url(#${id}r)" ${line}/>
+    ${me ? pane(mine, me, 'm', 6) + (!me.in && me.name ? `<text class="rk-empty" translate="no" x="0" y="${mine.y + 11}">${esc(me.name)}</text>` : '') : face}
+    <path d="M-72-9Q0 10 72-9V5Q0 24-72 5Z" fill="url(#${id}g)" ${line}/>
+    <g class="rk-lamps">${[[-66, 24], [-66, 54], [-66, 84], [-64, 114], [66, 24], [66, 54], [66, 84], [64, 114]].map(([x, y], i) => `<circle style="--i:${i}" cx="${x}" cy="${y}" r="5" fill="${['#ffe45c', '#7fe0ff', '#9ff0b4'][i % 3]}" stroke="${ink}" stroke-width="2"/>`).join('')}</g>
   </g>
-  <g class="rk-base"><path d="M-13 66V96Q-13 110-27 119-40 127-40 143V180Q-40 188-32 188H32Q40 188 40 180V143Q40 127 27 119 13 110 13 96V66Z" fill="url(#${id}b)" ${line}/><path d="M-31 146V174" stroke="#d6ffd9" stroke-width="5" stroke-linecap="round" opacity=".6"/>
-    <path d="M-16 62H16V88L10 96 5 89 0 97-5 89-10 96-16 88Z" fill="url(#${id}g)" ${line}/><path d="M-20 142Q0 138 40 143V174Q0 178-20 173Z" fill="#fff6e0" ${line}/><path d="M-14 147Q0 144 34 148V169Q0 172-14 168Z" fill="none" stroke="#d99a2b" stroke-width="1.500"/><path d="M4 163Q4 153 13 153T22 163Q17 168 13 164 9 168 4 163ZM1 153a3 4 0 1 0 .1 0ZM9 147.500a3 4 0 1 0 .1 0ZM18 147.500a3 4 0 1 0 .1 0ZM25 153a3 4 0 1 0 .1 0Z" fill="#a81f4f" transform="translate(-1.500 2) scale(.95)"/></g>
 </svg>`;
+};

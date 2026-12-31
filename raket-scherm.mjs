@@ -11,7 +11,7 @@ import {createSky} from './capy-fx.mjs';
 import {unlock} from './unlock.mjs';
 import {rarityOf} from './rarity.mjs';
 import {hit} from './sound.mjs';
-import {cornerGames, dayMost, duoQuests, launchXp, prize, rocketDays, rocketLast, sparks, stages, teamQuests} from './vuurpijl.mjs';
+import {cornerGames, dayMost, duoQuests, launchXp, prize, rocketDays, rocketLast, seatsOf, share, sparks, stages, teamQuests} from './vuurpijl.mjs';
 
 const el = (tag, className, content) => { const node = document.createElement(tag); if (className) node.className = className; if (content !== undefined) node.textContent = content; return node; };
 const say = value => Math.round(value || 0).toLocaleString(globalThis.Language?.locale || 'nl-NL');
@@ -27,7 +27,7 @@ export function createRocketScreen({play, join, wear, claim, see, seen, view, fe
   dialog.setAttribute('aria-label', 'Vuurpijl');
   dialog.innerHTML = `<div class="rk-stage"><svg class="rk-sky" viewBox="0 0 600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>${fade('rkSky', [[0, '#0b0a35'], [.45, '#26206f'], [.8, '#6a3f9a'], [1, '#b8609c']])}${fade('rkSnow', [[0, '#dfe4ff'], [1, '#8f97d6']])}${glow('rkGlow', '#ffe9a0', .5)}</defs><path d="M-200-300H800V560H-200Z" fill="url(#rkSky)"/>${stars(70, 600, 330, 14)}<circle cx="440" cy="250" r="190" fill="url(#rkGlow)"/><g opacity=".9">${street(-20, 620, 452, {s: .62, floors: 2, seed: 7})}</g><path d="M-200 446Q80 428 300 444T800 438V560H-200Z" fill="url(#rkSnow)"/></svg>
     <canvas class="rk-fire" aria-hidden="true"></canvas>
-    <div class="rk-place">${rocketArt('rks', {marks: stages.map(({at}) => at)})}<div class="rk-tags"></div></div>
+    <div class="rk-place"><div class="rk-drawing"></div><div class="rk-tags"></div></div>
     <div class="rk-count"><strong translate="no"></strong><span></span><small></small></div>
     <div class="rk-prize"><svg class="rk-cloud" viewBox="-90 -50 180 100" aria-hidden="true">${cloud(0, 10, 1.3, '#fff', '#c9c4f2', 3)}</svg><span class="rk-shade"></span><span class="rk-shine"></span></div>
     <p class="rk-prize-name"><b>${prize.name}</b><span>+${launchXp} XP</span></p>
@@ -92,6 +92,13 @@ export function createRocketScreen({play, join, wear, claim, see, seen, view, fe
     }
     ids.forEach((id, i) => { const node = crowd.children[i].lastChild; node.innerHTML = sparkIcon; node.append(el('b', '', say(now.state.own[id]))); });
   }
+  // The same windows as on the home screen: who did the part of today is in.
+  let drawn = '';
+  function drawRocket() {
+    const [me, ...others] = seatsOf(now.state, now.today, now.data.me).map(seat => ({art: catPicture(member(seat.id)?.cat), in: seat.in})), print = JSON.stringify([me, others]);
+    if (print !== drawn) { drawn = print; $('rk-drawing').innerHTML = rocketArt('rks', {marks: stages.map(({at}) => at), me, others}); }
+  }
+  $('rk-drawing').innerHTML = rocketArt('rks', {marks: stages.map(({at}) => at)});
   function drawTags() {
     tags.replaceChildren(...now.prizes.filter(({id}) => id !== 'eind').map(item => {
       const node = el(item.ready ? 'button' : 'span', 'rk-tag' + (item.ready ? ' ready' : item.claimed ? ' had' : ''));
@@ -138,11 +145,11 @@ export function createRocketScreen({play, join, wear, claim, see, seen, view, fe
     const box = el('details', 'rk-how more'); box.open = open;
     box.append(el('summary', '', 'Zo werkt het'));
     const list = el('ol');
-    for (const [art, words] of [[sparkIcon, 'Doe taken en verdien vonken.'], [rocketArt('rkm'), 'Alle vonken gaan in één vuurpijl, van jullie samen.'], [null, 'Vol? Dan lanceren jullie hem en wint iedereen de eindprijs.']]) {
+    for (const [art, words] of [[sparkIcon, 'Doe taken, los puzzels op en verdien vonken.'], [rocketArt('rkn', {me: {art: './assets/skin-miso.svg', in: true}}), 'Met ' + share + ' eigen vonken op een dag stap je in. Elke ochtend is de raket weer leeg.'], [rocketArt('rkm'), 'Alle vonken gaan in één vuurpijl, van jullie samen.'], [null, 'Vol? Dan lanceren jullie hem en wint iedereen de eindprijs.']]) {
       const item = el('li'), icon = el('span', 'rk-icon'); if (art) icon.innerHTML = art; else icon.append(picture('./assets/' + prize.art)); item.append(icon, el('p', '', words)); list.append(item);
     }
     const worth = el('ul', 'rk-worth');
-    for (const [name, gain] of [['Dagtaak', sparks.day], ['Weektaak', sparks.week], ['Taak met je maatje', sparks.duo], ['Taak met iedereen', sparks.team]]) { const item = el('li'); item.append(el('span', '', name), plus(gain)); worth.append(item); }
+    for (const [name, gain] of [['Dagtaak', sparks.day], ['3 nieuwe puzzels', sparks.puzzle], ['Weektaak', sparks.week], ['Taak met je maatje', sparks.duo], ['Taak met iedereen', sparks.team]]) { const item = el('li'); item.append(el('span', '', name), plus(gain)); worth.append(item); }
     const inside = el('div', 'rk-inside'); box.append(inside); inside.append(list, worth, el('p', 'rk-text', 'Elke dag krijg je een ander maatje en nieuwe taken. Speelt iemand een dag niet, dan telt die dag alleen voor wie er wel was.'));
     return box;
   }
@@ -206,7 +213,7 @@ export function createRocketScreen({play, join, wear, claim, see, seen, view, fe
       const {state, today} = now, left = Math.round((Date.parse(rocketLast) - Date.parse(today)) / 86400000) + 1;
       words.children[1].textContent = 'van ' + say(state.goal) + ' vonken';
       words.children[2].textContent = done ? '' : left < 1 ? 'Afgelopen' : left === 1 ? 'Laatste dag' : 'Nog ' + left + ' dagen';
-      drawCrowd(); drawTags();
+      drawRocket(); drawCrowd(); drawTags();
       if (state.total !== shown || !state.total) { const from = shown; shown = state.total; roll(from, shown, state.goal); }
       stage.style.setProperty('--show', done ? 1 : state.part);
     }

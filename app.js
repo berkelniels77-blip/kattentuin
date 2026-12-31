@@ -129,7 +129,7 @@ function speedMeter() {
   const text=byId('puzzle-speed-label');
   if (text.textContent!==label) text.textContent=label;
 }
-let accounts, profiles;
+let accounts, profiles, rocket;
 function transact(change) {
   return navigator.locks ? navigator.locks.request(prefix + 'shop', change) : change();
 }
@@ -497,7 +497,7 @@ function placeCat(index) {
   if (state.won) {
     const done = level;
     // A new puzzle in the casino week: a card for your poker hand.
-    weekly.win(level).then(xp => { if (xp != null) poker.won(byId('gains'), () => level === done && !byId('game').hidden && !byId('gains').hidden); });
+    weekly.win(level).then(xp => { const still = () => level === done && !byId('game').hidden && !byId('gains').hidden; if (xp != null) { rocket?.won(byId('gains'), still); poker.won(byId('gains'), still); } });
     setTimeout(() => murder.won(byId('gains'), () => level === done && !byId('game').hidden && !byId('gains').hidden), 60);
     refreshWallet();
     show.win(index);
@@ -1422,7 +1422,7 @@ try {
   byId('play').disabled = false;
   accounts = initAccount({card:() => ({level:solved(), coins:Math.max(0, coins())}), home:() => !byId('home').hidden && !document.querySelector('dialog[open]'), nickname:() => read('ranking', null)?.name});
   profiles = initProfile({read, write, facts:trophyFacts, me:profileCard, today, feedback, home:() => !byId('home').hidden && !document.querySelector('dialog[open], .midnight')});
-  initRocket({read, write, today, feedback, weekly:weekly.rocket, me:() => ({token:read('ranking', null)?.token, cat:selectedSkin()}), home:() => !byId('home').hidden && !document.querySelector('dialog[open], .midnight'),
+  rocket = initRocket({read, write, today, feedback, weekly:weekly.rocket, me:() => ({token:read('ranking', null)?.token, cat:selectedSkin()}), home:() => !byId('home').hidden && !document.querySelector('dialog[open], .midnight'),
     play:() => byId('play').click(), join:() => byId('ranking-open').click(), wear});
   year = initYear({read, write, today, feedback, facts:yearFacts, levelOf:id => levels.find(item => item.id === id), gift:() => weekly.present('jaar-2026', watch),
     async rivals() { const {boards, players} = await rankingRequest(); return (boards?.algemeen || players || []).map(({name, score}) => ({name, score})); }});

@@ -106,7 +106,7 @@ async function playerOf(rank, {name, board, score}) {
 
 // ---------- The rocket everybody fills together (vuurpijl.mjs in the game has the rules) ----------
 // Only what everybody did per day is kept here, and it only goes up. Two devices of one player never undo each other.
-const rocket = {week: '2026-12-28', opens: '2026-12-28', last: '2027-01-03', goal: 600, closed: Date.parse('2027-01-11T00:00:00+01:00')};
+const rocket = {week: '2026-12-28', opens: '2026-12-28', last: '2027-01-03', goal: 275, closed: Date.parse('2027-01-11T00:00:00+01:00')};
 const rocketKinds = {'s-dag': 3, 's-week': 13, puzzle: 400, 'tuin-gaaf': 400, 'hoeve-lever': 400, 'hoeve-oogst': 5000, 'hoeve-dier': 5000, 'hoeve-maak': 5000, 'blokken-punten': 1e6, 'blokken-rijen': 5000,
   'renner-run': 1e5, 'renner-vis': 2e4, 'bus-levels': 400, 'bus-gaafst': 400, 'post-punten': 1e6, 'post-rij': 2000};
 const dutchDay = now => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Amsterdam', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(now));

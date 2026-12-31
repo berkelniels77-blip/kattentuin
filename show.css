@@ -131,3 +131,10 @@
 /* ---------- Twelve o'clock on New Year's Eve ---------- */
 .midnight { position: fixed; z-index: 90; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0 20px 14vh; border: 0; background: none; box-sizing: border-box; color: #ffd34f; font-size: min(52vw, 300px); font-weight: 800; line-height: 1; text-align: center; text-shadow: .03em 0 #3b2630, -.03em 0 #3b2630, 0 .03em #3b2630, 0 -.03em #3b2630, .022em .022em #3b2630, -.022em .022em #3b2630, .022em -.022em #3b2630, -.022em -.022em #3b2630, 0 .07em #3b2630; pointer-events: none; overflow: hidden; }
 .midnight.hooray { font-size: min(17vw, 110px); background: radial-gradient(rgb(18 20 58 / .62), rgb(18 20 58 / .2)); }
+/* Opened after midnight: Father Time turns back the clock (newyear.mjs). */
+.midnight.back { grid-template-rows: auto auto auto; justify-items: center; align-content: center; gap: 16px; padding: 0 24px; background: radial-gradient(#2a2a72, #0b0d2e); color: #fff; font-size: 23px; line-height: 1.25; text-shadow: none; }
+.back-clock { grid-area: 1 / 1 / 2 / 2; align-self: end; width: min(62vw, 36vh, 270px); } .back-clock svg { display: block; width: 100%; }
+.back p { grid-row: 2; min-height: 1.3em; margin: 4px 0 0; padding: 8px 18px 10px; border-radius: 18px; background: #fff; color: #3b2630; } .back p:empty { visibility: hidden; }
+.back-who { grid-row: 3; width: min(52vw, 28vh, 220px); aspect-ratio: 1; } .back-who > * { display: block; width: 100%; height: 100%; }
+.back-count { grid-area: 1 / 1 / 2 / 2; align-self: end; display: grid; place-items: center; width: min(62vw, 36vh, 270px); aspect-ratio: 1; color: #ffd34f; font-size: min(46vw, 27vh, 200px); line-height: 1; text-shadow: .03em 0 #3b2630, -.03em 0 #3b2630, 0 .03em #3b2630, 0 -.03em #3b2630, 0 .05em .1em rgb(20 10 40 / .5); }
+.back.counts .back-clock { opacity: .55; }
