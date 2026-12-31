@@ -166,7 +166,6 @@ html { overflow-x: hidden; }
 .game-scene { position: fixed; z-index: -1; inset: auto 0 0; height: clamp(110px, 21dvh, 220px); -webkit-mask: linear-gradient(transparent, #000 62%); mask: linear-gradient(transparent, #000 62%); }
 .game-scene .scene-art { height: 150%; top: auto; }
 @media (max-height: 640px) { .game-scene { opacity: .5; } }
-@media (min-height: 740px) { .game-actions { min-height: 108px; align-content: end; } }
 /* Your cat looks over the edge of the board, when there is room. Happy with a cat, sad about a mistake, and now and
    then it pops up somewhere else (--spot, visitors.mjs). A tap on it is a stroke. */
 .board-cat { --spot: 0px; display: none; position: relative; z-index: 0; width: 100%; height: 76px; pointer-events: none; }
@@ -188,10 +187,29 @@ html { overflow-x: hidden; }
 @keyframes paw-up { to { transform: translateY(-6px) rotate(-8deg); } }
 @keyframes climb { 0% { transform: translateY(92px); } 58% { transform: translateY(-13px) scale(.96, 1.06); } 80% { transform: translateY(5px) scale(1.04, .95); } }
 @keyframes paws-on { from { opacity: 0; transform: translateX(var(--spot)) translateY(16px) scale(.6); } }
+/* A little less room: the cat is smaller and hides deeper behind the board, so the board keeps its size. */
+@container (max-aspect-ratio: 67/100) {
+  .board-cat { display: block; height: clamp(48px, calc(100cqh - 100cqw - 106px), 76px); }
+  .puzzle-fit:has(.puzzle-rules:not([hidden])) > .board-cat { height: clamp(48px, calc(100cqh - 100cqw - 138px), 76px); }
+  .board-cat > span:first-child > :is(img, .cat-live) { width: 84px; height: 84px; margin-left: -42px; }
+  .puzzle .puzzle-fit { width: min(100cqw, calc(100cqh - 140px)); }
+  .puzzle .puzzle-fit:has(.puzzle-rules:not([hidden])) { width: min(100cqw, calc(100cqh - 186px)); }
+}
 @container (max-aspect-ratio: 16/25) {
-  .board-cat { display: block; }
+  .puzzle-fit > .board-cat, .puzzle-fit:has(.puzzle-rules:not([hidden])) > .board-cat { height: 76px; }
+  .board-cat > span:first-child > :is(img, .cat-live) { width: 92px; height: 92px; margin-left: -46px; }
   .puzzle .puzzle-fit { width: min(100cqw, calc(100cqh - 168px)); }
   .puzzle .puzzle-fit:has(.puzzle-rules:not([hidden])) { width: min(100cqw, calc(100cqh - 214px)); }
+}
+/* What you win stands at the foot and may grow upwards: the board and the cat stay where they are.
+   The rule has done its work by then, so the big words take its place. */
+@media (min-height: 740px) and (orientation: portrait) {
+  .game > .game-actions { height: 108px; align-content: end; }
+  .game:has(.gains:not([hidden])) .puzzle-fit > .puzzle-rules { visibility: hidden; }
+  .game:has(.gains:not([hidden])) .puzzle-fit:has(.puzzle-rules:not([hidden])) > .feedback { translate: 0 -54px; }
+  /* Without a rule the words stand where the little heads were. */
+  .game:has(.gains:not([hidden])) .puzzle-fit:has(.puzzle-rules[hidden]) > .region-strip { opacity: 0; transition: opacity .2s; }
+  .game:has(.gains:not([hidden])) .puzzle-fit:has(.puzzle-rules[hidden]) > .feedback { translate: 0 -34px; }
 }
 /* One little head per colour. It sleeps, and wakes up once that colour has its cat. */
 .region-strip { display: flex; justify-content: center; gap: 5px; padding-top: 13px; }
@@ -863,7 +881,8 @@ dialog.rules li .sign-art { width: 40px; height: 40px; } dialog.rules li span:no
 }
 @media (min-width: 700px) and (min-height: 900px) {
   @container (max-aspect-ratio: 7/10) {
-    .board-cat { display: block; }
+    .puzzle-fit > .board-cat, .puzzle-fit:has(.puzzle-rules:not([hidden])) > .board-cat { display: block; height: 76px; }
+    .board-cat > span:first-child > :is(img, .cat-live) { width: 92px; height: 92px; margin-left: -46px; }
     .puzzle .puzzle-fit { width: min(100cqw, calc(100cqh - 168px)); }
     .puzzle .puzzle-fit:has(.puzzle-rules:not([hidden])) { width: min(100cqw, calc(100cqh - 214px)); }
   }
