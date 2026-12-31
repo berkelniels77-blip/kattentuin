@@ -1,6 +1,7 @@
 // The window of the rocket (raket.mjs): the stage where it stands with everybody around it, what you can do today and with
 // whom, the final, and the launch.
 import {rocketArt, heightAt} from './raket-art.mjs';
+import {taskOf} from './raket-thuis.mjs';
 import {createFire} from './jaar-vuur.mjs';
 import {fade, glow, stars, cloud} from './jaar-kit.mjs';
 import {street} from './jaar-drie.mjs';
@@ -169,6 +170,14 @@ export function createRocketScreen({play, join, wear, claim, see, seen, view, fe
     node.append(list);
     return node;
   }
+  // The one thing you can do now to get in today.
+  function step() {
+    const [me] = seatsOf(now.state, now.today, now.data.me), task = taskOf(now, me), node = el('section', 'rk-card rk-step' + (task.done ? ' done' : '')), text = el('div', 'rk-title');
+    text.append(el('h3', '', task.top), el('small', '', task.low)); node.append(text);
+    if (task.done) node.insertAdjacentHTML('beforeend', check);
+    else { const go = el('button', 'rk-go', task.label); go.type = 'button'; go.onclick = () => { dialog.close(); if (task.act === 'quests') document.getElementById('pass-open').click(); else play(); }; node.append(go); }
+    return node;
+  }
   function drawSheet() {
     const parts = [], first = !seen().opened;
     if (problem === 'naam') parts.push(note('Doe mee', 'Kies eerst een naam op het klassement. Dan tellen jouw vonken mee.', big('Naar het klassement', () => { dialog.close(); join(); })));
@@ -184,6 +193,7 @@ export function createRocketScreen({play, join, wear, claim, see, seen, view, fe
       if (state.open && line?.jobs) parts.push(finale(line));
       else if (line) {
         parts.push(el('h2', '', 'Vandaag'));
+        if (line.roster.includes(me) || !line.roster.length) parts.push(step());
         const duo = line.duos.find(({pair}) => pair.includes(me));
         if (duo) parts.push(card('duo', duoQuests[today], duo, [me, ...duo.pair.filter(id => id !== me)], sparks.duo));
         if (line.team && line.roster.includes(me)) parts.push(card('team', teamQuests[today], line.team, [me, ...line.roster.filter(id => id !== me)], Math.round(sparks.team * line.roster.length / 4)));

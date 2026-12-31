@@ -6,7 +6,7 @@ export const tube = {top: 10, low: 150}, box = {x: -100, y: -190, w: 200, h: 374
 // The big window in the nose is yours; the small ones in the body are for the others. In hundredths of the drawing.
 export const mine = {x: 0, y: -52, r: 45};
 export const spotOf = ({x, y, r}) => ({left: (x - box.x) / box.w * 100, top: (y - box.y) / box.h * 100, wide: r * 2 / box.w * 100});
-export const smallOnes = many => { const r = Math.min(21, 58 / Math.max(1, many) - 3), step = Math.min(53, 124 / Math.max(1, many)); return Array.from({length: many}, (_, i) => ({x: (i - (many - 1) / 2) * step, y: 44, r})); };
+export const smallOnes = many => { const r = Math.min(25, 62 / Math.max(1, many) - 5), step = Math.min(60, 124 / Math.max(1, many)); return Array.from({length: many}, (_, i) => ({x: (i - (many - 1) / 2) * step, y: 47, r})); };
 // Where a part of the tank is, in hundredths of the height of the drawing.
 export const heightAt = part => (tube.low - part * (tube.low - tube.top) - box.y) / box.h * 100;
 const esc = text => String(text).replace(/[&"<>]/g, '');
@@ -31,7 +31,7 @@ export const rocketArt = (id, {marks = [], others = [], me = null} = {}) => {
     <g clip-path="url(#${id}t)"><g class="rk-fuel"><path class="rk-wave" d="M-120 ${tube.top + 4}q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0V${tube.low + 6}H-120Z" fill="url(#${id}f)"/>${[[-42, 34, 4], [30, 24, 3], [8, 62, 5], [-26, 88, 3.4], [44, 98, 4.4], [-6, 112, 3]].map(([x, y, r], i) => `<circle class="rk-bubble" style="--i:${i}" cx="${x}" cy="${tube.top + y}" r="${r}" fill="#fff8c8"/>`).join('')}</g>
       <path d="M-51 ${tube.top + 26}V${tube.low - 30}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".4"/></g>
     ${marks.map(part => `<path d="M42 ${level(part)}h20" stroke="${ink}" stroke-width="7" stroke-linecap="round"/><path d="M42 ${level(part)}h20" stroke="#fff4c4" stroke-width="3.500" stroke-linecap="round"/>`).join('')}
-    ${others.map((cat, i) => { const spot = smallOnes(others.length)[i], wide = others.length > 2 ? 6 : 9, name = esc(cat.name || ''); return pane(spot, cat, 'o' + i, 4) + (name ? `<text class="rk-who-is" translate="no" x="${spot.x}" y="${spot.y + spot.r + 20}" font-size="${others.length > 2 ? 12 : 15}">${name.length > wide ? name.slice(0, wide - 1) + '…' : name}</text>` : ''); }).join('')}
+    ${others.map((cat, i) => { const spot = smallOnes(others.length)[i], wide = others.length > 2 ? 6 : 8, name = esc(cat.name || ''); return pane(spot, cat, 'o' + i, 4) + (name ? `<text class="rk-who-is" translate="no" x="${spot.x}" y="${spot.y + spot.r + 20}" font-size="${others.length > 2 ? 12 : 14}">${name.length > wide ? name.slice(0, wide - 1) + '…' : name}</text>` : ''); }).join('')}
     <path d="M-62-62-84-134-28-104Z" fill="url(#${id}c)" ${line}/><path d="M-60-76-73-118-41-100Z" fill="#f59a9a"/><path d="M62-62 84-134 28-104Z" fill="url(#${id}c)" ${line}/><path d="M60-76 73-118 41-100Z" fill="#f59a9a"/>
     <path d="M-70-4C-72-92-36-140 0-184 36-140 72-92 70-4Q0 14-70-4Z" fill="url(#${id}c)" ${line}/>
     <path d="M-25-150Q-10-168 0-184 10-168 25-150 13-134 0-140-13-134-25-150Z" fill="url(#${id}r)" ${line}/>

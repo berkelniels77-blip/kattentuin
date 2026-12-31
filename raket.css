@@ -11,67 +11,60 @@
 @keyframes rk-wave { to { transform: translateX(60px); } } @keyframes rk-bubble { from { transform: translateY(10px); opacity: 0; } 20%, 70% { opacity: .9; } to { transform: translateY(-26px); opacity: 0; } }
 @keyframes rk-halo { 50% { transform: scale(1.12); } } @keyframes rk-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } } @keyframes rk-shiver { 25% { transform: translate(1.5px, 1px); } 75% { transform: translate(-1.5px, 0); } }
 
-/* On the home screen this week: the rocket in the middle, a rope ladder on both sides and the prize waiting in the snow.
-   --spot-*: where your window is in the drawing (raket-art.mjs). --climb: how far your cat is with the part of today. */
-.cast.with-rocket > * { --rh: min(89cqh, 84cqw, 316px); --rw: calc(var(--rh) * 200 / 374); --foot: 29px; --mid: 46%; }
-.rocket-home { position: absolute; bottom: var(--foot, 22px); left: calc(var(--mid, 50%) - var(--rw) / 2); height: var(--rh); width: var(--rw); padding: 0; border: 0; background: none; cursor: pointer; animation: cast-in .75s .24s cubic-bezier(.3, .7, .3, 1) backwards; }
-.rocket-home[hidden] { display: none; }
-.rocket-home .gift-word { top: 2%; left: 74%; translate: none; }
-.with-rocket .cast-hero, .with-rocket .cast-hero + .cat-live { display: none; }
-.with-rocket .cast-cat, .with-rocket:has(.cast-hero[hidden]) .cast-cat {
-  --size: min(30cqw, 40cqh, 124px); --peak: calc(var(--foot) + var(--rh) * (1 - var(--spot-top)) - var(--size) / 2); z-index: 1;
-  left: max(5px, calc(var(--mid) - var(--rw) / 2 - var(--size) * .93)); bottom: calc(var(--foot) + (var(--peak) - var(--foot)) * var(--climb, 0)); transition: left .8s cubic-bezier(.5, 0, .3, 1), bottom .8s cubic-bezier(.4, 0, .3, 1.2), width .5s .3s, height .5s .3s;
-}
-.with-rocket.aboard .cast-cat, .with-rocket.aboard:has(.cast-hero[hidden]) .cast-cat { --size: calc(var(--rw) * var(--spot-wide) * .97); left: calc(var(--mid) - var(--size) / 2); bottom: calc(var(--foot) + var(--rh) * (1 - var(--spot-top)) - var(--size) / 2); border-radius: 50%; overflow: hidden; }
-.with-rocket.aboard .cast-cat > :is(img, .cat-live) { margin-top: 7%; }
-.with-rocket.boards .cast-cat { overflow: visible; }
-.rocket-ropes::before { content: ""; position: absolute; bottom: calc(var(--foot) - 4px); width: 44px; height: calc(var(--rh) * .66); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 26'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M5-4V30M39-4V30' stroke='%233b2630' stroke-width='6'/%3E%3Cpath d='M5-4V30M39-4V30' stroke='%23e8c890' stroke-width='3'/%3E%3Cpath d='M4 13H40' stroke='%233b2630' stroke-width='8'/%3E%3Cpath d='M4 13H40' stroke='%23c98a4a' stroke-width='4.5'/%3E%3C/g%3E%3C/svg%3E") bottom / 44px 26px repeat-y; }
-.rocket-ropes::before { left: calc(var(--mid) - var(--rw) / 2 - 43px); }
-.aboard .rocket-ropes::before { opacity: 0; }
-.rocket-ropes::before { transition: opacity .5s .8s; }
-/* Father Time leads the launch: he stands beside it and says how it goes. */
-.rocket-boss { --size: min(36cqw, 46cqh, 142px); position: absolute; z-index: 1; left: min(calc(var(--mid) + var(--rw) / 2 - var(--size) * .16), calc(100% - var(--size) + 6px)); bottom: calc(var(--foot) - 4px); width: var(--size); height: var(--size); animation: cast-in .75s .4s cubic-bezier(.3, .7, .3, 1) backwards; }
-.boss-says { position: absolute; z-index: 2; right: max(10px, calc(50% - 246px)); bottom: calc(var(--foot) + min(36cqw, 46cqh, 142px) + 4px); max-width: min(33cqw, 150px); padding: 6px 11px 8px; border-radius: 16px; background: #fff; color: #3b2630; font-size: 15px; font-weight: 800; line-height: 1.17; text-align: center; text-wrap: balance; transform-origin: 60% 110%; filter: drop-shadow(0 2px 4px rgb(20 12 40 / .4)); }
+/* On the home screen this week: your cat and Father Time in front, the rocket behind them with your window between the two. */
+.cast.with-rocket > * { --rh: min(98cqh, 294px); --rw: calc(var(--rh) * 200 / 374); --foot: 26px; }
+.rocket-home { position: absolute; bottom: -26px; left: calc(50% - var(--rw) / 2 - 2px); height: var(--rh); width: var(--rw); padding: 0; border: 0; background: none; cursor: pointer; animation: cast-in .75s .24s cubic-bezier(.3, .7, .3, 1) backwards; }
+.rocket-home[hidden] { display: none; } .rocket-home .rk-base { display: none; }
+.with-rocket .cast-cat, .with-rocket:has(.cast-hero[hidden]) .cast-cat { --size: min(60cqh, 37cqw, 170px); z-index: 1; left: max(2px, calc(50% - var(--size) * 1.27)); bottom: var(--foot); }
+.with-rocket .cast-hero { --size: min(66cqh, 40cqw, 190px); z-index: 1; left: auto; right: max(-4px, calc(50% - var(--size) * 1.2)); bottom: var(--foot); }
+.with-rocket .cast-hero + .cat-live { z-index: 1; }
+/* Father Time says something, and then he is quiet again. */
+.boss-says { position: absolute; z-index: 2; right: max(7px, calc(50% - 226px)); bottom: calc(var(--foot) + min(66cqh, 40cqw, 190px) * .96); max-width: min(35cqw, 176px); padding: 6px 10px 8px; border-radius: 16px; background: #fff; color: #3b2630; font-size: 15px; font-weight: 800; line-height: 1.2; text-align: center; text-wrap: balance; white-space: pre-line; transform-origin: 60% 110%; filter: drop-shadow(0 2px 4px rgb(20 12 40 / .4)); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s, visibility 0s .3s; }
+.boss-says.on { opacity: 1; visibility: visible; transition: none; }
 .boss-says::after { content: ""; position: absolute; top: calc(100% - 1px); left: 56%; border: 8px solid transparent; border-bottom: 0; border-top-color: #fff; }
+
+/* The bar to the prize: it runs along the edge of the hill (raket-thuis.mjs draws the line). */
+.rocket-bar { grid-area: 2 / 1; z-index: 3; align-self: end; position: relative; width: 100%; height: 48px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.rocket-bar[hidden] { display: none; }
+.rocket-bar > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rocket-bar path { fill: none; stroke-width: 13px; stroke-linecap: round; stroke-linejoin: round; }
+.rb-track { stroke: var(--rb-track, #dcd3c6); } :root[data-theme=dark] .rb-track { stroke: #3d4666; }
+.rocket-bar path:not(.rb-track) { stroke: url(#rbFill); stroke-dasharray: calc(var(--long, 300) * 1px) calc(var(--long, 300) * 1px + 30px); stroke-dashoffset: calc((1 - var(--part, 0)) * var(--long, 300) * 1px); transition: stroke-dashoffset 1.7s cubic-bezier(.35, 0, .15, 1); }
+.rocket-bar .rb-glow { stroke-width: 21px; opacity: .22; }
+.rocket-bar path.rb-shine:not(.rb-track) { stroke: #fff; stroke-width: 3px; opacity: .38; transform: translateY(-2.500px); }
+.rocket-bar > img { position: absolute; width: 48px; height: 48px; scale: -1 1; transform-origin: 50% 100%; }
+.rocket-bar .gift-word { box-shadow: 0 0 0 2px #3b2630; translate: -50% -50%; right: auto; }
+.rocket-bar:active > img { transform: scale(1.1); }
+@media (prefers-reduced-motion: no-preference) {
+  .rocket-bar { animation: rb-in .6s .5s ease-out backwards; } .rocket-bar > img { animation: breathe 4.2s ease-in-out infinite; }
+}
+@keyframes rb-in { from { opacity: 0; transform: translateY(14px); } }
 .rocket-plus { position: absolute; top: 50%; left: 50%; translate: -50% 0; padding: 4px 13px 5px; border-radius: 16px; background: #ffcf4a; box-shadow: 0 0 0 3px #3b2630; color: #3b2630; font-size: 24px; font-weight: 900; line-height: 1.1; animation: rocket-plus 2.6s .5s ease-out both; }
 @keyframes rocket-plus { 0% { opacity: 0; transform: scale(.3); } 14% { opacity: 1; transform: scale(1.2); } 22%, 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-46px); } }
-/* The rocket gets ready: at a quarter the lights go on, halfway it smokes, at three quarters it shakes. */
+/* The rocket gets ready: at three quarters it shakes. */
 .rocket-home .rk-fuel { transition: transform 1.5s cubic-bezier(.3, .6, .3, 1); }
-.rk-lamps, .rk-smoke { opacity: 0; } .l1 .rk-lamps, .l2 .rk-smoke { opacity: 1; }
-.rk-smoke circle, .rk-pilot { transform-box: fill-box; transform-origin: 50% 80%; }
+.rk-pilot { transform-box: fill-box; transform-origin: 50% 80%; } .rk-lamps, .rk-smoke { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .l1 .rk-lamps circle { animation: rk-lamp 1.5s calc(var(--i) * -.37s) steps(2) infinite; } .l2 .rk-smoke circle { animation: rk-smoke 2.6s calc(var(--i) * -.6s) ease-in-out infinite; }
   .rocket-home.l3 .rk-fly { animation: rk-shiver .3s linear infinite; } .rk-pane.in .rk-pilot { animation: rk-peep 3.4s ease-in-out infinite; }
 }
-@keyframes rk-lamp { 50% { opacity: .35; } } @keyframes rk-smoke { 50% { transform: scale(1.3) translateY(-5px); } } @keyframes rk-peep { 0%, 60%, 100% { transform: none; } 70% { transform: rotate(-7deg) translateY(-2%); } 82% { transform: rotate(6deg); } }
+@keyframes rk-peep { 0%, 60%, 100% { transform: none; } 70% { transform: rotate(-7deg) translateY(-2%); } 82% { transform: rotate(6deg); } }
 
+/* Names only where they are big enough to read; Father Time says them too. */
+@container (max-height: 340px) { .rocket-home .rk-who-is { display: none; } }
 .rk-who-is, .rk-empty { fill: #fff; stroke: #3b2630; stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; font-weight: 800; text-anchor: middle; } .rk-empty { font-size: 30px; stroke: none; fill: #ffd97a; }
 
-/* The card under it: on top what you do it for, below that the one thing you can do now. */
-.rocket-card { display: grid; gap: 9px; margin: -8px 0 -4px; padding: 11px 12px 12px 16px; border-radius: 22px; background: var(--card); }
-.rocket-card[hidden] { display: none; }
-.rc-goal { display: grid; grid-template-columns: minmax(0, 1fr) 46px; align-items: center; gap: 6px 10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.rc-why { font-size: .9375rem; font-weight: 700; line-height: 1.2; }
-.rc-bar { position: relative; height: 14px; border-radius: 7px; background: var(--tint); }
-.rc-bar i { position: absolute; inset: 0 auto 0 0; width: calc(max(.05, var(--part, 0)) * 100%); border-radius: 7px; background: linear-gradient(90deg, #f0476a, #ff8a2b 55%, #ffcf4a); transition: width 1.5s cubic-bezier(.3, .6, .3, 1); }
-.rc-goal > img { grid-area: 1 / 2 / 3 / 3; width: 46px; height: 46px; scale: -1 1; }
-.rc-task { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
-.rc-text { display: grid; gap: 1px; min-width: 0; line-height: 1.2; } .rc-text strong { font-size: 1.0625rem; font-weight: 800; } .rc-text strong::first-letter { text-transform: uppercase; } .rc-text small { color: var(--ink-soft); font-size: .9375rem; font-weight: 600; }
-.rc-go { flex: none; display: grid; place-items: center; min-height: 44px; padding: 0 18px 1px; border: 0; border-radius: 15px; background: var(--gold); color: #3a2400; font: inherit; font-size: 1.0625rem; font-weight: 800; text-decoration: none; cursor: pointer; } .rc-go:active { transform: scale(.95); }
-.rc-done { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #2f8f5b; } .rc-done svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+/* The one time that the rocket is explained. */
 dialog.rocket-how ol { display: grid; gap: 14px; margin: 16px 0 22px; padding: 0; list-style: none; } .rocket-how li { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 16px; } .rocket-how p { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
 .rocket-how .rk-icon { height: 88px; border-radius: 20px; } .rocket-how .rk-icon img { width: 68px; height: 68px; } .rocket-how .rk-icon .rk-rocket { height: 82px; }
-/* The year in review keeps its corner, but small: the rocket needs the room. */
-.home:has(.with-rocket) .year-chip { min-height: 44px; padding: 0 11px; scale: .82; transform-origin: 100% 0; } .home:has(.with-rocket) .year-chip > span:first-of-type:not(.foil) { display: none; }
+/* The year in review is a small chip: the sky is for the rocket. */
+.home:has(.with-rocket) .year-chip { min-height: 44px; scale: .72; transform-origin: 100% 0; } .home:has(.with-rocket) .year-chip.full { animation: none; }
 .gains .rocket-gain .rk-spark { width: 22px; height: 22px; } .rg-dots { display: inline-flex; gap: 4px; } .rg-dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--tint); box-shadow: inset 0 0 0 1.5px var(--faint); } .rg-dots .on { background: #ff9a3c; box-shadow: none; }
 .rocket-gain.full .rk-spark { animation: rg-pop .7s 1.1s cubic-bezier(.3, .7, .3, 1.4) backwards; } @keyframes rg-pop { from { transform: scale(.4) rotate(-120deg); } 60% { transform: scale(1.6) rotate(12deg); } }
 @media (max-height: 700px) and (orientation: portrait) {
-  .home:has(.with-rocket) .home-actions { gap: 9px; } .home:has(.with-rocket) .games:has(.gift-word) { margin-top: 8px; } .home:has(.with-rocket) #play { min-height: 54px; }
-  .rocket-card { gap: 4px; padding-block: 7px 8px; } .rc-why { font-size: .875rem; } .rc-goal { row-gap: 4px; } .rc-bar { height: 11px; } .rc-text small { display: none; }
-  .boss-says { font-size: 13px; padding: 4px 9px 6px; max-width: 42cqw; } .home:has(.with-rocket) .year-chip { right: auto; left: 52px; transform-origin: 0 0; }
+  .boss-says { font-size: 13.5px; padding: 4px 9px 6px; }
+  .home .year-chip { transition: opacity .3s; } .home:has(.boss-says.on) .year-chip { opacity: 0; pointer-events: none; }
 }
-@media (orientation: landscape) and (max-height: 560px) { .rc-goal { display: none; } .rocket-card { padding-block: 5px; margin-block: 0; } .home:has(.with-rocket) .home-actions { gap: 9px; } }
-@media (orientation: landscape) and (max-height: 560px) { .cast.with-rocket > * { --foot: 14px; --rh: min(96cqh, 70cqw, 300px); } }
+@media (orientation: landscape) and (max-height: 560px) { .cast.with-rocket > * { --foot: 16px; } }
 .raket.flown .rk-fly { visibility: hidden; }
 
 /* The window: the stage on top, everything you can do slides over it. */
@@ -110,6 +103,7 @@ dialog.raket.raket { width: 100%; max-width: 560px; height: 100dvh; max-height: 
 .rk-corners { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; text-align: center; font-size: 14px; } .rk-corners li { display: grid; justify-items: center; } .rk-corners img { width: 38px; height: 38px; border-radius: 10px; }
 .rk-bar { height: 14px; border-radius: 7px; background: var(--tint); overflow: hidden; } .rk-bar i { display: block; height: 100%; } .rk-bar .on { border-radius: 7px; background: linear-gradient(90deg, #f0476a, #ff8a2b 60%, #ffcf4a); transition: width .5s; }
 .rk-bar.pieces { display: flex; gap: 3px; background: none; overflow: visible; } .rk-bar.pieces i { flex: 1; border-radius: 5px; background: var(--tint); } .rk-bar.pieces .on { background: #ff8a2b; } .rk-card.done .rk-bar .on { background: #2f8f5b; } .rk-bar.broken .on { background: #b9730f; }
+.rk-card.rk-step { display: flex; align-items: center; justify-content: space-between; } .rk-step h3::first-letter { text-transform: uppercase; } .rk-step > .rk-check { flex: none; width: 38px; height: 38px; padding: 8px; border-radius: 50%; background: #2f8f5b; color: #fff; }
 .rk-foot { display: flex; align-items: center; justify-content: space-between; min-height: 44px; } .rk-num { display: flex; align-items: center; gap: 10px; font-weight: 800; }
 .rk-tag.ready::after { content: ""; position: absolute; inset: -3px -10px; } .rk-inside { display: grid; gap: 14px; margin-top: 12px; }
 .rk-go { flex: none; display: inline-grid; place-items: center; min-height: 44px; padding: 0 20px; border: 0; border-radius: 15px; background: var(--accent); color: var(--on-accent, #fff); font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }

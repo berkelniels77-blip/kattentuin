@@ -86,6 +86,8 @@ export function initHomeShow({catFile, fur}) {
   const quiet = () => !home.hidden && !document.hidden && !calm() && !document.querySelector('dialog[open]');
   let saying;
   function say(cat, text, time = 2100) {
+    // One at a time: what Father Time says about the rocket (raket-thuis.mjs) comes first.
+    if (home.querySelector('.boss-says.on')) return;
     saying?.remove();
     const at = middle(cat), node = saying = el('span', 'says aloud', globalThis.Language?.t(text) ?? text);
     home.append(node);

@@ -1,6 +1,5 @@
 // The rocket you fill together (vuurpijl.mjs has the rules): the rocket on the home screen, and keeping up with the
 // server. Its own window is raket-scherm.mjs, which is only fetched when somebody opens it.
-import {gift} from './wacht.mjs';
 import {ask} from './account.mjs';
 import {createRocketHome} from './raket-thuis.mjs';
 import {countRocket, goal, rewardsOf, rocketLast, rocketOpens} from './vuurpijl.mjs';
@@ -25,7 +24,7 @@ export function initRocket({read, write, today, me, weekly, home, play, wear, jo
   try { data = JSON.parse(localStorage.getItem(cacheKey)); } catch {}
   if (!data?.goal || !data.rosters) data = null;
   const seen = () => read('raket.001', {}), date = () => today();
-  const front = createRocketHome({button, card: document.getElementById('rocket-card'), open: () => open(), go: {quests: () => document.getElementById('pass-open').click(), puzzle: () => play(), join: () => join()}, seen, feedback, note: more => write('raket.001', {...seen(), ...more}), quiet: () => home() && !document.hidden && !document.querySelector('.unlock[open]')});
+  const front = createRocketHome({button, bar: document.getElementById('rocket-bar'), open: () => open(), seen, feedback, note: more => write('raket.001', {...seen(), ...more}), quiet: () => home() && !document.hidden && !document.querySelector('.unlock[open]')});
   const view = () => {
     if (!data) return null;
     const full = withMine(data, weekly.tally(), me().cat), state = countRocket(full, date()), claims = weekly.claims();
@@ -43,7 +42,6 @@ export function initRocket({read, write, today, me, weekly, home, play, wear, jo
     button.classList.toggle('full', shown.state.open);
     front.draw(shown);
     if (home() && front.settled) front.level(shown.state.part);
-    gift(button, now?.prizes.some(({ready}) => ready) ? 'Prijs' : '');
     button.setAttribute('aria-label', 'Vuurpijl');
   }
   async function sync(force = false) {

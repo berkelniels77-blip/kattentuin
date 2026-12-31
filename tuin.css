@@ -106,7 +106,6 @@ html { overflow-x: hidden; }
   background: var(--gold); box-shadow: 0 0 0 2.5px var(--paper); color: #3a2400; font-size: .8125rem; font-weight: 800; line-height: 1; white-space: nowrap; pointer-events: none;
 }
 .games:has(.gift-word) { margin-top: 10px; } .games .gift-word { top: -17px; }
-.rocket-home .gift-word { box-shadow: 0 0 0 2px #3b2630; }
 /* New this week. It takes the place of the gold dot, so there is never more than one thing over a picture. */
 .is-new::before { content: "NEW"; position: absolute; z-index: 1; top: -14px; left: 50%; translate: -50% 0; padding: 2px 8px 3px; border-radius: 10px; background: #d9262f; color: #fff; font-size: .8125rem; font-weight: 800; line-height: 1.1; letter-spacing: .03em; box-shadow: 0 0 0 2.5px var(--paper); }
 .games .is-new .gift-word { display: none; }

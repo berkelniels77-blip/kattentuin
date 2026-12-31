@@ -20,8 +20,8 @@
     // ---------- The rocket (raket.mjs, vuurpijl.mjs) ----------
     "Kies een naam, dan vlieg je mee!": "Pick a name and fly with us!", "Iedereen is er. Steek hem aan!": "Everyone's here. Light it up!", "Er ligt nog een prijs voor je!": "There's still a prize for you!",
     "Goed gedaan! Nu nog {x}.": "Well done! Waiting for $1.", "Iedereen is klaar!": "Everyone's done!", "Hij zit vol! Doe je laatste klus.": "It's full! Do your final job.",
-    "Nog {n} min. tot 2027!": "$1 min. until 2027!", "Nog {n} min.! Is jouw plek al bezet?": "$1 min. left! Is your seat taken?", "Jij zit erin! Tot morgen.": "You're in! See you tomorrow.", "Jij zit erin! Nu nog {x}.": "You're in! Waiting for $1.",
-    "Iedereen zit erin! Tot morgen.": "Everyone's in! See you tomorrow.", "{x} was je net voor!": "$1 just beat you to it!", "Alleen jouw plek is nog leeg!": "Only your seat is still empty!", "{x} zit er al in. Jouw plek is leeg!": "$1 is in. Your seat is empty!",
+    "Doe nog {x}!": "$1 to go!", "Nog {n} min. tot 2027!": "$1 min. until 2027!", "Nog {n} min.! Is jouw plek al bezet?": "$1 min. left! Is your seat taken?", "Jij zit erin! Tot morgen.": "You're in! See you tomorrow.", "Jij zit erin! Nu nog {x}.": "You're in! Waiting for $1.",
+    "Iedereen zit erin! Tot morgen.": "Everyone's in! See you tomorrow.", "{x} was je net voor!": "$1 just beat you to it!", "Iedereen zit erin. Behalve jij!": "Everyone's in. Except you!", "{x} zit er al in. Jouw plek is leeg!": "$1 is in. Your seat is empty!",
     "Nieuw jaar, lege plekken! Wie is de eerste?": "New year, empty seats! Who's first?", "Alle plekken zijn leeg. Wie is de eerste?": "All seats are empty. Who's first?", "Jij?": "You?",
     "Vol op zondag? Dan win je de capibara!": "Fill it by Sunday to win the capybara!", "Doe mee met de raket": "Join the rocket", "Kies een naam op het klassement": "Pick a name on the leaderboard", "Kies": "Pick",
     "Klaar voor de lancering!": "Ready for launch!", "Jullie hebben het samen gehaald": "You did it together", "De week is voorbij": "The week is over", "Er ligt nog een prijs voor je klaar": "There's still a prize waiting for you", "Kijken": "Look",
