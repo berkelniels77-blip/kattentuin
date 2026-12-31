@@ -134,8 +134,9 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
     float(node, 1150);
   }
   // Your own cat, behind the board.
+  const talks = () => !calm() && !!myCat() && boardCat.offsetParent !== null;
   function mumble(text, time) {
-    if (!calm() && myCat() && boardCat.offsetParent !== null && !document.querySelector('dialog[open]')) mine = sayBeside(boardCat, text, time);
+    if (talks() && !document.querySelector('dialog[open]')) mine = sayBeside(boardCat, text, time);
   }
 
   // ---------- A level opens ----------
@@ -380,7 +381,8 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
   }
 
   // ---------- No cat here ----------
-  function miss(index, lives) {
+  // reason: what was wrong, when the board shows it. Then your own cat says that.
+  function miss(index, lives, reason) {
     streak = 0;
     feedback('miss');
     livesRow?.classList.toggle('last', lives === 1);
@@ -405,10 +407,10 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
       fx.burst('shard', at.x, at.y, 8, {color: ['#f3a63c', '#ffc76a', '#d97f22'], speed: 130, up: 90, g: 620, size: .5, life: .7});
       livesRow.animate([0, -5, 5, -4, 3, 0].map(far => ({transform: `translateX(${far}px)`})), {duration: 360});
     }
-    // Everybody gets a fright and hides, first the ones close by.
-    for (const cat of boardCats()) { const at = box(cat); setTimeout(() => duck(cat, between(1300, 2300)), Math.min(320, Math.hypot(at.x - x, at.y - y) * .8)); }
-    if (myCat()) duck(myCat(), 1900);
-    setTimeout(() => { if (!over) mumble(lives === 1 ? words('last') : another('miss', words('miss'))); }, 1500);
+    // Everybody gets a fright and hides, first the ones close by. Not the cat that was in the way: that one hops (borden.mjs).
+    for (const cat of boardCats()) { const at = box(cat); setTimeout(() => { if (!cat.closest('.hops')) duck(cat, between(1300, 2300)); }, Math.min(320, Math.hypot(at.x - x, at.y - y) * .8)); }
+    if (myCat()) duck(myCat(), reason ? 700 : 1900);
+    setTimeout(() => { if (!over) mumble(reason || (lives === 1 ? words('last') : another('miss', words('miss'))), reason ? 4200 : undefined); }, reason ? 850 : 1500);
     wake();
   }
   // No fish left: the cats fall asleep.
@@ -622,7 +624,7 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
     plan, leave, arrange, open, cross, press, wipe, changed, hit, miss, out, win, letters, comet,
     // flawless: no fish was lost.
     praise: flawless => another('won', flawless ? [...lines.won, lines.flawless] : lines.won),
-    visit: visitors?.call, mumble,
+    visit: visitors?.call, mumble, talks,
     // Back to the menu: everything that still flies is gone.
     close() { over = true; visitors?.rest(); clearTimeout(dozing); fx.clear(); wake(); saying?.remove(); mine?.remove(); }
   };

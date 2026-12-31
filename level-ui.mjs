@@ -5,6 +5,7 @@ import {levelPalette} from './palettes.mjs';
 import {across, clear, near, taken} from './verhaal/regels.mjs';
 import {art, dimLines, drawLines, dress, kindsOf, lesson, pointOut, shades, things, water} from './verhaal/borden.mjs';
 import {rules} from './verhaal/uitleg.mjs';
+import {hold} from './wacht.mjs';
 
 const id = name => document.getElementById(name), el = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text) node.textContent = text; return node; };
 export function mixSrgb(first, second, firstShare) {
@@ -92,7 +93,7 @@ export function sign(kind) { const node = el('span', 'sign-art'); node.innerHTML
 export function rulesOf(level, panel) {
   const kinds = level.kinds.filter(kind => rules[kind].short);
   panel.hidden = !kinds.length;
-  panel.replaceChildren(...kinds.map(kind => { const item = el('span'); item.append(sign(kind), rules[kind].short); return item; }));
+  panel.replaceChildren(...kinds.map(kind => { const item = el('span'); item.append(sign(kind), rules[kind].short); return item; }), el('i', 'more-about', '?'));
   panel.onclick = () => explain(level.kinds);
 }
 function ask(className, title, ...inside) {
@@ -116,5 +117,7 @@ export function introduce(level, seen, write, {cat, cross}) {
   write([...seen, kind]);
   const {title, text, help} = rules[kind], small = el('div', 'lesson-board');
   small.append(lesson(kind, {cat, cross, tiles: Array.from({length: 5}, (_, i) => tileOf(level, String(i % level.beds)))}));
-  return ask('rules lesson', title, small, el('p', '', text), ...help ? [el('small', '', help)] : []);
+  const dialog = ask('rules lesson', title, small, el('p', '', text), ...help ? [el('small', '', help)] : []);
+  hold(dialog, 2500);
+  return dialog;
 }

@@ -135,7 +135,7 @@ export function createRocketScreen({play, join, wear, claim, see, seen, view, fe
     return node;
   }
   function explain(open) {
-    const box = el('details', 'rk-how'); box.open = open;
+    const box = el('details', 'rk-how more'); box.open = open;
     box.append(el('summary', '', 'Zo werkt het'));
     const list = el('ol');
     for (const [art, words] of [[sparkIcon, 'Doe taken en verdien vonken.'], [rocketArt('rkm'), 'Alle vonken gaan in één vuurpijl, van jullie samen.'], [null, 'Vol? Dan lanceren jullie hem en wint iedereen de eindprijs.']]) {

@@ -4,8 +4,9 @@
 import {CAST, boardOf, chapters, choices, crowd, dropped, nodes, rules, talk, valueOf, whoIs} from './story.mjs';
 import {puzzels as first} from './puzzels.mjs';
 import {puzzels3} from './puzzels3.mjs';
-import {across, taken} from './regels.mjs';
-import {art, dimLines, drawLines, dress, facesOf, kindsOf, lesson, pointOut, shades, water} from './borden.mjs';
+import {across, clash, taken} from './regels.mjs';
+import {hold} from '../wacht.mjs';
+import {art, dimLines, drawLines, dress, facesOf, hideWhy, kindsOf, lesson, pointOut, shades, showWhy, water} from './borden.mjs';
 import {decor} from './decor.mjs';
 import {createCover} from './bazen.mjs';
 import {hero, asset, crack, createComics, el, fileOf, furOf, heroNow, portrait, setHero, speakUp, thunder} from './strips.mjs';
@@ -418,7 +419,7 @@ function teach(kind) {
   small.querySelector('small').textContent = help || '';
   place.replaceChildren(...kind === 'alles' ? ['mosbaard', 'espresso', 'nachtwaker', 'rimpel', 'stempel'].filter(who => !samePerson(who, heroNow())).map(person) : [lesson(kind, {cat: deep => { const cat = liveCat(hero().art); if (deep) cat.classList.add('deep'); return cat; }, cross: () => crossArt(), tiles: colors})]);
   place.classList.toggle('row', kind === 'alles');
-  setTimeout(() => { if ($('game').hidden || document.querySelector('dialog[open]')) { delete data.read['les-' + kind]; return keep(); } small.showModal(); sound('page', {vol: .5}); }, calm() ? 0 : 620);
+  setTimeout(() => { if ($('game').hidden || document.querySelector('dialog[open]')) { delete data.read['les-' + kind]; return keep(); } small.showModal(); hold(small, 2500); sound('page', {vol: .5}); }, calm() ? 0 : 620);
 }
 
 // ---------- Your finger ----------
@@ -530,11 +531,14 @@ board.onpointerup = board.onpointercancel = board.onlostpointercapture = lift;
 // ---------- Right or wrong ----------
 function placeCat(i) {
   if (!canPlay(i)) return;
-  if (puzzle.solution.includes(i)) return right(i);
+  $('feedback').textContent = '';
+  if (puzzle.solution.includes(i)) { hideWhy(board); return right(i); }
+  const dark = cells[i].classList.contains('fogged') || !!puzzle.grijs || !!cover.kind(i);
   for (const at of both(i)) { marks[at] = 3; renderCell(at); }
   lives--;
   drawState();
   show.miss(i, lives);
+  $('feedback').textContent = showWhy(board, cells, clash(puzzle, marks.flatMap((mark, k) => mark === 1 ? [k] : []), i, dark));
   if (!calm()) board.animate([0, -7, 6, -3, 0].map(x => ({transform: `translateX(${x}px)`})), {duration: 330});
   if (lives) {
     // Warrel does not help. He only drops something, even when you fight against him.

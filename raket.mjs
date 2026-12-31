@@ -1,5 +1,6 @@
 // The rocket you fill together (vuurpijl.mjs has the rules): the rocket on the home screen, and keeping up with the
 // server. Its own window is raket-scherm.mjs, which is only fetched when somebody opens it.
+import {gift} from './wacht.mjs';
 import {ask} from './account.mjs';
 import {rocketArt} from './raket-art.mjs';
 import {countRocket, rewardsOf, rocketLast, rocketOpens} from './vuurpijl.mjs';
@@ -40,9 +41,10 @@ export function initRocket({read, write, today, me, weekly, home, play, wear, jo
     button.style.setProperty('--part', now?.state.part || 0);
     button.classList.toggle('gone', gone);
     button.classList.toggle('full', !!now?.state.open && !gone);
-    button.lastElementChild.textContent = now ? now.state.total : 0;
-    button.lastElementChild.hidden = gone;
-    button.classList.toggle('has-gift', !!now?.prizes.some(({ready}) => ready) || seen().day !== date());
+    const count = button.querySelector('.rocket-count');
+    count.textContent = now ? now.state.total : 0;
+    count.hidden = gone;
+    gift(button, now?.prizes.some(({ready}) => ready) ? 'Prijs' : '');
     button.setAttribute('aria-label', 'Vuurpijl');
   }
   async function sync(force = false) {

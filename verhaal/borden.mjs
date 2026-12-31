@@ -181,3 +181,20 @@ export function lesson(kind, {cat, cross, tiles}) {
   return board;
 }
 export const lessonKinds = Object.keys(lessons);
+
+// After a mistake: the cat that was in the way hops, and these are the words with it. The board itself stays as it is.
+export function showWhy(board, cells, why) {
+  hideWhy(board);
+  if (!why) return '';
+  for (const cat of why.cats) cells[cat].classList.add('hops');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const cat of why.cats) cells[cat].querySelector('.piece, .cat-live, svg')?.animate(
+    [{transform: 'none'}, {transform: 'translateY(8%) scale(1.12, .86)', offset: .18}, {transform: 'translateY(-34%) scale(.94, 1.1)', offset: .45}, {transform: 'translateY(4%) scale(1.1, .9)', offset: .72}, {transform: 'none'}],
+    {duration: 560, delay: 350, iterations: 2, easing: 'ease-in-out'});
+  if (why.kind === 'near') return 'Er zit al een kat te dichtbij.';
+  // A board can be turned (draaibord), so what you see decides whether it is a row or a column.
+  const seen = [...board.querySelectorAll('.cell')], n = Math.round(Math.sqrt(seen.length)), two = why.most > 1;
+  if (why.kind === 'bed') return two ? 'In deze kleur zitten al twee katten.' : 'In deze kleur zit al een kat.';
+  const flat = new Set(why.cells.map(i => Math.floor(seen.indexOf(cells[i]) / n))).size === 1;
+  return flat ? two ? 'In deze rij zitten al twee katten.' : 'In deze rij zit al een kat.' : two ? 'In deze kolom zitten al twee katten.' : 'In deze kolom zit al een kat.';
+}
+export function hideWhy(board) { for (const cell of board.querySelectorAll('.hops')) cell.classList.remove('hops'); }

@@ -189,9 +189,10 @@
 .ch-me-text { display: grid; gap: 4px; min-width: 62px; line-height: 1.1; }
 .ch-me strong { overflow: hidden; font-size: 1rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .ch-bar { display: block; height: 7px; border-radius: 4px; background: linear-gradient(#ee6f8f, #ee6f8f) 0 / calc(var(--p, 0) * 100%) 100% no-repeat var(--faint); transition: background-size .5s ease-out; }
-.ch-side { position: absolute; z-index: 5; top: calc(max(12px, env(safe-area-inset-top)) + 54px); right: 14px; display: flex; flex-direction: row-reverse; gap: 8px; }
-.ch-round { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; transition: transform .12s; }
+.ch-side { position: absolute; z-index: 5; top: calc(max(12px, env(safe-area-inset-top)) + 54px); right: 14px; display: flex; flex-direction: row-reverse; gap: 22px; }
+.ch-round { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; transition: transform .12s; }
 .ch-round > svg { width: 28px; height: 28px; }
+.ch-word { position: absolute; top: calc(100% + 4px); left: 50%; translate: -50% 0; padding: 3px 7px 4px; border-radius: 9px; background: var(--paper); color: var(--ink); font-size: .8125rem; font-weight: 800; line-height: 1; white-space: nowrap; }
 .ch-round:active { transform: scale(.92); }
 .ch-round.present { background: var(--gold); animation: ch-present 2.6s ease-in-out infinite; }
 @keyframes ch-present { 0%, 70%, 100% { transform: none; } 76% { transform: rotate(-12deg) scale(1.08); } 82% { transform: rotate(11deg) scale(1.08); } 88% { transform: rotate(-6deg); } }

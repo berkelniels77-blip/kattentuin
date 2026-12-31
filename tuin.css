@@ -96,17 +96,20 @@ html { overflow-x: hidden; }
 @keyframes ring-up { 35% { transform: scale(1.18); } }
 
 .dock { display: flex; justify-content: space-between; }
+.dock:has(.gift-word) { margin-top: 5px; }
 .dock button { position: relative; display: grid; justify-items: center; min-width: 48px; gap: 3px; min-height: 52px; padding: 4px 2px; border-radius: 16px; color: var(--ink-soft); font-size: .875rem; font-weight: 700; line-height: 1.1; }
 .dock svg { width: 28px; height: 28px; fill: var(--ink); transition: transform .14s ease; }
 .dock button:active svg { transform: scale(.88); }
-/* A gold dot: there is something for you here today. */
-.has-gift::after {
-  content: ""; position: absolute; top: 0; left: calc(50% + 11px); width: 14px; height: 14px; border: 3px solid var(--paper); border-radius: 50%; background: var(--gold); box-sizing: content-box;
+/* A gold label: one word that says what waits here (wacht.mjs). */
+.gift-word {
+  position: absolute; z-index: 2; top: -15px; left: 50%; translate: -50% 0; padding: 3px 7px 4px; border-radius: 9px;
+  background: var(--gold); box-shadow: 0 0 0 2.5px var(--paper); color: #3a2400; font-size: .8125rem; font-weight: 800; line-height: 1; white-space: nowrap; pointer-events: none;
 }
-.games .has-gift::after { top: -5px; left: calc(50% + 16px); }
+.games:has(.gift-word) { margin-top: 10px; } .games .gift-word { top: -17px; }
+.rocket-home .gift-word { box-shadow: 0 0 0 2px #3b2630; }
 /* New this week. It takes the place of the gold dot, so there is never more than one thing over a picture. */
 .is-new::before { content: "NEW"; position: absolute; z-index: 1; top: -14px; left: 50%; translate: -50% 0; padding: 2px 8px 3px; border-radius: 10px; background: #d9262f; color: #fff; font-size: .8125rem; font-weight: 800; line-height: 1.1; letter-spacing: .03em; box-shadow: 0 0 0 2.5px var(--paper); }
-.games .is-new.has-gift::after { display: none; }
+.games .is-new .gift-word { display: none; }
 .notice, #load-error { max-width: 460px; margin: 10px auto; padding: 12px 18px; border-radius: 18px; background: var(--card); text-align: center; }
 #load-error { grid-area: 3 / 1; }
 
@@ -221,7 +224,6 @@ html { overflow-x: hidden; }
 .cell:is(.eb, .rb):is(.el, .rl)::before { border-bottom-left-radius: var(--round); }
 .cell:is(.eb, .rb):is(.er, .rr)::before { border-bottom-right-radius: var(--round); }
 .cell .cat-live { position: relative; z-index: 1; width: 86%; height: 86%; pointer-events: none; }
-.cell.miss::before { box-shadow: inset 0 0 0 3px var(--bad); }
 :root[data-keys] .cell:focus-visible { outline: 0; z-index: 2; }
 :root[data-keys] .cell:focus-visible::before { box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 5px var(--edge); }
 @supports (color: color-mix(in srgb, red, red)) { [data-theme="dark"] .cell, [data-theme="dark"] .region-strip span { --fill: color-mix(in srgb, var(--tile) 84%, #1b2036); } }
@@ -245,6 +247,15 @@ html { overflow-x: hidden; }
 .levels-art > span { display: grid; place-items: center; border-radius: 18px; } .levels-art > span > .sign-art { width: 74%; height: 74%; }
 /* What is special about this level, in a picture and a few words. */
 .puzzle-rules { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; width: 100%; min-height: 44px; margin-top: 2px; padding: 6px 0; color: var(--ink-soft); font-size: .9375rem; text-align: center; }
+/* It looks like what it is: a button. It sits right under the board, above the words about your last move. */
+.puzzle-fit > .puzzle-rules:not([hidden]) { order: 1; align-items: center; width: fit-content; max-width: 100%; margin-top: 10px; padding: 5px 9px 5px 12px; border-radius: 22px; background: var(--card); box-shadow: 0 2px 0 var(--faint); color: var(--ink); font-weight: 600; }
+[data-theme="dark"] .puzzle-fit > .puzzle-rules { box-shadow: 0 2px 0 rgb(0 0 0 / .34); }
+.puzzle-fit > .puzzle-rules:active { transform: translateY(2px); box-shadow: none; }
+.puzzle-fit > .feedback { order: 2; }
+.feedback > strong { color: var(--ink); font-weight: 700; }
+.feedback > .later { animation: later .4s 5.1s ease-out backwards; }
+@keyframes later { from { opacity: 0; } }
+.more-about { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: .9375rem; font-style: normal; font-weight: 800; }
 .puzzle-rules > span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .sign-art { flex: none; display: block; width: 30px; height: 30px; } .sign-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @media (max-width: 380px) { .puzzle-rules { column-gap: 12px; margin-inline: -8px; width: calc(100% + 16px); font-size: .875rem; } .puzzle-rules .sign-art { width: 26px; height: 26px; } }
@@ -403,6 +414,8 @@ html { overflow-x: hidden; }
 .quest-head img { width: 36px; height: 36px; border-radius: 28%; }
 .quest-head h3 { flex: 1; }
 .quest-head .link { min-width: 44px; display: grid; place-items: center; }
+.quest-head .link.go { min-height: 44px; padding: 0 17px; border: solid transparent; border-width: 4px 0; border-radius: 22px; background: var(--tint) padding-box; }
+[data-theme] .quest-head .link.go { color: var(--ink); }
 .quest { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 13px; min-height: 58px; padding: 7px 0; }
 .quest + .quest { border-top: 1px solid var(--line); }
 .quest-dot { --p: 0; width: 30px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--paper) 72%, transparent 75%), conic-gradient(var(--good) calc(var(--p) * 1turn), var(--tint) 0); }
@@ -756,10 +769,11 @@ dialog.rules li .sign-art { width: 40px; height: 40px; } dialog.rules li span:no
 /* ---------- Klassement ---------- */
 .rank-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
 .rank-tabs button { display: grid; justify-items: center; min-height: 48px; }
-.rank-tabs :is(img, svg) { width: min(48px, 100%); height: auto; aspect-ratio: 1; border-radius: 28%; opacity: .5; transition: opacity .2s, transform .2s, box-shadow .2s; }
-.rank-tabs [aria-selected="true"] :is(img, svg) { opacity: 1; box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--accent); }
+.rank-tabs :is(img, svg) { width: min(48px, 100%); height: auto; aspect-ratio: 1; border-radius: 28%; opacity: 1; scale: .88; transition: opacity .2s, transform .2s, box-shadow .2s; }
+.rank-tabs [aria-selected="true"] :is(img, svg) { scale: 1; box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--accent); }
 #ranking-name { margin-top: 20px; }
 #ranking-explain, #ranking-status { color: var(--ink-soft); }
+#ranking-explain { margin-top: 5px; }
 .ranking-list { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: rank; }
 .ranking-list li { counter-increment: rank; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 56px; padding: 6px 0; font-size: 1.0625rem; }
 .ranking-list li + li { border-top: 1px solid var(--line); }

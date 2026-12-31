@@ -429,7 +429,6 @@ img.cat-still, img[hidden] + .cat-live { display: none !important; }
   .stop.ready .stop-art { animation: wants 2.800s ease-in-out infinite; } .stop.ready:nth-child(even) .stop-art { animation-delay: -.9s; }
   .pass-row-ready:not([hidden]) { animation: wants 3.200s ease-in-out infinite; }
   #theme-image { animation: hero-sway 5.500s ease-in-out infinite; transform-origin: 50% 100%; }
-  .has-gift::after { animation: dot-pulse 2.200s ease-in-out infinite; }
   .lives img:not(.spent) { animation: fish-swim 3.200s ease-in-out infinite; } .lives img:nth-child(2) { animation-delay: -.7s; } .lives img:nth-child(3) { animation-delay: -1.400s; }
 }
 /* Northern lights over the garden, when it is dark. */
@@ -464,3 +463,10 @@ img.cat-still, img[hidden] + .cat-live { display: none !important; }
 .samsung-tip ol { display: grid; gap: 10px; margin: 16px 0 22px; padding-left: 1.5em; text-align: left; }
 .samsung-tip li::marker { font-weight: 800; }
 .samsung-tip { text-align: center; } .samsung-tip p { margin: 12px 0 20px; } .samsung-tip a.big { display: grid; place-items: center; text-decoration: none; } .samsung-tip .quiet { width: 100%; min-height: 48px; margin-top: 8px; font-weight: 700; }
+/* A window that came by itself waits a moment before it can go (wacht.mjs): its big button starts dark and lights up. */
+.waits button, .waits a { cursor: default; }
+.waits :is(.big, .primary) { position: relative; isolation: isolate; overflow: hidden; }
+.waits :is(.big, .primary)::after { content: ""; position: absolute; z-index: -1; inset: 0; background: rgb(22 18 44 / .46); transform-origin: 100% 50%; animation: light-up var(--wait) var(--late) linear both; }
+.unlock.waits :is(.big, .primary)::after { background: rgb(59 38 48 / .24); }
+.waits :is(.quiet, .unlock-later) { opacity: .45; }
+@keyframes light-up { to { transform: scaleX(0); } }

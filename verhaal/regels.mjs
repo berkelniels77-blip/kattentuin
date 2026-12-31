@@ -64,3 +64,16 @@ export const taken = puzzle => new Set([...puzzle.roet || [], ...puzzle.gaten ||
 export const perLine = puzzle => puzzle.dubbel ? 2 : 1;
 // Does a mouse tell the truth about these cats?
 export const honest = ([mouse, far], cats, n) => Math.min(...cats.map(cat => steps(mouse, cat, n))) === far;
+// Why no cat can be here, by the cats you can already see: the line, the bed or the neighbour that is full. Nothing when the
+// board does not show it yet, because then a hint would give something away. hidden: the bed of this square has no colour yet.
+export function clash(puzzle, cats, i, hidden = false, most = perLine(puzzle)) {
+  const {n, regions} = puzzle, others = cats.filter(cat => cat !== i), all = Array.from({length: n * n}, (_, k) => k);
+  const full = test => others.filter(test).length >= most && {cells: all.filter(k => regions[k] !== '.' && test(k)), cats: others.filter(test), most};
+  const row = full(k => Math.floor(k / n) === Math.floor(i / n)), column = full(k => k % n === i % n);
+  if (row) return {kind: 'row', ...row};
+  if (column) return {kind: 'column', ...column};
+  const close = new Set(near(i, puzzle)), beside = others.filter(cat => close.has(cat));
+  if (beside.length) return {kind: 'near', cells: [i, beside[0]], cats: [beside[0]], most};
+  const bed = !hidden && full(k => regions[k] === regions[i]);
+  return bed ? {kind: 'bed', ...bed} : null;
+}

@@ -1,5 +1,6 @@
 // The capybara: its save, the bar with rooms and things to use, and the sheets over the house (closet, decorating, shop).
 // The rules are in capy-items.mjs, the house on the screen is capy-house.mjs.
+import {gift} from './wacht.mjs';
 import {music} from './sound.mjs';
 import {icons, itemArt} from './capy-art.mjs';
 import {playMandarins} from './capy-game.mjs';
@@ -68,7 +69,7 @@ export function initCapybara({read, write, coins, refreshWallet, transact, feedb
   // A gold dot on the house on the home screen while there is a present, or when it needs you.
   function nudge() {
     const now = current();
-    $('open').classList.toggle('has-gift', Boolean(now) && !rules.isAsleep(now.pet) && (!now.pet.home.today.present || Object.values(now.pet.needs).some(value => value < 30)));
+    gift($('open'), !now || rules.isAsleep(now.pet) ? '' : !now.pet.home.today.present ? 'Cadeau' : Object.values(now.pet.needs).some(value => value < 30) ? 'Help!' : '');
   }
 
   // ---------- What the house asks for ----------

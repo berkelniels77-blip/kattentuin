@@ -140,3 +140,7 @@ dialog.card-dialog { --card: var(--tint); background: var(--sheet); color: var(-
   .street { display: none; }
   .hint { align-self: start; justify-self: center; margin-top: 12px; padding: 5px 16px 7px; border-radius: 18px; background: rgb(255 255 255 / .82); color: #35242f; } .hint:empty { display: none; }
 }
+/* The post stays red, but the button to play has the same colour as in every other game. */
+:root:root .lobby .primary { --accent: var(--season-accent, #d8702c); --accent-deep: color-mix(in srgb, var(--accent) 74%, #1d0a14); }
+@supports (color: color-mix(in srgb, red, red)) { :root:root[data-theme="dark"] .lobby .primary { --accent: color-mix(in srgb, var(--season-accent, #e08a4a) 88%, #fff); } }
+:root:has(.lobby[open]) .top h1 { visibility: hidden; }

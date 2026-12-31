@@ -28,6 +28,7 @@ function sparks(x, y, near, count = 7) {
 }
 const lively = '.big, .primary, .claim, .games a, .story-open, .dock button, .pass-row, .stop button, .skin, .tabs button, .rank-tabs button';
 document.addEventListener('click', event => {
+  if (event.target.closest?.('.waits')) return;
   if (calm.matches || !event.isTrusted) return;
   const button = event.target.closest?.(lively);
   if (!button || button.disabled) return;

@@ -1,5 +1,6 @@
 // Kattenhoeve: the screen. All rules live in rules.mjs; this file only draws and reacts to taps.
 import * as R from './rules.mjs';
+import {hold} from '../wacht.mjs';
 import {icon, animal as animalSvg, building as buildingSvg} from './art.mjs';
 import {shopsOf, shopSvg} from './winkels.mjs';
 import {dutchDay} from '../economy.mjs';
@@ -776,6 +777,7 @@ function showLevelUp(info) {
   });
   $('levelup-list').replaceChildren(...(list.length ? list : [el('li', '', 'Meer klanten en grotere bestellingen.')]));
   if (!$('levelup').open) $('levelup').showModal();
+  hold($('levelup'));
   sfx.levelUp();
   confetti();
 }

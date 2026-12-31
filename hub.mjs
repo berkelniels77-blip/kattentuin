@@ -1,5 +1,6 @@
 // The games on the home screen. The label says how far you got in each game (read only, from the game's
 // own save); Cat Mail gets a gold dot until you reached the goal of today.
+import {gift} from './wacht.mjs';
 const root = new URL('./', import.meta.url).pathname;
 const read = key => {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
@@ -24,12 +25,12 @@ function refresh() {
   // Before Cat Mail the prize of the day was kept somewhere else.
   const done = Boolean(read('kattentuin.v1.' + root + '.nacht.001')?.paid?.[day] || read('kattentuin.nightmare.live.v1')?.rewarded?.[day]);
   const mail = document.getElementById('post-open'), story = document.getElementById('story-open');
-  mail?.classList.toggle('has-gift', !done);
+  gift(mail, done ? '' : '+2 levels');
   // Something is ripe or done on the farm, or an order can go out.
   const farm = read('kattentuin.v1.' + root + '.farm.001'), now = Date.now() + (farm?.clockShift || 0), list = value => Object.values(value || {}).flat();
   const ready = list(farm?.plots).some(plot => plot?.crop && plot.ready <= now) || list(farm?.pens).some(animal => animal?.fed && animal.ready <= now) || list(farm?.shops).some(job => job?.done <= now) ||
     list(farm?.orders).some(order => order?.lines && Object.entries(order.lines).every(([item, n]) => (farm.items?.[item] || 0) >= n));
-  document.querySelector('.games a[data-save="farm.001"]')?.classList.toggle('has-gift', ready);
+  gift(document.querySelector('.games a[data-save="farm.001"]'), ready ? 'Ophalen' : '');
   // A red NEW over what came this week, until Monday.
   const fresh = Date.now() < Date.parse('2026-12-28T00:00:00+01:00');
   for (const link of [story, mail]) link?.classList.toggle('is-new', fresh);

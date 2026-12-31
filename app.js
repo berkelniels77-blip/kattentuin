@@ -19,6 +19,9 @@ import { dutchDay, isoDay, speedCoins, speedPoints, speedWindow } from './econom
 import {blank, both, furnish, introduce, isGrey, layout, lightsOut, paint as paintBoard, prepare, refresh, rulesOf, show as pointAt, sign, tileOf, told} from './level-ui.mjs';
 import {earlier, isOld} from './oud.mjs';
 import {rarityOf} from './rarity.mjs';
+import {hold} from './wacht.mjs';
+import {clash} from './verhaal/regels.mjs';
+import {hideWhy, showWhy} from './verhaal/borden.mjs';
 import {unlock} from './unlock.mjs';
 import {catFile, initTravel, travelCats} from './travel.mjs';
 import {enliven, liveCat, loadCat} from './cat-life.mjs';
@@ -466,7 +469,14 @@ function placeCat(index) {
     }
   }
   catMood(state.won ? 'won' : hit ? 'happy' : 'sad', !state.lives);
+  let reason = '';
   render(hit ? '' : 'Daar kan geen kat zitten. Je bent een visje kwijt.', dark, index);
+  if (hit) hideWhy(board);
+  else {
+    const bed = level.regions[index], words = reason = showWhy(board, cells, clash(level, marks.flatMap((mark, i) => mark === 1 ? [i] : []), index, cells[index].classList.contains('fogged') || isGrey(level, bed, marks)));
+    // First your cat says it. When her cloud is gone it still stands under the board, so you never see it twice.
+    if (words && state.lives) byId('feedback').replaceChildren(Object.assign(document.createElement('strong'), {textContent: words, className: show.talks() ? 'later' : ''}));
+  }
   if (hit && both(level, index).includes(chipCell)) foundChip(chipCell);
   // In the murder mystery week there is a clue under one of them (zaak.mjs).
   if (hit && both(level, index).includes(clueCell)) { murder.found(cells[clueCell], byId('clue-here')); clueCell = -1; }
@@ -478,7 +488,7 @@ function placeCat(index) {
     else if (level.molen) turnAround(state.cats.size);
   }
   else {
-    show.miss(index, state.lives);
+    show.miss(index, state.lives, reason);
     if (!state.lives) show.out();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) board.animate(
       [{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],
@@ -1417,7 +1427,7 @@ try {
   year = initYear({read, write, today, feedback, facts:yearFacts, levelOf:id => levels.find(item => item.id === id), gift:() => weekly.present('jaar-2026', watch),
     async rivals() { const {boards, players} = await rankingRequest(); return (boards?.algemeen || players || []).map(({name, score}) => ({name, score})); }});
   showHome(false);
-  if (!read('seen-news-016', false)) news.showModal();
+  if (!read('seen-news-016', false)) { news.showModal(); hold(news); }
   capy.nudge();
   if (past.runs.size && !read('levels-006', false)) tellNewLevels(); else openDay();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));

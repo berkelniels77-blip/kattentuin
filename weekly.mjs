@@ -1,3 +1,4 @@
+import {gift} from './wacht.mjs';
 import {rarityOf} from './rarity.mjs';
 import {unlock} from './unlock.mjs';
 import {giveGift,questEvents,activeWeek,claimDaily,claimQuest,createState,dailyOffer,dutchDay,event,isoDay,itemLabels,nextMidnight,
@@ -325,7 +326,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
       }
       head.append(text('h3',items[0].finale?items[0].name:group.name));
       if (active && (group.href || group.id==='tuin')) {
-        const play=text(group.href?'a':'button','Speel','link');
+        const play=text(group.href?'a':'button','Speel','link go');
         if (group.href) play.href=group.href;
         else play.onclick=()=>{ if (openPuzzle()) pass.close(); };
         head.append(play);
@@ -385,7 +386,7 @@ export function initWeekly({read,write,transact,refreshWallet,openPuzzle,wear,us
     banner.setAttribute('aria-label','Battlepass '+theme.name+', level '+level+' van '+stagesOf(week)+(ready?', '+ready+' klaar om op te halen':''));
     // A gold dot on the wheel while today's present is still waiting.
     const day=dutchDay(Date.now());
-    $('wheel-open').classList.toggle('has-gift',day>(current.daily.lastClaim ?? -Infinity) || canTurn(read('wheel',{})));
+    gift($('wheel-open'),day>(current.daily.lastClaim ?? -Infinity) || canTurn(read('wheel',{})) ? 'Draai' : '');
   }
 
   // From Friday the time that is left counts down on the home screen, until Monday at midnight.

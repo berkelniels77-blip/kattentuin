@@ -98,6 +98,9 @@
     // ---------- Puzzle ----------
     "Instellingen en spelregels": "Settings and rules", "Spelregels": "Rules", "Puzzelbord": "Puzzle board", "Verdiend": "Rewards", "Resterende tijd voor speedbonus": "Speed bonus time left", "{n} van {n} levens": "$1 of $2 lives",
     "1 kat per kleur": "1 cat per color", "1 kat per rij en kolom": "1 cat per row and column", "Katten raken elkaar niet": "Cats can't touch",
+    "In deze rij zit al een kat.": "There's a cat in this row.", "In deze rij zitten al twee katten.": "This row already has two cats.", "In deze kolom zit al een kat.": "There's a cat in this column.",
+    "In deze kolom zitten al twee katten.": "This column already has two cats.", "In deze kleur zit al een kat.": "There's a cat in this color.", "In deze kleur zitten al twee katten.": "This color already has two cats.",
+    "Er zit al een kat te dichtbij.": "That's too close to another cat.", "+2 levels": "+2 levels", "Trofee": "Trophy", "Draai": "Spin", "Ophalen": "Collect", "Prijs": "Prize", "Help!": "Help!",
     "Daar kan geen kat zitten. Je bent een visje kwijt.": "Wrong spot! You lost a life.", "Alle katten zitten goed!": "Level cleared!",
     "Je visjes zijn op. Probeer het nog een keer.": "Out of lives! Try again.", "Tik voor een kruisje, tik twee keer voor een kat.": "Tap to mark, double-tap to place a cat.",
     "Rij {n}": "Row $1", "Kolom {n}": "Column $1", "Gebied {n}": "Area $1", "Leeg": "Empty", "Kat": "Cat", "Kruisje": "Mark", "Rood kruisje": "Red mark",

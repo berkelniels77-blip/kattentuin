@@ -2,6 +2,7 @@
 // of sparks, and then its name and what you can do with it. Several at once come one after the other.
 // Styling: "Unlock" in basis.css. Only a show; the thing itself is already saved when this opens.
 import {enliven} from './cat-life.mjs';
+import {hold} from './wacht.mjs';
 import {sfx} from './spellen/sfx.mjs';
 
 const queue = [], afterwards = [];
@@ -79,6 +80,9 @@ function next() {
   // New nodes, so every animation starts again.
   dialog.replaceChildren(rays, stage, words, buttons);
   if (!dialog.open) dialog.showModal();
+  // The button comes in after 1.15 s. A row of prizes goes on faster than a single one.
+  hold(dialog, queue.length || dialog.more ? 450 : 1100, 1150);
+  dialog.more = queue.length > 0;
   if (!prize.quiet) sfx.reveal();
 }
 

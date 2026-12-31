@@ -28,6 +28,7 @@ function show() {
   dialog.addEventListener('close', () => { try { localStorage.setItem(key, '1'); } catch {} dialog.remove(); });
   document.body.append(dialog);
   dialog.showModal();
+  import('./wacht.mjs').then(({hold}) => hold(dialog));
 }
 // It waits its turn: only on the home screen, when nothing else has been open for a few seconds.
 if (home && !seen && document.documentElement.dataset.browser === 'samsung') {

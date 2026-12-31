@@ -2,6 +2,7 @@
 // and the cabinet with all their trophies (profile-case.mjs). Yours comes from this device, that of somebody else from
 // the server (cloudflare/accounts), where every player on the leaderboard puts one.
 import {ask} from './account.mjs';
+import {gift} from './wacht.mjs';
 import {countOf, doneText, inView, review, tiers, trophies, trophyArt, trophyOf} from './trophies.mjs';
 import {calm, loadCat} from './cat-life.mjs';
 import {catOf, families} from './locker.mjs';
@@ -39,14 +40,14 @@ export function initProfile({read, write, facts, me, today, home, feedback}) {
     if (fresh.length || !before) write('trophies', {...before, got, news: before ? before.news : fresh.length > 0});
     // The first time everything you did before counts at once: one screen for all of it.
     if (before) waiting.push(...fresh); else if (fresh.length > 1) waiting = [{all: fresh.length}]; else waiting.push(...fresh);
-    button.classList.toggle('has-gift', !!saved().news);
+    gift(button, saved().news ? 'Trofee' : '');
     publish();
   }
   async function celebrate() {
     const best = Math.max(...waiting.map(({tier}) => tier || Math.max(...Object.values(saved().got)))), list = waiting, action = {label: 'Bekijk mijn trofeeën', run: () => own()};
     waiting = [];
     write('trophies', {...saved(), news: true});
-    button.classList.add('has-gift');
+    gift(button, 'Trofee');
     const {winCup} = await import('./profile-case.mjs').catch(() => ({winCup: trophyArt}));
     if (list.length > 3 || list[0].all) {
       const count = list[0].all || list.length;
@@ -159,7 +160,7 @@ export function initProfile({read, write, facts, me, today, home, feedback}) {
     waiting = [];
     const {name, cat, art, level, cats, pass} = me(), {got} = saved(), now = {facts: facts()}, open = pause(times ? 380 : 900);
     write('trophies', {...saved(), news: false});
-    button.classList.remove('has-gift');
+    gift(button, '');
     const parts = await announce(name, now, familyOf(cat) || 'tuin');
     if (parts) reveal(parts, now, open, {cat, art, got, numbers: [[level, 'Puzzels'], [cats, 'Katjes'], [pass, 'Battlepass']]});
   }
