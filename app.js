@@ -32,7 +32,8 @@ import {turnBoard} from './nightmare-test/show.mjs';
 import {chosenCat, furOf} from './season.mjs';
 import {applySeason, tintBar} from './season.mjs';
 import {followScene} from './scene.mjs';
-import {extraArt, extraFor, extras, kinds, setExtra, showGarden} from './extras.mjs';
+import {showGarden} from './extras.mjs';
+import {createExtrasView} from './extras-view.mjs';
 import {initNewYear, yearCat} from './newyear.mjs';
 import {initPresents} from './kerst.mjs';
 import {initWeekStrip} from './weekstrips.mjs';
@@ -706,7 +707,7 @@ function refreshWallet() {
 // Every cat in one list: from the shop, from the wheel, from the Battlepass and from your travels, and their styles. One
 // window shows either the cats you have ("Mijn katten", on shelves) or what you can still get ("Katjeswinkel").
 const today = () => isoDay(dutchDay(Date.now()));
-let shownSkin = null, mine = false, shownExtra = null, inExtras = false, openShelf = null, buyStyles = false;
+let shownSkin = null, mine = false, inExtras = false, openShelf = null, buyStyles = false;
 function allSkins() {
   const won = read('wheel', {}).cats || [];
   const cats = [...skins.map(skin => ({...skin, file:'./assets/skin-' + skin.id + '.svg'})),
@@ -716,56 +717,10 @@ function allSkins() {
       description:won.includes(cat.id) ? 'Gewonnen met het prijzenrad.' : 'Te winnen met het prijzenrad.'}))];
   return [...cats, ...styles.map(style => ({...style, name:style.label, file:styleFile(style.id)}))];
 }
-// The second half of the locker: what you won for outside the capybara house (extras.mjs).
-function renderExtras() {
-  const list = weekly.extras(), shown = list.find(item => item.id === shownExtra) || list[0], stage = byId('shop-extra');
-  stage.hidden = !shown;
-  byId('shop-status').textContent = '';
-  byId('shop-items').setAttribute('aria-label', 'Jouw extra’s');
-  byId('shop-items').hidden = !list.length;
-  byId('shop-rarity').hidden = !shown;
-  byId('shop-styles').hidden = byId('province-open').hidden = true;
-  byId('shop-items').className = 'shop-items';
-  const action = byId('shop-action');
-  action.hidden = !shown;
-  if (!shown) {
-    byId('shop-name').textContent = 'Nog geen extra’s';
-    byId('shop-text').textContent = 'Je verdient ze met de Battlepass.';
-    byId('shop-light').dataset.rarity = 'gewoon';
-    return;
-  }
-  const {label, description, kind} = extras[shown.id], on = extraFor(kind) === shown.id, rarity = rarityOf(shown.id);
-  if (stage.dataset.extra !== shown.id) { stage.dataset.extra = shown.id; stage.replaceChildren(extraArt(shown.id)); }
-  stage.classList.toggle('on', on);
-  byId('shop-name').textContent = label;
-  byId('shop-rarity').textContent = rarity.label;
-  byId('shop-rarity').dataset.rarity = byId('shop-light').dataset.rarity = rarity.key;
-  byId('shop-text').textContent = description;
-  action.textContent = shown.stage ? 'Battlepass level ' + shown.stage : on ? 'Zet uit' : 'Zet aan';
-  action.disabled = !!shown.stage;
-  action.onclick = () => {
-    setExtra(shown.id, !on);
-    feedback(on ? 'tap' : 'speed');
-    tintBar();
-    renderShop();
-  };
-  byId('shop-items').replaceChildren(...list.map(({id, stage:level}) => {
-    const tile = document.createElement('button'), art = document.createElement('span'), name = document.createElement('span'), worn = extraFor(extras[id].kind) === id && !level;
-    tile.type = 'button';
-    tile.className = 'skin' + (level ? ' unowned' : '') + (worn ? ' worn' : '');
-    tile.dataset.rarity = rarityOf(id).key;
-    tile.setAttribute('aria-pressed', id === shown.id);
-    tile.setAttribute('aria-label', extras[id].label + ', ' + (level ? 'Battlepass level ' + level : worn ? 'staat aan' : 'staat uit'));
-    art.className = 'skin-art';
-    art.append(extraArt(id));
-    name.className = 'skin-label';
-    name.textContent = level ? 'Level ' + level : kinds[extras[id].kind];
-    tile.append(art, name);
-    tile.onclick = () => { shownExtra = id; renderShop(); };
-    return tile;
-  }));
-}
-for (const [tab, extra] of [['cats-tab', false], ['extras-tab', true]]) byId(tab).onclick = () => { inExtras = extra; renderShop(); };
+// The second half of the locker: what you won for outside the capybara house.
+const extrasView = createExtrasView({host:byId('extras-view'), list:() => weekly.extras(), catFile:() => skinFile(selectedSkin()), rarityOf, feedback:(...sound) => feedback(...sound), changed:() => tintBar(),
+  toPass() { byId('shop-dialog').close(); byId('pass-open').click(); }, redraw:() => renderShop()});
+for (const [tab, extra] of [['cats-tab', false], ['extras-tab', true]]) byId(tab).onclick = () => { if (extra && !inExtras) extrasView.reset(); inExtras = extra; renderShop(); };
 for (const [tab, choice] of [['buy-cats', false], ['buy-styles', true]]) byId(tab).onclick = () => { buyStyles = choice; shownSkin = null; renderShop(); };
 // One picture you can tap. key: finds it back after everything is drawn again, so the keyboard stays where it was.
 function skinTile({file, rarity, pressed, worn, faded, label, count, name, key, tap}) {
@@ -819,7 +774,8 @@ function drawShop() {
   byId('buy-cats').setAttribute('aria-pressed', !forStyles);
   byId('buy-styles').setAttribute('aria-pressed', forStyles);
   byId('shop-dialog').classList.toggle('in-extras', extra);
-  byId('shop-extra').hidden = true;
+  byId('extras-view').hidden = !extra;
+  if (!extra) extrasView.rest();
   byId('shop-rarity').hidden = byId('shop-action').hidden = false;
   const wardrobe = inventory(), balance = coins(wardrobe), all = allSkins(), find = id => all.find(skin => skin.id === id);
   const has = skin => wardrobe.owned.includes(skin.id), winnable = weekly.winnable();
@@ -833,7 +789,7 @@ function drawShop() {
   byId('shop-dialog').dataset.view = mine ? 'mine' : 'shop';
   byId('shop-items').setAttribute('aria-label', mine ? 'Jouw katten' : forStyles ? 'Stijlen die je nog kunt krijgen' : 'Katten die je nog kunt krijgen');
   byId('shop-items').hidden = !mine && !ready.length && !later.length;
-  if (extra) return renderExtras();
+  if (extra) return extrasView.draw();
   travel.refresh();
   byId('shop-capy-label').textContent = mine ? 'Spullen van je capibara' : 'Spullen voor je capibara';
   // The stage: the cat you tapped, with the one button that fits.

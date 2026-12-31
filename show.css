@@ -28,7 +28,7 @@
 .cross.star-cross.drawn { animation: star-pop .34s calc(var(--late, 0ms)) cubic-bezier(.3, .7, .3, 1.4) backwards; }
 @keyframes star-pop { from { transform: scale(.1) rotate(-80deg); } 60% { transform: scale(1.4) rotate(12deg); } }
 /* Yellow markers that number themselves. */
-#board { counter-reset: tag; }
+#board, .extra-stage > .board { counter-reset: tag; }
 .tag-cross { position: relative; display: grid; place-items: center; width: 58%; height: 58%; counter-increment: tag; opacity: .92; container-type: size; }
 .tag-cross svg { width: 100%; height: 100%; fill: #ffd23e; stroke: #3b2630; stroke-width: 3; stroke-linejoin: round; }
 .tag-cross::after { content: counter(tag); position: absolute; inset: 14% 0 0; display: grid; place-items: center; color: #3b2630; font-size: 52cqh; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.05em; }

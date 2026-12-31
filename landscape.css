@@ -65,7 +65,10 @@
   #shop-dialog .shop-stage p { margin-bottom: 10px; }
   #shop-dialog .podium-light { margin-right: 0; }
   .help-dialog .setting-row:nth-child(2) { border-top: 0; }
-  #shop-extra { width: 100px; height: 100px; margin-bottom: 22px; }
+  .extras-view:not([hidden]) { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 0 24px; align-content: start; }
+  .extras-view > :is(.extra-kinds, .extra-why) { grid-column: 2; } .extras-view > .extra-why { text-align: left; }
+  .extras-view > .extra-stage { grid-area: 1 / 1 / span 4; height: 214px; margin: 12px 0 0 -20px; } .extras-view > :is(.extra-words, .shop-items) { grid-column: 2; }
+  .extra-words { justify-items: start; min-height: 0; text-align: left; } .extras-view .shop-items { border-top: 0; padding-top: 4px; }
   /* The wheel on the left, your days and the button on the right. */
   .wheel-dialog[open] { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
   .wheel-dialog > header { grid-column: 1 / -1; }

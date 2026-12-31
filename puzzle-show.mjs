@@ -105,7 +105,7 @@ export function sayBeside(host, text, time = 1900) {
 
 // board: where the squares are. livesRow, boardCat: the fish and your own cat behind the board, when there are any.
 // guests: false for a second board on the same screen; then sky is the canvas of the first one.
-// talk: what the one behind the board says instead (the story), a function that gives {start, miss, last, think}. visits: may somebody come by now?
+// talk: what the one behind the board says instead (the story), a function that gives {start, miss, last, think}. visits: may somebody come by now? null: never.
 export function createShow({game, board, livesRow = null, boardCat = null, feedback, catFile, sky = createSky(game, 420), night = false, guests = true, talk = null, visits = () => true}) {
   const words = name => talk?.()[name] || lines[name];
   const {fx, wake} = sky;
@@ -619,7 +619,7 @@ export function createShow({game, board, livesRow = null, boardCat = null, feedb
     visitors?.touched();
   });
 
-  const visitors = !guests ? null : createVisitors({night, game, board, fx, wake, box, feedback, mumble, boardCats, myCat, thinking: () => another('think', words('think')), asleep: doze, playing: () => !over && visits() && !game.hidden && !document.hidden && !calm() && !document.querySelector('dialog[open]')});
+  const visitors = !guests || !visits ? null : createVisitors({night, game, board, fx, wake, box, feedback, mumble, boardCats, myCat, thinking: () => another('think', words('think')), asleep: doze, playing: () => !over && visits() && !game.hidden && !document.hidden && !calm() && !document.querySelector('dialog[open]')});
   return {
     plan, leave, arrange, open, cross, press, wipe, changed, hit, miss, out, win, letters, comet,
     // flawless: no fish was lost.
