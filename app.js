@@ -1052,7 +1052,7 @@ for (const garden of document.querySelectorAll('body [data-garden]')) followScen
 const news = byId('news-dialog');
 byId('news-open').onclick = () => { byId('help-dialog').close(); news.showModal(); };
 news.addEventListener('close', () => {
-  write('seen-news-016', true);
+  write('seen-news-017', true);
 });
 
 const rankingUrl = location.origin === 'https://berkelniels77-blip.github.io'
@@ -1393,7 +1393,7 @@ try {
   year = initYear({read, write, today, feedback, facts:yearFacts, levelOf:id => levels.find(item => item.id === id), gift:() => weekly.present('jaar-2026', watch),
     async rivals() { const {boards, players} = await rankingRequest(); return (boards?.algemeen || players || []).map(({name, score}) => ({name, score})); }});
   showHome(false);
-  if (!read('seen-news-016', false)) { news.showModal(); hold(news); }
+  if (!read('seen-news-017', false)) { news.showModal(); hold(news); }
   capy.nudge();
   if (past.runs.size && !read('levels-006', false)) tellNewLevels(); else openDay();
   setupUpdates().catch(error => console.warn('Offline modus kon niet worden gestart.', error));
