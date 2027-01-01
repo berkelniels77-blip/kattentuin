@@ -16,7 +16,7 @@ import { initFeedback } from './effects.js';
 import { maxLives, replay, runScore } from './game.js';
 import { initWeekly } from './weekly.mjs';
 import { dutchDay, isoDay, speedCoins, speedPoints, speedWindow } from './economy.mjs';
-import {blank, both, furnish, introduce, isGrey, layout, lightsOut, paint as paintBoard, prepare, refresh, rulesOf, show as pointAt, sign, tileOf, told} from './level-ui.mjs';
+import {blank, both, furnish, introduce, isGrey, layout, lightsOut, paint as paintBoard, prepare, refresh, rulesOf, show as pointAt, sign, tileOf, told, turnLines} from './level-ui.mjs';
 import {earlier, isOld} from './oud.mjs';
 import {rarityOf} from './rarity.mjs';
 import {hold} from './wacht.mjs';
@@ -236,10 +236,12 @@ function openLevel(item, reset = false) {
   byId('region-strip').replaceChildren(...regionIcons);
   board.replaceChildren(...order.map(index => cells[index]));
   furnish(level, board, cells);
+  turnLines(level, board, cats.size);
   rulesOf(level, byId('puzzle-rules'));
   colorBoard();
   byId('home').hidden = true;
   byId('game').hidden = false;
+  fitRules();
   tintBar();
   if (reset) saveRun();
   lively = false;
@@ -517,6 +519,13 @@ function placeCat(index) {
     flash = setTimeout(() => cell.classList.remove('miss'), 360);
   }
 }
+// Rules that need two lines are a little smaller, and the board knows that they take more room (tuin.css).
+function fitRules() {
+  const panel = byId('puzzle-rules'), lines = [...panel.querySelectorAll(':scope > span')];
+  panel.classList.remove('two');
+  if (lines.length) panel.classList.toggle('two', lines.at(-1).offsetTop - lines[0].offsetTop > 9);
+}
+addEventListener('resize', () => { if (!byId('game').hidden) fitRules(); });
 // After a cat the board makes a quarter turn. Everything on it stays upright.
 function turnAround(found) {
   const done = level;
@@ -527,6 +536,7 @@ function turnAround(found) {
     // Without moving the squares that already lie there: only the grid changes.
     const layers = [...board.children].filter(node => !node.classList.contains('cell'));
     board.replaceChildren(...order.map(index => cells[index]), ...layers);
+    turnLines(level, board, found);
     colorBoard();
     cells.forEach((_, index) => nameCell(index));
     feedback('flap');

@@ -47,7 +47,7 @@
   @media (max-width: 760px) { .status-row { gap: 6px; } .status-row > div { padding-inline: 8px; } .lives img { width: 25px; height: 25px; } #puzzle-speed { gap: 6px; } #puzzle-speed img { margin-left: -3px; } #puzzle-speed-progress { min-width: 26px; } }
   .rule-strip { justify-self: center; padding: 6px 14px; border-radius: 18px; color: var(--ink); font-size: .875rem; }
   .puzzle-fit > .feedback { justify-self: center; min-height: 0; margin: 0 0 6px; padding: 5px 16px 7px; border-radius: 18px; color: var(--ink); }
-  .puzzle-fit > .puzzle-rules { width: fit-content; padding: 4px 16px 5px; border-radius: 20px; color: var(--ink); }
+  .puzzle-fit > .puzzle-rules { width: fit-content; padding: 4px 44px 5px 16px; border-radius: 20px; color: var(--ink); }
   .puzzle-fit > .board { border-radius: 16px; background: var(--paper); box-shadow: 0 0 0 7px var(--paper), 0 6px 22px 7px rgb(20 14 40 / .28); }
 
   /* ---------- Windows ---------- */

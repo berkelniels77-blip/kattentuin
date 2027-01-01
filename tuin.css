@@ -160,6 +160,7 @@ html { overflow-x: hidden; }
   .puzzle-fit { width: min(100cqw, calc(100cqh - 92px)); }
   /* Room for the pictures of the special rules under the board. */
   .puzzle-fit:has(.puzzle-rules:not([hidden])) { width: min(100cqw, calc(100cqh - 138px)); }
+  .puzzle-fit:has(.puzzle-rules.two:not([hidden])) { width: min(100cqw, calc(100cqh - 154px)); }
 }
 /* The garden at the foot of the puzzle, fading into the page. */
 .game { position: relative; isolation: isolate; }
@@ -194,12 +195,15 @@ html { overflow-x: hidden; }
   .board-cat > span:first-child > :is(img, .cat-live) { width: 84px; height: 84px; margin-left: -42px; }
   .puzzle .puzzle-fit { width: min(100cqw, calc(100cqh - 140px)); }
   .puzzle .puzzle-fit:has(.puzzle-rules:not([hidden])) { width: min(100cqw, calc(100cqh - 186px)); }
+  .puzzle-fit:has(.puzzle-rules.two:not([hidden])) > .board-cat { height: clamp(48px, calc(100cqh - 100cqw - 154px), 76px); }
+  .puzzle .puzzle-fit:has(.puzzle-rules.two:not([hidden])) { width: min(100cqw, calc(100cqh - 202px)); }
 }
 @container (max-aspect-ratio: 16/25) {
-  .puzzle-fit > .board-cat, .puzzle-fit:has(.puzzle-rules:not([hidden])) > .board-cat { height: 76px; }
+  .puzzle-fit > .board-cat, .puzzle-fit:has(.puzzle-rules:not([hidden])) > .board-cat, .puzzle-fit:has(.puzzle-rules.two:not([hidden])) > .board-cat { height: 76px; }
   .board-cat > span:first-child > :is(img, .cat-live) { width: 92px; height: 92px; margin-left: -46px; }
   .puzzle .puzzle-fit { width: min(100cqw, calc(100cqh - 168px)); }
   .puzzle .puzzle-fit:has(.puzzle-rules:not([hidden])) { width: min(100cqw, calc(100cqh - 214px)); }
+  .puzzle .puzzle-fit:has(.puzzle-rules.two:not([hidden])) { width: min(100cqw, calc(100cqh - 230px)); }
 }
 /* What you win stands at the foot and may grow upwards: the board and the cat stay where they are.
    The rule has done its work by then, so the big words take its place. */
@@ -207,6 +211,7 @@ html { overflow-x: hidden; }
   .game > .game-actions { height: 108px; align-content: end; }
   .game:has(.gains:not([hidden])) .puzzle-fit > .puzzle-rules { visibility: hidden; }
   .game:has(.gains:not([hidden])) .puzzle-fit:has(.puzzle-rules:not([hidden])) > .feedback { translate: 0 -54px; }
+  .game:has(.gains:not([hidden])) .puzzle-fit:has(.puzzle-rules.two:not([hidden])) > .feedback { translate: 0 -70px; }
   /* Without a rule the words stand where the little heads were. */
   .game:has(.gains:not([hidden])) .puzzle-fit:has(.puzzle-rules[hidden]) > .region-strip { opacity: 0; transition: opacity .2s; }
   .game:has(.gains:not([hidden])) .puzzle-fit:has(.puzzle-rules[hidden]) > .feedback { translate: 0 -34px; }
@@ -265,9 +270,12 @@ html { overflow-x: hidden; }
 /* What is special about this level, in a picture and a few words. */
 .puzzle-rules { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; width: 100%; min-height: 44px; margin-top: 2px; padding: 6px 0; color: var(--ink-soft); font-size: .9375rem; text-align: center; }
 /* It looks like what it is: a button. It sits right under the board, above the words about your last move. */
-.puzzle-fit > .puzzle-rules:not([hidden]) { order: 1; align-items: center; width: fit-content; max-width: 100%; margin-top: 10px; padding: 5px 9px 5px 12px; border-radius: 22px; background: var(--card); box-shadow: 0 2px 0 var(--faint); color: var(--ink); font-weight: 600; }
+.puzzle-fit > .puzzle-rules:not([hidden]) { order: 1; align-items: center; width: fit-content; max-width: 100%; position: relative; gap: 2px 13px; margin-top: 10px; padding: 5px 43px 5px 12px; border-radius: 22px; background: var(--card); box-shadow: 0 2px 0 var(--faint); color: var(--ink); font-weight: 600; }
 [data-theme="dark"] .puzzle-fit > .puzzle-rules { box-shadow: 0 2px 0 rgb(0 0 0 / .34); }
 .puzzle-fit > .puzzle-rules:active { transform: translateY(2px); box-shadow: none; }
+/* The question mark keeps its own place at the end, also when the rules need two lines. */
+.puzzle-fit > .puzzle-rules > .more-about { position: absolute; right: 10px; top: calc(50% - 12px); }
+.puzzle-fit > .puzzle-rules.two .sign-art { width: 24px; height: 24px; }
 .puzzle-fit > .feedback { order: 2; }
 .feedback > strong { color: var(--ink); font-weight: 700; }
 .feedback > .later { animation: later .4s 5.1s ease-out backwards; }
@@ -881,10 +889,11 @@ dialog.rules li .sign-art { width: 40px; height: 40px; } dialog.rules li span:no
 }
 @media (min-width: 700px) and (min-height: 900px) {
   @container (max-aspect-ratio: 7/10) {
-    .puzzle-fit > .board-cat, .puzzle-fit:has(.puzzle-rules:not([hidden])) > .board-cat { display: block; height: 76px; }
+    .puzzle-fit > .board-cat, .puzzle-fit:has(.puzzle-rules:not([hidden])) > .board-cat, .puzzle-fit:has(.puzzle-rules.two:not([hidden])) > .board-cat { display: block; height: 76px; }
     .board-cat > span:first-child > :is(img, .cat-live) { width: 92px; height: 92px; margin-left: -46px; }
     .puzzle .puzzle-fit { width: min(100cqw, calc(100cqh - 168px)); }
     .puzzle .puzzle-fit:has(.puzzle-rules:not([hidden])) { width: min(100cqw, calc(100cqh - 214px)); }
+  .puzzle .puzzle-fit:has(.puzzle-rules.two:not([hidden])) { width: min(100cqw, calc(100cqh - 230px)); }
   }
 }
 /* Coins on the levels between two prizes: smaller, so the real prizes stand out. */

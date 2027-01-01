@@ -31,6 +31,8 @@ export function layout(level, found) {
   const {n} = level, turns = level.molen ? found % 4 : 0;
   return Array.from({length: n * n}, (_, spot) => { let r = Math.floor(spot / n), c = spot % n; for (let k = 0; k < turns; k++) [r, c] = [n - 1 - c, r]; return r * n + c; });
 }
+// The lines lie over the squares, so they make the same quarter turns.
+export const turnLines = (level, board, found) => { for (const lines of board.querySelectorAll('.lines')) lines.style.rotate = level.molen ? found % 4 * 90 + 'deg' : ''; };
 // The squares where no cat can be any more, now that there is one here.
 export const lightsOut = (level, cat) => { const {n, regions} = level, close = new Set(near(cat, level)); return [...regions].flatMap((bed, i) => i !== cat && bed !== '.' && (Math.floor(i / n) === Math.floor(cat / n) || i % n === cat % n || bed === regions[cat] || close.has(i)) ? [i] : []); };
 
