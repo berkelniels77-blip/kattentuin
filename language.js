@@ -17,6 +17,9 @@
     "Kattentuin": "Kattentuin", "Kattenhoeve": "Cat Farm", "Blokkendoos": "Block Box", "Tuinrenner": "Garden Runner", "Kattenbus": "Cat Bus", "Nightmare": "Nightmare", "Daily Nightmare": "Daily Nightmare", "Puzzels": "Puzzles",
     "Kattenhoeve · Kattentuin": "Cat Farm · Kattentuin", "Blokkendoos · Kattentuin": "Block Box · Kattentuin", "Tuinrenner · Kattentuin": "Garden Runner · Kattentuin", "Kattenbus · Kattentuin": "Cat Bus · Kattentuin", "Nightmare · Kattentuin": "Nightmare · Kattentuin", "Nightmare · test": "Nightmare · test",
 
+    // ---------- On pause (pauze.mjs) ----------
+    "Even pauze": "Short break", "Niels heeft het spel even stilgezet.": "Niels has paused the game for now.", "Alles blijft bewaard.": "Everything is saved.", "Spelers": "Players", "Op pauze sinds {x}": "On pause since $1", "Kan spelen": "Can play",
+
     // ---------- The rocket (raket.mjs, vuurpijl.mjs) ----------
     "Kies een naam, dan vlieg je mee!": "Pick a name and fly with us!", "Iedereen is er. Steek hem aan!": "Everyone's here. Light it up!", "Er ligt nog een prijs voor je!": "There's still a prize for you!",
     "Goed gedaan! Nu nog {x}.": "Well done! Waiting for $1.", "Iedereen is klaar!": "Everyone's done!", "Hij zit vol! Doe je laatste klus.": "It's full! Do your final job.",

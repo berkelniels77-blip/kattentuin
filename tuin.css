@@ -742,6 +742,17 @@ button.extra-from { min-height: 44px; border-radius: 22px; padding-right: 9px; }
 .account-state { color: var(--good); font-weight: 700; }
 .account-state:not([data-state=ok]) { color: var(--ink-soft); }
 .account-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.account-crew { margin: 4px 0 14px; padding: 14px 18px 6px; border-radius: 20px; background: var(--card); }
+.account-crew h3 { margin: 0 0 4px; font-size: 1.125rem; font-weight: 800; }
+.crew-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; border-top: 1px solid var(--line); text-align: left; }
+.crew-row:disabled { opacity: .6; }
+.crew-text { flex: 1; display: grid; min-width: 0; }
+.crew-text strong { overflow: hidden; font-size: 1.0625rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.crew-text small { color: var(--ink-soft); font-size: .9375rem; }
+.crew-switch { flex: none; width: 54px; height: 32px; padding: 4px; border-radius: 16px; background: var(--faint); transition: background .2s; }
+.crew-switch::before { content: ''; display: block; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.crew-row[aria-checked=true] .crew-switch { background: var(--accent); }
+.crew-row[aria-checked=true] .crew-switch::before { transform: translateX(22px); }
 .account-side { display: grid; align-content: start; gap: 3px; padding: 16px 14px 14px; border-radius: 20px; background: var(--card); }
 .account-side strong { font-size: 1.125rem; font-weight: 800; }
 .account-side small { color: var(--ink-soft); }

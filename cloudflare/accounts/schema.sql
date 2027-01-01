@@ -11,3 +11,6 @@ CREATE TABLE IF NOT EXISTS challenges (id TEXT PRIMARY KEY, since INTEGER NOT NU
 CREATE TABLE IF NOT EXISTS together (week TEXT NOT NULL, player TEXT NOT NULL, day TEXT NOT NULL, body TEXT NOT NULL, saved INTEGER NOT NULL, PRIMARY KEY (week, player, day));
 CREATE TABLE IF NOT EXISTS profiles (player TEXT PRIMARY KEY, body TEXT NOT NULL, saved INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS tries (what TEXT PRIMARY KEY, count INTEGER NOT NULL, since INTEGER NOT NULL);
+-- Who may set players on pause (accounts), and which players of the leaderboard are on pause now.
+CREATE TABLE IF NOT EXISTS bosses (account TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS pauses (player TEXT PRIMARY KEY, since INTEGER NOT NULL);

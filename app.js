@@ -1386,7 +1386,7 @@ try {
   profile = read('ranking', null);
   if (profile) syncRanking(profile, false).catch(() => {});
   byId('play').disabled = false;
-  accounts = initAccount({card:() => ({level:solved(), coins:Math.max(0, coins())}), home:() => !byId('home').hidden && !document.querySelector('dialog[open]'), nickname:() => read('ranking', null)?.name});
+  accounts = initAccount({card:() => ({level:solved(), coins:Math.max(0, coins()), token:read('ranking', null)?.token}), home:() => !byId('home').hidden && !document.querySelector('dialog[open]'), nickname:() => read('ranking', null)?.name});
   profiles = initProfile({read, write, facts:trophyFacts, me:profileCard, today, feedback, home:() => !byId('home').hidden && !document.querySelector('dialog[open], .midnight')});
   rocket = initRocket({read, write, today, feedback, weekly:weekly.rocket, me:() => ({token:read('ranking', null)?.token, cat:selectedSkin()}), home:() => !byId('home').hidden && !document.querySelector('dialog[open], .midnight'),
     play:() => byId('play').click(), join:() => byId('ranking-open').click(), wear});

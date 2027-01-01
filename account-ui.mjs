@@ -1,6 +1,6 @@
 // The screens of your account: signing up and in, the rescue code, and choosing when two devices both went on.
 // The work itself is in account.mjs.
-import {addPasskey, addPassword, bringBack, canPasskey, choose, look, note, older, passkeyName, passkeySignIn, passkeySignUp, readyPasskey, removeAccount, reset, signIn, signOut, signUp, status, watch} from './account.mjs';
+import {addPasskey, addPassword, bringBack, canPasskey, choose, look, note, older, passkeyName, passkeySignIn, passkeySignUp, pausePlayer, players, readyPasskey, removeAccount, reset, signIn, signOut, signUp, status, watch} from './account.mjs';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, content) => { const node = document.createElement(tag); if (className) node.className = className; if (content !== undefined) node.textContent = content; return node; };
@@ -137,6 +137,25 @@ export function initAccount({card, home, nickname}) {
         }) : [el('li', '', 'Nog geen. Elke dag bewaren we er één.')]));
       } catch (problem) { list.replaceChildren(el('li', '', say(problem))); }
     };
+    // The other players with a switch: only the owner of the game gets this list from the server.
+    const crew = el('section', 'account-crew'), mine = card().token;
+    crew.hidden = true;
+    const fill = found => {
+      crew.hidden = !found.length;
+      crew.replaceChildren(el('h3', '', 'Spelers'), ...found.map(({id, name, since}) => {
+        const row = el('button', 'crew-row'), info = el('span', 'crew-text'), who = el('strong', '', name);
+        row.type = 'button'; row.setAttribute('role', 'switch'); row.setAttribute('aria-checked', String(!!since));
+        who.translate = false;
+        info.append(who, el('small', '', since ? 'Op pauze sinds ' + (Date.now() - since > 43200000 ? when(since) : new Intl.DateTimeFormat('nl-NL', {hour: '2-digit', minute: '2-digit'}).format(since)) : 'Kan spelen'));
+        row.append(info, el('span', 'crew-switch'));
+        row.onclick = async () => {
+          row.disabled = true; error('');
+          try { fill((await pausePlayer(mine, id, !since)).players); } catch (problem) { row.disabled = false; error(say(problem)); }
+        };
+        return row;
+      }));
+    };
+    players(mine).then(answer => fill(answer.players)).catch(() => {});
     const gone = el('details', 'more'), goneForm = account.password === false ? quick('Verwijder account', () => removeAccount())
       : form('Verwijder account', [field('Wachtwoord', 'password', 'password', 'current-password')], async ({password}) => { await removeAccount(password); draw(); });
     const ways = [];
@@ -144,7 +163,7 @@ export function initAccount({card, home, nickname}) {
     if (face && !account.passkey) { const add = quick('Zet ' + passkeyName() + ' aan', addPasskey); add.className = 'quiet'; ways.push(add); }
     if (account.password === false) ways.push(button('Wachtwoord maken', passwordView, 'quiet'));
     gone.append(el('summary', '', 'Account verwijderen'), el('p', '', 'Dit wist je account en alle versies op de server. Wat op dit apparaat staat blijft staan.'), goneForm);
-    show('me', box, el('p', 'account-lead', account.passkey ? 'Open het spel op je andere apparaat, ga naar Account en log daar ook in. Daarna ga je daar gewoon verder.' : 'Log op je andere apparaat in met dezelfde naam en hetzelfde wachtwoord. Daarna ga je daar gewoon verder.'), el('p', 'account-error'), old, gone, ...ways,
+    show('me', box, el('p', 'account-lead', account.passkey ? 'Open het spel op je andere apparaat, ga naar Account en log daar ook in. Daarna ga je daar gewoon verder.' : 'Log op je andere apparaat in met dezelfde naam en hetzelfde wachtwoord. Daarna ga je daar gewoon verder.'), el('p', 'account-error'), crew, old, gone, ...ways,
       button('Uitloggen', event => busy(event.currentTarget, async () => { await signOut(); draw(); }), 'quiet'));
     paint();
   }

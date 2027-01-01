@@ -158,6 +158,9 @@ export async function choose(here) {
   await ask('PUT', '/save?base=0&spare=1', {body, headers: labels(packed)});
   adopt(await fetchSave(), true);
 }
+// Only for the owner of the game: the other players, and setting one on pause.
+export const players = token => ask('POST', '/players', {json: {token}});
+export const pausePlayer = (token, player, on) => ask('POST', '/pause', {json: {token, player, on}});
 export const older = async () => (await ask('GET', '/old')).old;
 export async function bringBack(id) {
   const {text} = await fetchSave(id);

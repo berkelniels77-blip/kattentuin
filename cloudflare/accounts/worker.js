@@ -261,7 +261,25 @@ export async function handle(request, db, now = Date.now(), origin = '', rank = 
     return rocketTurn(db, rank, input, now);
   }
 
+  // Is this player on pause? Only who has the token of that player can ask it.
+  if (what === 'POST /paused') {
+    const {token} = await readJson(request), row = typeof token === 'string' && /^[a-f0-9]{32}$/.test(token) && await db.prepare('SELECT 1 AS yes FROM pauses WHERE player = ?').bind(await hash(token)).first();
+    return {paused: !!row};
+  }
+
   const {account, token} = await whose(db, request);
+  // Setting a player on pause: only for the owner of the game (table bosses), and never for himself.
+  if (what === 'POST /players' || what === 'POST /pause') {
+    if (!await db.prepare('SELECT 1 AS yes FROM bosses WHERE account = ?').bind(account).first()) throw new Refused(403, 'not-you');
+    const input = await readJson(request), self = typeof input.token === 'string' ? await hash(input.token) : '';
+    if (what === 'POST /pause') {
+      if (typeof input.player !== 'string' || input.player === self || typeof input.on !== 'boolean' || !await rank.prepare('SELECT 1 AS yes FROM players WHERE id = ?').bind(input.player).first()) throw new Refused(400, 'player');
+      await (input.on ? db.prepare('INSERT INTO pauses (player, since) VALUES (?, ?) ON CONFLICT(player) DO NOTHING').bind(input.player, now) : db.prepare('DELETE FROM pauses WHERE player = ?').bind(input.player)).run();
+    }
+    const since = new Map((await db.prepare('SELECT player, since FROM pauses').all()).results.map(row => [row.player, row.since]));
+    const {results} = await rank.prepare('SELECT id, name FROM players ORDER BY name COLLATE NOCASE LIMIT 200').all();
+    return {players: results.filter(row => row.id !== self).map(row => ({id: row.id, name: row.name, since: since.get(row.id) || 0}))};
+  }
   if (what === 'GET /state') { const save = await saveOf(db, account); return save ? about(save) : {version: 0}; }
   if (what === 'GET /save') {
     const id = Number(url.searchParams.get('old')) || 0;

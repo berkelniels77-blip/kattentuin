@@ -133,6 +133,18 @@ assert.deepEqual((await see('Sanne', 'puzzel', 300)).profile, {cat: 'pass-croupi
 assert.deepEqual((await see('Sanne', 'bus', 9)).profile, {cat: 'miso', level: 0, cats: 0, pass: 0, trophies: {trouw: 1}});
 assert.deepEqual([(await see('Sanne', 'algemeen', 304)).profile.level, (await see('Sanne', 'algemeen', 5)).profile, (await see('Bram', 'bus', 1)).profile, (await see('Niemand', 'bus', 1)).profile], [64, null, null, null]);
 
+// On pause: only the owner sets it, never on himself, and only the player can see it.
+const [boss, guest] = [back.token, other.token], isPaused = async token => (await call('POST /paused', {json: {token}})).paused;
+assert.equal((await call('POST /players', {token: boss, json: {token: t3}})).error, 'not-you');
+db.sqlite.exec("INSERT INTO bosses SELECT id FROM accounts WHERE name = 'Muis'");
+assert.deepEqual((await call('POST /players', {token: boss, json: {token: t3}})).players.map(({name, since}) => [name, since]), [['Sanne', 0], ['Sanne', 0]]);
+for (const token of [guest, undefined]) assert([401, 403].includes((await call('POST /pause', {token, json: {token: t3, player: id(t1), on: true}})).status));
+for (const json of [{token: t3, player: id(t3), on: true}, {player: 'x', on: true}, {player: id(t1), on: 1}]) assert.equal((await call('POST /pause', {token: boss, json})).status, 400);
+assert.equal((await call('POST /pause', {token: boss, json: {token: t3, player: id(t1), on: true}})).players.find(row => row.id === id(t1)).since, now);
+assert.deepEqual([await isPaused(t1), await isPaused(t2), await isPaused('x'), await isPaused()], [true, false, false, false]);
+await call('POST /pause', {token: boss, json: {token: t3, player: id(t1), on: false}});
+assert.equal(await isPaused(t1), false);
+
 // Signing out and deleting everything.
 await call('POST /logout', {token: phone.token});
 assert.equal((await call('POST /delete', {token: back.token, json: {key: k('7')}})).error, 'wrong');
