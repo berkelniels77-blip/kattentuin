@@ -14,3 +14,5 @@ CREATE TABLE IF NOT EXISTS tries (what TEXT PRIMARY KEY, count INTEGER NOT NULL,
 -- Who may set players on pause (accounts), and which players of the leaderboard are on pause now.
 CREATE TABLE IF NOT EXISTS bosses (account TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS pauses (player TEXT PRIMARY KEY, since INTEGER NOT NULL);
+-- The secret of today for the code of a visitor. Gone after a day, and then no code can be traced back to an address.
+CREATE TABLE IF NOT EXISTS salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL);

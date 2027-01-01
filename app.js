@@ -1060,7 +1060,7 @@ const rankingUrl = location.origin === 'https://berkelniels77-blip.github.io'
   : './api/leaderboard';
 async function rankingRequest(options) {
   const response = await fetch(rankingUrl, {...options, signal:AbortSignal.timeout(6500)});
-  if (!response.ok) throw Error('Klassement onbereikbaar');
+  if (!response.ok) throw Object.assign(Error('Klassement onbereikbaar'), {code:(await response.json().catch(() => ({}))).error});
   return response.json();
 }
 // On the server the new levels have their own numbers, so they count on top of the old ones.
@@ -1231,8 +1231,8 @@ byId('ranking-form').onsubmit = async event => {
     profile = player;
     write('ranking', profile);
     renderRanking(result, best.size ? 'Je score is gedeeld.' : 'Je doet mee. Speel een level om een score te delen.');
-  } catch {
-    byId('ranking-status').textContent = 'Delen lukte niet. Probeer het opnieuw als je verbinding hebt.';
+  } catch (problem) {
+    byId('ranking-status').textContent = problem.code === 'taken' ? 'Deze naam is al bezet. Kies een andere.' : problem.code === 'busy' ? 'Er zijn vandaag te veel nieuwe spelers. Probeer het morgen nog eens.' : 'Delen lukte niet. Probeer het opnieuw als je verbinding hebt.';
   } finally {
     button.disabled = false;
   }
@@ -1386,7 +1386,8 @@ try {
   profile = read('ranking', null);
   if (profile) syncRanking(profile, false).catch(() => {});
   byId('play').disabled = false;
-  accounts = initAccount({card:() => ({level:solved(), coins:Math.max(0, coins()), token:read('ranking', null)?.token}), home:() => !byId('home').hidden && !document.querySelector('dialog[open]'), nickname:() => read('ranking', null)?.name});
+  accounts = initAccount({card:() => ({level:solved(), coins:Math.max(0, coins()), token:read('ranking', null)?.token}), home:() => !byId('home').hidden && !document.querySelector('dialog[open]'), nickname:() => read('ranking', null)?.name,
+    forgotten:() => { profile = null; for (const key of ['ranking', 'ranking-last', rankingSyncKey]) localStorage.removeItem(prefix + key); rocket?.refresh?.(); }});
   profiles = initProfile({read, write, facts:trophyFacts, me:profileCard, today, feedback, home:() => !byId('home').hidden && !document.querySelector('dialog[open], .midnight')});
   rocket = initRocket({read, write, today, feedback, weekly:weekly.rocket, me:() => ({token:read('ranking', null)?.token, cat:selectedSkin()}), home:() => !byId('home').hidden && !document.querySelector('dialog[open], .midnight'),
     play:() => byId('play').click(), join:() => byId('ranking-open').click(), wear});

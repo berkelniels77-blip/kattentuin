@@ -223,6 +223,20 @@ assert.equal(optimizedRepeat, 0);
   both.close();
 }
 
+// Before saving (guard.js): every name once, not too many new players, and no points out of nowhere.
+{
+  const {guard, mostPerDay, newPerDay} = await import('../cloudflare/guard.js'), guarded = new LocalD1(), noon = Date.parse('2027-01-01T12:00:00Z');
+  const send = async (input, now = noon) => { const no = await guard(guarded, input, now); return no.error || (await store.saveScores(guarded, input), 'ok'); }, token = n => String(n).padStart(32, '0');
+  const points = (await guarded.prepare('SELECT 1').all(), name => guarded.prepare('SELECT g.points FROM game_scores g JOIN players p ON p.id = g.player WHERE p.name = ?').bind(name).all().results[0]?.points);
+  assert.equal(await send({name:'Poes', token:token(1), runs:[], games:{bus:12}}), 'ok');
+  for (const name of ['Poes', 'POES', 'ｐｏｅｓ']) assert.equal(await send({name, token:token(2), runs:[]}), 'taken');
+  assert.equal(await send({name:'Poes', token:token(1), runs:[], games:{bus:99999}}), 'ok'); assert.equal(points('Poes'), mostPerDay.bus);
+  assert.equal(await send({name:'Poes', token:token(1), runs:[], games:{bus:99999}}), 'ok'); assert.equal(points('Poes'), mostPerDay.bus, 'dezelfde dag komt er niets bij');
+  await send({name:'Poes', token:token(1), runs:[], games:{bus:99999}}, noon + 86400000); assert.equal(points('Poes'), 2 * mostPerDay.bus);
+  assert.equal(await send({name:'Kater', token:token(1), runs:[]}), 'ok'); assert.equal(await send({name:'Poes', token:token(2), runs:[]}), 'ok');
+  let many = 0; for (let n = 10; n < 60; n++) many += await send({name:'Nieuw' + n, token:token(n), runs:[]}) === 'ok'; assert(many <= newPerDay && many > 20);
+  assert.equal(await send({name:'Morgen', token:token(99), runs:[]}, noon + 86400000), 'ok'); assert.deepEqual(await guard(guarded, null), {});
+}
 console.log(JSON.stringify({
   tests:'geslaagd', levelsMeasured:campaign.length,
   legacy:{firstSync:legacyFirst, oneImprovedScore:legacyImproved, identicalSync:legacyRepeat},

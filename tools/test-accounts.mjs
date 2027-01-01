@@ -145,6 +145,17 @@ assert.deepEqual([await isPaused(t1), await isPaused(t2), await isPaused('x'), a
 await call('POST /pause', {token: boss, json: {token: t3, player: id(t1), on: false}});
 assert.equal(await isPaused(t1), false);
 
+// Somebody else cannot shut you out, a session ends after half a year, and no address stays.
+for (let i = 0; i < 12; i++) await call('POST /login', {json: {name: 'Muis', key: k('7')}, ip: '6.6.6.6'});
+assert((await call('POST /login', {json: {name: 'Muis', key: k('1')}, ip: '1.1.1.1'})).token);
+const sleeper = (await call('POST /new', {json: {name: 'Slaper', key: k('a'), recover: k('b')}, ip: '7.7.7.7'})).token, real = now;
+now += 100 * day; assert.equal((await call('GET /state', {token: sleeper})).version, 0); now += 170 * day; assert.equal((await call('GET /state', {token: sleeper})).version, 0); now += 181 * day; assert.equal((await call('GET /state', {token: sleeper})).status, 401);
+await isPaused(t1); assert.deepEqual(['tries', 'salts'].map(table => db.sqlite.prepare('SELECT count(*) AS n FROM ' + table).get().n), [0, 0]); now = real;
+// Away from the leaderboard: everything of that player, and nothing of the others.
+db.sqlite.prepare("INSERT INTO together VALUES ('w', '*', 'd', ?, 1), ('w', ?, 'd', '{}', 1)").run(JSON.stringify([id(t1), id(t2)]), id(t1));
+assert.deepEqual(await call('POST /forget', {json: {token: t1}}), {}); assert.equal((await call('POST /forget', {json: {token: 'x'}})).status, 400);
+for (const [base, table] of [[rank, 'players'], [rank, 'scores'], [rank, 'game_scores'], [db, 'profiles'], [db, 'together']]) { const rows = JSON.stringify(base.sqlite.prepare('SELECT * FROM ' + table).all()); assert(!rows.includes(id(t1)) && rows.includes(id(t2)), table); }
+
 // Signing out and deleting everything.
 await call('POST /logout', {token: phone.token});
 assert.equal((await call('POST /delete', {token: back.token, json: {key: k('7')}})).error, 'wrong');

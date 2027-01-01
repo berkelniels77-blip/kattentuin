@@ -161,6 +161,8 @@ export async function choose(here) {
 // Only for the owner of the game: the other players, and setting one on pause.
 export const players = token => ask('POST', '/players', {json: {token}});
 export const pausePlayer = (token, player, on) => ask('POST', '/pause', {json: {token, player, on}});
+// Away from the leaderboard, for good.
+export const forgetPlayer = token => ask('POST', '/forget', {json: {token}});
 export const older = async () => (await ask('GET', '/old')).old;
 export async function bringBack(id) {
   const {text} = await fetchSave(id);

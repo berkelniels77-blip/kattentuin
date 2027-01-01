@@ -24,3 +24,7 @@ CREATE TABLE IF NOT EXISTS player_progress (
   coins INTEGER NOT NULL
 );
 
+
+-- For guard.js: how many new players there were today, and the points of every side game at the start of the day.
+CREATE TABLE IF NOT EXISTS joins (day TEXT PRIMARY KEY, count INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS game_days (player TEXT NOT NULL, game TEXT NOT NULL, day TEXT NOT NULL, points INTEGER NOT NULL, PRIMARY KEY (player, game));

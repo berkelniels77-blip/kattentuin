@@ -1,6 +1,6 @@
 // The screens of your account: signing up and in, the rescue code, and choosing when two devices both went on.
 // The work itself is in account.mjs.
-import {addPasskey, addPassword, bringBack, canPasskey, choose, look, note, older, passkeyName, passkeySignIn, passkeySignUp, pausePlayer, players, readyPasskey, removeAccount, reset, signIn, signOut, signUp, status, watch} from './account.mjs';
+import {addPasskey, addPassword, bringBack, canPasskey, choose, forgetPlayer, look, note, older, passkeyName, passkeySignIn, passkeySignUp, pausePlayer, players, readyPasskey, removeAccount, reset, signIn, signOut, signUp, status, watch} from './account.mjs';
 
 const $ = id => document.getElementById(id);
 const el = (tag, className, content) => { const node = document.createElement(tag); if (className) node.className = className; if (content !== undefined) node.textContent = content; return node; };
@@ -15,7 +15,7 @@ const amount = value => (value || 0).toLocaleString(globalThis.Language?.locale 
 
 // card(): how far this device is. home(): is the home screen in view, with nothing on top of it?
 // nickname(): the name on the leaderboard, to begin with.
-export function initAccount({card, home, nickname}) {
+export function initAccount({card, home, nickname, forgotten}) {
   const dialog = $('account-dialog'), body = $('account-body'), title = $('account-title');
   let view = '', rescue = '', after = null, face = false;
   const fresh = () => card().level <= 1 && card().coins < 60;
@@ -156,13 +156,13 @@ export function initAccount({card, home, nickname}) {
       }));
     };
     players(mine).then(answer => fill(answer.players)).catch(() => {});
-    const gone = el('details', 'more'), goneForm = account.password === false ? quick('Verwijder account', () => removeAccount())
-      : form('Verwijder account', [field('Wachtwoord', 'password', 'password', 'current-password')], async ({password}) => { await removeAccount(password); draw(); });
+    const gone = el('details', 'more'), goneForm = account.password === false ? quick('Verwijder account', async () => { await removeAccount(); await offBoard(); })
+      : form('Verwijder account', [field('Wachtwoord', 'password', 'password', 'current-password')], async ({password}) => { await removeAccount(password); await offBoard(); draw(); });
     const ways = [];
     if (face || account.passkey) readyPasskey().catch(() => {});
     if (face && !account.passkey) { const add = quick('Zet ' + passkeyName() + ' aan', addPasskey); add.className = 'quiet'; ways.push(add); }
     if (account.password === false) ways.push(button('Wachtwoord maken', passwordView, 'quiet'));
-    gone.append(el('summary', '', 'Account verwijderen'), el('p', '', 'Dit wist je account en alle versies op de server. Wat op dit apparaat staat blijft staan.'), goneForm);
+    gone.append(el('summary', '', 'Account verwijderen'), el('p', '', 'Dit wist je account met alle versies, en je naam, scores en profiel op het klassement. Wat op dit apparaat staat blijft staan.'), goneForm);
     show('me', box, el('p', 'account-lead', account.passkey ? 'Open het spel op je andere apparaat, ga naar Account en log daar ook in. Daarna ga je daar gewoon verder.' : 'Log op je andere apparaat in met dezelfde naam en hetzelfde wachtwoord. Daarna ga je daar gewoon verder.'), el('p', 'account-error'), crew, old, gone, ...ways,
       button('Uitloggen', event => busy(event.currentTarget, async () => { await signOut(); draw(); }), 'quiet'));
     paint();
@@ -179,6 +179,15 @@ export function initAccount({card, home, nickname}) {
     if (rescue) return codeView();
     if (clash) clashView(); else if (account?.token) accountView(); else if (face && account?.passkey !== false) faceView(); else if (account) signInView(); else start();
   }
+  // Privacy: what is kept, and a button that takes you off the leaderboard.
+  const offBoard = async () => { const {token} = card(); if (token) { await forgetPlayer(token); forgotten(); } };
+  const wipe = $('privacy-wipe'), wipeText = $('privacy-state');
+  $('privacy-open').onclick = () => { $('help-dialog').close(); wipe.hidden = !card().token; wipe.disabled = false; delete wipe.dataset.sure; wipe.textContent = 'Wis mij van het klassement'; wipeText.textContent = ''; $('privacy-dialog').showModal(); };
+  wipe.onclick = async () => {
+    if (!wipe.dataset.sure) { wipe.dataset.sure = '1'; wipe.textContent = 'Zeker weten? Dit kan niet terug'; return; }
+    wipe.disabled = true;
+    try { await offBoard(); wipe.hidden = true; wipeText.textContent = 'Je bent van het klassement gewist.'; } catch (problem) { wipe.disabled = false; wipeText.textContent = say(problem); }
+  };
   canPasskey().then(can => { face = can; });
   function open() { if (!dialog.open) { draw(); dialog.showModal(); } }
   $('account-open').onclick = () => { $('help-dialog').close(); open(); };

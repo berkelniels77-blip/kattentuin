@@ -334,7 +334,19 @@
       <p>Op een iPhone begint het icoon met een nieuwe voortgang, los van Safari. Met een account neem je je voortgang mee.</p>
       <button id="install" class="big violet" type="button" hidden>Installeer Kattentuin</button>
     </details>
+    <button id="privacy-open" class="row-button" type="button">Privacy<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
     <button id="news-open" class="row-button" type="button">Wat is er nieuw?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
+  </dialog>
+
+  <dialog id="privacy-dialog" class="privacy-dialog" aria-labelledby="privacy-title">
+    <header><h2 id="privacy-title">Privacy</h2><form method="dialog"><button class="round close" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></header>
+    <section><h3>Zonder naam en account</h3><p>Alles wat je doet blijft op je apparaat.</p></section>
+    <section><h3>Op het klassement</h3><p>Iedereen kan je bijnaam, scores, level, muntjes, kat en trofeeën zien. Gebruik dus niet je volledige naam. Je spelers van de raket zien ook wat je per dag deed, maar niet hoe laat.</p><p>Dit blijft staan tot je het wist. De raket wordt na 11 januari gewist.</p></section>
+    <section><h3>Met een account</h3><p>Je voortgang staat op een server in de EU, ook in welke provincies je was en op welke dag. Je wachtwoord, je gezicht en je precieze locatie komen daar nooit.</p></section>
+    <section><h3>Je internetadres</h3><p>Het spel draait bij GitHub en Cloudflare. Die zien je internetadres, zoals bij elke website. Wij bewaren het niet. Tegen misbruik maken we er een code van, en die is na ongeveer een dag weg.</p></section>
+    <section><h3>Wissen</h3><p>Je account wis je bij Account. In een reservekopie kan iets nog hoogstens 30 dagen blijven staan. Vragen? Stel ze aan Niels, de maker. Ben je jonger dan 16? Vraag dan eerst je ouders of je mee mag doen.</p></section>
+    <p id="privacy-state" role="status"></p>
+    <button id="privacy-wipe" class="big" type="button">Wis mij van het klassement</button>
   </dialog>
 
   <dialog id="profile-dialog" class="profile-dialog" aria-labelledby="profile-name">

@@ -41,6 +41,16 @@ async function mayTry(db, what, most, time, now) {
 const tried = (db, what, time, now) => db.prepare('INSERT INTO tries (what, count, since) VALUES (?1, 1, ?2) ' +
   'ON CONFLICT(what) DO UPDATE SET count = CASE WHEN ?2 - since < ?3 THEN count + 1 ELSE 1 END, since = CASE WHEN ?2 - since < ?3 THEN since ELSE ?2 END').bind(what, now, time).run();
 
+// Who is trying, without keeping the address: a code made with a secret that only lasts today.
+async function visitorOf(db, request, now) {
+  const day = new Date(now).toISOString().slice(0, 10);
+  await db.prepare('INSERT INTO salts (day, salt) VALUES (?, ?) ON CONFLICT(day) DO NOTHING').bind(day, random(16)).run();
+  return (await hash((await db.prepare('SELECT salt FROM salts WHERE day = ?').bind(day).first()).salt + (request.headers.get('CF-Connecting-IP') || ''))).slice(0, 32);
+}
+// Nothing stays longer than it is needed: attempts and secrets a day, the rocket until its week is closed.
+const sweep = (db, now) => db.batch([db.prepare('DELETE FROM tries WHERE since < ?').bind(now - 1440 * minute), db.prepare('DELETE FROM salts WHERE day < ?').bind(new Date(now).toISOString().slice(0, 10)),
+  ...(now >= rocket.closed ? [db.prepare('DELETE FROM together WHERE week = ?').bind(rocket.week)] : [])]);
+
 // ---------- Passkeys ----------
 const bytes = text => Uint8Array.from(atob(String(text).replace(/-/g, '+').replace(/_/g, '/')), letter => letter.charCodeAt(0));
 const goodId = id => typeof id === 'string' && /^[\w-]{16,700}$/.test(id);
@@ -154,6 +164,11 @@ async function rocketTurn(db, rank, input, now) {
   const cats = new Map((await db.prepare('SELECT player, body FROM profiles WHERE player IN (' + marks + ')').bind(...ids).all()).results.map(row => [row.player, JSON.parse(row.body).cat]));
   const tallies = {};
   for (const row of all) if (row.player !== '*') (tallies[short.get(row.player)] ||= {})[row.day] = JSON.parse(row.body);
+  // Nobody gets to see when somebody played. For the chain only the order counts, so a moment becomes its place in the row.
+  for (const day of new Set(all.map(row => row.day))) {
+    const lines = Object.values(tallies).map(days => days[day]).filter(line => line?.keten), order = [...new Set(lines.flatMap(line => line.keten.map(([at]) => at)))].sort((a, b) => a - b);
+    for (const line of lines) line.keten = line.keten.map(([at, good]) => [order.indexOf(at) + 1, good]);
+  }
   return {today, me: short.get(player), goal: rocket.goal, members: ids.filter(id => names.has(id)).map(id => ({id: short.get(id), name: names.get(id), cat: cats.get(id) || 'miso'})),
     rosters: Object.fromEntries(rosters.map(row => [row.day, JSON.parse(row.body).map(id => short.get(id)).filter(Boolean)])), days: tallies};
 }
@@ -166,10 +181,13 @@ async function newSession(db, account, now) {
   ]);
   return token;
 }
-async function whose(db, request) {
+async function whose(db, request, now) {
   const token = /^Bearer ([a-f0-9]{64})$/.exec(request.headers.get('Authorization') || '')?.[1];
-  const row = token && await db.prepare('SELECT account FROM sessions WHERE token = ?').bind(await hash(token)).first();
+  const row = token && await db.prepare('SELECT account, created FROM sessions WHERE token = ?').bind(await hash(token)).first();
+  // Half a year not used: signed out. Used again after a week: the half year starts again.
+  if (row && now - row.created > 180 * 1440 * minute) { await db.prepare('DELETE FROM sessions WHERE token = ?').bind(await hash(token)).run(); throw new Refused(401, 'signed-out'); }
   if (!row) throw new Refused(401, 'signed-out');
+  if (now - row.created > 7 * 1440 * minute) await db.prepare('UPDATE sessions SET created = ? WHERE token = ?').bind(now, await hash(token)).run();
   return {account: row.account, token};
 }
 async function welcome(db, row, now) {
@@ -189,7 +207,7 @@ function details(request) {
 export async function handle(request, db, now = Date.now(), origin = '', rank = null) {
   const url = new URL(request.url), what = request.method + ' ' + url.pathname.replace(/^.*\/account(?=\/)/, ''), quarter = 15 * minute;
   if (what === 'POST /new') {
-    const {name, key, recover} = await readJson(request), visitor = 'new:' + await hash('kattentuin' + (request.headers.get('CF-Connecting-IP') || ''));
+    const {name, key, recover} = await readJson(request), visitor = 'new:' + await visitorOf(db, request, now);
     if (!goodName(name) || !goodKey(key) || !goodKey(recover)) throw new Refused(400, 'name');
     await mayTry(db, visitor, 10, 1440 * minute, now);
     const id = random(16), salt = random(16);
@@ -202,11 +220,13 @@ export async function handle(request, db, now = Date.now(), origin = '', rank = 
   if (what === 'POST /login' || what === 'POST /reset') {
     const {name, key, recover, nextRecover} = await readJson(request), reset = what === 'POST /reset';
     if (!goodName(name) || !goodKey(key) || (reset && (!goodKey(recover) || !goodKey(nextRecover)))) throw new Refused(403, 'wrong');
-    const door = 'login:' + nameKey(name);
+    // Ten times for one visitor, so nobody can shut somebody else out. And a wide limit for all visitors together.
+    const wide = 'login:' + nameKey(name), door = wide + ':' + await visitorOf(db, request, now);
     await mayTry(db, door, 10, quarter, now);
+    await mayTry(db, wide, 200, quarter, now);
     const row = await db.prepare('SELECT * FROM accounts WHERE name_key = ?').bind(nameKey(name)).first();
     const salt = row?.salt || 'nobody', ok = same(await hash(salt + (reset ? recover : key)), (reset ? row?.recover : row?.pass) || '-');
-    if (!row || !ok) { await tried(db, door, quarter, now); throw new Refused(403, 'wrong'); }
+    if (!row || !ok) { await tried(db, door, quarter, now); await tried(db, wide, quarter, now); throw new Refused(403, 'wrong'); }
     // A new password with the rescue code: every device has to sign in again, and the code is used up.
     if (reset) await db.batch([db.prepare('UPDATE accounts SET pass = ?, recover = ? WHERE id = ?').bind(await hash(salt + key), await hash(salt + nextRecover), row.id),
       db.prepare('DELETE FROM sessions WHERE account = ?').bind(row.id)]);
@@ -224,8 +244,8 @@ export async function handle(request, db, now = Date.now(), origin = '', rank = 
   }
   // A passkey for a new account, or (signed in) one more for the account you have.
   if (what === 'POST /passkey/new') {
-    const {name, id, publicKey, alg, clientData} = await readJson(request), mine = request.headers.has('Authorization') ? (await whose(db, request)).account : '';
-    const visitor = 'new:' + await hash('kattentuin' + (request.headers.get('CF-Connecting-IP') || ''));
+    const {name, id, publicKey, alg, clientData} = await readJson(request), mine = request.headers.has('Authorization') ? (await whose(db, request, now)).account : '';
+    const visitor = 'new:' + await visitorOf(db, request, now);
     if (!goodId(id) || !kinds[alg] || typeof publicKey !== 'string' || (!mine && !goodName(name))) throw new Refused(400, 'passkey');
     await mayTry(db, visitor, 10, 1440 * minute, now);
     await question(db, clientData, 'webauthn.create', origin, now);
@@ -264,10 +284,22 @@ export async function handle(request, db, now = Date.now(), origin = '', rank = 
   // Is this player on pause? Only who has the token of that player can ask it.
   if (what === 'POST /paused') {
     const {token} = await readJson(request), row = typeof token === 'string' && /^[a-f0-9]{32}$/.test(token) && await db.prepare('SELECT 1 AS yes FROM pauses WHERE player = ?').bind(await hash(token)).first();
+    await sweep(db, now);
     return {paused: !!row};
   }
 
-  const {account, token} = await whose(db, request);
+  // Away from the leaderboard: the name, the scores, the profile and the part in the rocket.
+  if (what === 'POST /forget') {
+    const {token} = await readJson(request), player = typeof token === 'string' && /^[a-f0-9]{32}$/.test(token) ? await hash(token) : '';
+    if (!player) throw new Refused(400, 'player');
+    await rank.batch([...['scores', 'game_scores', 'player_progress', 'game_days'].map(table => rank.prepare('DELETE FROM ' + table + ' WHERE player = ?').bind(player)), rank.prepare('DELETE FROM players WHERE id = ?').bind(player)]);
+    const rosters = (await db.prepare("SELECT week, day, body FROM together WHERE player = '*'").all()).results.filter(row => row.body.includes(player));
+    await db.batch([...['profiles', 'together', 'pauses'].map(table => db.prepare('DELETE FROM ' + table + ' WHERE player = ?').bind(player)),
+      ...rosters.map(row => db.prepare("UPDATE together SET body = ? WHERE week = ? AND day = ? AND player = '*'").bind(JSON.stringify(JSON.parse(row.body).filter(id => id !== player)), row.week, row.day))]);
+    return {};
+  }
+
+  const {account, token} = await whose(db, request, now);
   // Setting a player on pause: only for the owner of the game (table bosses), and never for himself.
   if (what === 'POST /players' || what === 'POST /pause') {
     if (!await db.prepare('SELECT 1 AS yes FROM bosses WHERE account = ?').bind(account).first()) throw new Refused(403, 'not-you');
@@ -329,7 +361,7 @@ export async function handle(request, db, now = Date.now(), origin = '', rank = 
     return {};
   }
   if (what === 'POST /delete') {
-    const input = await readJson(request), {key} = input, row = await db.prepare('SELECT salt, pass, name_key FROM accounts WHERE id = ?').bind(account).first(), door = 'login:' + row.name_key;
+    const input = await readJson(request), {key} = input, row = await db.prepare('SELECT salt, pass, name_key FROM accounts WHERE id = ?').bind(account).first(), door = 'delete:' + row.name_key;
     await mayTry(db, door, 10, quarter, now);
     const sure = input.signature ? await passkeyOwner(db, input, origin, now) === account : goodKey(key) && same(await hash(row.salt + key), row.pass);
     if (!sure) { await tried(db, door, quarter, now); throw new Refused(403, 'wrong'); }

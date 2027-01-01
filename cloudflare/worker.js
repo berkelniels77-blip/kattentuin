@@ -1,3 +1,4 @@
+import {guard} from './guard.js';
 import {runScore} from '../game.js';
 import {buildBoards, createScoreStore, gameTableSql, gamesSql} from './score-store.js';
 
@@ -67,6 +68,8 @@ export default {
         return json({error:'Gebruik application/json'}, 415);
       }
       const input = await readSubmission(request);
+      const no = await guard(env.DB, input);
+      if (no.error) return json({error:no.error}, no.status);
       let saved;
       // Without the list of levels nothing can be checked. The phone sends it again later.
       try { saved = await saveScores(env.DB, input); }
